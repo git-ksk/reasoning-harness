@@ -39,7 +39,7 @@ def need(condition, reason):
 MODEL = "gemini-3.5-flash-lite"
 PROVIDER = "google"
 REPO = "git-ksk/reasoning-harness"
-PREFIX = "eval-owner-paired-gemini-ci-r3-mixed-retry-"
+PREFIX = "eval-owner-paired-gemini-ci-r3-rate-limit-"
 FROZEN_PAYLOAD_SHA = "6a7d305f035c57e61fb0283f63f3b06015f5f4a9d49bd0ea47c122521dbac7d5"
 CERT = HERE.parent/"engine073-531-provisional24-20261114/reviewer-cert.pem"
 CERT_SHA = "d917aeb4c55699b1ea19117c776e5f515aa40193488197a12c00082517695b43"
@@ -47,7 +47,7 @@ CAPS = {"max_model_calls": 12, "max_output_tokens": 8192, "max_total_tokens": 32
 SLOT_TIMEOUT = 2700
 ACCOUNTING = "reported_plus_conservative_reservations_v1"
 POLICY = {
-    "id": "owner-paired-gemini-ci-r3-mixed-retry-20261129", **CAPS,
+    "id": "owner-paired-gemini-ci-r3-rate-limit-20261129", **CAPS,
     "common_patch_sha256": COMMON_PATCH_SHA,
     "runner_os": "Linux", "runner_arch": "x86_64", "build_strategy": "one_serial_job",
     "provider": PROVIDER, "max_generation_output": 1024,
@@ -59,12 +59,16 @@ POLICY = {
     "token_accounting": ACCOUNTING,
     "slot_timeout_seconds": SLOT_TIMEOUT, "inter_slot_seconds": 60,
     "transient_failure_cooldown_seconds": 120,
-    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794, 46164090638, 46206018473, 46208420986, 46211428209, 46216933289, 46225304966],
-    "selected_questions": [16,17,18,19,20,21,22,23],
-    "excluded_slots": ["16-baseline"],
-    "max_isolated_content_failures": 15,
+    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794, 46164090638, 46206018473, 46208420986, 46211428209, 46216933289, 46225304966, 46233202064],
+    "selected_questions": [18,19,20,21,22,23],
+    "excluded_slots": [],
+    "max_isolated_content_failures": 12,
     "max_isolated_transient_failures": 2,
-    "classification": "r3_full_development_mixed_retry_recovery_unclaimed_only",
+    "classification": "r3_full_development_rate_limit_recovery_unclaimed_only",
+    "resume_not_before_utc": "2026-11-29T08:01:00+00:00",
+    "rate_limit_predecessor": 46233202064,
+    "billing_checked_utc": "2026-11-29T07:24:16+00:00",
+    "billing_expires_utc": "2026-11-30T07:24:16+00:00",
 }
 TERMINAL = {"complete", "budget_exhausted", "budget_reserve_exhausted", "local_decode_failed"}
 SHARDS = tuple(sorted({i//3 for i in POLICY["selected_questions"]}))
@@ -73,6 +77,8 @@ R2_FINAL_SLOTS = {f"{i:02}-{arm}" for i in range(18,24) for arm in ARMS} - {"18-
 R3_FOCUS_SLOTS = {f"{i:02}-{arm}" for i in (0,1,2,6,8,11,15) for arm in ARMS}
 R3_REMAINDER_SEALED = {f"{i:02}-{arm}" for i in (3,4,5,7,9,10,12,13,14) for arm in ARMS}
 R3_REMAINDER_FAILED = {"16-baseline"}
+R3_MIXED_SEALED = {"16-candidate","17-candidate"}
+R3_MIXED_FAILED = {"17-baseline"}
 HEX = r"[a-f0-9]{64}"
 REF_RE = re.compile(PREFIX + f"({HEX})-({HEX})(?:-resume-([1-9][0-9]*))?")
 USAGE_FIELDS = ("model_calls", "provider_attempts", "input_tokens", "output_tokens", "total_tokens")
@@ -490,8 +496,8 @@ def verify_completed_r3_focus():
     run = api("actions/runs/46216933289")
     need(run["status"] == "completed" and run["conclusion"] == "success"
          and run["head_sha"] == head and run["run_attempt"] == 1, "r3_focus_not_complete")
-    previous = R3_FOCUS_SLOTS | R3_REMAINDER_SEALED | R3_REMAINDER_FAILED
-    need(len(previous)==33 and not (previous & SLOTS) and previous | SLOTS ==
+    previous = R3_FOCUS_SLOTS | R3_REMAINDER_SEALED | R3_REMAINDER_FAILED | R3_MIXED_SEALED | R3_MIXED_FAILED
+    need(len(previous)==36 and not (previous & SLOTS) and previous | SLOTS ==
          {f"{i:02}-{a}" for i in range(24) for a in ARMS}, "r3_full_scope")
     cohort_ref, cp, sp, halt = names(c)
     need(exact_ref(cohort_ref) == head and exact_ref(halt) is None, "r3_focus_cohort_pin")
@@ -520,6 +526,24 @@ def verify_halted_r3_remainder():
                    "0de58d87ef755c6e068871f077793354d1a1ac8c69794ed0185614175ce3a2a1")
 
 
+def verify_halted_r3_mixed():
+    c = "708c3738dac45842774dfd64498c056b9300649ff36144734925d1c39146827c"
+    head = "76d08fda278e677e9d66c2405ab07317ac06fd1f"
+    run = api("actions/runs/46233202064")
+    need(run["status"]=="completed" and run["conclusion"]=="failure"
+         and run["head_sha"]==head and run["run_attempt"]==1, "r3_mixed_not_halted")
+    cohort_ref,cp,sp,halt = names(c)
+    need(exact_ref(cohort_ref)==head and exact_ref(halt)==head, "r3_mixed_halt_pin")
+    need(matching(cp)=={cp+slot:head for slot in R3_MIXED_SEALED|R3_MIXED_FAILED},
+         "r3_mixed_claims")
+    seals,qs,ts = matching(sp),matching(quarantine_prefix(c)),matching(transient_prefix(c))
+    need(len(seals)==2 and not qs and not ts, "r3_mixed_seal_inventory")
+    for slot in sorted(R3_MIXED_SEALED):
+        verify_seal(c,slot,head,seals)
+    check_artifact(c,"17-baseline",46233202064,15298999130,
+                   "1813a156201e933fb5ee85557c1512d5cfe689fc008fa46db41c1a2d573910c6")
+
+
 def admit(root, ref):
     head, run = context(ref)
     p = legacy.validate(load(root/"payload.json"))
@@ -539,6 +563,7 @@ def admit(root, ref):
         verify_completed_r2()
         verify_completed_r3_focus()
         verify_halted_r3_remainder()
+        verify_halted_r3_mixed()
         need(exact_ref(cohort_ref) is None and not verify_existing(c,head), "existing_cohort")
         create_ref(cohort_ref,head)
         print(f"New diagnostic cohort claimed; all {len(SLOTS)} selected slots unclaimed")
@@ -838,7 +863,27 @@ def terminal_observation(stdout, telemetry_raw, rc, obs):
     obs.update(status=status,failure_class=cls)
 
 
-from ci_probe import CHECKED as BILLING_CHECKED_UTC, EXPIRES as BILLING_EXPIRES_UTC
+# Renewed from the same project's billing-disabled gcloud attestation; key
+# fingerprint and provider credentials remain CI-only and unchanged.
+BILLING_CHECKED_UTC = POLICY["billing_checked_utc"]
+BILLING_EXPIRES_UTC = POLICY["billing_expires_utc"]
+
+
+def require_resume_window(now=None):
+    now = now if now is not None else datetime.datetime.now(datetime.timezone.utc)
+    need(now >= datetime.datetime.fromisoformat(POLICY["resume_not_before_utc"]),
+         "provider_retry_after_not_elapsed")
+
+
+def wait_for_resume():
+    # No credentials, model metadata or generation during this bounded wait.
+    deadline = datetime.datetime.fromisoformat(POLICY["resume_not_before_utc"])
+    remaining = (deadline-datetime.datetime.now(datetime.timezone.utc)).total_seconds()
+    need(remaining<=3600,"provider_retry_after_wait_too_long")
+    if remaining>0:
+        print("Waiting without provider access until "+deadline.isoformat(),flush=True)
+        time.sleep(remaining+1)
+    require_resume_window()
 
 def billing(key):
     expected = os.environ.pop("ENGINE620_GEMINI_KEY_SHA256","")
@@ -847,6 +892,7 @@ def billing(key):
          "billing_project_key_mismatch")
     need(datetime.datetime.fromisoformat(BILLING_CHECKED_UTC) <= datetime.datetime.now(datetime.timezone.utc)
          < datetime.datetime.fromisoformat(BILLING_EXPIRES_UTC), "billing_attestation_expired")
+    require_resume_window()
     url = "https://generativelanguage.googleapis.com/v1beta/models/"+MODEL
     opener = urllib.request.build_opener(legacy.NoRedirect())
     request = urllib.request.Request(url,headers={"x-goog-api-key":key,"Accept":"application/json"})
@@ -1039,12 +1085,13 @@ def final_audit(root,ref):
     need(slots==SLOTS,"incomplete_cohort")
     verify_completed_r3_focus()
     verify_halted_r3_remainder()
+    verify_halted_r3_mixed()
     content=len(matching(quarantine_prefix(c)))
     transient=len(matching(transient_prefix(c)))
     isolated=content+transient
     summary=(f"All {len(slots)} selected slots attempted; {len(slots)-isolated} accounted terminal seals; "
              f"{content} content rejections; {transient} transient failures. "
-             "Together with 32 prior ordinary seals and one preserved failed observation, all 48 observations are accounted for. "
+             "Together with 34 prior ordinary seals and two preserved failed observations, all 48 observations are accounted for. "
              "Measurement inventory complete; independent quality/score acceptance is not implied.")
     print(summary)
     if isolated:
@@ -1062,6 +1109,7 @@ def main():
     sub=parser.add_subparsers(dest="cmd",required=True)
     t=sub.add_parser("pack");t.add_argument("prepared",type=Path);t.add_argument("output",type=Path)
     sub.add_parser("entitlement")
+    sub.add_parser("wait_for_resume")
     for action in ("stage","admit","preflight","claim","execute","seal","encrypt","cooldown","final_audit"):
         t=sub.add_parser(action);t.add_argument("root",type=Path)
         if action in ("preflight","claim","execute"):t.add_argument("build",type=Path)

@@ -2,7 +2,7 @@ name: engine073-owner-paired-v4
 # New development comparison. Existing v1/v2/v3/supplement tags are untouched.
 on:
   push:
-    tags: ['eval-owner-paired-gemini-ci-r3-mixed-retry-*']
+    tags: ['eval-owner-paired-gemini-ci-r3-rate-limit-*']
   pull_request:
     paths:
       - '.github/workflows/engine073-owner-paired-v4.yml'
@@ -61,7 +61,7 @@ jobs:
   live:
     if: github.event_name == 'push' && github.run_attempt == 1
     needs: admit
-    # One Linux runner and one paired build, with all 15 remaining observations serial.
+    # One Linux runner and one paired build, with all 12 remaining observations serial.
     runs-on: ubuntu-24.04
     timeout-minutes: 345
     permissions:
@@ -108,45 +108,14 @@ jobs:
           test "$(openssl x509 -in "$cert" -outform DER | sha256sum | cut -d' ' -f1)" = d917aeb4c55699b1ea19117c776e5f515aa40193488197a12c00082517695b43
           # Also covers a previous shard's interrupted inter-slot cooldown.
           sleep 120
+      - name: Honor provider Retry-After before any Gemini access
+        run: python3 evaluation/owner-paired-v4/measure.py wait_for_resume
       - name: Verify Gemini project identity and model access before claims
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
         run: python3 evaluation/owner-paired-v4/measure.py entitlement
 
-      - name: Shard 5 / Slot 3
-        uses: ./.github/actions/owner-paired-v4-slot
-        with:
-          root: ${{ env.OWNER_ROOT }}/input
-          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
-          ref: ${{ github.ref_name }}
-          shard: '5'
-          step: '3'
-          github-token: ${{ github.token }}
-          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
-          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
-      - name: Shard 5 / Slot 4
-        uses: ./.github/actions/owner-paired-v4-slot
-        with:
-          root: ${{ env.OWNER_ROOT }}/input
-          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
-          ref: ${{ github.ref_name }}
-          shard: '5'
-          step: '4'
-          github-token: ${{ github.token }}
-          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
-          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
-      - name: Shard 5 / Slot 5
-        uses: ./.github/actions/owner-paired-v4-slot
-        with:
-          root: ${{ env.OWNER_ROOT }}/input
-          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
-          ref: ${{ github.ref_name }}
-          shard: '5'
-          step: '5'
-          github-token: ${{ github.token }}
-          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
-          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
       - name: Shard 6 / Slot 0
         uses: ./.github/actions/owner-paired-v4-slot
         with:
