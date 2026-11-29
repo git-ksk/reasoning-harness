@@ -778,6 +778,7 @@ impl GoogleAdapter {
                                     "event":"http_503_conflict_diagnostic", "model":self.model,
                                     "call_id":call_id, "attempt":provider_attempts,
                                     "conflict_class":google_503_conflict_reason(&body).unwrap_or("unknown"),
+                                    "failure_policy":google_error_policy(503, &body),
                                     "interactions_code":google_interactions_error_code(&body),
                                 }), provider_attempts)?;
                             }
@@ -1045,7 +1046,7 @@ fn accounted_503_delay(
     attempt: u32,
     spent: Duration,
 ) -> Result<Duration, &'static str> {
-    if google_503_conflict_reason(body).is_some() {
+    if google_error_policy(503, body) != "transient_unavailable" {
         return Err("conflicting_error");
     }
     if !(1..=4).contains(&attempt) {
@@ -1499,6 +1500,115 @@ fn google_interactions_error_code(body: &str) -> &'static str {
     }
 }
 
+// Hard restrictions are distinct from generic availability/advisory wording.
+// In particular a content-rejection message may mention retry without granting
+// permission to retry that prompt or indicating a project-wide failure.
+fn google_hard_global_conflict(body: &str) -> bool {
+    let lower = body.to_ascii_lowercase();
+    [
+        "quota",
+        "billing",
+        "resource_exhausted",
+        "permission_denied",
+        "unauthenticated",
+        "api_key_invalid",
+        "api key",
+        "payment",
+        "daily limit",
+        "rate limit",
+        "rate_limit",
+        "too_many_requests",
+        "permission denied",
+        "unauthorized",
+        "authentication",
+        "failed_precondition",
+        "credit balance",
+        "insufficient credit",
+        "credit exhausted",
+        "credits exhausted",
+        "out of credits",
+        "no credits",
+        "forbidden access",
+    ]
+    .iter()
+    .any(|term| lower.contains(term))
+}
+
+fn google_content_code(code: &str) -> bool {
+    matches!(
+        code,
+        "safety"
+            | "recitation"
+            | "language"
+            | "prohibited_content"
+            | "spii"
+            | "blocklist"
+            | "content_blocked"
+    )
+}
+
+// A single disposition contract for the accounted evaluation transport.
+// Never infer a successful response or weaken project-wide failure controls.
+fn google_error_policy(http: u16, body: &str) -> &'static str {
+    let code = google_interactions_error_code(body);
+    if matches!(http, 401 | 402 | 403 | 429)
+        || matches!(code, "quota_or_rate_limit" | "global_restriction")
+        || google_hard_global_conflict(body)
+    {
+        return "global_stop";
+    }
+    let parsed = serde_json::from_str::<Value>(body).ok();
+    let error = parsed.as_ref().and_then(|v| v.get("error"));
+    let status = error.and_then(|v| v.get("status"));
+    if status.is_some_and(|v| {
+        matches!(
+            v.as_str(),
+            Some(
+                "RESOURCE_EXHAUSTED"
+                    | "PERMISSION_DENIED"
+                    | "UNAUTHENTICATED"
+                    | "FAILED_PRECONDITION"
+            )
+        )
+    }) {
+        return "global_stop";
+    }
+    if http == 400 && google_content_code(code) {
+        let valid = error.is_some_and(Value::is_object)
+            && error
+                .and_then(|v| v.get("message"))
+                .and_then(Value::as_str)
+                .is_some_and(|v| !v.trim().is_empty())
+            && status.is_none_or(|v| v.as_str() == Some("INVALID_ARGUMENT"))
+            && error.is_some_and(|v| {
+                v.as_object().is_some_and(|m| {
+                    m.keys()
+                        .all(|k| matches!(k.as_str(), "code" | "message" | "status"))
+                })
+            })
+            && parsed.as_ref().is_some_and(|v| {
+                v.as_object()
+                    .is_some_and(|m| m.keys().all(|k| k == "error"))
+            });
+        return if valid {
+            "content_rejection"
+        } else {
+            "ambiguous_stop"
+        };
+    }
+    if http == 503 && google_503_conflict_reason(body).is_none() {
+        // A directly observed empty 503 or valid legacy/Interactions JSON may
+        // use the existing conservative reservation and bounded retry policy.
+        if body.trim().is_empty() || parsed.as_ref().is_some_and(Value::is_object) {
+            return "transient_unavailable";
+        }
+    }
+    if http == 400 && code == "absent_or_legacy" {
+        return "legacy_content_candidate";
+    }
+    "ambiguous_stop"
+}
+
 fn google_bad_request_diagnostic(body: &str) -> Value {
     let parsed = serde_json::from_str::<Value>(body).ok();
     let error = parsed.as_ref().and_then(|v| v.get("error"));
@@ -1615,7 +1725,7 @@ fn google_bad_request_diagnostic(body: &str) -> Value {
         .iter()
         .any(|term| message.contains(term)))
         || message.contains("prohibited content");
-    let global_conflict = [
+    let advisory_global_marker = [
         "quota",
         "billing",
         "credit",
@@ -1654,7 +1764,9 @@ fn google_bad_request_diagnostic(body: &str) -> Value {
         "diagnostic_classes":classes,"explicit_safety_rejection":explicit_safety_rejection,
         "interactions_code":google_interactions_error_code(body),
         "error_message_present":!message.trim().is_empty(),
-        "global_conflict":global_conflict,"usage_or_details_present":usage_present})
+        "failure_policy":google_error_policy(400, body),
+        "hard_global_conflict":google_hard_global_conflict(body),
+        "global_conflict":advisory_global_marker,"usage_or_details_present":usage_present})
 }
 
 fn google_provider_status(body: &str) -> Option<String> {
@@ -2192,6 +2304,50 @@ mod tests {
     }
 
     #[test]
+    fn unified_interactions_policy_distinguishes_advisory_content_and_global_restrictions() {
+        // Synthetic wording matches the observed recitation + advisory-marker
+        // diagnostic shape; the original provider message was not retained.
+        let recitation = r#"{"error":{"code":"recitation","message":"Output blocked by safety filters. Please retry with a different request."}}"#;
+        let d = google_bad_request_diagnostic(recitation);
+        assert_eq!(d["interactions_code"], "recitation");
+        assert_eq!(d["global_conflict"], true);
+        assert_eq!(d["hard_global_conflict"], false);
+        assert_eq!(d["failure_policy"], "content_rejection");
+        assert_eq!(google_error_policy(503, recitation), "ambiguous_stop");
+        for body in [
+            r#"{"error":{"code":"recitation","message":"Quota exceeded"}}"#,
+            r#"{"error":{"code":"safety","status":"PERMISSION_DENIED","message":"Blocked"}}"#,
+            r#"{"error":{"code":"recitation","message":"Billing required"}}"#,
+            r#"{"error":{"code":"safety","message":"API key invalid"}}"#,
+        ] {
+            assert_eq!(google_error_policy(400, body), "global_stop");
+        }
+        for body in [
+            r#"{"error":{"code":"recitation","message":"Blocked","details":[]}}"#,
+            r#"{"error":{"code":"recitation","status":null,"message":"Blocked"}}"#,
+            r#"{"error":{"code":"safety","message":""}}"#,
+            r#"{"error":{"code":"unknown","message":"Blocked"}}"#,
+            r#"{"error":{"code":"safety","message":"Blocked"},"usage":{}}"#,
+        ] {
+            assert_eq!(google_error_policy(400, body), "ambiguous_stop");
+        }
+        for status in [401, 402, 403, 429] {
+            assert_eq!(google_error_policy(status, recitation), "global_stop");
+        }
+        assert_eq!(
+            google_error_policy(
+                503,
+                r#"{"error":{"code":"service_unavailable","message":"High demand"}}"#
+            ),
+            "transient_unavailable"
+        );
+        assert_eq!(
+            google_error_policy(503, "unknown gateway payload"),
+            "ambiguous_stop"
+        );
+    }
+
+    #[test]
     fn interactions_string_error_contract_and_conflicts() {
         let mut h = reqwest::header::HeaderMap::new();
         let body = r#"{"error":{"code":"service_unavailable","message":"High demand"}}"#;
@@ -2460,6 +2616,35 @@ mod tests {
             fs::remove_file(path).unwrap();
             server.join().unwrap();
         }
+    }
+
+    #[tokio::test]
+    async fn accounted_content_rejection_never_retries_and_records_reservation() {
+        let body = r#"{"error":{"code":"recitation","message":"Output blocked by safety filters. Please retry. secret-canary"}}"#;
+        let (base, server) = spawn_sequence_server(vec![("400 Bad Request", body.into(), "")]);
+        let path = accounted_test_path();
+        let adapter = accounted_adapter(&base, path.clone());
+        let (result, account, _) =
+            retry_budget::with_limits(Some(32), Some(8192), adapter.generate(test_request())).await;
+        assert_eq!(result.unwrap_err().provider_attempts, 1);
+        assert!(account.is_none());
+        let rows = fs::read_to_string(&path).unwrap();
+        let events: Vec<Value> = rows
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        let last = events.last().unwrap();
+        assert_eq!(last["event"], "http_400_diagnostic");
+        assert_eq!(last["failure_policy"], "content_rejection");
+        assert_eq!(last["global_conflict"], true);
+        assert_eq!(last["hard_global_conflict"], false);
+        assert_eq!(last["reserved_output"], 8);
+        assert!(last["reserved_input"].as_u64().unwrap() > 512);
+        assert!(!rows.contains("retry_decision"));
+        assert!(!rows.contains("accounted_attempt"));
+        assert!(!rows.contains("secret-canary"));
+        fs::remove_file(path).unwrap();
+        server.join().unwrap();
     }
 
     #[tokio::test]

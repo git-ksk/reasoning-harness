@@ -17,7 +17,7 @@ CHANGED = {"crates/reasoning-harness-cli/src/main.rs",
            "crates/reasoning-harness-core/src/generation.rs",
            "crates/reasoning-harness-core/src/investigation.rs"}
 HERE = Path(__file__).resolve().parent
-COMMON_PATCH_SHA = '51be3d414d73cf1385391a445498b10a5f36c04c88fd9babc239f04a77f37414'
+COMMON_PATCH_SHA = 'ca1d1773f0d862902665eebd97d048cdfae60ba345a6e8dd67901a148bddacc4'
 COMMON_PATCH = HERE/"google-accounted-503.patch"
 
 def build(repo, output, compile_binaries):

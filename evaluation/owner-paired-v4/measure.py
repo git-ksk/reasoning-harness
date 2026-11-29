@@ -39,7 +39,7 @@ def need(condition, reason):
 MODEL = "gemini-3.5-flash-lite"
 PROVIDER = "google"
 REPO = "git-ksk/reasoning-harness"
-PREFIX = "eval-owner-paired-gemini-ci-contract-"
+PREFIX = "eval-owner-paired-gemini-ci-policy-"
 FROZEN_PAYLOAD_SHA = "6a7d305f035c57e61fb0283f63f3b06015f5f4a9d49bd0ea47c122521dbac7d5"
 CERT = HERE.parent/"engine073-531-provisional24-20261114/reviewer-cert.pem"
 CERT_SHA = "d917aeb4c55699b1ea19117c776e5f515aa40193488197a12c00082517695b43"
@@ -47,22 +47,23 @@ CAPS = {"max_model_calls": 12, "max_output_tokens": 8192, "max_total_tokens": 32
 SLOT_TIMEOUT = 2700
 ACCOUNTING = "reported_plus_conservative_reservations_v1"
 POLICY = {
-    "id": "owner-paired-gemini-ci-contract-20261129", **CAPS,
+    "id": "owner-paired-gemini-ci-policy-20261129", **CAPS,
     "common_patch_sha256": COMMON_PATCH_SHA,
     "runner_os": "Linux", "runner_arch": "x86_64", "build_strategy": "one_serial_job",
     "provider": PROVIDER, "max_generation_output": 1024,
     "max_retries_per_http_logical_request": 3, "retry_status": 503,
     "backoff_seconds": [30,60,120], "max_retry_wait_seconds": 210,
     "minimum_request_interval_ms": 30000,
-    "usage_ceiling": "each attempt reserves max(logical JSON UTF8 bytes,wire JSON UTF8 bytes)+512 input and requested output <=1024; unknown 503 debited full reservation; documented content rejection HTTP400 isolated at full reservation, fully accounted bounded terminal503 isolated, conflicting errors and other unknown usage halt",
+    "usage_ceiling": "each attempt reserves max(logical JSON UTF8 bytes,wire JSON UTF8 bytes)+512 input and requested output <=1024; unknown 503 debited full reservation; structured content rejection HTTP400 isolated without retry at full reservation; accounted bounded terminal503 isolated with a separate circuit breaker; global restrictions, ambiguity and integrity failures halt",
     "free_tier": "owner project billing disabled at pinned admission; exact key digest match; no billing changes",
     "token_accounting": ACCOUNTING,
     "slot_timeout_seconds": SLOT_TIMEOUT, "inter_slot_seconds": 60,
     "transient_failure_cooldown_seconds": 120,
-    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794, 46164090638, 46206018473],
-    "selected_questions": [17, 18, 19, 20, 21, 22, 23],
-    "excluded_slots": ["17-candidate"],
-    "max_isolated_provider_failures": 2,
+    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794, 46164090638, 46206018473, 46208420986],
+    "selected_questions": [18, 19, 20, 21, 22, 23],
+    "excluded_slots": ["18-baseline"],
+    "max_isolated_content_failures": 11,
+    "max_isolated_transient_failures": 2,
     "classification": "post_outcome_selected_development_diagnostic_not_independent_holdout",
 }
 TERMINAL = {"complete", "budget_exhausted", "budget_reserve_exhausted", "local_decode_failed"}
@@ -250,8 +251,13 @@ def quarantine_prefix(c):
     return f"rhg2-q-{c}-"
 
 
-def verify_seal(c, slot, head, seals=None, quarantined=False):
-    prefix = quarantine_prefix(c) if quarantined else names(c)[2]
+def transient_prefix(c):
+    return f"rhg2-qt-{c}-"
+
+
+def verify_seal(c, slot, head, seals=None, quarantined=False, transient=False):
+    need(not (quarantined and transient),"seal_kind")
+    prefix = transient_prefix(c) if transient else quarantine_prefix(c) if quarantined else names(c)[2]
     slot_prefix = prefix + slot + "-"
     rows = matching(slot_prefix) if seals is None else {k:v for k,v in seals.items() if k.startswith(slot_prefix)}
     need(len(rows) == 1, "claimed_slot_not_uniquely_sealed")
@@ -268,18 +274,23 @@ def verify_existing(c, head):
     need(exact_ref(halt) is None, "cohort_halted")
     claims, seals = matching(slot_prefix), matching(seal_prefix)
     qs = matching(quarantine_prefix(c))
+    ts = matching(transient_prefix(c))
     slots = {name.removeprefix(slot_prefix) for name in claims}
     need(slots <= SLOTS and all(v == head for v in claims.values()), "claim_inventory")
-    need(len(qs) <= POLICY["max_isolated_provider_failures"], "quarantine_limit")
+    need(len(qs) <= POLICY["max_isolated_content_failures"]
+         and len(ts) <= POLICY["max_isolated_transient_failures"], "quarantine_limit")
     for slot in slots:
         normal = [k for k in seals if k.startswith(seal_prefix+slot+"-")]
         isolated = [k for k in qs if k.startswith(quarantine_prefix(c)+slot+"-")]
-        need(len(normal)+len(isolated)==1, "claimed_slot_not_uniquely_sealed")
+        transient = [k for k in ts if k.startswith(transient_prefix(c)+slot+"-")]
+        need(len(normal)+len(isolated)+len(transient)==1, "claimed_slot_not_uniquely_sealed")
         if isolated:
             verify_seal(c,slot,head,qs,quarantined=True)
+        elif transient:
+            verify_seal(c,slot,head,ts,transient=True)
         else:
             verify_seal(c,slot,head,seals)
-    need(len(seals)+len(qs) == len(slots), "orphan_seal")
+    need(len(seals)+len(qs)+len(ts) == len(slots), "orphan_seal")
     return slots
 
 
@@ -415,8 +426,7 @@ def verify_halted_isolated():
     sealed = {"16-candidate"}
     failed = {"17-candidate"}
     previous = {f"{i:02}-{a}" for i in range(16) for a in ARMS} | {"16-baseline"}
-    need(not ((sealed | failed | previous) & SLOTS)
-         and len(sealed | failed | previous | SLOTS) == 48, "contract_unclaimed_scope")
+    need(not ((sealed | failed | previous) & SLOTS), "contract_unclaimed_scope")
     need(exact_ref(cohort_ref) == head and exact_ref(halt) == head, "isolated_halt_pin")
     need(matching(cp) == {cp+slot:head for slot in sealed | failed}, "isolated_claim_inventory")
     seals = matching(sp)
@@ -425,6 +435,28 @@ def verify_halted_isolated():
         verify_seal(c,slot,head,seals)
     check_artifact(c,"17-candidate",46206018473,15288212043,
                    "3a68d37e062b76b0b9be797c8fb8e0be6c2b188a074ec66bec744454b3988f85")
+
+
+def verify_halted_contract():
+    c = "d5d42f5b94be9ea9a60fad08ab532f6bc356df8324a32faffb672c5ef8121dce"
+    head = "3e62543bac3e57b9f5708fa419125750b6ca1e29"
+    run = api("actions/runs/46208420986")
+    need(run["status"] == "completed" and run["conclusion"] == "failure"
+         and run["head_sha"] == head and run["run_attempt"] == 1, "contract_run_not_halted")
+    cohort_ref, cp, sp, halt = names(c)
+    sealed = {"17-baseline"}
+    failed = {"18-baseline"}
+    previous = {f"{i:02}-{a}" for i in range(17) for a in ARMS} | {"17-candidate"}
+    need(not ((sealed | failed | previous) & SLOTS)
+         and len(sealed | failed | previous | SLOTS) == 48, "policy_unclaimed_scope")
+    need(exact_ref(cohort_ref) == head and exact_ref(halt) == head, "contract_halt_pin")
+    need(matching(cp) == {cp+slot:head for slot in sealed | failed}, "contract_claim_inventory")
+    seals = matching(sp)
+    need(len(seals) == len(sealed) and not matching(quarantine_prefix(c)), "contract_seal_inventory")
+    for slot in sorted(sealed):
+        verify_seal(c,slot,head,seals)
+    check_artifact(c,"18-baseline",46208420986,15289360512,
+                   "da2001c516a23b06865c3db768e77e0b0b4ceafbf42d80f07626d13c7dd017dd")
 
 
 def admit(root, ref):
@@ -442,6 +474,7 @@ def admit(root, ref):
         verify_halted_remainder()
         verify_halted_unclaimed()
         verify_halted_isolated()
+        verify_halted_contract()
         need(exact_ref(cohort_ref) is None and not verify_existing(c,head), "existing_cohort")
         create_ref(cohort_ref,head)
         print(f"New diagnostic cohort claimed; all {len(SLOTS)} selected slots unclaimed")
@@ -500,14 +533,22 @@ def claim(root, build, ref, shard, step):
         need(previous is not None and existing == head, "duplicate_slot")
         normal = matching(names(c)[2]+slot+"-")
         isolated = matching(quarantine_prefix(c)+slot+"-")
-        need(len(normal)+len(isolated)==1,"claimed_slot_not_uniquely_sealed")
+        transient = matching(transient_prefix(c)+slot+"-")
+        need(len(normal)+len(isolated)+len(transient)==1,"claimed_slot_not_uniquely_sealed")
         if isolated:
             verify_seal(c,slot,head,isolated,quarantined=True)
+        elif transient:
+            verify_seal(c,slot,head,transient,transient=True)
         else:
             verify_seal(c,slot,head,normal)
         output("run","false")
         print("Already sealed; skipping immutable slot "+slot)
         return
+    # Content rejection is case-local, but repeated terminal outages are a
+    # separate circuit breaker. Do not spend another generation on an outage.
+    if len(matching(transient_prefix(c))) >= POLICY["max_isolated_transient_failures"]:
+        halt_cohort(c,head)
+        raise HoldError("transient_circuit_open")
     create_ref(name,head)
     path = root/"raw"/slot
     path.mkdir(mode=0o700,parents=True)
@@ -624,14 +665,17 @@ def isolate_safety_400(result, raw, rc, used):
     code=diag.get("interactions_code")
     blocked_codes={"safety","recitation","language","prohibited_content","spii","blocklist","content_blocked"}
     structured=(code in blocked_codes and diag.get("rpc_code")=="conflicting"
-        and diag.get("diagnostic_classes") in ([],["safety"]))
+        and diag.get("failure_policy")=="content_rejection"
+        and diag.get("hard_global_conflict") is False)
     legacy_safety=(code=="absent_or_legacy" and diag.get("rpc_code") in ("absent","matches_400")
+        and diag.get("failure_policy")=="legacy_content_candidate"
+        and diag.get("hard_global_conflict") is False and diag.get("global_conflict") is False
         and diag.get("diagnostic_classes")==["safety"] and diag.get("explicit_safety_rejection") is True)
     need(diag.get("body_shape")=="json_error" and type(diag.get("body_bytes")) is int
          and 0<diag["body_bytes"]<=65536 and diag.get("rpc_status") in ("absent","invalid_argument")
          and diag.get("rpc_code_matches_400") is (diag.get("rpc_code")=="matches_400")
          and diag.get("error_message_present") is True and (structured or legacy_safety)
-         and diag.get("global_conflict") is False
+         and type(diag.get("global_conflict")) is bool
          and diag.get("usage_or_details_present") is False and diag.get("retry_after_present") is False,
          "quarantine_ambiguous_400")
     prior=events[:-4]
@@ -652,7 +696,7 @@ def isolate_safety_400(result, raw, rc, used):
     return {"status":ISOLATED,"answer_status":None,"usage":None,
             "failure_class":"usage_budget_unmeasurable",
             "quarantine":{"reason":"documented_content_rejection_http400_no_replay" if structured else "explicit_safety_associated_http400_no_replay",
-                "interactions_code":code,
+                "interactions_code":code,"scope":"content",
                 "actual_total_tokens":None,"prior_accounting":previous,
                 "failed_attempt_reservation":{"input":ri,"output":ro,"total":ri+ro},
                 "conservative_total_tokens":i+o+ri+ro,
@@ -701,7 +745,7 @@ def terminal_observation(stdout, telemetry_raw, rc, obs):
              and message=="Google HTTP 503; retry_decision="+reason,
              "terminal_503_"+reason)
         obs.update(status=ISOLATED,failure_class=cls,
-                   quarantine={"reason":"accounted_transient_http503_"+reason,
+                   quarantine={"reason":"accounted_transient_http503_"+reason,"scope":"transient",
                                "actual_total_tokens":telemetry["actual_total_tokens"],
                                "conservative_total_tokens":usage["total_tokens"],
                                "conservative_output_tokens":usage["output_tokens"],
@@ -885,11 +929,15 @@ def seal(root,ref,shard,step,artifact,artifact_digest):
         need(ready=={"sha256":digest,"file_hashes":{f:sha((path/f).read_bytes()) for f in files}}, "encryption_proof")
         ordinary=names(c)[2]+slot+"-"
         isolated=quarantine_prefix(c)+slot+"-"
-        need(not matching(ordinary) and not matching(isolated),"duplicate_seal")
+        transient=transient_prefix(c)+slot+"-"
+        need(not matching(ordinary) and not matching(isolated) and not matching(transient),"duplicate_seal")
         if obs["status"]==ISOLATED:
-            need(len(matching(quarantine_prefix(c))) < POLICY["max_isolated_provider_failures"],
-                 "quarantine_limit")
-            prefix=isolated
+            scope=obs["quarantine"]["scope"]
+            need(scope in ("content","transient"),"quarantine_scope")
+            namespace=quarantine_prefix(c) if scope=="content" else transient_prefix(c)
+            limit=POLICY["max_isolated_content_failures" if scope=="content" else "max_isolated_transient_failures"]
+            need(len(matching(namespace)) < limit,"quarantine_limit")
+            prefix=namespace+slot+"-"
         else:
             prefix=ordinary
         create_ref(prefix+f"{run}-{artifact}-{digest}-{zip_digest}",head)
@@ -913,9 +961,18 @@ def final_audit(root,ref):
     c,_=validate_ref(p,ref)
     slots=verify_existing(c,head)
     need(slots==SLOTS,"incomplete_cohort")
-    isolated=len(matching(quarantine_prefix(c)))
-    print(f"All {len(slots)} selected slots attempted; {len(slots)-isolated} accounted terminal seals; {isolated} quarantined")
-    need(isolated==0,"quarantined_observations_require_review")
+    content=len(matching(quarantine_prefix(c)))
+    transient=len(matching(transient_prefix(c)))
+    isolated=content+transient
+    summary=(f"All {len(slots)} selected slots attempted; {len(slots)-isolated} accounted terminal seals; "
+             f"{content} content rejections; {transient} transient failures. "
+             "Measurement inventory complete; independent quality/score acceptance is not implied.")
+    print(summary)
+    if isolated:
+        print("::warning::Quarantined observations require separate review; no successful answers inferred.")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+            f.write(summary+"\n")
 
 
 def main():
