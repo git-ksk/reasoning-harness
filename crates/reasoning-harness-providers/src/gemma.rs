@@ -770,8 +770,17 @@ impl GoogleAdapter {
                                 }
                             }
                         } else if let Err(reason) = decision {
-                            // Preserve a fixed diagnostic reason without exposing provider text
-                            // or converting ambiguous/conflicting error evidence into a retry.
+                            // Preserve fixed diagnostic labels only. Conflicting evidence
+                            // must never become eligible for retry or quarantine.
+                            if reason == "conflicting_error" {
+                                self.write_accounting_event(json!({
+                                    "schema_version":"reason-google-accounted-v1",
+                                    "event":"http_503_conflict_diagnostic", "model":self.model,
+                                    "call_id":call_id, "attempt":provider_attempts,
+                                    "conflict_class":google_503_conflict_reason(&body).unwrap_or("unknown"),
+                                    "interactions_code":google_interactions_error_code(&body),
+                                }), provider_attempts)?;
+                            }
                             self.log_retry_event(
                                 &call_id,
                                 provider_attempts,
@@ -971,12 +980,9 @@ fn google_error_debit(body: &str, reserve: Tokens) -> Result<(Tokens, &'static s
     }
 }
 
-fn accounted_503_delay(
-    headers: &reqwest::header::HeaderMap,
-    body: &str,
-    attempt: u32,
-    spent: Duration,
-) -> Result<Duration, &'static str> {
+// Interactions errors use string codes, unlike the legacy RPC envelope.
+// Keep the original fail-closed global-marker and status checks.
+fn google_503_conflict_reason(body: &str) -> Option<&'static str> {
     let lower = body.to_ascii_lowercase();
     if [
         "quota",
@@ -990,26 +996,65 @@ fn accounted_503_delay(
         "payment",
         "daily limit",
         "forbidden",
+        "rate limit",
+        "rate_limit",
+        "too_many_requests",
+        "authentication",
+        "permission denied",
+        "unauthorized",
+        "failed_precondition",
+        "api key",
     ]
     .iter()
     .any(|x| lower.contains(x))
     {
-        return Err("conflicting_error");
+        return Some("global_marker");
     }
     let parsed = serde_json::from_str::<Value>(body).ok();
     if let Some(error) = parsed.as_ref().and_then(|v| v.get("error")) {
+        if !error.is_object() {
+            return Some("invalid_error_envelope");
+        }
         if error
             .get("status")
             .is_some_and(|v| v.as_str() != Some("UNAVAILABLE"))
-            || error.get("code").is_some_and(|v| v.as_u64() != Some(503))
         {
-            return Err("conflicting_error");
+            return Some("status_mismatch");
+        }
+        if error
+            .get("code")
+            .is_some_and(|v| v.as_u64() != Some(503) && v.as_str() != Some("service_unavailable"))
+        {
+            return Some("code_mismatch");
+        }
+        if error.get("code").and_then(Value::as_str) == Some("service_unavailable")
+            && !error
+                .get("message")
+                .and_then(Value::as_str)
+                .is_some_and(|v| !v.trim().is_empty())
+        {
+            return Some("invalid_error_envelope");
         }
     }
-    if !(1..=3).contains(&attempt) {
+    None
+}
+
+fn accounted_503_delay(
+    headers: &reqwest::header::HeaderMap,
+    body: &str,
+    attempt: u32,
+    spent: Duration,
+) -> Result<Duration, &'static str> {
+    if google_503_conflict_reason(body).is_some() {
+        return Err("conflicting_error");
+    }
+    if !(1..=4).contains(&attempt) {
         return Err("attempt_limit");
     }
-    let mut delay = Duration::from_secs([30, 60, 120][attempt as usize - 1]);
+    let parsed = serde_json::from_str::<Value>(body).ok();
+    // Validate the final attempt's provider wait hint too, before allowing
+    // the coordinator to quarantine an exhausted transient observation.
+    let mut delay = Duration::from_secs([30, 60, 120, 0][attempt as usize - 1]);
     for value in headers.get_all(RETRY_AFTER) {
         let value = value.to_str().map_err(|_| "retry_hint_invalid")?;
         let hint = if let Ok(secs) = value.parse::<u64>() {
@@ -1043,7 +1088,13 @@ fn accounted_503_delay(
             }
         }
     }
-    if delay > Duration::from_secs(120) || spent.saturating_add(delay) > Duration::from_secs(210) {
+    if delay > Duration::from_secs(120) {
+        return Err("retry_wait_limit");
+    }
+    if attempt == 4 {
+        return Err("attempt_limit");
+    }
+    if spent.saturating_add(delay) > Duration::from_secs(210) {
         return Err("retry_wait_limit");
     }
     Ok(delay)
@@ -1421,6 +1472,33 @@ fn transient_retry_delay(retry_index: usize) -> Duration {
 
 // Diagnostic labels only; never emit provider-supplied free text, headers,
 // request content, API credentials, or arbitrary JSON fields.
+fn google_interactions_error_code(body: &str) -> &'static str {
+    let parsed = serde_json::from_str::<Value>(body).ok();
+    match parsed
+        .as_ref()
+        .and_then(|v| v.pointer("/error/code"))
+        .and_then(Value::as_str)
+    {
+        Some("service_unavailable") => "service_unavailable",
+        Some("safety") => "safety",
+        Some("recitation") => "recitation",
+        Some("language") => "language",
+        Some("prohibited_content") => "prohibited_content",
+        Some("spii") => "spii",
+        Some("blocklist") => "blocklist",
+        Some("content_blocked") => "content_blocked",
+        Some("quota_exceeded" | "rate_limit_exceeded" | "too_many_requests") => {
+            "quota_or_rate_limit"
+        }
+        Some(
+            "authentication" | "permission_denied" | "payment_required" | "failed_precondition",
+        ) => "global_restriction",
+        Some("invalid_request" | "parameter_unknown") => "invalid_request",
+        Some(_) => "other",
+        None => "absent_or_legacy",
+    }
+}
+
 fn google_bad_request_diagnostic(body: &str) -> Value {
     let parsed = serde_json::from_str::<Value>(body).ok();
     let error = parsed.as_ref().and_then(|v| v.get("error"));
@@ -1438,7 +1516,8 @@ fn google_bad_request_diagnostic(body: &str) -> Value {
     } else {
         "non_json"
     };
-    let rpc_status = match error.and_then(|e| e.get("status")).and_then(Value::as_str) {
+    let status_field = error.and_then(|e| e.get("status"));
+    let rpc_status = match status_field.and_then(Value::as_str) {
         Some("INVALID_ARGUMENT") => "invalid_argument",
         Some("FAILED_PRECONDITION") => "failed_precondition",
         Some("OUT_OF_RANGE") => "out_of_range",
@@ -1447,6 +1526,7 @@ fn google_bad_request_diagnostic(body: &str) -> Value {
         Some("UNAUTHENTICATED") => "unauthenticated",
         Some("UNAVAILABLE") => "unavailable",
         Some(_) => "other",
+        None if status_field.is_some() => "other",
         None => "absent",
     };
     let classes = [
@@ -1572,6 +1652,8 @@ fn google_bad_request_diagnostic(body: &str) -> Value {
     json!({"body_shape":shape,"body_bytes":body.len(),"rpc_status":rpc_status,
         "rpc_code_matches_400":rpc_code=="matches_400","rpc_code":rpc_code,
         "diagnostic_classes":classes,"explicit_safety_rejection":explicit_safety_rejection,
+        "interactions_code":google_interactions_error_code(body),
+        "error_message_present":!message.trim().is_empty(),
         "global_conflict":global_conflict,"usage_or_details_present":usage_present})
 }
 
@@ -2110,6 +2192,52 @@ mod tests {
     }
 
     #[test]
+    fn interactions_string_error_contract_and_conflicts() {
+        let mut h = reqwest::header::HeaderMap::new();
+        let body = r#"{"error":{"code":"service_unavailable","message":"High demand"}}"#;
+        assert_eq!(
+            accounted_503_delay(&h, body, 1, Duration::ZERO),
+            Ok(Duration::from_secs(30))
+        );
+        assert_eq!(google_503_conflict_reason(body), None);
+        assert_eq!(
+            accounted_503_delay(&h, body, 4, Duration::from_secs(210)),
+            Err("attempt_limit")
+        );
+        h.insert(RETRY_AFTER, "121".parse().unwrap());
+        assert_eq!(
+            accounted_503_delay(&h, body, 4, Duration::from_secs(210)),
+            Err("retry_wait_limit")
+        );
+        h.clear();
+        for body in [
+            r#"{"error":{"code":"quota_exceeded","message":"Limit reached"}}"#,
+            r#"{"error":{"code":"authentication","message":"Denied"}}"#,
+            r#"{"error":{"code":"service_unavailable","message":"Billing required"}}"#,
+            r#"{"error":{"code":"service_unavailable","status":"PERMISSION_DENIED","message":"High demand"}}"#,
+            r#"{"error":{"code":"service_unavailable"}}"#,
+            r#"{"error":{"code":"unknown","message":"High demand"}}"#,
+        ] {
+            assert_eq!(
+                accounted_503_delay(&h, body, 1, Duration::ZERO),
+                Err("conflicting_error")
+            );
+            assert!(google_503_conflict_reason(body).is_some());
+        }
+        let d = google_bad_request_diagnostic(
+            r#"{"error":{"code":"safety","message":"Generation was blocked"}}"#,
+        );
+        assert_eq!(d["interactions_code"], "safety");
+        assert_eq!(d["error_message_present"], true);
+        assert_eq!(d["rpc_code"], "conflicting");
+        assert_eq!(d["global_conflict"], false);
+        assert_eq!(
+            google_interactions_error_code(r#"{"error":{"code":"private-canary"}}"#),
+            "other"
+        );
+    }
+
+    #[test]
     fn accounted_503_delay_and_usage_controls() {
         let mut h = reqwest::header::HeaderMap::new();
         for (attempt, sec) in [(1, 30), (2, 60), (3, 120)] {
@@ -2197,7 +2325,11 @@ mod tests {
     #[tokio::test]
     async fn accounted_503_recovers_and_debits_reservation() {
         let (base, server) = spawn_sequence_server(vec![
-            ("503 Service Unavailable", String::new(), ""),
+            (
+                "503 Service Unavailable",
+                r#"{"error":{"code":"service_unavailable","message":"High demand"}}"#.into(),
+                "",
+            ),
             (
                 "200 OK",
                 success_body("ok").replace("test-model", "gemini-3.5-flash-lite"),

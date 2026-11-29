@@ -41,6 +41,7 @@ def safety_400(call="g1-2",**changes):
     diag=dict(base,schema_version="reason-google-accounted-v1",event="http_400_diagnostic",
         body_shape="json_error",body_bytes=132,rpc_status="absent",rpc_code="absent",rpc_code_matches_400=False,
         diagnostic_classes=["safety"],explicit_safety_rejection=True,global_conflict=False,
+        interactions_code="absent_or_legacy",error_message_present=True,
         usage_or_details_present=False,retry_after_present=False,reserved_input=2000,reserved_output=1024)
     diag.update(changes)
     rows.append(diag)
@@ -82,12 +83,27 @@ class Measurement(unittest.TestCase):
     def test_terminal_503_never_scored_and_no_post_terminal_call(self):
         log="".join(attempt(status=503,number=i,i=600,o=8,state="reserved",wait=w) for i,w in ((1,30000),(2,60000),(3,120000)))+attempt(status=503,number=4,i=600,o=8,state="reserved",reason="attempt_limit")
         raw=envelope(2400,32,4,cls="provider_unavailable",msg="Google HTTP 503; retry_decision=attempt_limit")
+        obs=self.check(raw,log,1,m.ISOLATED)
+        self.assertIsNone(obs["quarantine"]["actual_total_tokens"])
+        self.assertEqual(obs["quarantine"]["conservative_total_tokens"],2432)
+        self.assertEqual(obs["quarantine"]["reason"],"accounted_transient_http503_attempt_limit")
         with self.assertRaisesRegex(ValueError,"terminal_503_attempt_limit"):
-            self.check(raw,log,1,"complete")
+            self.check(envelope(2400,32,4,cls="quota",msg="Google HTTP 503; retry_decision=attempt_limit"),log,1,m.ISOLATED)
         with self.assertRaisesRegex(ValueError,"concealed_terminal_503"):
             self.check(envelope(2400,32,4),log,0,"complete")
         with self.assertRaises(ValueError):
             self.check(envelope(2404,35,5),log+attempt("g1-2"),0,"complete")
+
+    def test_503_wait_hint_and_ambiguous_failures_halt(self):
+        for reason in ("retry_wait_limit","retry_hint_invalid"):
+            log=attempt(status=503,i=600,o=8,state="reserved",reason=reason)
+            raw=envelope(600,8,cls="provider_unavailable",msg="Google HTTP 503; retry_decision="+reason)
+            with self.assertRaisesRegex(ValueError,"terminal_503_"+reason):
+                self.check(raw,log,1,m.ISOLATED)
+        log=attempt(status=503,i=600,o=8,state="reserved",reason="execution_wait_budget")
+        self.check(envelope(600,8,cls="provider_unavailable",msg="Google HTTP 503; retry_decision=execution_wait_budget"),log,1,m.ISOLATED)
+        with self.assertRaises(ValueError):
+            self.check(envelope(None,None,cls="usage_budget_unmeasurable"),log,1,m.ISOLATED)
 
     def test_unknown_usage_failed_http_missing_and_retry_stop(self):
         valid=attempt(status=503,i=600,o=8,state="reserved")+attempt(number=2)
@@ -126,6 +142,21 @@ class Measurement(unittest.TestCase):
         self.assertEqual(obs["quarantine"]["conservative_output_tokens"],1027)
         self.assertNotIn(m.ISOLATED,m.TERMINAL)
         self.check(envelope(None,None,1,1,cls="usage_budget_unmeasurable"),safety_400(),1,m.ISOLATED)
+
+    def test_documented_interactions_content_codes_are_isolated_not_replayed(self):
+        raw=envelope(None,None,2,2,cls="usage_budget_unmeasurable")
+        for code in ("safety","recitation","language","prohibited_content","spii","blocklist","content_blocked"):
+            with self.subTest(code=code):
+                obs=self.check(raw,attempt()+safety_400(interactions_code=code,rpc_code="conflicting",explicit_safety_rejection=False,diagnostic_classes=[]),1,m.ISOLATED)
+                self.assertEqual(obs["quarantine"]["interactions_code"],code)
+                self.assertEqual(obs["quarantine"]["reason"],"documented_content_rejection_http400_no_replay")
+        for code in ("quota_or_rate_limit","global_restriction","invalid_request","other","service_unavailable"):
+            with self.subTest(code=code),self.assertRaises(ValueError):
+                self.check(raw,attempt()+safety_400(interactions_code=code,rpc_code="conflicting"),1,m.ISOLATED)
+        with self.assertRaises(ValueError):
+            self.check(raw,attempt()+safety_400(interactions_code="safety",rpc_code="conflicting",global_conflict=True),1,m.ISOLATED)
+        with self.assertRaises(ValueError):
+            self.check(raw,attempt()+safety_400(interactions_code="safety",rpc_code="conflicting",error_message_present=False),1,m.ISOLATED)
 
     def test_isolation_rejects_ambiguity_conflicts_replay_and_over_budget(self):
         raw=envelope(None,None,2,2,cls="usage_budget_unmeasurable")
@@ -251,10 +282,24 @@ class Claims(unittest.TestCase):
         with patch.object(m,"api",return_value=run),patch.object(m,"SLOTS",m.SLOTS|{"16-baseline"}):
             with self.assertRaisesRegex(ValueError,"final_unclaimed_scope"):m.verify_halted_unclaimed()
 
+    def test_contract_recovery_preserves_all_prior_slots(self):
+        c="2d0dc398b63ce0b45cff608c1ab314872eba83d08b38e49ed48aec6bf68e9696"
+        h="c1edd8e19d81102b4b163c5105b24d33f1a19379"
+        cohort,cp,sp,halt=m.names(c)
+        claims={cp+slot:h for slot in ("16-candidate","17-candidate")}
+        seals={sp+"16-candidate-test":h}
+        run={"status":"completed","conclusion":"failure","head_sha":h,"run_attempt":1}
+        with patch.object(m,"api",return_value=run),patch.object(m,"exact_ref",side_effect=[h,h]),patch.object(m,"matching",side_effect=[claims,seals,{}]),patch.object(m,"verify_seal") as verify,patch.object(m,"check_artifact") as check:
+            m.verify_halted_isolated()
+            verify.assert_called_once_with(c,"16-candidate",h,seals)
+            check.assert_called_once_with(c,"17-candidate",46206018473,15288212043,"3a68d37e062b76b0b9be797c8fb8e0be6c2b188a074ec66bec744454b3988f85")
+        with patch.object(m,"api",return_value=run),patch.object(m,"SLOTS",m.SLOTS|{"17-candidate"}):
+            with self.assertRaisesRegex(ValueError,"contract_unclaimed_scope"):m.verify_halted_isolated()
+
     def test_quarantine_separate_seal_and_duplicate_rejected(self):
         c,h=self.C,self.HEAD
         _,cp,sp,_=m.names(c);qp=m.quarantine_prefix(c)
-        slot="16-candidate"
+        slot="17-baseline"
         q={qp+slot+"-123-456-"+"d"*64+"-"+"e"*64:h}
         normal={sp+slot+"-123-456-"+"d"*64+"-"+"e"*64:h}
         with patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=[{cp+slot:h},{},q]),patch.object(m,"check_artifact") as check:
@@ -281,7 +326,7 @@ class Claims(unittest.TestCase):
 
     def test_no_unsealed_claim_may_resume(self):
         _,prefix,seals,halt=m.names(self.C)
-        with patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=lambda p:{prefix+"16-candidate":self.HEAD} if p==prefix else {}):
+        with patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=lambda p:{prefix+"17-baseline":self.HEAD} if p==prefix else {}):
             with self.assertRaisesRegex(ValueError,"claimed_slot_not_uniquely_sealed"):
                 m.verify_existing(self.C,self.HEAD)
 
@@ -292,14 +337,14 @@ class Claims(unittest.TestCase):
 
     def test_sealed_slot_excluded_and_unclaimed_slots_available(self):
         _,prefix,seals,_=m.names(self.C)
-        name=seals+"16-candidate-123-456-"+"d"*64+"-"+"e"*64
-        with patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=lambda p:{prefix+"16-candidate":self.HEAD} if p==prefix else {name:self.HEAD} if p==seals else {}),patch.object(m,"check_artifact") as check:
-            self.assertEqual(m.verify_existing(self.C,self.HEAD),{"16-candidate"})
-            self.assertEqual(len(m.SLOTS-{"16-candidate"}),14)
-            check.assert_called_once_with(self.C,"16-candidate",123,456,"e"*64)
+        name=seals+"17-baseline-123-456-"+"d"*64+"-"+"e"*64
+        with patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=lambda p:{prefix+"17-baseline":self.HEAD} if p==prefix else {name:self.HEAD} if p==seals else {}),patch.object(m,"check_artifact") as check:
+            self.assertEqual(m.verify_existing(self.C,self.HEAD),{"17-baseline"})
+            self.assertEqual(len(m.SLOTS-{"17-baseline"}),12)
+            check.assert_called_once_with(self.C,"17-baseline",123,456,"e"*64)
 
     def test_claim_duplicate_is_not_reexecuted(self):
-        record=({}, {}, self.C, 123, 0, "baseline", "16-candidate", {})
+        record=({}, {}, self.C, 123, 0, "baseline", "17-baseline", {})
         with patch.object(m,"context",return_value=(self.HEAD,124)),patch.object(m,"pins",return_value=record),patch.object(m,"exact_ref",side_effect=[self.HEAD,None,self.HEAD]),patch.object(m,"matching",side_effect=[{"ordinary":self.HEAD},{}]),patch.object(m,"verify_seal") as verify,patch.object(m,"create_ref") as create,patch.object(m,"output") as out:
             m.claim(Path("unused"),Path("unused"),"resume",0,0)
             create.assert_not_called()
@@ -307,25 +352,25 @@ class Claims(unittest.TestCase):
             out.assert_called_once_with("run","false")
 
     def test_initial_claim_duplicate_fails_closed(self):
-        record=({}, {}, self.C, None, 0, "baseline", "16-candidate", {})
+        record=({}, {}, self.C, None, 0, "baseline", "17-baseline", {})
         with patch.object(m,"context",return_value=(self.HEAD,124)),patch.object(m,"pins",return_value=record),patch.object(m,"exact_ref",side_effect=[self.HEAD,None,self.HEAD]),patch.object(m,"create_ref") as create:
             with self.assertRaisesRegex(ValueError,"duplicate_slot"):
                 m.claim(Path("unused"),Path("unused"),"initial",0,0)
             create.assert_not_called()
 
     def test_full_ref_length_guard_and_selected_scope(self):
-        name=m.names(self.C)[2]+"16-candidate-12345678901-14943095748-"+"d"*64+"-"+"e"*64
+        name=m.names(self.C)[2]+"17-baseline-12345678901-14943095748-"+"d"*64+"-"+"e"*64
         self.assertLessEqual(len(("refs/tags/"+name).encode("utf-8")),255)
         with patch.object(m,"api") as api:
             with self.assertRaisesRegex(ValueError,"github_ref_length"):
                 m.create_ref("a"*246,self.HEAD)
             api.assert_not_called()
-        self.assertEqual(len(m.SLOTS),15)
+        self.assertEqual(len(m.SLOTS),13)
         self.assertEqual(m.SHARDS,(5,6,7))
         self.assertNotIn("03-baseline",m.SLOTS)
         self.assertNotIn("04-candidate",m.SLOTS)
         self.assertNotIn("05-baseline",m.SLOTS)
-        self.assertEqual(m.SLOTS,{f"{i:02}-{a}" for i in range(16,24) for a in ("baseline","candidate")}-{"16-baseline"})
+        self.assertEqual(m.SLOTS,{f"{i:02}-{a}" for i in range(17,24) for a in ("baseline","candidate")}-{"17-candidate"})
 
     def test_encrypt_only_evidence_no_home(self):
         with tempfile.TemporaryDirectory() as tmp:
