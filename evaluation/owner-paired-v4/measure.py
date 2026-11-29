@@ -39,7 +39,7 @@ def need(condition, reason):
 MODEL = "gemini-3.5-flash-lite"
 PROVIDER = "google"
 REPO = "git-ksk/reasoning-harness"
-PREFIX = "eval-owner-paired-gemini-ci-r3-full-remainder-"
+PREFIX = "eval-owner-paired-gemini-ci-r3-mixed-retry-"
 FROZEN_PAYLOAD_SHA = "6a7d305f035c57e61fb0283f63f3b06015f5f4a9d49bd0ea47c122521dbac7d5"
 CERT = HERE.parent/"engine073-531-provisional24-20261114/reviewer-cert.pem"
 CERT_SHA = "d917aeb4c55699b1ea19117c776e5f515aa40193488197a12c00082517695b43"
@@ -47,7 +47,7 @@ CAPS = {"max_model_calls": 12, "max_output_tokens": 8192, "max_total_tokens": 32
 SLOT_TIMEOUT = 2700
 ACCOUNTING = "reported_plus_conservative_reservations_v1"
 POLICY = {
-    "id": "owner-paired-gemini-ci-r3-full-remainder-20261129", **CAPS,
+    "id": "owner-paired-gemini-ci-r3-mixed-retry-20261129", **CAPS,
     "common_patch_sha256": COMMON_PATCH_SHA,
     "runner_os": "Linux", "runner_arch": "x86_64", "build_strategy": "one_serial_job",
     "provider": PROVIDER, "max_generation_output": 1024,
@@ -59,18 +59,20 @@ POLICY = {
     "token_accounting": ACCOUNTING,
     "slot_timeout_seconds": SLOT_TIMEOUT, "inter_slot_seconds": 60,
     "transient_failure_cooldown_seconds": 120,
-    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794, 46164090638, 46206018473, 46208420986, 46211428209, 46216933289],
-    "selected_questions": [3,4,5,7,9,10,12,13,14,16,17,18,19,20,21,22,23],
-    "excluded_slots": [],
-    "max_isolated_content_failures": 34,
+    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794, 46164090638, 46206018473, 46208420986, 46211428209, 46216933289, 46225304966],
+    "selected_questions": [16,17,18,19,20,21,22,23],
+    "excluded_slots": ["16-baseline"],
+    "max_isolated_content_failures": 15,
     "max_isolated_transient_failures": 2,
-    "classification": "r3_full_development_remainder_with_frozen_focus_not_independent_holdout",
+    "classification": "r3_full_development_mixed_retry_recovery_unclaimed_only",
 }
 TERMINAL = {"complete", "budget_exhausted", "budget_reserve_exhausted", "local_decode_failed"}
 SHARDS = tuple(sorted({i//3 for i in POLICY["selected_questions"]}))
 SLOTS = {f"{i:02}-{arm}" for i in POLICY["selected_questions"] for arm in ARMS} - set(POLICY["excluded_slots"])
 R2_FINAL_SLOTS = {f"{i:02}-{arm}" for i in range(18,24) for arm in ARMS} - {"18-baseline"}
 R3_FOCUS_SLOTS = {f"{i:02}-{arm}" for i in (0,1,2,6,8,11,15) for arm in ARMS}
+R3_REMAINDER_SEALED = {f"{i:02}-{arm}" for i in (3,4,5,7,9,10,12,13,14) for arm in ARMS}
+R3_REMAINDER_FAILED = {"16-baseline"}
 HEX = r"[a-f0-9]{64}"
 REF_RE = re.compile(PREFIX + f"({HEX})-({HEX})(?:-resume-([1-9][0-9]*))?")
 USAGE_FIELDS = ("model_calls", "provider_attempts", "input_tokens", "output_tokens", "total_tokens")
@@ -488,7 +490,8 @@ def verify_completed_r3_focus():
     run = api("actions/runs/46216933289")
     need(run["status"] == "completed" and run["conclusion"] == "success"
          and run["head_sha"] == head and run["run_attempt"] == 1, "r3_focus_not_complete")
-    need(not (R3_FOCUS_SLOTS & SLOTS) and R3_FOCUS_SLOTS | SLOTS ==
+    previous = R3_FOCUS_SLOTS | R3_REMAINDER_SEALED | R3_REMAINDER_FAILED
+    need(len(previous)==33 and not (previous & SLOTS) and previous | SLOTS ==
          {f"{i:02}-{a}" for i in range(24) for a in ARMS}, "r3_full_scope")
     cohort_ref, cp, sp, halt = names(c)
     need(exact_ref(cohort_ref) == head and exact_ref(halt) is None, "r3_focus_cohort_pin")
@@ -497,6 +500,24 @@ def verify_completed_r3_focus():
     need(len(seals)==len(R3_FOCUS_SLOTS) and not qs and not ts, "r3_focus_seal_inventory")
     for slot in sorted(R3_FOCUS_SLOTS):
         verify_seal(c,slot,head,seals)
+
+
+def verify_halted_r3_remainder():
+    c = "177ed66d697393203e0e1fbc93d5688da8a5d3b0d879f8afef5cbc2a3afd4c41"
+    head = "da1e07dd6e2fde26ca67aea60c0fc39b76c71bdf"
+    run = api("actions/runs/46225304966")
+    need(run["status"]=="completed" and run["conclusion"]=="failure"
+         and run["head_sha"]==head and run["run_attempt"]==1, "r3_remainder_not_halted")
+    cohort_ref,cp,sp,halt = names(c)
+    need(exact_ref(cohort_ref)==head and exact_ref(halt)==head, "r3_remainder_halt_pin")
+    need(matching(cp)=={cp+slot:head for slot in R3_REMAINDER_SEALED|R3_REMAINDER_FAILED},
+         "r3_remainder_claims")
+    seals,qs,ts = matching(sp),matching(quarantine_prefix(c)),matching(transient_prefix(c))
+    need(len(seals)==18 and not qs and not ts, "r3_remainder_seal_inventory")
+    for slot in sorted(R3_REMAINDER_SEALED):
+        verify_seal(c,slot,head,seals)
+    check_artifact(c,"16-baseline",46225304966,15296929617,
+                   "0de58d87ef755c6e068871f077793354d1a1ac8c69794ed0185614175ce3a2a1")
 
 
 def admit(root, ref):
@@ -517,6 +538,7 @@ def admit(root, ref):
         verify_halted_contract()
         verify_completed_r2()
         verify_completed_r3_focus()
+        verify_halted_r3_remainder()
         need(exact_ref(cohort_ref) is None and not verify_existing(c,head), "existing_cohort")
         create_ref(cohort_ref,head)
         print(f"New diagnostic cohort claimed; all {len(SLOTS)} selected slots unclaimed")
@@ -602,11 +624,11 @@ def claim(root, build, ref, shard, step):
     print("Claimed previously unexecuted slot "+slot)
 
 
-def accounting(raw, usage):
+def accounting(raw, usage, pending_content=None):
     events=[json.loads(line) for line in raw.splitlines() if line.strip()]
     reported=[0,0];reserved=[0,0];debit=[0,0]
     closed=set();attempt_count=0;retries=0;unknown=0;wait_total=0
-    terminal_503=None;pos=0
+    terminal_503=None;pos=0;pending_verified=False
     def take(call,attempt,event,schema):
         nonlocal pos
         need(pos<len(events),"attempt_event_missing")
@@ -622,6 +644,11 @@ def accounting(raw, usage):
         closed.add(call)
         retry_sum=0;first_reserve=None
         for a in range(1,5):
+            if pos==len(events) and pending_content is not None:
+                need(a>1 and pending_content==(call,a,first_reserve),
+                     "quarantine_retry_boundary")
+                pending_verified=True
+                break
             take(call,a,"attempt_start",ordinary)
             h=take(call,a,"http_headers",ordinary)
             r=take(call,a,"http_response",ordinary)
@@ -666,6 +693,7 @@ def accounting(raw, usage):
             retries+=1;wait_total+=elapsed;retry_sum+=delay
         else:
             raise HoldError("attempt_limit")
+    need(pending_content is None or pending_verified,"quarantine_retry_missing")
     need(attempt_count==usage["provider_attempts"] and debit==[usage["input_tokens"],usage["output_tokens"]]
          and sum(debit)==usage["total_tokens"],"attempt_accounting")
     need(attempt_count<=4*len(closed) and len(closed)<=2*CAPS["max_model_calls"],"attempt_count_ceiling")
@@ -694,12 +722,14 @@ def isolate_safety_400(result, raw, rc, used):
     start,headers,response,diag=events[-4:]
     call=start.get("call_id")
     need(type(call) is str and bool(call),"quarantine_call")
+    attempt_no=start.get("attempt")
+    need(type(attempt_no) is int and 1<=attempt_no<=4,"quarantine_attempt")
     for row,event,schema in zip((start,headers,response,diag),
         ("attempt_start","http_headers","http_response","http_400_diagnostic"),
         ("reason-google-attempt-telemetry-v1",)*3+("reason-google-accounted-v1",)):
         need(row.get("event")==event and row.get("schema_version")==schema
              and row.get("model")==MODEL and row.get("call_id")==call
-             and type(row.get("attempt")) is int and row["attempt"]==1,"quarantine_event")
+             and type(row.get("attempt")) is int and row["attempt"]==attempt_no,"quarantine_event")
     need(headers.get("status_code")==response.get("status_code")==400
          and not headers.get("error_class") and response.get("error_class")=="provider"
          and not any(row.get(k) for row in (headers,response) for k in ("quota_window","provider_status","rate_limit_headers")),
@@ -721,17 +751,21 @@ def isolate_safety_400(result, raw, rc, used):
          and diag.get("usage_or_details_present") is False and diag.get("retry_after_present") is False,
          "quarantine_ambiguous_400")
     prior=events[:-4]
-    need(all(row.get("call_id")!=call for row in prior),"quarantine_repeated_call")
+    if attempt_no==1:
+        need(all(row.get("call_id")!=call for row in prior),"quarantine_repeated_call")
+    else:
+        need(structured,"quarantine_retry_requires_structured_code")
     debits=[row for row in prior if row.get("event")=="accounted_attempt"]
     need(all(type(row.get(k)) is int and row[k]>=0 for row in debits for k in ("charged_input","charged_output")),
          "quarantine_prior_debit")
     i=sum(row["charged_input"] for row in debits)
     o=sum(row["charged_output"] for row in debits)
     prev_usage={"input_tokens":i,"output_tokens":o,"total_tokens":i+o,"provider_attempts":len(debits)}
-    previous=accounting(b"".join(encode(row)+b"\n" for row in prior),prev_usage)
+    ri,ro=diag.get("reserved_input"),diag.get("reserved_output")
+    pending=(call,attempt_no,(ri,ro)) if attempt_no>1 else None
+    previous=accounting(b"".join(encode(row)+b"\n" for row in prior),prev_usage,pending_content=pending)
     need(previous["terminal_503"] is None and used["provider_attempts"]==len(debits)+1,
          "quarantine_prior_accounting")
-    ri,ro=diag.get("reserved_input"),diag.get("reserved_output")
     need(type(ri) is int and type(ro) is int and ri>=512 and 1<=ro<=1024
          and o+ro<=CAPS["max_output_tokens"] and i+o+ri+ro<=CAPS["max_total_tokens"],
          "quarantine_reservation_ceiling")
@@ -1004,12 +1038,13 @@ def final_audit(root,ref):
     slots=verify_existing(c,head)
     need(slots==SLOTS,"incomplete_cohort")
     verify_completed_r3_focus()
+    verify_halted_r3_remainder()
     content=len(matching(quarantine_prefix(c)))
     transient=len(matching(transient_prefix(c)))
     isolated=content+transient
     summary=(f"All {len(slots)} selected slots attempted; {len(slots)-isolated} accounted terminal seals; "
              f"{content} content rejections; {transient} transient failures. "
-             "Together with the 14 prior R3 focus seals, all 48 observations are accounted for. "
+             "Together with 32 prior ordinary seals and one preserved failed observation, all 48 observations are accounted for. "
              "Measurement inventory complete; independent quality/score acceptance is not implied.")
     print(summary)
     if isolated:

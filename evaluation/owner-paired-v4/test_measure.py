@@ -33,8 +33,8 @@ def envelope(i,o,a=1,calls=1,cls=None,msg="",diag=None):
         result={"status":"succeeded","usage":report,"finalization":{"text":"synthetic","status":"qualified_partial_answer"}}
     return json.dumps({"schema_version":"reason-cli-output-v1","command":"ask","result":result}).encode()
 
-def safety_400(call="g1-2",**changes):
-    base={"model":m.MODEL,"call_id":call,"attempt":1}
+def safety_400(call="g1-2",number=1,**changes):
+    base={"model":m.MODEL,"call_id":call,"attempt":number}
     rows=[dict(base,schema_version="reason-google-attempt-telemetry-v1",event="attempt_start"),
           dict(base,schema_version="reason-google-attempt-telemetry-v1",event="http_headers",status_code=400),
           dict(base,schema_version="reason-google-attempt-telemetry-v1",event="http_response",status_code=400,error_class="provider")]
@@ -183,6 +183,51 @@ class Measurement(unittest.TestCase):
         final.update(failure_policy="global_stop",hard_global_conflict=True)
         with self.assertRaises(ValueError): self.check(raw,log+safety_400("g1-6",**final),1,m.ISOLATED)
 
+
+    def test_structured_content_rejection_after_verified_503_retry(self):
+        # Actual run 46225304966 / 16-baseline debit and diagnostic fields.
+        prefix="".join(attempt("g1-"+str(n),i=i,o=o,ri=ri,ro=ro)
+            for n,(i,o,ri,ro) in enumerate([(307,4,3565,1024),(470,79,3287,512),(529,35,5101,512)],1))
+        fields=dict(interactions_code="recitation",rpc_code="conflicting",
+            explicit_safety_rejection=False,global_conflict=True,diagnostic_classes=["safety"],
+            failure_policy="content_rejection",reserved_input=5478,reserved_output=1024)
+        retry=attempt("g1-4",status=503,i=5478,o=1024,ri=5478,ro=1024,state="reserved")
+        raw=envelope(None,None,5,4,cls="usage_budget_unmeasurable")
+        tail=safety_400("g1-4",number=2,**fields)
+        obs=self.check(raw,prefix+retry+tail,1,m.ISOLATED)
+        q=obs["quarantine"]
+        self.assertEqual(q["scope"],"content")
+        self.assertEqual(q["prior_accounting"]["reported_tokens"]["total"],1424)
+        self.assertEqual(q["prior_accounting"]["reserved_unknown_tokens"]["total"],6502)
+        self.assertEqual(q["prior_accounting"]["retries"],1)
+        self.assertEqual(q["conservative_total_tokens"],14428)
+        self.assertEqual(q["conservative_output_tokens"],2166)
+        self.assertEqual(q["http_attempts"],5)
+        self.assertIsNone(q["actual_total_tokens"])
+        bad=[prefix+tail,
+             prefix+retry+safety_400("g1-5",number=2,**fields),
+             prefix+retry+safety_400("g1-4",number=3,**fields),
+             prefix+retry.replace('"event": "retry_wait"','"event": "invalid"')+tail,
+             prefix+retry.replace('"wait_ms": 30000','"wait_ms": 0')+tail,
+             prefix+retry+safety_400("g1-4",number=2,**dict(fields,reserved_input=5479)),
+             prefix+retry+safety_400("g1-4",number=2,**dict(fields,hard_global_conflict=True)),
+             prefix+attempt("g1-4",status=503,i=5478,o=1024,ri=5478,ro=1024,state="reserved",reason="execution_wait_budget")+tail,
+             prefix+retry+tail+attempt("g1-5")]
+        for log in bad:
+            with self.subTest(log=log[-200:]),self.assertRaises(ValueError):
+                self.check(raw,log,1,m.ISOLATED)
+        with self.assertRaises(ValueError):
+            self.check(envelope(None,None,4,4,cls="usage_budget_unmeasurable"),prefix+retry+tail,1,m.ISOLATED)
+        # A pending retry prefix is not accepted as normal accounted completion.
+        with self.assertRaises(ValueError):
+            self.check(envelope(6784,1142,4,4),prefix+retry,0,"complete")
+        for n in (3,4):
+            retry_log="".join(attempt("g1-4",status=503,number=a,i=600,o=8,ri=600,ro=8,state="reserved",
+                                      wait=(30000,60000,120000)[a-1]) for a in range(1,n))
+            f=dict(fields,reserved_input=600,reserved_output=8)
+            result=self.check(envelope(None,None,n+3,4,cls="usage_budget_unmeasurable"),
+                prefix+retry_log+safety_400("g1-4",number=n,**f),1,m.ISOLATED)
+            self.assertEqual(result["quarantine"]["prior_accounting"]["retries"],n-1)
 
     def test_isolation_rejects_ambiguity_conflicts_replay_and_over_budget(self):
         raw=envelope(None,None,2,2,cls="usage_budget_unmeasurable")
@@ -363,18 +408,32 @@ class Claims(unittest.TestCase):
             self.assertEqual(verify.call_count,14)
         with patch.object(m,"api",return_value=run),patch.object(m,"SLOTS",m.SLOTS|{"00-candidate"}):
             with self.assertRaisesRegex(ValueError,"r3_full_scope"):m.verify_completed_r3_focus()
-        with patch.object(m,"api",return_value=run),patch.object(m,"SLOTS",m.SLOTS-{"03-candidate"}):
+        with patch.object(m,"api",return_value=run),patch.object(m,"SLOTS",m.SLOTS-{"16-candidate"}):
             with self.assertRaisesRegex(ValueError,"r3_full_scope"):m.verify_completed_r3_focus()
         with patch.object(m,"api",return_value=run),patch.object(m,"exact_ref",side_effect=[h,None]),patch.object(m,"matching",side_effect=[claims,{},seals,{}]):
             with self.assertRaisesRegex(ValueError,"r3_focus_seal_inventory"):m.verify_completed_r3_focus()
+
+    def test_halted_r3_remainder_preserves_all_claims(self):
+        c="177ed66d697393203e0e1fbc93d5688da8a5d3b0d879f8afef5cbc2a3afd4c41"
+        h="da1e07dd6e2fde26ca67aea60c0fc39b76c71bdf"
+        _,cp,sp,_=m.names(c)
+        claims={cp+slot:h for slot in m.R3_REMAINDER_SEALED|m.R3_REMAINDER_FAILED}
+        seals={sp+slot+"-test":h for slot in m.R3_REMAINDER_SEALED}
+        run={"status":"completed","conclusion":"failure","head_sha":h,"run_attempt":1}
+        with patch.object(m,"api",return_value=run),patch.object(m,"exact_ref",side_effect=[h,h]),patch.object(m,"matching",side_effect=[claims,seals,{},{}]),patch.object(m,"verify_seal") as verify,patch.object(m,"check_artifact") as check:
+            m.verify_halted_r3_remainder()
+            self.assertEqual(verify.call_count,18)
+            check.assert_called_once_with(c,"16-baseline",46225304966,15296929617,"0de58d87ef755c6e068871f077793354d1a1ac8c69794ed0185614175ce3a2a1")
+        with patch.object(m,"api",return_value=run),patch.object(m,"exact_ref",side_effect=[h,None]):
+            with self.assertRaisesRegex(ValueError,"r3_remainder_halt_pin"):m.verify_halted_r3_remainder()
 
     def test_mixed_failure_inventory_and_circuit_breaker(self):
         c,h=self.C,self.HEAD
         _,cp,sp,_=m.names(c);qp=m.quarantine_prefix(c);tp=m.transient_prefix(c)
         # More than two content rejections do not exhaust the transient breaker.
-        content_slots=("03-candidate","04-baseline","04-candidate")
-        transient_slots=("05-baseline","05-candidate")
-        ordinary_slot="07-baseline"
+        content_slots=("16-candidate","17-baseline","17-candidate")
+        transient_slots=("18-baseline","18-candidate")
+        ordinary_slot="19-baseline"
         def refs(prefix,slots):
             return {prefix+slot+"-123-456-"+"d"*64+"-"+"e"*64:h for slot in slots}
         q=refs(qp,content_slots);t=refs(tp,transient_slots);ordinary=refs(sp,[ordinary_slot])
@@ -383,7 +442,7 @@ class Claims(unittest.TestCase):
         with patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=[claims,ordinary,q,t]),patch.object(m,"check_artifact") as check:
             self.assertEqual(m.verify_existing(c,h),slots)
             self.assertEqual(check.call_count,6)
-        record=({}, {}, c, None, 21, "candidate", "07-candidate", {})
+        record=({}, {}, c, None, 21, "candidate", "19-candidate", {})
         with patch.object(m,"context",return_value=(h,124)),patch.object(m,"pins",return_value=record),patch.object(m,"exact_ref",side_effect=[h,None,None]),patch.object(m,"matching",return_value=t),patch.object(m,"halt_cohort") as halt,patch.object(m,"create_ref") as create:
             with self.assertRaisesRegex(ValueError,"transient_circuit_open"):
                 m.claim(Path("unused"),Path("unused"),"initial",0,0)
@@ -393,7 +452,7 @@ class Claims(unittest.TestCase):
     def test_quarantine_separate_seal_and_duplicate_rejected(self):
         c,h=self.C,self.HEAD
         _,cp,sp,_=m.names(c);qp=m.quarantine_prefix(c)
-        slot="03-candidate"
+        slot="16-candidate"
         q={qp+slot+"-123-456-"+"d"*64+"-"+"e"*64:h}
         normal={sp+slot+"-123-456-"+"d"*64+"-"+"e"*64:h}
         with patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=[{cp+slot:h},{},q,{}]),patch.object(m,"check_artifact") as check:
@@ -420,7 +479,7 @@ class Claims(unittest.TestCase):
 
     def test_no_unsealed_claim_may_resume(self):
         _,prefix,seals,halt=m.names(self.C)
-        with patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=lambda p:{prefix+"03-candidate":self.HEAD} if p==prefix else {}):
+        with patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=lambda p:{prefix+"16-candidate":self.HEAD} if p==prefix else {}):
             with self.assertRaisesRegex(ValueError,"claimed_slot_not_uniquely_sealed"):
                 m.verify_existing(self.C,self.HEAD)
 
@@ -431,14 +490,14 @@ class Claims(unittest.TestCase):
 
     def test_sealed_slot_excluded_and_unclaimed_slots_available(self):
         _,prefix,seals,_=m.names(self.C)
-        name=seals+"03-candidate-123-456-"+"d"*64+"-"+"e"*64
-        with patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=lambda p:{prefix+"03-candidate":self.HEAD} if p==prefix else {name:self.HEAD} if p==seals else {}),patch.object(m,"check_artifact") as check:
-            self.assertEqual(m.verify_existing(self.C,self.HEAD),{"03-candidate"})
-            self.assertEqual(len(m.SLOTS-{"03-candidate"}),33)
-            check.assert_called_once_with(self.C,"03-candidate",123,456,"e"*64)
+        name=seals+"16-candidate-123-456-"+"d"*64+"-"+"e"*64
+        with patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=lambda p:{prefix+"16-candidate":self.HEAD} if p==prefix else {name:self.HEAD} if p==seals else {}),patch.object(m,"check_artifact") as check:
+            self.assertEqual(m.verify_existing(self.C,self.HEAD),{"16-candidate"})
+            self.assertEqual(len(m.SLOTS-{"16-candidate"}),14)
+            check.assert_called_once_with(self.C,"16-candidate",123,456,"e"*64)
 
     def test_claim_duplicate_is_not_reexecuted(self):
-        record=({}, {}, self.C, 123, 0, "baseline", "03-candidate", {})
+        record=({}, {}, self.C, 123, 0, "baseline", "16-candidate", {})
         with patch.object(m,"context",return_value=(self.HEAD,124)),patch.object(m,"pins",return_value=record),patch.object(m,"exact_ref",side_effect=[self.HEAD,None,self.HEAD]),patch.object(m,"matching",side_effect=[{"ordinary":self.HEAD},{},{}]),patch.object(m,"verify_seal") as verify,patch.object(m,"create_ref") as create,patch.object(m,"output") as out:
             m.claim(Path("unused"),Path("unused"),"resume",0,0)
             create.assert_not_called()
@@ -446,25 +505,25 @@ class Claims(unittest.TestCase):
             out.assert_called_once_with("run","false")
 
     def test_initial_claim_duplicate_fails_closed(self):
-        record=({}, {}, self.C, None, 0, "baseline", "03-candidate", {})
+        record=({}, {}, self.C, None, 0, "baseline", "16-candidate", {})
         with patch.object(m,"context",return_value=(self.HEAD,124)),patch.object(m,"pins",return_value=record),patch.object(m,"exact_ref",side_effect=[self.HEAD,None,self.HEAD]),patch.object(m,"create_ref") as create:
             with self.assertRaisesRegex(ValueError,"duplicate_slot"):
                 m.claim(Path("unused"),Path("unused"),"initial",0,0)
             create.assert_not_called()
 
     def test_full_ref_length_guard_and_selected_scope(self):
-        name=m.names(self.C)[2]+"03-candidate-12345678901-14943095748-"+"d"*64+"-"+"e"*64
+        name=m.names(self.C)[2]+"16-candidate-12345678901-14943095748-"+"d"*64+"-"+"e"*64
         self.assertLessEqual(len(("refs/tags/"+name).encode("utf-8")),255)
         with patch.object(m,"api") as api:
             with self.assertRaisesRegex(ValueError,"github_ref_length"):
                 m.create_ref("a"*246,self.HEAD)
             api.assert_not_called()
-        self.assertEqual(len(m.SLOTS),34)
-        self.assertEqual(m.SHARDS,(1,2,3,4,5,6,7))
+        self.assertEqual(len(m.SLOTS),15)
+        self.assertEqual(m.SHARDS,(5,6,7))
         self.assertNotIn("00-baseline",m.SLOTS)
         self.assertNotIn("01-candidate",m.SLOTS)
         self.assertNotIn("02-baseline",m.SLOTS)
-        self.assertEqual(m.SLOTS,{f"{i:02}-{a}" for i in (3,4,5,7,9,10,12,13,14,16,17,18,19,20,21,22,23) for a in ("baseline","candidate")})
+        self.assertEqual(m.SLOTS,{f"{i:02}-{a}" for i in range(16,24) for a in ("baseline","candidate")}-{"16-baseline"})
 
     def test_encrypt_only_evidence_no_home(self):
         with tempfile.TemporaryDirectory() as tmp:
