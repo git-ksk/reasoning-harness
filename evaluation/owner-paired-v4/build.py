@@ -11,11 +11,10 @@ import shutil
 import subprocess
 
 CLI = "7cf783d2169cd7882832fd780070ab7280ad63c0"
-ARMS = {"baseline":"7401d7c761f6d48c27fc27f9998307dd899c73a7",
-        "candidate":"679b38dc8819c1f04971e1767abe6949fd147a61"}
+ARMS = {"baseline":"679b38dc8819c1f04971e1767abe6949fd147a61",
+        "candidate":"d3cf7af064ff724aad1508ac20dfcc003b08df44"}
 CHANGED = {"crates/reasoning-harness-cli/src/main.rs",
-           "crates/reasoning-harness-core/src/generation.rs",
-           "crates/reasoning-harness-core/src/investigation.rs"}
+           "crates/reasoning-harness-cli/src/acquisition_coverage.rs"}
 HERE = Path(__file__).resolve().parent
 COMMON_PATCH_SHA = 'ca1d1773f0d862902665eebd97d048cdfae60ba345a6e8dd67901a148bddacc4'
 COMMON_PATCH = HERE/"google-accounted-503.patch"

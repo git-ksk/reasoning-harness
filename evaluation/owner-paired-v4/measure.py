@@ -39,7 +39,7 @@ def need(condition, reason):
 MODEL = "gemini-3.5-flash-lite"
 PROVIDER = "google"
 REPO = "git-ksk/reasoning-harness"
-PREFIX = "eval-owner-paired-gemini-ci-r3-rate-limit-"
+PREFIX = "eval-owner-paired-gemini-ci-r4-focus-"
 FROZEN_PAYLOAD_SHA = "6a7d305f035c57e61fb0283f63f3b06015f5f4a9d49bd0ea47c122521dbac7d5"
 CERT = HERE.parent/"engine073-531-provisional24-20261114/reviewer-cert.pem"
 CERT_SHA = "d917aeb4c55699b1ea19117c776e5f515aa40193488197a12c00082517695b43"
@@ -47,7 +47,7 @@ CAPS = {"max_model_calls": 12, "max_output_tokens": 8192, "max_total_tokens": 32
 SLOT_TIMEOUT = 2700
 ACCOUNTING = "reported_plus_conservative_reservations_v1"
 POLICY = {
-    "id": "owner-paired-gemini-ci-r3-rate-limit-20261129", **CAPS,
+    "id": "owner-paired-gemini-ci-r4-focus-20261129", **CAPS,
     "common_patch_sha256": COMMON_PATCH_SHA,
     "runner_os": "Linux", "runner_arch": "x86_64", "build_strategy": "one_serial_job",
     "provider": PROVIDER, "max_generation_output": 1024,
@@ -59,16 +59,18 @@ POLICY = {
     "token_accounting": ACCOUNTING,
     "slot_timeout_seconds": SLOT_TIMEOUT, "inter_slot_seconds": 60,
     "transient_failure_cooldown_seconds": 120,
-    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794, 46164090638, 46206018473, 46208420986, 46211428209, 46216933289, 46225304966, 46233202064],
-    "selected_questions": [18,19,20,21,22,23],
-    "excluded_slots": [],
+    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794, 46164090638, 46206018473, 46208420986, 46211428209, 46216933289, 46225304966, 46233202064, 46238020604],
+    "selected_questions": [0,4,6,7,10,12,14,17,18,19,21,23],
+    "excluded_slots": ["00-baseline", "04-baseline", "06-baseline", "07-baseline", "10-baseline", "12-baseline", "14-baseline", "17-baseline", "18-baseline", "19-baseline", "21-baseline", "23-baseline"],
     "max_isolated_content_failures": 12,
     "max_isolated_transient_failures": 2,
-    "classification": "r3_full_development_rate_limit_recovery_unclaimed_only",
+    "classification": "r4_focus_new_candidate_vs_sealed_r3_development",
     "resume_not_before_utc": "2026-11-29T08:01:00+00:00",
     "rate_limit_predecessor": 46233202064,
-    "billing_checked_utc": "2026-11-29T07:24:16+00:00",
-    "billing_expires_utc": "2026-11-30T07:24:16+00:00",
+    "r3_reused_summary_sha256": "2263827f47212f32404da266d56d0e43809d3d41845ec1d09a3a155823adba98",
+    "r3_request_sha256": ["e0a10833c57ddef45b879359ea48496a961a7f4207255650344ec64eaa780503", "c65a0789d6793c243d65b1bd0200fcd597801a65c412e3553c2b9a037d2caf07", "554dff2e73e468a4683df6b314f1110774db53c0f7dfb0da2edb6dffa7d14779", "1dd8ef1f51edf30dad16e85a955febfd5b0e93f61fb180a7ec88bc1b10e95c29", "127da61739f4336ab258210b499f6c1a044fc022e0d8a1988dd7f47c17370ed7", "d79c65248debf2db7400c41300c298e3d0884a95014ec2a3e6d5e3072cd25d11", "5af3ae77c728ea70f2800083bfd4478404881fc249cc2fd87e1eefffcb0c4507", "4ece39f401b756d725eb67ae09ca8f77b91c63d559f4eca4b5399e0c9b083379", "a541e48c8bf6a3fa559d1f5995ea0ef162571a97c83e6f2c08709923ffaf0be6", "c59b389966bc9f024f1a3aa2c04dc6f40e44b9b657dcc0b0168f32ac5216362b", "bb8b9d5268745ee270bfa4c9d69a4d5155b281229e9f45c79b331b3d9ba65f1d", "d71eb06d9a454e4d301ac639c24f157eabe77d0573adaea38a425a84458f3245", "b76e181bb38dd2a82d85c7c39f70182dc31c2c6e2dcd887536ed17243612c9c5", "e7c5d9ceaa7e7cf3712cd792d7c65177ad34f07b3eac399ec78a831113780ba5", "88a088727667d2d6d9dabbc8f2f2c5e41c641e2b647c64b269a4b104aae0f399", "6694ef6618dfad1395cb4587ae71f1f271084e6d2f2bf1a2c45533a21a482883", "64ddaa9d79fc1b8f43aaa5c1312794c825f233a0423968399f3e8a568eade372", "6fe9bd760707067b8988ebf6d787810363f0b91bf789d16471c8385f250818ab", "5982a7b30845b56637eb81d4d8fbc73c3b116ca058ea423bd262f07b7e87fc74", "323b14b3c079d23322d537574fc549d4b104bbbc6226359d4dedb706344cf002", "a65131c7483a4bb629e890d26502f1417befdc03ad0c181b51df1d084752d15a", "cb439d303ab99f001f59d5a9390b3dd7cdf23ee1fe15f85d19d4af0f5116a1b8", "1c11598bb29d7b03b8398f1b8153cfb542af13eb0fef57aa481d29d945116b20", "a8158de999db9ba16a37b261a47429780ee6853df4660331ba4d74594bf42238"],
+    "billing_checked_utc": "2026-11-29T13:59:38+00:00",
+    "billing_expires_utc": "2026-11-30T13:59:38+00:00",
 }
 TERMINAL = {"complete", "budget_exhausted", "budget_reserve_exhausted", "local_decode_failed"}
 SHARDS = tuple(sorted({i//3 for i in POLICY["selected_questions"]}))
@@ -79,6 +81,7 @@ R3_REMAINDER_SEALED = {f"{i:02}-{arm}" for i in (3,4,5,7,9,10,12,13,14) for arm 
 R3_REMAINDER_FAILED = {"16-baseline"}
 R3_MIXED_SEALED = {"16-candidate","17-candidate"}
 R3_MIXED_FAILED = {"17-baseline"}
+R3_FINAL_SLOTS = {f"{i:02}-{a}" for i in range(18,24) for a in ARMS}
 HEX = r"[a-f0-9]{64}"
 REF_RE = re.compile(PREFIX + f"({HEX})-({HEX})(?:-resume-([1-9][0-9]*))?")
 USAGE_FIELDS = ("model_calls", "provider_attempts", "input_tokens", "output_tokens", "total_tokens")
@@ -184,6 +187,7 @@ def preflight(root, build, ref):
         need(pair[0]["request"] == pair[1]["request"] and pair[0]["request_sha256"] == pair[1]["request_sha256"], "pair_mismatch")
         hashes.append(pair[0]["request_sha256"])
     need(len(set(hashes)) == 24, "duplicate_request")
+    need(hashes == POLICY["r3_request_sha256"], "r3_reuse_request_drift")
     save(root/"preflight.json", {"tag":tag(p),"hashes":hashes,
          "config_hashes":{k:sha((root/"configs"/(k+".json")).read_bytes()) for k in p["configs"]},
          "pair_count":24,"measurement_policy":POLICY})
@@ -497,7 +501,7 @@ def verify_completed_r3_focus():
     need(run["status"] == "completed" and run["conclusion"] == "success"
          and run["head_sha"] == head and run["run_attempt"] == 1, "r3_focus_not_complete")
     previous = R3_FOCUS_SLOTS | R3_REMAINDER_SEALED | R3_REMAINDER_FAILED | R3_MIXED_SEALED | R3_MIXED_FAILED
-    need(len(previous)==36 and not (previous & SLOTS) and previous | SLOTS ==
+    need(len(previous)==36 and not (previous & R3_FINAL_SLOTS) and previous | R3_FINAL_SLOTS ==
          {f"{i:02}-{a}" for i in range(24) for a in ARMS}, "r3_full_scope")
     cohort_ref, cp, sp, halt = names(c)
     need(exact_ref(cohort_ref) == head and exact_ref(halt) is None, "r3_focus_cohort_pin")
@@ -544,6 +548,25 @@ def verify_halted_r3_mixed():
                    "1813a156201e933fb5ee85557c1512d5cfe689fc008fa46db41c1a2d573910c6")
 
 
+def verify_completed_r3_final():
+    c = "18cc451236fa20ce318416c7913dca2db99c8bbde395413ab3567e916dacf2a3"
+    head = "cb41d2a86b8f7302f780f755fe4ea35d62964189"
+    run = api("actions/runs/46238020604")
+    need(run["status"]=="completed" and run["conclusion"]=="success"
+         and run["head_sha"]==head and run["run_attempt"]==1, "r3_final_not_complete")
+    cohort_ref,cp,sp,halt = names(c)
+    need(exact_ref(cohort_ref)==head and exact_ref(halt) is None, "r3_final_cohort_pin")
+    need(matching(cp)=={cp+slot:head for slot in R3_FINAL_SLOTS}, "r3_final_claims")
+    seals,qs,ts=matching(sp),matching(quarantine_prefix(c)),matching(transient_prefix(c))
+    isolated={"18-baseline"}
+    normal=R3_FINAL_SLOTS-isolated
+    need(len(seals)==len(normal) and len(qs)==len(isolated) and not ts, "r3_final_seal_inventory")
+    for slot in sorted(normal):
+        verify_seal(c,slot,head,seals)
+    for slot in sorted(isolated):
+        verify_seal(c,slot,head,qs,quarantined=True)
+
+
 def admit(root, ref):
     head, run = context(ref)
     p = legacy.validate(load(root/"payload.json"))
@@ -564,6 +587,7 @@ def admit(root, ref):
         verify_completed_r3_focus()
         verify_halted_r3_remainder()
         verify_halted_r3_mixed()
+        verify_completed_r3_final()
         need(exact_ref(cohort_ref) is None and not verify_existing(c,head), "existing_cohort")
         create_ref(cohort_ref,head)
         print(f"New diagnostic cohort claimed; all {len(SLOTS)} selected slots unclaimed")
@@ -1086,12 +1110,13 @@ def final_audit(root,ref):
     verify_completed_r3_focus()
     verify_halted_r3_remainder()
     verify_halted_r3_mixed()
+    verify_completed_r3_final()
     content=len(matching(quarantine_prefix(c)))
     transient=len(matching(transient_prefix(c)))
     isolated=content+transient
     summary=(f"All {len(slots)} selected slots attempted; {len(slots)-isolated} accounted terminal seals; "
              f"{content} content rejections; {transient} transient failures. "
-             "Together with 34 prior ordinary seals and two preserved failed observations, all 48 observations are accounted for. "
+             "R3 prior observations remain immutable; this is a new candidate-only focus cohort. "
              "Measurement inventory complete; independent quality/score acceptance is not implied.")
     print(summary)
     if isolated:
