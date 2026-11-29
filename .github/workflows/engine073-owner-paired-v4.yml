@@ -2,7 +2,7 @@ name: engine073-owner-paired-v4
 # New development comparison. Existing v1/v2/v3/supplement tags are untouched.
 on:
   push:
-    tags: ['eval-owner-paired-gemini-ci-unclaimed-*']
+    tags: ['eval-owner-paired-gemini-ci-isolated-*']
   pull_request:
     paths:
       - '.github/workflows/engine073-owner-paired-v4.yml'
@@ -61,7 +61,7 @@ jobs:
   live:
     if: github.event_name == 'push' && github.run_attempt == 1
     needs: admit
-    # One Linux runner and one paired build, with all 20 observations serial.
+    # One Linux runner and one paired build, with all 15 observations serial.
     runs-on: ubuntu-24.04
     timeout-minutes: 345
     permissions:
@@ -114,61 +114,6 @@ jobs:
           ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
         run: python3 evaluation/owner-paired-v4/measure.py entitlement
 
-      - name: Shard 3 / Slot 4
-        uses: ./.github/actions/owner-paired-v4-slot
-        with:
-          root: ${{ env.OWNER_ROOT }}/input
-          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
-          ref: ${{ github.ref_name }}
-          shard: '3'
-          step: '4'
-          github-token: ${{ github.token }}
-          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
-          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
-      - name: Shard 3 / Slot 5
-        uses: ./.github/actions/owner-paired-v4-slot
-        with:
-          root: ${{ env.OWNER_ROOT }}/input
-          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
-          ref: ${{ github.ref_name }}
-          shard: '3'
-          step: '5'
-          github-token: ${{ github.token }}
-          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
-          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
-      - name: Shard 5 / Slot 0
-        uses: ./.github/actions/owner-paired-v4-slot
-        with:
-          root: ${{ env.OWNER_ROOT }}/input
-          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
-          ref: ${{ github.ref_name }}
-          shard: '5'
-          step: '0'
-          github-token: ${{ github.token }}
-          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
-          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
-      - name: Shard 5 / Slot 1
-        uses: ./.github/actions/owner-paired-v4-slot
-        with:
-          root: ${{ env.OWNER_ROOT }}/input
-          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
-          ref: ${{ github.ref_name }}
-          shard: '5'
-          step: '1'
-          github-token: ${{ github.token }}
-          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
-          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
-      - name: Shard 5 / Slot 2
-        uses: ./.github/actions/owner-paired-v4-slot
-        with:
-          root: ${{ env.OWNER_ROOT }}/input
-          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
-          ref: ${{ github.ref_name }}
-          shard: '5'
-          step: '2'
-          github-token: ${{ github.token }}
-          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
-          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
       - name: Shard 5 / Slot 3
         uses: ./.github/actions/owner-paired-v4-slot
         with:
@@ -334,6 +279,10 @@ jobs:
           github-token: ${{ github.token }}
           gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
           gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Audit complete versus quarantined observations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 evaluation/owner-paired-v4/measure.py final_audit "$OWNER_ROOT/input" "$GITHUB_REF_NAME"
 
       - name: Remove ephemeral private data after sealed checkpoint upload
         if: always()

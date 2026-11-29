@@ -669,6 +669,10 @@ impl GoogleAdapter {
                         diagnostic["model"] = json!(self.model);
                         diagnostic["call_id"] = json!(call_id);
                         diagnostic["attempt"] = json!(provider_attempts);
+                        diagnostic["reserved_input"] = json!(reserve.input);
+                        diagnostic["reserved_output"] = json!(reserve.output);
+                        diagnostic["retry_after_present"] =
+                            json!(headers.contains_key(RETRY_AFTER));
                         self.write_accounting_event(diagnostic, provider_attempts)?;
                     }
                     // Only a directly observed 503 is eligible. Unknown usage on a rejected
@@ -1510,9 +1514,65 @@ fn google_bad_request_diagnostic(body: &str) -> Value {
             .then_some(label)
     })
     .collect::<Vec<_>>();
+    let message = error
+        .and_then(|e| e.get("message"))
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    // A keyword alone is not evidence of an explicit refusal. Never retry a
+    // rejected prompt, alter safety settings, or infer zero token usage.
+    let explicit_safety_rejection = (message.contains("safety")
+        && [
+            "blocked",
+            "rejected",
+            "filter",
+            "violation",
+            "violated",
+            "unsafe",
+            "prohibited",
+            "not allowed",
+        ]
+        .iter()
+        .any(|term| message.contains(term)))
+        || message.contains("prohibited content");
+    let global_conflict = [
+        "quota",
+        "billing",
+        "credit",
+        "resource_exhausted",
+        "permission_denied",
+        "unauthenticated",
+        "api_key_invalid",
+        "api key",
+        "payment",
+        "daily limit",
+        "rate limit",
+        "forbidden",
+        "permission denied",
+        "unauthorized",
+        "authentication",
+        "retry",
+        "capacity",
+        "unavailable",
+    ]
+    .iter()
+    .any(|term| lower.contains(term));
+    let code = error.and_then(|e| e.get("code"));
+    let rpc_code = match code {
+        None => "absent",
+        Some(v) if v.as_u64() == Some(400) => "matches_400",
+        Some(_) => "conflicting",
+    };
+    let usage_present = parsed.as_ref().is_some_and(|v| {
+        v.get("usage").is_some()
+            || v.get("usageMetadata").is_some()
+            || v.get("usage_metadata").is_some()
+    }) || error
+        .is_some_and(|v| v.get("usage").is_some() || v.get("details").is_some());
     json!({"body_shape":shape,"body_bytes":body.len(),"rpc_status":rpc_status,
-        "rpc_code_matches_400":error.and_then(|e| e.get("code")).and_then(Value::as_u64)==Some(400),
-        "diagnostic_classes":classes})
+        "rpc_code_matches_400":rpc_code=="matches_400","rpc_code":rpc_code,
+        "diagnostic_classes":classes,"explicit_safety_rejection":explicit_safety_rejection,
+        "global_conflict":global_conflict,"usage_or_details_present":usage_present})
 }
 
 fn google_provider_status(body: &str) -> Option<String> {
@@ -2200,6 +2260,21 @@ mod tests {
         assert_eq!(v["rpc_code_matches_400"], true);
         assert_eq!(v["diagnostic_classes"], json!(["schema"]));
         assert!(!v.to_string().contains("secret-canary"));
+        assert_eq!(v["explicit_safety_rejection"], false);
+        let safety = google_bad_request_diagnostic(
+            r#"{"error":{"message":"Response was blocked due to safety reasons; secret-canary"}}"#,
+        );
+        assert_eq!(safety["explicit_safety_rejection"], true);
+        assert_eq!(safety["global_conflict"], false);
+        assert_eq!(safety["rpc_code"], "absent");
+        assert_eq!(safety["usage_or_details_present"], false);
+        assert!(!safety.to_string().contains("secret-canary"));
+        let conflict = google_bad_request_diagnostic(
+            r#"{"error":{"message":"Safety blocked; daily limit exceeded","code":429}}"#,
+        );
+        assert_eq!(conflict["global_conflict"], true);
+        assert_eq!(conflict["rpc_code"], "conflicting");
+
         assert_eq!(
             google_bad_request_diagnostic("<html>Bad Request</html>")["body_shape"],
             "html"
@@ -2572,9 +2647,11 @@ mod tests {
         assert!(events.iter().any(|event| {
             event["event"] == "retry_scheduled" && event["error_class"] == "provider_unavailable"
         }));
-        assert!(events
-            .iter()
-            .any(|event| { event["event"] == "http_response" && event["status_code"] == 200 }));
+        assert!(
+            events
+                .iter()
+                .any(|event| { event["event"] == "http_response" && event["status_code"] == 200 })
+        );
         let _ = fs::remove_file(path);
     }
 

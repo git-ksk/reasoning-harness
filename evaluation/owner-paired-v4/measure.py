@@ -39,7 +39,7 @@ def need(condition, reason):
 MODEL = "gemini-3.5-flash-lite"
 PROVIDER = "google"
 REPO = "git-ksk/reasoning-harness"
-PREFIX = "eval-owner-paired-gemini-ci-unclaimed-"
+PREFIX = "eval-owner-paired-gemini-ci-isolated-"
 FROZEN_PAYLOAD_SHA = "6a7d305f035c57e61fb0283f63f3b06015f5f4a9d49bd0ea47c122521dbac7d5"
 CERT = HERE.parent/"engine073-531-provisional24-20261114/reviewer-cert.pem"
 CERT_SHA = "d917aeb4c55699b1ea19117c776e5f515aa40193488197a12c00082517695b43"
@@ -47,25 +47,27 @@ CAPS = {"max_model_calls": 12, "max_output_tokens": 8192, "max_total_tokens": 32
 SLOT_TIMEOUT = 2700
 ACCOUNTING = "reported_plus_conservative_reservations_v1"
 POLICY = {
-    "id": "owner-paired-gemini-ci-unclaimed-20261129", **CAPS,
+    "id": "owner-paired-gemini-ci-isolated-20261129", **CAPS,
     "common_patch_sha256": COMMON_PATCH_SHA,
     "runner_os": "Linux", "runner_arch": "x86_64", "build_strategy": "one_serial_job",
     "provider": PROVIDER, "max_generation_output": 1024,
     "max_retries_per_http_logical_request": 3, "retry_status": 503,
     "backoff_seconds": [30,60,120], "max_retry_wait_seconds": 210,
     "minimum_request_interval_ms": 30000,
-    "usage_ceiling": "each attempt reserves max(logical JSON UTF8 bytes,wire JSON UTF8 bytes)+512 input and requested output <=1024; unknown 503 debited full reservation; other unknown usage halts",
+    "usage_ceiling": "each attempt reserves max(logical JSON UTF8 bytes,wire JSON UTF8 bytes)+512 input and requested output <=1024; unknown 503 debited full reservation; explicit safety HTTP400 quarantined at full reservation with no replay; other unknown usage halts",
     "free_tier": "owner project billing disabled at pinned admission; exact key digest match; no billing changes",
     "token_accounting": ACCOUNTING,
     "slot_timeout_seconds": SLOT_TIMEOUT, "inter_slot_seconds": 60,
     "transient_failure_cooldown_seconds": 120,
-    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794],
-    "selected_questions": [11, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794, 46164090638],
+    "selected_questions": [16, 17, 18, 19, 20, 21, 22, 23],
+    "excluded_slots": ["16-baseline"],
+    "max_isolated_safety_400": 2,
     "classification": "post_outcome_selected_development_diagnostic_not_independent_holdout",
 }
 TERMINAL = {"complete", "budget_exhausted", "budget_reserve_exhausted", "local_decode_failed"}
 SHARDS = tuple(sorted({i//3 for i in POLICY["selected_questions"]}))
-SLOTS = {f"{i:02}-{arm}" for i in POLICY["selected_questions"] for arm in ARMS}
+SLOTS = {f"{i:02}-{arm}" for i in POLICY["selected_questions"] for arm in ARMS} - set(POLICY["excluded_slots"])
 HEX = r"[a-f0-9]{64}"
 REF_RE = re.compile(PREFIX + f"({HEX})-({HEX})(?:-resume-([1-9][0-9]*))?")
 USAGE_FIELDS = ("model_calls", "provider_attempts", "input_tokens", "output_tokens", "total_tokens")
@@ -244,8 +246,12 @@ def check_artifact(c, slot, run, artifact, zip_digest):
          and row.get("digest") == "sha256:"+zip_digest, "artifact_pin")
 
 
-def verify_seal(c, slot, head, seals=None):
-    _, _, prefix, _ = names(c)
+def quarantine_prefix(c):
+    return f"rhg2-q-{c}-"
+
+
+def verify_seal(c, slot, head, seals=None, quarantined=False):
+    prefix = quarantine_prefix(c) if quarantined else names(c)[2]
     slot_prefix = prefix + slot + "-"
     rows = matching(slot_prefix) if seals is None else {k:v for k,v in seals.items() if k.startswith(slot_prefix)}
     need(len(rows) == 1, "claimed_slot_not_uniquely_sealed")
@@ -261,11 +267,19 @@ def verify_existing(c, head):
     _, slot_prefix, seal_prefix, halt = names(c)
     need(exact_ref(halt) is None, "cohort_halted")
     claims, seals = matching(slot_prefix), matching(seal_prefix)
+    qs = matching(quarantine_prefix(c))
     slots = {name.removeprefix(slot_prefix) for name in claims}
     need(slots <= SLOTS and all(v == head for v in claims.values()), "claim_inventory")
+    need(len(qs) <= POLICY["max_isolated_safety_400"], "quarantine_limit")
     for slot in slots:
-        verify_seal(c,slot,head,seals)
-    need(len(seals) == len(slots), "orphan_seal")
+        normal = [k for k in seals if k.startswith(seal_prefix+slot+"-")]
+        isolated = [k for k in qs if k.startswith(quarantine_prefix(c)+slot+"-")]
+        need(len(normal)+len(isolated)==1, "claimed_slot_not_uniquely_sealed")
+        if isolated:
+            verify_seal(c,slot,head,qs,quarantined=True)
+        else:
+            verify_seal(c,slot,head,seals)
+    need(len(seals)+len(qs) == len(slots), "orphan_seal")
     return slots
 
 
@@ -359,8 +373,7 @@ def verify_halted_remainder():
     sealed = {f"{i:02}-{arm}" for i in (0,1,2,9) for arm in ("baseline","candidate")} | {"10-baseline"}
     failed = {"10-candidate"}
     previous = {f"{i:02}-{arm}" for i in (3,4,5,6,7,8,12,13,14) for arm in ("baseline","candidate")}
-    need(not ((sealed | failed | previous) & SLOTS)
-         and len(sealed | failed | previous | SLOTS) == 48, "unclaimed_scope")
+    need(not ((sealed | failed | previous) & SLOTS), "unclaimed_scope")
     need(exact_ref(cohort_ref) == head and exact_ref(halt) == head, "remainder_halt_pin")
     need(matching(cp) == {cp+slot:head for slot in sealed | failed}, "remainder_claim_inventory")
     seals = matching(sp)
@@ -369,6 +382,28 @@ def verify_halted_remainder():
         verify_seal(c,slot,head,seals)
     check_artifact(c,"10-candidate",46158239794,15270040707,
                    "c6ce5b0ec502ad0890072ad63cf7b82b998a01fe6efeec6a332faac190b0bf27")
+
+
+def verify_halted_unclaimed():
+    c = "636095a68f7d3d350d79e8306ba16af92ed33f6e541449f3237143b65cb21955"
+    head = "65372cc5ca51872bbe0a50a3c18e358df67b60a0"
+    run = api("actions/runs/46164090638")
+    need(run["status"] == "completed" and run["conclusion"] == "failure"
+         and run["head_sha"] == head and run["run_attempt"] == 1, "unclaimed_run_not_halted")
+    cohort_ref, cp, sp, halt = names(c)
+    sealed = {f"{i:02}-{a}" for i in (11,15) for a in ARMS}
+    failed = {"16-baseline"}
+    previous = {f"{i:02}-{a}" for i in range(15) if i != 11 for a in ARMS}
+    need(not ((sealed | failed | previous) & SLOTS)
+         and len(sealed | failed | previous | SLOTS) == 48, "final_unclaimed_scope")
+    need(exact_ref(cohort_ref) == head and exact_ref(halt) == head, "unclaimed_halt_pin")
+    need(matching(cp) == {cp+slot:head for slot in sealed | failed}, "unclaimed_claim_inventory")
+    seals = matching(sp)
+    need(len(seals) == len(sealed), "unclaimed_seal_inventory")
+    for slot in sorted(sealed):
+        verify_seal(c,slot,head,seals)
+    check_artifact(c,"16-baseline",46164090638,15271481919,
+                   "8cb34fbdafd08d85d6485da903921cdf23a8a6fafe204f9c10ef068889e33963")
 
 
 def admit(root, ref):
@@ -384,6 +419,7 @@ def admit(root, ref):
         verify_completed_pilot()
         verify_completed_focus()
         verify_halted_remainder()
+        verify_halted_unclaimed()
         need(exact_ref(cohort_ref) is None and not verify_existing(c,head), "existing_cohort")
         create_ref(cohort_ref,head)
         print(f"New diagnostic cohort claimed; all {len(SLOTS)} selected slots unclaimed")
@@ -440,7 +476,13 @@ def claim(root, build, ref, shard, step):
     existing = exact_ref(name)
     if existing is not None:
         need(previous is not None and existing == head, "duplicate_slot")
-        verify_seal(c,slot,head)
+        normal = matching(names(c)[2]+slot+"-")
+        isolated = matching(quarantine_prefix(c)+slot+"-")
+        need(len(normal)+len(isolated)==1,"claimed_slot_not_uniquely_sealed")
+        if isolated:
+            verify_seal(c,slot,head,isolated,quarantined=True)
+        else:
+            verify_seal(c,slot,head,normal)
         output("run","false")
         print("Already sealed; skipping immutable slot "+slot)
         return
@@ -529,6 +571,67 @@ def accounting(raw, usage):
             "pacing_interval_ms":POLICY["minimum_request_interval_ms"]}
 
 
+ISOLATED = "quarantined_safety_http400"
+SEALED_TERMINAL = TERMINAL | {ISOLATED}
+
+
+def isolate_safety_400(result, raw, rc, used):
+    need(rc==1 and result.get("status")=="failed" and result.get("finalization") is None
+         and (result.get("failure") or {}).get("failure_class")=="usage_budget_unmeasurable",
+         "unknown_usage")
+    need(used.get("tracked_from_session_start") is True
+         and all(type(used.get(k)) is int and used[k]>=1 for k in ("provider_attempts","model_calls"))
+         and used["model_calls"]<=CAPS["max_model_calls"]
+         and all(used.get(k) is None for k in ("input_tokens","output_tokens","total_tokens")),
+         "unknown_usage")
+    events=[json.loads(l) for l in raw.splitlines() if l.strip()]
+    need(len(events)>=4,"unknown_usage")
+    start,headers,response,diag=events[-4:]
+    call=start.get("call_id")
+    need(type(call) is str and bool(call),"quarantine_call")
+    for row,event,schema in zip((start,headers,response,diag),
+        ("attempt_start","http_headers","http_response","http_400_diagnostic"),
+        ("reason-google-attempt-telemetry-v1",)*3+("reason-google-accounted-v1",)):
+        need(row.get("event")==event and row.get("schema_version")==schema
+             and row.get("model")==MODEL and row.get("call_id")==call
+             and type(row.get("attempt")) is int and row["attempt"]==1,"quarantine_event")
+    need(headers.get("status_code")==response.get("status_code")==400
+         and not headers.get("error_class") and response.get("error_class")=="provider"
+         and not any(row.get(k) for row in (headers,response) for k in ("quota_window","provider_status","rate_limit_headers")),
+         "quarantine_http")
+    need(diag.get("body_shape")=="json_error" and type(diag.get("body_bytes")) is int
+         and 0<diag["body_bytes"]<=65536 and diag.get("rpc_status") in ("absent","invalid_argument")
+         and diag.get("rpc_code") in ("absent","matches_400")
+         and diag.get("rpc_code_matches_400") is (diag.get("rpc_code")=="matches_400")
+         and diag.get("diagnostic_classes")==["safety"]
+         and diag.get("explicit_safety_rejection") is True and diag.get("global_conflict") is False
+         and diag.get("usage_or_details_present") is False and diag.get("retry_after_present") is False,
+         "quarantine_ambiguous_400")
+    prior=events[:-4]
+    need(all(row.get("call_id")!=call for row in prior),"quarantine_repeated_call")
+    debits=[row for row in prior if row.get("event")=="accounted_attempt"]
+    need(all(type(row.get(k)) is int and row[k]>=0 for row in debits for k in ("charged_input","charged_output")),
+         "quarantine_prior_debit")
+    i=sum(row["charged_input"] for row in debits)
+    o=sum(row["charged_output"] for row in debits)
+    prev_usage={"input_tokens":i,"output_tokens":o,"total_tokens":i+o,"provider_attempts":len(debits)}
+    previous=accounting(b"".join(encode(row)+b"\n" for row in prior),prev_usage)
+    need(previous["terminal_503"] is None and used["provider_attempts"]==len(debits)+1,
+         "quarantine_prior_accounting")
+    ri,ro=diag.get("reserved_input"),diag.get("reserved_output")
+    need(type(ri) is int and type(ro) is int and ri>=512 and 1<=ro<=1024
+         and o+ro<=CAPS["max_output_tokens"] and i+o+ri+ro<=CAPS["max_total_tokens"],
+         "quarantine_reservation_ceiling")
+    return {"status":ISOLATED,"answer_status":None,"usage":None,
+            "failure_class":"usage_budget_unmeasurable",
+            "quarantine":{"reason":"explicit_safety_associated_http400_no_replay",
+                "actual_total_tokens":None,"prior_accounting":previous,
+                "failed_attempt_reservation":{"input":ri,"output":ro,"total":ri+ro},
+                "conservative_total_tokens":i+o+ri+ro,
+                "conservative_output_tokens":o+ro,
+                "http_attempts":len(debits)+1}}
+
+
 def terminal_observation(stdout, telemetry_raw, rc, obs):
     data = json.loads(stdout)
     need(data["schema_version"]=="reason-cli-output-v1" and data["command"]=="ask", "cli_envelope")
@@ -537,8 +640,10 @@ def terminal_observation(stdout, telemetry_raw, rc, obs):
     need(type(report) is dict and report.get("token_accounting") == ACCOUNTING, "unexpected_accounting_policy")
     need(all(report["budget"].get(k)==v for k,v in CAPS.items()), "cli_budget_pin")
     used = report["run"]
-    need(used["tracked_from_session_start"] is True
-         and all(type(used.get(k)) is int and used[k]>=0 for k in USAGE_FIELDS), "unknown_usage")
+    if not all(type(used.get(k)) is int and used[k]>=0 for k in USAGE_FIELDS):
+        obs.update(isolate_safety_400(result,telemetry_raw,rc,used))
+        return
+    need(used["tracked_from_session_start"] is True,"unknown_usage")
     usage = {k:used[k] for k in USAGE_FIELDS}
     need(usage["model_calls"]<=CAPS["max_model_calls"]
          and usage["output_tokens"]<=CAPS["max_output_tokens"]
@@ -658,7 +763,7 @@ def execute(root,build,ref,shard,step):
                 obs[{"stdout.json":"stdout_sha256","stderr.log":"stderr_sha256","google-attempts.jsonl":"google_attempts_sha256"}[f]]=sha((path/f).read_bytes())
         obs["elapsed_ms"]=round((time.monotonic()-began)*1000)
         save(path/"observation.json",obs)
-    need(obs["status"] in TERMINAL,"slot_unsealed")
+    need(obs["status"] in SEALED_TERMINAL,"slot_unsealed")
     print(f"Slot {slot}: {obs['status']} (no observation replay)")
 
 
@@ -715,7 +820,7 @@ def seal(root,ref,shard,step,artifact,artifact_digest):
         reservation=load(path/"reservation.json")
         obs=load(path/"observation.json")
         need(all(obs.get(k)==v for k,v in reservation.items()) and reservation["run_id"]==run
-             and reservation["head"]==head and reservation["slot"]==slot and obs["status"] in TERMINAL,
+             and reservation["head"]==head and reservation["slot"]==slot and obs["status"] in SEALED_TERMINAL,
              "unsealed_terminal")
         need(exact_ref(names(c)[1]+slot)==head,"claim_pin")
         for f,key in (("stdout.json","stdout_sha256"),("stderr.log","stderr_sha256"),("google-attempts.jsonl","google_attempts_sha256")):
@@ -739,10 +844,18 @@ def seal(root,ref,shard,step,artifact,artifact_digest):
         ready=load(root/(slot+".encrypted.json"))
         files=("reservation.json","billing.json","started.json","stdout.json","stderr.log","google-attempts.jsonl","observation.json")
         need(ready=={"sha256":digest,"file_hashes":{f:sha((path/f).read_bytes()) for f in files}}, "encryption_proof")
-        prefix=names(c)[2]+slot+"-"
-        need(not matching(prefix),"duplicate_seal")
+        ordinary=names(c)[2]+slot+"-"
+        isolated=quarantine_prefix(c)+slot+"-"
+        need(not matching(ordinary) and not matching(isolated),"duplicate_seal")
+        if obs["status"]==ISOLATED:
+            need(len(matching(quarantine_prefix(c))) < POLICY["max_isolated_safety_400"],
+                 "quarantine_limit")
+            prefix=isolated
+        else:
+            prefix=ordinary
         create_ref(prefix+f"{run}-{artifact}-{digest}-{zip_digest}",head)
-        print("Immutable evidence seal created for "+slot)
+        print(("Immutable quarantine seal created for " if obs["status"]==ISOLATED else
+               "Immutable evidence seal created for ")+slot)
     except BaseException:
         halt_cohort(c,head)
         raise
@@ -751,8 +864,19 @@ def seal(root,ref,shard,step,artifact,artifact_digest):
 def cooldown(root,shard,step):
     _,_,slot=position(shard,step)
     obs=load(root/"raw"/slot/"observation.json")
-    need(obs["status"] in TERMINAL,"cooldown_terminal")
-    time.sleep(60)
+    need(obs["status"] in SEALED_TERMINAL,"cooldown_terminal")
+    time.sleep(120 if obs["status"]==ISOLATED else 60)
+
+
+def final_audit(root,ref):
+    head,run=context(ref)
+    p=legacy.validate(load(root/"payload.json"))
+    c,_=validate_ref(p,ref)
+    slots=verify_existing(c,head)
+    need(slots==SLOTS,"incomplete_cohort")
+    isolated=len(matching(quarantine_prefix(c)))
+    print(f"All {len(slots)} selected slots attempted; {len(slots)-isolated} accounted terminal seals; {isolated} quarantined")
+    need(isolated==0,"quarantined_observations_require_review")
 
 
 def main():
@@ -763,7 +887,7 @@ def main():
     sub=parser.add_subparsers(dest="cmd",required=True)
     t=sub.add_parser("pack");t.add_argument("prepared",type=Path);t.add_argument("output",type=Path)
     sub.add_parser("entitlement")
-    for action in ("stage","admit","preflight","claim","execute","seal","encrypt","cooldown"):
+    for action in ("stage","admit","preflight","claim","execute","seal","encrypt","cooldown","final_audit"):
         t=sub.add_parser(action);t.add_argument("root",type=Path)
         if action in ("preflight","claim","execute"):t.add_argument("build",type=Path)
         if action not in ("encrypt","cooldown"):t.add_argument("ref")
