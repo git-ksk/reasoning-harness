@@ -413,6 +413,21 @@ class Claims(unittest.TestCase):
         with patch.object(m,"api",return_value=run),patch.object(m,"exact_ref",side_effect=[h,None]),patch.object(m,"matching",side_effect=[claims,{},seals,{}]):
             with self.assertRaisesRegex(ValueError,"r3_focus_seal_inventory"):m.verify_completed_r3_focus()
 
+    def test_completed_r4_focus_seals_and_disjoint_scope(self):
+        c="bc0737de3cae4233936e6eff9aa866be9afa8fb85ae7791c7ba37239618e8ce5"
+        h="7c0da7331c82ebd3b1e0dba3e9b84d75f5835ec9"
+        _,cp,sp,_=m.names(c)
+        claims={cp+slot:h for slot in m.R4_FOCUS_SLOTS}
+        seals={sp+slot+"-test":h for slot in m.R4_FOCUS_SLOTS}
+        run={"status":"completed","conclusion":"success","head_sha":h,"run_attempt":1}
+        with patch.object(m,"api",return_value=run),patch.object(m,"exact_ref",side_effect=[h,None]),patch.object(m,"matching",side_effect=[claims,seals,{},{}]),patch.object(m,"verify_seal") as verify:
+            m.verify_completed_r4_focus()
+            self.assertEqual(verify.call_count,12)
+        with patch.object(m,"api",return_value=run),patch.object(m,"SLOTS",m.SLOTS|m.R4_FOCUS_SLOTS):
+            with self.assertRaisesRegex(ValueError,"r4_full_scope"):m.verify_completed_r4_focus()
+        with patch.object(m,"api",return_value=run),patch.object(m,"exact_ref",side_effect=[h,None]),patch.object(m,"matching",side_effect=[claims,{},seals,{}]):
+            with self.assertRaisesRegex(ValueError,"r4_focus_seal_inventory"):m.verify_completed_r4_focus()
+
     def test_completed_r3_final_seals_required_before_reuse(self):
         c="18cc451236fa20ce318416c7913dca2db99c8bbde395413ab3567e916dacf2a3"
         h="cb41d2a86b8f7302f780f755fe4ea35d62964189"
@@ -545,7 +560,7 @@ class Claims(unittest.TestCase):
         name=seals+"20-candidate-123-456-"+"d"*64+"-"+"e"*64
         with patch.object(m,"SLOTS",m.SLOTS|{"20-candidate"}),patch.object(m,"exact_ref",return_value=None),patch.object(m,"matching",side_effect=lambda p:{prefix+"20-candidate":self.HEAD} if p==prefix else {name:self.HEAD} if p==seals else {}),patch.object(m,"check_artifact") as check:
             self.assertEqual(m.verify_existing(self.C,self.HEAD),{"20-candidate"})
-            self.assertEqual(len(m.SLOTS-{"20-candidate"}),12)
+            self.assertEqual(len(m.SLOTS-{"20-candidate"}),11)
             check.assert_called_once_with(self.C,"20-candidate",123,456,"e"*64)
 
     def test_claim_duplicate_is_not_reexecuted(self):
@@ -571,11 +586,11 @@ class Claims(unittest.TestCase):
                 m.create_ref("a"*246,self.HEAD)
             api.assert_not_called()
         self.assertEqual(len(m.SLOTS),12)
-        self.assertEqual(m.SHARDS,tuple(sorted({i//3 for i in [0,4,6,7,10,12,14,17,18,19,21,23]})))
+        self.assertEqual(m.SHARDS,tuple(sorted({i//3 for i in [1, 2, 3, 5, 8, 9, 11, 13, 15, 16, 20, 22]})))
         self.assertNotIn("00-baseline",m.SLOTS)
-        self.assertNotIn("01-candidate",m.SLOTS)
+        self.assertNotIn("00-candidate",m.SLOTS)
         self.assertNotIn("02-baseline",m.SLOTS)
-        self.assertEqual(m.SLOTS,{f"{i:02}-candidate" for i in [0,4,6,7,10,12,14,17,18,19,21,23]})
+        self.assertEqual(m.SLOTS,{f"{i:02}-candidate" for i in [1, 2, 3, 5, 8, 9, 11, 13, 15, 16, 20, 22]})
 
     def test_encrypt_only_evidence_no_home(self):
         with tempfile.TemporaryDirectory() as tmp:
