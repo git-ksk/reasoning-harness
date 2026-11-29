@@ -14104,6 +14104,85 @@ mod candidate_json_tests {
     }
 
     #[tokio::test]
+    async fn captured_planner_local_decode_fallback_remains_bounded_and_untrusted() {
+        let (_, _, mut config) = coverage_fixture(false, false);
+        for cap in &mut config.capabilities {
+            cap.descriptor.adapter = "investigation_captured_evidence_v1".into();
+        }
+        let caps = config
+            .capabilities
+            .iter()
+            .map(|c| c.descriptor.clone())
+            .collect::<Vec<_>>();
+        for (second, succeeds) in [(COVERAGE_PLAN, true), ("{}", false)] {
+            let mut first =
+                metered_response(r#"{"targets":[{"id":"left","question":"unfinished"#, 12, 10)
+                    .unwrap();
+            first.finish_reason = Some("incomplete".into());
+            let adapter = StructuredCapabilityFallbackAdapter::with_responses([
+                Ok(first),
+                metered_response(second, 10, 5),
+            ]);
+            let requests = adapter.requests.clone();
+            let generator = LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)));
+            let result = generator
+                .plan_investigation_traced(
+                    InvestigationPlanGenerationCall {
+                        task: "Explain left and right",
+                        capabilities: &caps,
+                        max_targets: 2,
+                        max_tokens: 32,
+                        seed: Some(7),
+                        requested_model: "test-model",
+                    },
+                    DiagnosticTraceCall {
+                        limits: usage_budget::GenerationLimits {
+                            output: Some(32),
+                            total: Some(100),
+                        },
+                        recorder: None,
+                        phase: DiagnosticPhase::new("investigation_plan", None),
+                    },
+                )
+                .await;
+            if succeeds {
+                let (proposal, observation) = result.unwrap();
+                let targets = admit_investigation_plan(proposal, &config.policy).unwrap();
+                assert_eq!(targets.len(), 2);
+                assert_eq!(observation.provider_attempts, 2);
+                assert_eq!(observation.usage.output_tokens, Some(15));
+            } else {
+                let failure = result
+                    .unwrap_err()
+                    .at_model_output_phase(ModelOutputPhase::InvestigationPlan);
+                assert_eq!(failure.failure_class, "protocol");
+                assert_eq!(failure.provider_attempts, 2);
+                assert_eq!(
+                    failure.model_output_diagnostic.unwrap().phase,
+                    ModelOutputPhase::InvestigationPlan
+                );
+            }
+            let requests = requests.lock().unwrap();
+            assert_eq!(requests.len(), 2);
+            assert_eq!(requests[0].max_tokens, Some(32));
+            assert_eq!(requests[1].max_tokens, Some(22));
+            assert!(
+                !requests[0]
+                    .system
+                    .as_deref()
+                    .unwrap()
+                    .contains("Prefer one target per distinct relevant key")
+            );
+            assert!(
+                !requests[0]
+                    .task
+                    .contains("Prefer one target per distinct relevant key")
+            );
+            assert_eq!(requests[1].output_format, ModelOutputFormat::JsonObject);
+        }
+    }
+
+    #[tokio::test]
     async fn planner_still_rejects_invalid_plans_before_acquisition() {
         for (response, max_targets, expected_rejection) in [
             (r#"{"targets":[]}"#, 1, "invalid_target_count"),

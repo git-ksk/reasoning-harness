@@ -1123,12 +1123,6 @@ pub fn build_investigation_plan_request(
     random_seed: Option<u64>,
 ) -> Result<ModelRequest, serde_json::Error> {
     let exact_key = shared_exact_read_only_fact_key(capabilities);
-    let finite_snapshot = capabilities.len() > 1
-        && capabilities.iter().all(|c| {
-            c.read_only
-                && c.adapter == "investigation_captured_evidence_v1"
-                && c.supported_fact_keys.len() == 1
-        });
     let schema = investigation_plan_schema_for_capabilities(capabilities);
     let capabilities = serialize_model_visible_capabilities(capabilities)?;
     let (system, task) = exact_key.map_or_else(
@@ -1154,12 +1148,6 @@ pub fn build_investigation_plan_request(
             )
         },
     );
-    let (system, task) = if finite_snapshot {
-        let hint = "Use the listed exact supported_fact_keys as selectors for relevant facets, even when the question uses different words. Prefer one target per distinct relevant key; group its subparts. Do not investigate unrelated keys. Leave a selector absent only if the mapping is genuinely uncertain. A selector is not evidence or answer authority.";
-        (format!("{system} {hint}"), format!("{task}\n\n{hint}"))
-    } else {
-        (system, task)
-    };
     Ok(ModelRequest {
         system: Some(system),
         task,
@@ -1381,6 +1369,48 @@ mod tests {
                 baseline
             );
         }
+    }
+
+    #[test]
+    fn captured_multifacet_plan_restores_baseline_prompt_contract() {
+        let plain = vec![
+            capability("owner", &["routing.owner"]),
+            capability("region", &["routing.region"]),
+        ];
+        let mut captured = plain.clone();
+        for c in &mut captured {
+            c.adapter = "investigation_captured_evidence_v1".into();
+        }
+        let task = "Find the owner and region of the deployment.";
+        let ordinary = build_investigation_plan_request(task, &plain, Some(512), Some(7)).unwrap();
+        let finite = build_investigation_plan_request(task, &captured, Some(512), Some(7)).unwrap();
+        // Captured sources must not introduce a second planner instruction or
+        // change the baseline selector contract just because they are finite.
+        assert_eq!(finite.system, ordinary.system);
+        assert_eq!(
+            finite
+                .task
+                .replace("investigation_captured_evidence_v1", "fixture_readonly"),
+            ordinary.task
+        );
+        assert_eq!(finite.output_format, ordinary.output_format);
+        assert_eq!(finite.max_tokens, Some(512));
+        assert_eq!(finite.random_seed, Some(7));
+        let proposal: InvestigationPlanProposal = serde_json::from_str(
+            r#"{"targets":[{"id":"owner","question":"Find owner","expected_fact_key":"routing.owner"},{"id":"region","question":"Find region"}]}"#,
+        ).unwrap();
+        let targets = admit_investigation_plan(proposal, &InvestigationPolicy::default()).unwrap();
+        assert_eq!(targets.len(), 2);
+        assert_eq!(
+            targets[0].expected_fact_key.as_deref(),
+            Some("routing.owner")
+        );
+        assert_eq!(targets[1].expected_fact_key, None);
+        assert!(
+            targets
+                .iter()
+                .all(|t| t.origin == InvestigationTargetOrigin::ModelProposedUntrusted)
+        );
     }
 
     #[test]
