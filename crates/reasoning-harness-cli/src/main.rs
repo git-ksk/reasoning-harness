@@ -6497,12 +6497,13 @@ fn validate_session_runtime(session: &SessionFile) -> Result<(), CliError> {
                     "coverage bindings do not match actual checkpoint admissions",
                 ));
             }
-            let (composed, reconstructed) = acquisition_coverage::compose(
+            let (composed, reconstructed) = acquisition_coverage::restore(
                 &ledger,
                 artifact,
                 &view.selected_claims,
                 expected,
                 view.stop_reason,
+                view,
             )
             .map_err(|e| CliError::new("session_invalid", e))?;
             if &reconstructed != view {
