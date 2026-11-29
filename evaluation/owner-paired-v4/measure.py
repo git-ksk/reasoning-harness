@@ -39,7 +39,7 @@ def need(condition, reason):
 MODEL = "gemini-3.5-flash-lite"
 PROVIDER = "google"
 REPO = "git-ksk/reasoning-harness"
-PREFIX = "eval-owner-paired-gemini-ci-policy-"
+PREFIX = "eval-owner-paired-gemini-ci-r3-focus-"
 FROZEN_PAYLOAD_SHA = "6a7d305f035c57e61fb0283f63f3b06015f5f4a9d49bd0ea47c122521dbac7d5"
 CERT = HERE.parent/"engine073-531-provisional24-20261114/reviewer-cert.pem"
 CERT_SHA = "d917aeb4c55699b1ea19117c776e5f515aa40193488197a12c00082517695b43"
@@ -47,7 +47,7 @@ CAPS = {"max_model_calls": 12, "max_output_tokens": 8192, "max_total_tokens": 32
 SLOT_TIMEOUT = 2700
 ACCOUNTING = "reported_plus_conservative_reservations_v1"
 POLICY = {
-    "id": "owner-paired-gemini-ci-policy-20261129", **CAPS,
+    "id": "owner-paired-gemini-ci-r3-focus-20261129", **CAPS,
     "common_patch_sha256": COMMON_PATCH_SHA,
     "runner_os": "Linux", "runner_arch": "x86_64", "build_strategy": "one_serial_job",
     "provider": PROVIDER, "max_generation_output": 1024,
@@ -59,16 +59,17 @@ POLICY = {
     "token_accounting": ACCOUNTING,
     "slot_timeout_seconds": SLOT_TIMEOUT, "inter_slot_seconds": 60,
     "transient_failure_cooldown_seconds": 120,
-    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794, 46164090638, 46206018473, 46208420986],
-    "selected_questions": [18, 19, 20, 21, 22, 23],
-    "excluded_slots": ["18-baseline"],
-    "max_isolated_content_failures": 11,
+    "predecessor_runs": [45504130723, 45628519549, 45637587367, 45639690396, 45640828200, 45643273890, 46148253145, 46148450513, 46150509517, 46158239794, 46164090638, 46206018473, 46208420986, 46211428209],
+    "selected_questions": [0,1,2,6,8,11,15],
+    "excluded_slots": [],
+    "max_isolated_content_failures": 14,
     "max_isolated_transient_failures": 2,
-    "classification": "post_outcome_selected_development_diagnostic_not_independent_holdout",
+    "classification": "new_r3_post_outcome_selected_ablation_not_independent_holdout",
 }
 TERMINAL = {"complete", "budget_exhausted", "budget_reserve_exhausted", "local_decode_failed"}
 SHARDS = tuple(sorted({i//3 for i in POLICY["selected_questions"]}))
 SLOTS = {f"{i:02}-{arm}" for i in POLICY["selected_questions"] for arm in ARMS} - set(POLICY["excluded_slots"])
+R2_FINAL_SLOTS = {f"{i:02}-{arm}" for i in range(18,24) for arm in ARMS} - {"18-baseline"}
 HEX = r"[a-f0-9]{64}"
 REF_RE = re.compile(PREFIX + f"({HEX})-({HEX})(?:-resume-([1-9][0-9]*))?")
 USAGE_FIELDS = ("model_calls", "provider_attempts", "input_tokens", "output_tokens", "total_tokens")
@@ -365,7 +366,7 @@ def verify_completed_focus():
     cohort_ref, cp, sp, halt = names(c)
     slots = {f"{i:02}-{arm}" for i in (3,6,7,8,12,13,14) for arm in ("baseline","candidate")}
     pilot = {f"{i:02}-{arm}" for i in (4,5) for arm in ("baseline","candidate")}
-    need(not (slots & pilot or slots & SLOTS or pilot & SLOTS), "disjoint_full_cohort")
+    need(not (slots & pilot or slots & R2_FINAL_SLOTS or pilot & R2_FINAL_SLOTS), "disjoint_full_cohort")
     need(exact_ref(cohort_ref) == head and exact_ref(halt) is None, "focus_cohort_pin")
     need(matching(cp) == {cp+slot:head for slot in slots}, "focus_claim_inventory")
     seals = matching(sp)
@@ -384,7 +385,7 @@ def verify_halted_remainder():
     sealed = {f"{i:02}-{arm}" for i in (0,1,2,9) for arm in ("baseline","candidate")} | {"10-baseline"}
     failed = {"10-candidate"}
     previous = {f"{i:02}-{arm}" for i in (3,4,5,6,7,8,12,13,14) for arm in ("baseline","candidate")}
-    need(not ((sealed | failed | previous) & SLOTS), "unclaimed_scope")
+    need(not ((sealed | failed | previous) & R2_FINAL_SLOTS), "unclaimed_scope")
     need(exact_ref(cohort_ref) == head and exact_ref(halt) == head, "remainder_halt_pin")
     need(matching(cp) == {cp+slot:head for slot in sealed | failed}, "remainder_claim_inventory")
     seals = matching(sp)
@@ -405,7 +406,7 @@ def verify_halted_unclaimed():
     sealed = {f"{i:02}-{a}" for i in (11,15) for a in ARMS}
     failed = {"16-baseline"}
     previous = {f"{i:02}-{a}" for i in range(15) if i != 11 for a in ARMS}
-    need(not ((sealed | failed | previous) & SLOTS), "final_unclaimed_scope")
+    need(not ((sealed | failed | previous) & R2_FINAL_SLOTS), "final_unclaimed_scope")
     need(exact_ref(cohort_ref) == head and exact_ref(halt) == head, "unclaimed_halt_pin")
     need(matching(cp) == {cp+slot:head for slot in sealed | failed}, "unclaimed_claim_inventory")
     seals = matching(sp)
@@ -426,7 +427,7 @@ def verify_halted_isolated():
     sealed = {"16-candidate"}
     failed = {"17-candidate"}
     previous = {f"{i:02}-{a}" for i in range(16) for a in ARMS} | {"16-baseline"}
-    need(not ((sealed | failed | previous) & SLOTS), "contract_unclaimed_scope")
+    need(not ((sealed | failed | previous) & R2_FINAL_SLOTS), "contract_unclaimed_scope")
     need(exact_ref(cohort_ref) == head and exact_ref(halt) == head, "isolated_halt_pin")
     need(matching(cp) == {cp+slot:head for slot in sealed | failed}, "isolated_claim_inventory")
     seals = matching(sp)
@@ -447,8 +448,8 @@ def verify_halted_contract():
     sealed = {"17-baseline"}
     failed = {"18-baseline"}
     previous = {f"{i:02}-{a}" for i in range(17) for a in ARMS} | {"17-candidate"}
-    need(not ((sealed | failed | previous) & SLOTS)
-         and len(sealed | failed | previous | SLOTS) == 48, "policy_unclaimed_scope")
+    need(not ((sealed | failed | previous) & R2_FINAL_SLOTS)
+         and len(sealed | failed | previous | R2_FINAL_SLOTS) == 48, "policy_unclaimed_scope")
     need(exact_ref(cohort_ref) == head and exact_ref(halt) == head, "contract_halt_pin")
     need(matching(cp) == {cp+slot:head for slot in sealed | failed}, "contract_claim_inventory")
     seals = matching(sp)
@@ -457,6 +458,29 @@ def verify_halted_contract():
         verify_seal(c,slot,head,seals)
     check_artifact(c,"18-baseline",46208420986,15289360512,
                    "da2001c516a23b06865c3db768e77e0b0b4ceafbf42d80f07626d13c7dd017dd")
+
+
+def verify_completed_r2():
+    # New revision comparison; preserve all R2 normal and quarantine seals.
+    # Same case IDs are intentional across revisions, never within a cohort.
+    c = "f9dc62a048368e54023dcec50405caad80bcb62389569a329223ef4428fb5623"
+    head = "050a4c35986267e09ba3e720d37d68cb4f7e3ece"
+    run = api("actions/runs/46211428209")
+    need(run["status"] == "completed" and run["conclusion"] == "success"
+         and run["head_sha"] == head and run["run_attempt"] == 1, "r2_final_run_not_complete")
+    cohort_ref, cp, sp, halt = names(c)
+    isolated = {"20-candidate","22-candidate"}
+    normal = R2_FINAL_SLOTS - isolated
+    need(exact_ref(cohort_ref) == head and exact_ref(halt) is None, "r2_final_cohort_pin")
+    need(matching(cp) == {cp+slot:head for slot in R2_FINAL_SLOTS}, "r2_final_claims")
+    seals, qs, ts = matching(sp), matching(quarantine_prefix(c)), matching(transient_prefix(c))
+    need(len(seals)==len(normal) and len(qs)==len(isolated) and not ts, "r2_final_seal_inventory")
+    for slot in sorted(normal):
+        verify_seal(c,slot,head,seals)
+    for slot in sorted(isolated):
+        verify_seal(c,slot,head,qs,quarantined=True)
+    need(SLOTS == {f"{i:02}-{a}" for i in (0,1,2,6,8,11,15) for a in ARMS},
+         "r3_focus_scope")
 
 
 def admit(root, ref):
@@ -475,6 +499,7 @@ def admit(root, ref):
         verify_halted_unclaimed()
         verify_halted_isolated()
         verify_halted_contract()
+        verify_completed_r2()
         need(exact_ref(cohort_ref) is None and not verify_existing(c,head), "existing_cohort")
         create_ref(cohort_ref,head)
         print(f"New diagnostic cohort claimed; all {len(SLOTS)} selected slots unclaimed")

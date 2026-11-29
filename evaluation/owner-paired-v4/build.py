@@ -12,7 +12,7 @@ import subprocess
 
 CLI = "7cf783d2169cd7882832fd780070ab7280ad63c0"
 ARMS = {"baseline":"7401d7c761f6d48c27fc27f9998307dd899c73a7",
-        "candidate":"6ba4a836a728fafeaf124aa4f7b37b02c14cda14"}
+        "candidate":"679b38dc8819c1f04971e1767abe6949fd147a61"}
 CHANGED = {"crates/reasoning-harness-cli/src/main.rs",
            "crates/reasoning-harness-core/src/generation.rs",
            "crates/reasoning-harness-core/src/investigation.rs"}
