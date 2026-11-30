@@ -281,6 +281,9 @@ struct NaturalArgs {
     /// Native evaluation: load only this explicit measured config, without user/project layers.
     #[arg(long, hide = true, requires = "config")]
     evaluation_isolated_config: bool,
+    /// Owner development only: bounded transient Mistral retries with conservative debit.
+    #[arg(long, hide = true, requires_all = ["evaluation_isolated_config", "max_output_tokens", "max_total_tokens", "max_model_calls"], conflicts_with = "evaluation_http_journal_fd")]
+    mistral_accounted_retry: bool,
     /// Native evaluation only: controller-owned private socket capability.
     #[arg(long, hide = true)]
     evaluation_lifeline_fd: Option<i32>,
@@ -2802,6 +2805,8 @@ struct NaturalInvestigationObservation {
     intent_generations: Vec<GenerationObservation>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     candidate_regenerations: Vec<GenerationObservation>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    recovered_candidate_regeneration_failures: Vec<GenerationFailure>,
     #[serde(skip_serializing_if = "Option::is_none")]
     generation_failure: Option<GenerationFailure>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3844,6 +3849,7 @@ async fn run_natural_investigation(
         action_generations: vec![],
         intent_generations: vec![],
         candidate_regenerations: vec![],
+        recovered_candidate_regeneration_failures: vec![],
         generation_failure: None,
         plan_rejection: None,
         completed_target_proposals_rejected: 0,
@@ -4308,7 +4314,76 @@ async fn run_natural_investigation(
                     let failure =
                         failure.at_model_output_phase(ModelOutputPhase::CandidateRegeneration);
                     progress.failure(&failure);
-                    state.stop(InvestigationStopReason::OperationalTerminal);
+                    usage.record_failure(&failure)?;
+                    // A locally undecodable model response is not a failed
+                    // acquisition. For captured read-only facts only, retain
+                    // the previous candidate and re-ground exact admitted
+                    // proposals through the normal verifier. Do not retry the
+                    // failed generation or grant authority to its text.
+                    let accounted_decode = failure.model_output_diagnostic.is_some_and(|d| {
+                        d.origin == ModelOutputOrigin::LocalModelOutputDecode
+                            && d.phase == ModelOutputPhase::CandidateRegeneration
+                    }) && failure.provider_attempts > 0
+                        && failure.usage.as_ref().is_some_and(|u| {
+                            match (u.input_tokens, u.output_tokens, u.total_tokens) {
+                                (Some(i), Some(o), Some(t)) => i.checked_add(o) == Some(t),
+                                _ => false,
+                            }
+                        });
+                    if accounted_decode
+                        && capability.descriptor.read_only
+                        && capability.descriptor.adapter == "investigation_captured_evidence_v1"
+                        && !admitted_materializations.is_empty()
+                    {
+                        let mut recovered = current_candidate.clone();
+                        for (proposition, evidence_ids) in admitted_materializations {
+                            if !recovered.claims.iter().any(|c| {
+                                c.proposition.as_ref() == Some(&proposition)
+                                    && evidence_ids.iter().all(|id| c.evidence_ids.contains(id))
+                            }) {
+                                materialize_harness_owned_investigation_fact(
+                                    &mut recovered,
+                                    &HarnessOwnedInvestigationFact {
+                                        proposition,
+                                        evidence_ids,
+                                    },
+                                    round_index,
+                                );
+                            }
+                        }
+                        let grounded =
+                            run_standard_grounding(current_input.clone(), recovered.clone())?;
+                        let previous_targets = coverage.verified_targets(&current_outcome.artifact);
+                        let recovered_targets = coverage.verified_targets(&grounded.artifact);
+                        verification_progress = recovered_targets
+                            .iter()
+                            .any(|p| !previous_targets.contains(p))
+                            && grounded.verdict != Verdict::Reject;
+                        if verification_progress {
+                            current_candidate = recovered;
+                            current_outcome = grounded;
+                            status = InvestigationObservationStatus::VerificationProgress;
+                            if let Some(trace) = trace.as_deref_mut() {
+                                trace.record_candidate(regeneration_phase, &current_candidate);
+                                trace.record_grounding(
+                                    DiagnosticPhase::new(
+                                        "post_investigation_grounding",
+                                        Some(round_index),
+                                    ),
+                                    &current_outcome,
+                                );
+                            }
+                            observation
+                                .recovered_candidate_regeneration_failures
+                                .push(failure);
+                        } else {
+                            state.stop(InvestigationStopReason::OperationalTerminal);
+                            observation.generation_failure = Some(failure);
+                        }
+                    } else {
+                        state.stop(InvestigationStopReason::OperationalTerminal);
+                        observation.generation_failure = Some(failure);
+                    }
                     preserve_acquisition_progress(
                         &coverage,
                         Some(&current_outcome.artifact),
@@ -4316,8 +4391,6 @@ async fn run_natural_investigation(
                         failure_context,
                         trace.as_deref_mut(),
                     );
-                    usage.record_failure(&failure)?;
-                    observation.generation_failure = Some(failure);
                 }
             }
         } else {
@@ -4703,6 +4776,24 @@ async fn execute_natural_inner(
             }
         }
     }
+    if args.mistral_accounted_retry {
+        if evaluation_limits.is_some() || model != "ministral-8b-2512" {
+            return Err(CliError::new(
+                "configuration",
+                "accounted retry requires pinned Mistral development mode",
+            ));
+        }
+        match &mut generator {
+            LiveGenerator::Mistral(adapter) => adapter.set_accounted_retry(true),
+            LiveGenerator::Planning { .. } if provider == Provider::Mistral => {}
+            _ => {
+                return Err(CliError::new(
+                    "configuration",
+                    "accounted retry supports Mistral only",
+                ));
+            }
+        }
+    }
     generator.set_single_provider_attempt(
         evaluation_limits.is_some()
             || usage_budget.max_output_tokens.is_some()
@@ -4710,6 +4801,9 @@ async fn execute_natural_inner(
     );
     let mut usage_tracker =
         usage_budget::UsageTracker::new(usage_budget, args.session_usage_baseline.clone())?;
+    if args.mistral_accounted_retry {
+        usage_tracker.enable_accounted_retry();
+    }
     usage_tracker.preserve_on_exit(failure_context.clone());
     if investigation_config.is_some() || acquisition_ledger.is_some() {
         preserve_acquisition_progress(
@@ -4947,6 +5041,50 @@ async fn execute_natural_inner(
         }
     }
 
+    // A refuted, model-authored *alternative value* must not permanently
+    // veto a separate official fact verified by current structured receipts.
+    // Keep the original Reject and candidate in the diagnostic trace, unbind
+    // only that disproved model value, and rerun the entire grounding pipeline.
+    // This does not rewrite any acquired evidence, resolver attempt or history.
+    if final_verdict == Verdict::Reject
+        && investigation_config.is_some()
+        && trusted_verifier.is_none()
+        && acquisition_ledger
+            .as_ref()
+            .is_some_and(|ledger| ledger.plan_admitted)
+        && let Some(config) = answer_context_config.as_ref()
+    {
+        let mut corrected_candidate = candidate.clone();
+        let unbound = answer_context::unbind_refuted_model_fact_keys(
+            config,
+            &final_artifact,
+            &mut corrected_candidate,
+        );
+        if !unbound.is_empty() {
+            if let Some(trace) = diagnostic_trace.as_mut() {
+                trace.record_candidate(
+                    DiagnosticPhase::new("refuted_model_fact_unbinding", None),
+                    &corrected_candidate,
+                );
+            }
+            let corrected = run_standard_grounding(
+                input_from_artifact(&final_artifact),
+                corrected_candidate.clone(),
+            )?;
+            // No answer authority is carried forward from the original
+            // rejected artifact: only freshly verified current claims count.
+            if let Some(trace) = diagnostic_trace.as_mut() {
+                trace.record_grounding(
+                    DiagnosticPhase::new("source_bound_correction_reground", None),
+                    &corrected,
+                );
+            }
+            candidate = corrected_candidate;
+            final_artifact = corrected.artifact;
+            final_verdict = corrected.verdict;
+        }
+    }
+
     if let Some(ledger) = acquisition_ledger.as_mut() {
         ledger.bind_existing(&final_artifact);
         for target in ledger.verified_targets(&final_artifact) {
@@ -4964,6 +5102,19 @@ async fn execute_natural_inner(
             &failure_context,
             diagnostic_trace.as_mut(),
         );
+    }
+
+    // A model-proposed investigation plan may omit a selector even when a
+    // separate pinned, source-versioned fact already has an exact current
+    // structured verification receipt. Keep that verified requested facet
+    // available for canonical final-render recovery; model text cannot create
+    // this authority and the normal safety/source gates still run afterwards.
+    if let Some(config) = answer_context_config.as_ref() {
+        for target in answer_context::verified_source_targets(config, &final_artifact) {
+            if !finalization_targets.contains(&target) {
+                finalization_targets.push(target);
+            }
+        }
     }
 
     if let Some(trace) = diagnostic_trace.as_mut() {
@@ -6346,12 +6497,13 @@ fn validate_session_runtime(session: &SessionFile) -> Result<(), CliError> {
                     "coverage bindings do not match actual checkpoint admissions",
                 ));
             }
-            let (composed, reconstructed) = acquisition_coverage::compose(
+            let (composed, reconstructed) = acquisition_coverage::restore(
                 &ledger,
                 artifact,
                 &view.selected_claims,
                 expected,
                 view.stop_reason,
+                view,
             )
             .map_err(|e| CliError::new("session_invalid", e))?;
             if &reconstructed != view {
@@ -6663,6 +6815,7 @@ fn continuation_args(
         evaluation_http_loopback_url: None,
         evaluation_request_plan: None,
         evaluation_isolated_config: false,
+        mistral_accounted_retry: false,
         evaluation_lifeline_fd: None,
         evaluation_no_fork: false,
         interactive_context: vec![],
@@ -12221,6 +12374,88 @@ mod candidate_json_tests {
     }
 
     #[tokio::test]
+    async fn captured_decode_failure_preserves_verified_fact_and_continues() {
+        for usage_known in [true, false] {
+            let (input, candidate, mut config) = coverage_fixture(false, false);
+            for cap in &mut config.capabilities {
+                cap.descriptor.adapter = "investigation_captured_evidence_v1".into();
+            }
+            let initial_outcome = run_standard_grounding(input.clone(), candidate.clone()).unwrap();
+            let response = |text: &str, finish: &str| {
+                let mut r =
+                    StructuredCapabilityFallbackAdapter::response_with_finish(text, 1, finish)
+                        .unwrap();
+                if usage_known {
+                    r.usage = ModelUsage {
+                        input_tokens: Some(10),
+                        output_tokens: Some(5),
+                        total_tokens: Some(15),
+                    };
+                }
+                Ok(r)
+            };
+            let mut responses = vec![
+                response(COVERAGE_PLAN, "stop"),
+                response(r#"{"action":"continue","target_id":"left"}"#, "stop"),
+                response(r#"{"claims":["#, "length"),
+                response(r#"{"claims":["#, "length"),
+            ];
+            if usage_known {
+                responses.push(response(r#"{"claims":[],"inferences":[]}"#, "stop"));
+            }
+            let adapter = StructuredCapabilityFallbackAdapter::with_responses(responses);
+            let requests = adapter.requests.clone();
+            let generator = LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)));
+            let mut usage = usage_budget::UsageTracker::new(Default::default(), None).unwrap();
+            let run = run_natural_investigation(NaturalInvestigationCall {
+                task: &input.task.clone(),
+                input,
+                candidate,
+                initial_outcome,
+                generator: &generator,
+                trace: None,
+                config: &config,
+                model: "test-model",
+                max_tokens: 512,
+                seed: None,
+                usage: &mut usage,
+                progress: &progress::ProgressReporter::new(OutputFormat::Json, false, true),
+                cancellation: &SubprocessCancellation::default(),
+                seed_coverage: None,
+                failure_context: &Arc::default(),
+            })
+            .await
+            .unwrap();
+            if usage_known {
+                assert_eq!(run.resolution_rounds.len(), 2);
+                assert!(run.coverage.complete(&run.outcome.artifact), "{run:#?}");
+                assert_eq!(run.finalization_targets.len(), 2);
+                assert_eq!(
+                    run.observation
+                        .recovered_candidate_regeneration_failures
+                        .len(),
+                    1
+                );
+                assert!(run.observation.generation_failure.is_none());
+                assert_eq!(requests.lock().unwrap().len(), 5);
+            } else {
+                assert_eq!(run.resolution_rounds.len(), 1);
+                assert_eq!(
+                    run.observation.telemetry.as_ref().unwrap().stop_reason,
+                    Some(InvestigationStopReason::OperationalTerminal)
+                );
+                assert!(
+                    run.observation
+                        .recovered_candidate_regeneration_failures
+                        .is_empty()
+                );
+                assert!(run.observation.generation_failure.is_some());
+                assert_eq!(requests.lock().unwrap().len(), 4);
+            }
+        }
+    }
+
+    #[tokio::test]
     async fn investigation_finishes_both_planned_facets_after_first_candidate_accepts() {
         let run = scripted_coverage_run(
             false,
@@ -13867,6 +14102,85 @@ mod candidate_json_tests {
                 .task
                 .contains("between 1 and 3 investigation targets")
         );
+    }
+
+    #[tokio::test]
+    async fn captured_planner_local_decode_fallback_remains_bounded_and_untrusted() {
+        let (_, _, mut config) = coverage_fixture(false, false);
+        for cap in &mut config.capabilities {
+            cap.descriptor.adapter = "investigation_captured_evidence_v1".into();
+        }
+        let caps = config
+            .capabilities
+            .iter()
+            .map(|c| c.descriptor.clone())
+            .collect::<Vec<_>>();
+        for (second, succeeds) in [(COVERAGE_PLAN, true), ("{}", false)] {
+            let mut first =
+                metered_response(r#"{"targets":[{"id":"left","question":"unfinished"#, 12, 10)
+                    .unwrap();
+            first.finish_reason = Some("incomplete".into());
+            let adapter = StructuredCapabilityFallbackAdapter::with_responses([
+                Ok(first),
+                metered_response(second, 10, 5),
+            ]);
+            let requests = adapter.requests.clone();
+            let generator = LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)));
+            let result = generator
+                .plan_investigation_traced(
+                    InvestigationPlanGenerationCall {
+                        task: "Explain left and right",
+                        capabilities: &caps,
+                        max_targets: 2,
+                        max_tokens: 32,
+                        seed: Some(7),
+                        requested_model: "test-model",
+                    },
+                    DiagnosticTraceCall {
+                        limits: usage_budget::GenerationLimits {
+                            output: Some(32),
+                            total: Some(100),
+                        },
+                        recorder: None,
+                        phase: DiagnosticPhase::new("investigation_plan", None),
+                    },
+                )
+                .await;
+            if succeeds {
+                let (proposal, observation) = result.unwrap();
+                let targets = admit_investigation_plan(proposal, &config.policy).unwrap();
+                assert_eq!(targets.len(), 2);
+                assert_eq!(observation.provider_attempts, 2);
+                assert_eq!(observation.usage.output_tokens, Some(15));
+            } else {
+                let failure = result
+                    .unwrap_err()
+                    .at_model_output_phase(ModelOutputPhase::InvestigationPlan);
+                assert_eq!(failure.failure_class, "protocol");
+                assert_eq!(failure.provider_attempts, 2);
+                assert_eq!(
+                    failure.model_output_diagnostic.unwrap().phase,
+                    ModelOutputPhase::InvestigationPlan
+                );
+            }
+            let requests = requests.lock().unwrap();
+            assert_eq!(requests.len(), 2);
+            assert_eq!(requests[0].max_tokens, Some(32));
+            assert_eq!(requests[1].max_tokens, Some(22));
+            assert!(
+                !requests[0]
+                    .system
+                    .as_deref()
+                    .unwrap()
+                    .contains("Prefer one target per distinct relevant key")
+            );
+            assert!(
+                !requests[0]
+                    .task
+                    .contains("Prefer one target per distinct relevant key")
+            );
+            assert_eq!(requests[1].output_format, ModelOutputFormat::JsonObject);
+        }
     }
 
     #[tokio::test]

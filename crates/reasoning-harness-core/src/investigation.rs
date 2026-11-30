@@ -1372,6 +1372,48 @@ mod tests {
     }
 
     #[test]
+    fn captured_multifacet_plan_restores_baseline_prompt_contract() {
+        let plain = vec![
+            capability("owner", &["routing.owner"]),
+            capability("region", &["routing.region"]),
+        ];
+        let mut captured = plain.clone();
+        for c in &mut captured {
+            c.adapter = "investigation_captured_evidence_v1".into();
+        }
+        let task = "Find the owner and region of the deployment.";
+        let ordinary = build_investigation_plan_request(task, &plain, Some(512), Some(7)).unwrap();
+        let finite = build_investigation_plan_request(task, &captured, Some(512), Some(7)).unwrap();
+        // Captured sources must not introduce a second planner instruction or
+        // change the baseline selector contract just because they are finite.
+        assert_eq!(finite.system, ordinary.system);
+        assert_eq!(
+            finite
+                .task
+                .replace("investigation_captured_evidence_v1", "fixture_readonly"),
+            ordinary.task
+        );
+        assert_eq!(finite.output_format, ordinary.output_format);
+        assert_eq!(finite.max_tokens, Some(512));
+        assert_eq!(finite.random_seed, Some(7));
+        let proposal: InvestigationPlanProposal = serde_json::from_str(
+            r#"{"targets":[{"id":"owner","question":"Find owner","expected_fact_key":"routing.owner"},{"id":"region","question":"Find region"}]}"#,
+        ).unwrap();
+        let targets = admit_investigation_plan(proposal, &InvestigationPolicy::default()).unwrap();
+        assert_eq!(targets.len(), 2);
+        assert_eq!(
+            targets[0].expected_fact_key.as_deref(),
+            Some("routing.owner")
+        );
+        assert_eq!(targets[1].expected_fact_key, None);
+        assert!(
+            targets
+                .iter()
+                .all(|t| t.origin == InvestigationTargetOrigin::ModelProposedUntrusted)
+        );
+    }
+
+    #[test]
     fn strict_plan_request_requires_and_names_exact_shared_key() {
         let capabilities = vec![
             capability("cache", &["routing.owner"]),
