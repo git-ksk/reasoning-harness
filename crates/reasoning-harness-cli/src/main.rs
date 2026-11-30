@@ -734,6 +734,34 @@ impl InvestigationPlanGenerationCall<'_> {
     }
 }
 
+// Guidance only for a bounded, host-configured collection of captured facts
+// when an explicit task premise excludes information needed for the outcome.
+// Preserve the initial plan, exact-key selection, schema and all authority gates.
+fn build_constraint_aware_action_request(
+    task: &str,
+    telemetry: &InvestigationTelemetry,
+    max_tokens: Option<u32>,
+    seed: Option<u64>,
+) -> Result<ModelRequest, serde_json::Error> {
+    let mut request = build_investigation_action_request(task, telemetry, max_tokens, seed)?;
+    let bounded_captured = !telemetry.capabilities.is_empty()
+        && telemetry.capabilities.iter().all(|cap| {
+            cap.read_only
+                && cap.adapter == "investigation_captured_evidence_v1"
+                && cap.supported_fact_keys.len() == 1
+        });
+    if bounded_captured
+        && telemetry
+            .targets
+            .iter()
+            .any(|target| target.expected_fact_key.is_none())
+        && !acquisition_coverage::task_input_constraints(task).is_empty()
+    {
+        request.task.push_str("\n\nFor a task that explicitly lacks scenario inputs, investigate the governing rules and conditions that can establish what is or is not determinable. Do not search for invented scenario-specific measurements or settings. Choose the available fact family most directly relevant to the requested rule or limit, not merely a shared term. If an unresolved target can still obtain a relevant governing rule or qualification from an untried capability, prefer that acquisition to stop. Stop when no relevant acquisition remains or the existing limits require it. These are planning hints only; a fact key, a user premise, or a completed action is not evidence of the requested outcome.");
+    }
+    Ok(request)
+}
+
 struct InvestigationIntentGenerationCall<'a> {
     task: &'a str,
     telemetry: &'a InvestigationTelemetry,
@@ -1056,7 +1084,7 @@ impl LiveGenerator {
     ) -> Result<(InvestigationActionProposal, GenerationObservation), GenerationFailure> {
         if let Some(recorder) = trace.recorder {
             let request =
-                build_investigation_action_request(task, telemetry, Some(max_tokens), seed)
+                build_constraint_aware_action_request(task, telemetry, Some(max_tokens), seed)
                     .map_err(|error| {
                         generation_failure(
                             self.provider_label(),
@@ -1082,7 +1110,7 @@ impl LiveGenerator {
             .await
         } else {
             let request =
-                build_investigation_action_request(task, telemetry, Some(max_tokens), seed)
+                build_constraint_aware_action_request(task, telemetry, Some(max_tokens), seed)
                     .map_err(|error| {
                         generation_failure(
                             self.provider_label(),
@@ -14010,6 +14038,67 @@ mod candidate_json_tests {
             self.calls.lock().unwrap().push(request.output_format);
             let response = self.responses.lock().unwrap().pop_front().unwrap();
             Box::pin(async move { response })
+        }
+    }
+
+    #[test]
+    fn missing_input_action_guidance_is_bounded_and_does_not_change_schema() {
+        let task = "Can you guarantee delivery without knowing the actual route capacity?";
+        let cap = InvestigationCapability {
+            id: "rules".into(),
+            adapter: "investigation_captured_evidence_v1".into(),
+            read_only: true,
+            selection_priority: None,
+            supported_fact_keys: ["delivery.capacity_rule".into()].into_iter().collect(),
+        };
+        let target = reasoning_harness_core::InvestigationTarget {
+            id: "capacity".into(),
+            question: "What constraints govern delivery?".into(),
+            expected_fact_key: None,
+            origin: reasoning_harness_core::InvestigationTargetOrigin::ModelProposedUntrusted,
+        };
+        let state =
+            InvestigationState::new(vec![target], vec![cap], InvestigationPolicy::default())
+                .unwrap();
+        let t = state.telemetry();
+        let baseline = build_investigation_action_request(task, t, Some(128), Some(4)).unwrap();
+        let revised = build_constraint_aware_action_request(task, t, Some(128), Some(4)).unwrap();
+        assert_eq!(revised.system, baseline.system);
+        assert_eq!(revised.output_format, baseline.output_format);
+        assert_eq!(revised.max_tokens, baseline.max_tokens);
+        assert_eq!(revised.random_seed, baseline.random_seed);
+        assert!(revised.task.starts_with(&baseline.task));
+        assert!(revised.task.contains("governing rules and conditions"));
+        for ordinary in [
+            "What is the delivery policy?",
+            "Can it run without a cache?",
+        ] {
+            let plain =
+                build_investigation_action_request(ordinary, t, Some(128), Some(4)).unwrap();
+            assert_eq!(
+                build_constraint_aware_action_request(ordinary, t, Some(128), Some(4))
+                    .unwrap()
+                    .task,
+                plain.task
+            );
+        }
+        for variant in 0..5 {
+            let mut changed = t.clone();
+            match variant {
+                0 => changed.capabilities[0].adapter = "fixture_readonly".into(),
+                1 => changed.capabilities[0].read_only = false,
+                2 => changed.capabilities[0].supported_fact_keys.clear(),
+                3 => changed.targets[0].expected_fact_key = Some("delivery.capacity_rule".into()),
+                _ => changed.capabilities.clear(),
+            }
+            let plain =
+                build_investigation_action_request(task, &changed, Some(128), Some(4)).unwrap();
+            assert_eq!(
+                build_constraint_aware_action_request(task, &changed, Some(128), Some(4))
+                    .unwrap()
+                    .task,
+                plain.task
+            );
         }
     }
 

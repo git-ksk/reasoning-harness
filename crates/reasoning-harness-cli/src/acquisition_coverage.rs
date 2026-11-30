@@ -643,8 +643,7 @@ fn task_input_constraints_version(task: &str, extended: bool) -> Vec<String> {
     constraints
 }
 
-#[cfg(test)]
-fn task_input_constraints(task: &str) -> Vec<String> {
+pub(super) fn task_input_constraints(task: &str) -> Vec<String> {
     task_input_constraints_version(task, true)
 }
 
