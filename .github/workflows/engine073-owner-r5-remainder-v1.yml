@@ -1,0 +1,370 @@
+name: engine073-owner-r5-remainder-v1
+# New development comparison. Existing v1/v2/v3/supplement tags are untouched.
+on:
+  push:
+    tags: ['eval-owner-gemini-engine073-r5-remainder-*']
+  pull_request:
+    paths:
+      - '.github/workflows/engine073-owner-r5-remainder-v1.yml'
+      - '.github/actions/owner-r5-remainder-v1-slot/**'
+      - 'evaluation/owner-r5-remainder-v1/**'
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'push' && 'reasoning-harness-google-live' || format('owner-r5-remainder-v1-offline-{0}', github.run_id) }}
+  cancel-in-progress: false
+jobs:
+  offline-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Offline measurement and historical regression controls
+        run: |
+          set -eu
+          python3 evaluation/owner-paired-v4/test_measure.py
+          python3 evaluation/owner-r5-remainder-v1/test_measure.py
+          python3 evaluation/owner-paired-v3/test_measure.py
+          python3 evaluation/owner-paired-supplement/test_supplement.py
+          python3 evaluation/dev-lite/test_issue531_real24_api_billing_gate.py
+          python3 evaluation/engine073-531-independent24-20261116/test_build_completeness_pair.py
+          root=$(mktemp -d)
+          trap 'rm -rf "$root"' EXIT
+          python3 evaluation/owner-r5-remainder-v1/build.py --repo . --output "$root/pair" --mode validate-only
+  admit:
+    if: github.event_name == 'push' && github.run_attempt == 1
+    needs: offline-controls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify frozen payload and atomically admit new or sealed-resume cohort
+        env:
+          OWNER_EVAL_INPUT: ${{ secrets.ENGINE073_OWNER_PAIRED_V3_INPUT }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          umask 077
+          root=$(mktemp -d)
+          trap 'rm -rf "$root"' EXIT
+          python3 evaluation/owner-r5-remainder-v1/measure.py stage "$root/input" "$GITHUB_REF_NAME"
+          unset OWNER_EVAL_INPUT
+          python3 evaluation/owner-r5-remainder-v1/measure.py admit "$root/input" "$GITHUB_REF_NAME"
+  live:
+    if: github.event_name == 'push' && github.run_attempt == 1
+    needs: admit
+    # One Linux runner and one paired build, with 22 disjoint R5 remainder observations serial.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Create fresh private work root
+        run: |
+          set -eu
+          umask 077
+          root=$(mktemp -d)
+          echo "OWNER_ROOT=$root" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Verify exact release build, frozen input and initial request plans before any model access
+        env:
+          OWNER_EVAL_INPUT: ${{ secrets.ENGINE073_OWNER_PAIRED_V3_INPUT }}
+        run: |
+          set -eu
+          umask 077
+          python3 evaluation/owner-r5-remainder-v1/measure.py stage "$OWNER_ROOT/input" "$GITHUB_REF_NAME"
+          unset OWNER_EVAL_INPUT
+          cargo fetch --locked
+          test "$(uname -s)" = Linux
+          test "$(uname -m)" = x86_64
+          python3 evaluation/owner-r5-remainder-v1/build.py --repo . --output "$OWNER_ROOT/build" --mode build
+          # Actual Linux offline regression controls for the candidate runtime.
+          export CARGO_TARGET_DIR="$OWNER_ROOT/build/target"
+          export CARGO_PROFILE_DEV_DEBUG=0
+          (
+            cd "$OWNER_ROOT/build/source-candidate"
+            cargo test --locked --offline -p reasoning-harness-providers --lib gemma::tests --quiet
+            cargo test --locked --offline -p reasoning-harness-core --lib --quiet
+            cargo test --locked --offline -p reasoning-harness-cli --bin reason --quiet
+          )
+          python3 evaluation/owner-r5-remainder-v1/measure.py preflight "$OWNER_ROOT/input" "$OWNER_ROOT/build/pair-preflight.json" "$GITHUB_REF_NAME"
+          cert=evaluation/engine073-531-provisional24-20261114/reviewer-cert.pem
+          openssl x509 -in "$cert" -checkend 21600 -noout
+          test "$(openssl x509 -in "$cert" -outform DER | sha256sum | cut -d' ' -f1)" = d917aeb4c55699b1ea19117c776e5f515aa40193488197a12c00082517695b43
+          # Also covers a previous shard's interrupted inter-slot cooldown.
+          sleep 120
+      - name: Honor provider Retry-After before any Gemini access
+        run: python3 evaluation/owner-r5-remainder-v1/measure.py wait_for_resume
+      - name: Verify Gemini project identity and model access before claims
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+        run: python3 evaluation/owner-r5-remainder-v1/measure.py entitlement
+
+      - name: Shard 0 / Slot 1
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '0'
+          step: '1'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 0 / Slot 2
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '0'
+          step: '2'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 0 / Slot 5
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '0'
+          step: '5'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 1 / Slot 0
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '1'
+          step: '0'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 1 / Slot 3
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '1'
+          step: '3'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 1 / Slot 4
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '1'
+          step: '4'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 2 / Slot 1
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '2'
+          step: '1'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 2 / Slot 2
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '2'
+          step: '2'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 2 / Slot 5
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '2'
+          step: '5'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 3 / Slot 0
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '3'
+          step: '0'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 3 / Slot 4
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '3'
+          step: '4'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 4 / Slot 1
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '4'
+          step: '1'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 4 / Slot 2
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '4'
+          step: '2'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 4 / Slot 5
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '4'
+          step: '5'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 5 / Slot 0
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '5'
+          step: '0'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 5 / Slot 3
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '5'
+          step: '3'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 5 / Slot 4
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '5'
+          step: '4'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 6 / Slot 1
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '6'
+          step: '1'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 6 / Slot 5
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '6'
+          step: '5'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 7 / Slot 0
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '7'
+          step: '0'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 7 / Slot 3
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '7'
+          step: '3'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Shard 7 / Slot 4
+        uses: ./.github/actions/owner-r5-remainder-v1-slot
+        with:
+          root: ${{ env.OWNER_ROOT }}/input
+          build: ${{ env.OWNER_ROOT }}/build/pair-preflight.json
+          ref: ${{ github.ref_name }}
+          shard: '7'
+          step: '4'
+          github-token: ${{ github.token }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          gemini-key-sha256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+      - name: Audit complete versus quarantined observations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 evaluation/owner-r5-remainder-v1/measure.py final_audit "$OWNER_ROOT/input" "$GITHUB_REF_NAME"
+
+      - name: Remove ephemeral private data after sealed checkpoint upload
+        if: always()
+        run: |
+          if test -n "${OWNER_ROOT:-}" && test -d "$OWNER_ROOT"; then rm -rf "$OWNER_ROOT"; fi
