@@ -561,7 +561,7 @@ fn target_view(o: &Obligation, artifact: &ReasoningArtifact) -> TargetView {
 /// Keep the whole clause verbatim; never infer a missing fact from model prose,
 /// a failed search, or a completed plan. This is deliberately conservative:
 /// absence of a recognized clause is not evidence of answerability.
-fn task_input_constraints(task: &str) -> Vec<String> {
+fn task_input_constraints_version(task: &str, extended: bool) -> Vec<String> {
     let mut constraints = Vec::new();
     let mut start = 0;
     for (i, c) in task
@@ -606,11 +606,53 @@ fn task_input_constraints(task: &str) -> Vec<String> {
         ]
         .iter()
         .any(|phrase| lower.contains(phrase));
-        if (explicit || epistemic_condition) && !constraints.iter().any(|v| v == clause) {
+        // A quantitative question may omit "knowing" while explicitly
+        // excluding its actual inputs. Limit the shorthand to epistemic
+        // questions, not operational requests such as running without data.
+        // This is a quoted user premise only; never infer fact absence.
+        let quantitative_question = [
+            "what exact ",
+            "what is the exact ",
+            "what precise ",
+            "what is the precise ",
+            "can we determine ",
+            "can you determine ",
+            "can we calculate ",
+            "can you calculate ",
+        ]
+        .iter()
+        .any(|prefix| lower.starts_with(prefix));
+        let actual_input_excluded =
+            [" without the actual ", " without actual "]
+                .iter()
+                .any(|phrase| {
+                    lower.split_once(phrase).is_some_and(|(_, rest)| {
+                        !rest.trim().is_empty()
+                            && !rest.starts_with("knowledge of ")
+                            && !rest.starts_with("permission ")
+                    })
+                });
+        if (explicit
+            || epistemic_condition
+            || (extended && quantitative_question && actual_input_excluded))
+            && !constraints.iter().any(|v| v == clause)
+        {
             constraints.push(clause.to_owned());
         }
     }
     constraints
+}
+
+#[cfg(test)]
+fn task_input_constraints(task: &str) -> Vec<String> {
+    task_input_constraints_version(task, true)
+}
+
+#[derive(Clone, Copy)]
+enum ConstraintDisplayPolicy {
+    None,
+    Original,
+    Extended,
 }
 
 pub(super) fn compose(
@@ -620,7 +662,14 @@ pub(super) fn compose(
     base: FinalizationResult,
     stop_reason: Option<InvestigationStopReason>,
 ) -> Result<(FinalizationResult, View), String> {
-    compose_version(ledger, artifact, selected, base, stop_reason, true)
+    compose_version(
+        ledger,
+        artifact,
+        selected,
+        base,
+        stop_reason,
+        ConstraintDisplayPolicy::Extended,
+    )
 }
 
 /// Reconstruct the exact saved display, including pre-R4 turns. The new
@@ -639,7 +688,15 @@ pub(super) fn restore(
         selected,
         base,
         stop_reason,
-        !saved.task_input_constraints.is_empty(),
+        if saved.task_input_constraints.is_empty() {
+            ConstraintDisplayPolicy::None
+        } else if saved.task_input_constraints
+            == task_input_constraints_version(&artifact.task, false)
+        {
+            ConstraintDisplayPolicy::Original
+        } else {
+            ConstraintDisplayPolicy::Extended
+        },
     )
 }
 
@@ -649,7 +706,7 @@ fn compose_version(
     selected: &[FinalAnswerClaim],
     base: FinalizationResult,
     stop_reason: Option<InvestigationStopReason>,
-    explain_constraints: bool,
+    constraint_policy: ConstraintDisplayPolicy,
 ) -> Result<(FinalizationResult, View), String> {
     ledger.validate()?;
     let mut targets = ledger.targets(artifact);
@@ -684,11 +741,18 @@ fn compose_version(
         plan_evidence_complete: evidence_complete,
         plan_answer_complete: answer_complete,
         stop_reason,
-        task_input_constraints: if explain_constraints
-            && answer_exposed
+        task_input_constraints: if answer_exposed
             && selected.iter().any(|c| c.mode == FinalClaimMode::Grounded)
         {
-            task_input_constraints(&artifact.task)
+            match constraint_policy {
+                ConstraintDisplayPolicy::None => vec![],
+                ConstraintDisplayPolicy::Original => {
+                    task_input_constraints_version(&artifact.task, false)
+                }
+                ConstraintDisplayPolicy::Extended => {
+                    task_input_constraints_version(&artifact.task, true)
+                }
+            }
         } else {
             vec![]
         },
@@ -793,6 +857,35 @@ mod tests {
     }
 
     #[test]
+    fn quantitative_missing_inputs_are_quoted_without_promoting_truth() {
+        assert_eq!(
+            task_input_constraints(
+                "What exact duration will the transfer take without the actual throughput measurements?"
+            ),
+            vec![
+                "What exact duration will the transfer take without the actual throughput measurements"
+            ]
+        );
+        assert_eq!(
+            task_input_constraints(
+                "Can you calculate the invoice total without actual item prices?"
+            ),
+            vec!["Can you calculate the invoice total without actual item prices"]
+        );
+        assert!(
+            task_input_constraints("Can the application run without the actual device?").is_empty()
+        );
+        assert!(task_input_constraints("What happens without the actual file?").is_empty());
+        assert!(task_input_constraints("What exact value is documented?").is_empty());
+        assert!(
+            task_input_constraints(
+                "Can you calculate the checksum without the actual permission granted?"
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
     fn task_constraints_do_not_modify_claim_authority_or_source_byte_spans() {
         let (config, mut artifact, selected, hard) = super::super::answer_context::test_fixture();
         artifact.task =
@@ -838,14 +931,81 @@ mod tests {
                 .1,
             forged
         );
-        let (old_display, old_view) =
-            compose_version(&ledger, &artifact, &selected, source.clone(), None, false).unwrap();
+        let (old_display, old_view) = compose_version(
+            &ledger,
+            &artifact,
+            &selected,
+            source.clone(),
+            None,
+            ConstraintDisplayPolicy::None,
+        )
+        .unwrap();
         let serialized = serde_json::to_value(&old_view).unwrap();
         assert!(serialized.get("task_input_constraints").is_none());
         let old_view: View = serde_json::from_value(serialized).unwrap();
         assert_eq!(
             restore(&ledger, &artifact, &selected, source, None, &old_view).unwrap(),
             (old_display, old_view)
+        );
+    }
+
+    #[test]
+    fn extended_constraint_display_preserves_previous_nonempty_session_replay() {
+        let (config, mut artifact, selected, hard) = super::super::answer_context::test_fixture();
+        artifact.task = "The region is unknown. What exact duration will the transfer take without the actual throughput measurements?".into();
+        let mut ledger = Ledger::new(vec![target("rule", "feature.rule")]).unwrap();
+        ledger.bind_existing(&artifact);
+        let (source, _) =
+            super::super::answer_context::compose(&config, &artifact, &selected, hard).unwrap();
+        let original = compose_version(
+            &ledger,
+            &artifact,
+            &selected,
+            source.clone(),
+            None,
+            ConstraintDisplayPolicy::Original,
+        )
+        .unwrap();
+        let extended = compose(&ledger, &artifact, &selected, source.clone(), None).unwrap();
+        assert_eq!(
+            original.1.task_input_constraints,
+            vec!["The region is unknown"]
+        );
+        assert_eq!(extended.1.task_input_constraints.len(), 2);
+        assert_eq!(original.0.status, extended.0.status);
+        assert_eq!(original.0.factual_claims, extended.0.factual_claims);
+        assert_eq!(original.0.covered_claims, extended.0.covered_claims);
+        assert_eq!(
+            restore(
+                &ledger,
+                &artifact,
+                &selected,
+                source.clone(),
+                None,
+                &original.1
+            )
+            .unwrap(),
+            original
+        );
+        assert_eq!(
+            restore(
+                &ledger,
+                &artifact,
+                &selected,
+                source.clone(),
+                None,
+                &extended.1
+            )
+            .unwrap(),
+            extended
+        );
+        let mut forged = extended.1.clone();
+        forged.task_input_constraints[1] = "A fabricated field is unknown".into();
+        assert_ne!(
+            restore(&ledger, &artifact, &selected, source, None, &forged)
+                .unwrap()
+                .1,
+            forged
         );
     }
 
