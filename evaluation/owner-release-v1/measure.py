@@ -601,6 +601,8 @@ def verify_completed_r4_remainder():
 
 def admit(root, ref):
     head, run = context(ref)
+    pr=api("pulls/624")
+    need(pr["head"]["sha"]==CLI and pr["base"]["ref"]=="main" and pr["state"]=="open","release_pr_head_drift")
     p = legacy.validate(load(root/"payload.json"))
     c, previous = validate_ref(p,ref)
     cohort_ref, _, _, halt = names(c)

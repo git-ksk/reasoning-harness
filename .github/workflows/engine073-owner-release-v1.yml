@@ -5,13 +5,13 @@ on:
     tags: ['eval-owner-gemini-engine073-release-*']
   pull_request:
     paths:
-      - '.github/workflows/engine073-owner-paired-v4.yml'
+      - '.github/workflows/engine073-owner-release-v1.yml'
       - '.github/actions/owner-release-v1-slot/**'
       - 'evaluation/owner-release-v1/**'
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.event_name == 'push' && 'reasoning-harness-google-live' || format('owner-paired-v4-offline-{0}', github.run_id) }}
+  group: ${{ github.event_name == 'push' && 'reasoning-harness-google-live' || format('owner-release-v1-offline-{0}', github.run_id) }}
   cancel-in-progress: false
 jobs:
   offline-controls:
@@ -82,7 +82,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: 1.88.0
-      - name: Verify pinned build, frozen input and all paired request plans before any model access
+      - name: Verify exact release build, frozen input and initial request plans before any model access
         env:
           OWNER_EVAL_INPUT: ${{ secrets.ENGINE073_OWNER_PAIRED_V3_INPUT }}
         run: |
