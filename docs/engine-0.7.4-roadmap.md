@@ -6,6 +6,8 @@
 
 Scoped L1/L2 passed; full exact-head CI, focused L3 and separate review remain pending. See [development evidence and prospective L3 cohort](engine-0.7.4-development-validation.md).
 
+2026-12-02 update: ordinary CLI does not reach the changed auxiliary API; the proposed ordinary-CLI L3 run is superseded, unexecuted. Keep model-free API contracts separate from actual consumer answer verification. #575 actual-answer gate remains HOLD, with #531/#620 unchanged.
+
 ## Scope and observed gaps
 
 | Issue | Observed on 0.7.3 | Planned correction |
