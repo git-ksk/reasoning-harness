@@ -1,8 +1,8 @@
-name: engine074-reference-transform-v1
+name: engine074-reference-transform-v2
 # New candidate, fixed historical prefixes. PR checks never receive credentials.
 on:
   push:
-    tags: ['eval-engine074-reference-transform-v1']
+    tags: ['eval-engine074-reference-transform-v2']
   pull_request:
     paths:
       - '.github/workflows/engine074-reference-transform-v1.yml'
@@ -20,7 +20,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      CARGO_TARGET_DIR: ${{ runner.temp }}/engine074-transform-target
       CARGO_PROFILE_DEV_DEBUG: '0'
       CARGO_INCREMENTAL: '0'
       PYTHONDONTWRITEBYTECODE: '1'
@@ -33,6 +32,8 @@ jobs:
         with:
           toolchain: 1.88.0
           components: rustfmt, clippy
+      - name: Configure isolated build target
+        run: echo "CARGO_TARGET_DIR=$RUNNER_TEMP/engine074-transform-target" >> "$GITHUB_ENV"
       - name: Build corrected exact runtime
         run: |
           set -euo pipefail
@@ -45,7 +46,7 @@ jobs:
           python3 -m unittest discover -s evaluation/engine074-reference-transform-v1 -p 'test_*.py' -v
           python3 evaluation/engine074-reference-transform-v1/run.py offline --binary "$CARGO_TARGET_DIR/debug/examples/engine074_reference_transform" --out "$RUNNER_TEMP/engine074-transform-result/offline"
       - name: Assess only previously undispatched L3-06 and L3-07 transforms
-        if: github.event_name == 'push' && github.ref == 'refs/tags/eval-engine074-reference-transform-v1' && github.run_attempt == 1
+        if: github.event_name == 'push' && github.ref == 'refs/tags/eval-engine074-reference-transform-v2' && github.run_attempt == 1
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
@@ -57,7 +58,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: engine074-reference-transform-v1-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          name: engine074-reference-transform-v2-${{ github.run_id }}-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/engine074-transform-result
           if-no-files-found: warn
           retention-days: 90

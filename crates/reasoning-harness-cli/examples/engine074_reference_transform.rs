@@ -31,7 +31,7 @@ use std::{
 };
 
 const MODEL: &str = "gemini-3.5-flash-lite";
-const TAG: &str = "eval-engine074-reference-transform-v1";
+const TAG: &str = "eval-engine074-reference-transform-v2";
 const MAX_CALLS: usize = 4;
 const MAX_OUTPUT: u64 = 4096;
 const MAX_TOTAL: u64 = 32192;

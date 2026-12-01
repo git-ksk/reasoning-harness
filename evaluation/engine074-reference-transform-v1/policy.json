@@ -1,9 +1,9 @@
 {
-  "tag": "eval-engine074-reference-transform-v1",
+  "tag": "eval-engine074-reference-transform-v2",
   "runtime": "3b2af66ba5d941c7707ca93be6003fb3df894a06",
   "model": "gemini-3.5-flash-lite",
   "cases_sha256": "e781e3b3c2e8237e8816e21216fcf083547a167b16e24395f4a189aea1e1809e",
-  "client_sha256": "5be9713ec6494e8e1b030ba2e6de4f926f9638538f9d92126eb9943bb4322216",
+  "client_sha256": "22a9b2f9086b193e19ec6b2ae5878da4e7e5a9b0f96129b67445277ae6b3fa77",
   "manifest_sha256": "a23741a579912ece16ac4edcd3f6a37d760408a45367c05ab22dafa2f361d647",
   "prior_v2_manifest_sha256": "36b679205114423c41604d9adac54bd440a57b706fe74153bb0c01272cc4e5b4",
   "max_new_generation_calls": 2,
@@ -36,5 +36,9 @@
   "assessment_request_sha256": {
     "L3-06": "2ab53c07cfe4f7a16c7defd8bd6f17c1dcf5cb8ec52ac320250f4c861f9f7a74",
     "L3-07": "1e7247f30c03cb06bc18f354545f41c8eef97b19c86329fb6fba4ffd272ea0ed"
-  }
+  },
+  "zero_dispatch_setup_failures": [
+    46768517227,
+    46768523333
+  ]
 }

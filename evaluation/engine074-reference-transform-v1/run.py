@@ -18,8 +18,8 @@ spec = importlib.util.spec_from_file_location("historical", OLD / "run.py")
 historical = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(historical)
 need, digest, write_new = historical.need, historical.digest, historical.write_new
-TAG = "eval-engine074-reference-transform-v1"
-WORKFLOW = "engine074-reference-transform-v1"
+TAG = "eval-engine074-reference-transform-v2"
+WORKFLOW = "engine074-reference-transform-v2"
 MODEL = historical.MODEL
 TARGETS = {"L3-06", "L3-07"}
 CLIENT = "crates/reasoning-harness-cli/examples/engine074_reference_transform.rs"
@@ -142,6 +142,13 @@ def admission(plan,proof,out):
          and att["observed_all_api_requests"]+28+100+2+1<=500,"free_quota")
     repo=os.environ["GITHUB_REPOSITORY"]; run_id=int(os.environ["GITHUB_RUN_ID"])
     def gh(*args): return json.loads(subprocess.check_output(["gh","api",*args],stderr=subprocess.DEVNULL))
+    need(plan["zero_dispatch_setup_failures"] == [46768517227,46768523333], "setup_failure_pin")
+    for failed in plan["zero_dispatch_setup_failures"]:
+        old=gh(f"repos/{repo}/actions/runs/{failed}")
+        jobs=gh(f"repos/{repo}/actions/runs/{failed}/jobs")
+        need(old["head_sha"]=="07627ce7cc2102644b3597124fc5149e93e7757a"
+             and old["status"]=="completed" and old["conclusion"]=="failure"
+             and old["run_attempt"]==1 and jobs["total_count"]==0,"prior_setup_not_zero_dispatch")
     runs=gh(f"repos/{repo}/actions/runs","--method","GET","-f",f"branch={TAG}","-f","event=push","-f","per_page=100")
     matches=[r for r in runs["workflow_runs"] if r["name"]==WORKFLOW]
     need(runs["total_count"]<=100 and len(matches)==1 and matches[0]["id"]==run_id and matches[0]["run_attempt"]==1,"prior_run")
