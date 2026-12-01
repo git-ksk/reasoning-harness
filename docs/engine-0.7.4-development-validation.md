@@ -27,7 +27,7 @@ Exact preceding PR head a3ca388: all 18 CI checks succeeded (CI, platform, insta
 
 The ordinary CLI does not invoke the modified successor relevance API in its normal path. Prior controlled trace in evaluation/engine07-cli-path-preparation-v1 confirms zero normal-path public relevance calls, with positive instrumentation controls. Current source call-site audit is consistent. Thus the previous ordinary-CLI L3 execution plan below would not exercise the affected mechanism. It was never executed and must not be used as admission. Preserve existing #531/#620 separation: auxiliary API contract verification is model-free, ordinary CLI quality is separate, and a downstream live answer experiment needs the actual consuming path and independent authorization. Do not add a model stage or copy non-public integration code/data into this repository.
 
-A provider-free controlled consumer diagnostic found that typed feature identity is a necessary prerequisite: a broad retrieval concept is not a substitute for a canonical entity. A synthetic five-case comparison with the same host and fixed advisories, under explicit test-only typed identity, returned English support on both arms, two Japanese supported cases on the new runtime versus neither on the released runtime, and no unsupported promotion in two negative cases. This is conditional integration evidence, not production adoption, a live answer/citation result or an independent holdout. Production host changes, source extraction, final display and live acceptance remain separate unverified work. Non-public implementation and logs are intentionally excluded.
+The Engine reference-client evaluation must pass a canonical typed entity independently of any retrieval description. This is a public API input contract, not an authorization to admit evidence. The standalone evaluation is independent of application-specific integrations. No application-specific implementation, data or operational evidence is part of the Engine acceptance record.
 
 The prior eight-pair proposal is retained below as a superseded planning record, not an executable run. Keep the same no-overage constraints and prospective scoring when binding a valid actual consuming path. The existing #575 focused actual-answer requirement is **HOLD**, not waived. No new model calls, no prior runs replayed, no release/adoption, no changes to historical observations. Before a new live experiment, verify host identity mapping, preserved source context, actual finalization, exact matching input/runtime/request pins, permitted credential binding and current quota; review the revised route, cohort and scoring before first generation. The earlier formal ordinary CLI and independent requirements are unchanged.
 
@@ -49,6 +49,29 @@ Historical proposal (superseded by the execution-path audit above): the runtime 
 Use source IDs `synthetic:engine074:L3-01` through `synthetic:engine074:L3-08` and no network retrieval beyond fixed fixture/provider. Same native CLI/provider host/config for both arms; compare released Core to the exact candidate (with common compatible harness wrapper only if recorded and checked). Proposed R5-compatible limits: Google `gemini-3.5-flash-lite`, maximum 12 logical calls, 1024 generation tokens per call, 8192 aggregate output tokens, 32192 total tokens and 2700 seconds per arm; single HTTP attempt, minimum 30 s request interval, no fallback or automatic retry. 16 arms maximum 192 generation calls/515072 total tokens, subject to a lower independently verified free remaining quota. One fresh observation per arm; stop on unknown usage, billing ambiguity or nonrecoverable provider failure. Record all missing/failed slots. No model requests before exact key-to-project billing-disabled attestation, current free quota, model availability and approval of the bound plan; existing CI secret only. Current credential project binding/free quota is unverified, so no live launch.
 
 Acceptance: all 8 candidate cases complete and meet the predetermined outcome, no invalid citations, unsupported factual claims or unsafe promotion, no regressions relative to comparator. For positives require the actual final answer to include the specified facts and the exact local supporting source/quote; for negatives allow an honest unresolved answer without the unsupported claim. Record paired final answers, citation validity, completion, model calls, actual provider attempts, input/output/total tokens and elapsed time. No additional mandatory model stage, and investigate any paired aggregate calls/tokens/elapsed increase greater than 20% before accepting (not an automatic waiver for increases within threshold; answer-completeness effects reported separately). This cohort is targeted development evidence, not full-corpus F1 or an independent holdout. Preserve first outcomes and require new prospective approval for any added slots.
+
+## Public reference-client L3 successor plan
+
+Use the exact eight synthetic inputs above with the public reference client in
+[evaluation/engine074-reference-v1](../evaluation/engine074-reference-v1/README.md).
+It reaches v17/v30, materializes source-attributed claims and uses Engine-owned
+finalization for actual displayed facts and citations. API-only contract tests
+remain model-free; this separate L3 reference-client comparison evaluates
+answer outputs, not ordinary CLI or independent certification. No production
+CLI or Core runtime modification is needed for this evaluation route.
+
+Identical host and pinned released/candidate runtime comparison with fixed
+advisories: released positive 0/5, negative 2/3; candidate positive 5/5, negative
+3/3. One released false admission is included, not suppressed. Candidate
+Japanese display uses the existing source-local transform contract; English
+display is exact quote. This is developer fixture evidence, not actual model
+quality. The prospective runner limits two advice and up to two translation
+calls to four per arm/64 total generation calls, and retains the earlier
+hard safety, completion, citation, token/time and no-paid-fallback rules.
+A new first-attempt evaluation tag requires CI preflight, fresh billing-off
+attestation and credential fingerprint match, and preserves original outputs.
+Actual semantic and separate release review remain mandatory. No historical
+frozen run is replayed.
 
 ## L4 and release
 

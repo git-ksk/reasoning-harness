@@ -8,6 +8,8 @@ Scoped L1/L2 passed; full exact-head CI, focused L3 and separate review remain p
 
 2026-12-02 update: ordinary CLI does not reach the changed auxiliary API; the proposed ordinary-CLI L3 run is superseded, unexecuted. Keep model-free API contracts separate from actual consumer answer verification. #575 actual-answer gate remains HOLD, with #531/#620 unchanged.
 
+The standalone public reference-client L3 plan reaches the changed APIs and Engine finalization with eight synthetic inputs; see [evaluation plan](../evaluation/engine074-reference-v1/README.md). Application-specific adoption is out of scope. Model-free API and existing ordinary CLI/independent gates remain separate.
+
 ## Scope and observed gaps
 
 | Issue | Observed on 0.7.3 | Planned correction |

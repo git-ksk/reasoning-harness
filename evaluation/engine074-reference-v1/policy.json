@@ -1,0 +1,31 @@
+{
+  "schema": "engine074-public-reference-v1",
+  "tag": "eval-engine074-reference-v1",
+  "baseline": "4903cb6fb992eda988897e20ce911060ed97a395",
+  "candidate": "b29ff36d2257dbc291c16942ed71acb37fb785a4",
+  "model": "gemini-3.5-flash-lite",
+  "cases_sha256": "e781e3b3c2e8237e8816e21216fcf083547a167b16e24395f4a189aea1e1809e",
+  "client_sha256": "114afd9e2d9a34c29c6c03269b6580b2300602266db106a3b5d8a07193d52dea",
+  "max_calls_per_arm": 4,
+  "max_generation_calls": 64,
+  "max_output_tokens_per_call": 1024,
+  "max_output_tokens_per_arm": 4096,
+  "max_total_tokens_per_arm": 32192,
+  "max_arm_seconds": 2700,
+  "min_interval_ms": 30000,
+  "billing_attestation": {
+    "billing_enabled": false,
+    "checked_utc": "2026-12-01T16:48:27.352122+00:00",
+    "expires_utc": "2026-12-01T22:48:27.352122+00:00",
+    "window_hours": 25,
+    "observed_all_api_requests": 182,
+    "latest_request_utc": "2026-12-01T00:13:50Z",
+    "pages_complete": true,
+    "free_requests_per_day": 500,
+    "free_requests_per_minute": 15,
+    "free_input_tokens_per_minute": 250000,
+    "unobserved_usage_reserve_requests": 100,
+    "credential_binding": "Existing CI-only fingerprint; recheck in CI before metadata or generation."
+  },
+  "evaluation_scope": "Engine public reference-client development evidence; separate from model-free API contracts, ordinary CLI, independent certification."
+}
