@@ -8768,6 +8768,13 @@ fn target_owned_attributed_launch_v17(policy: &EvidenceRelevanceTargetPolicy, ra
                 continue;
             }
             let prefix = &words[..start];
+            if prefix.iter().any(|word| {
+                !word
+                    .chars()
+                    .all(|c| c.is_alphanumeric() || c == '.' || c == '-')
+            }) {
+                continue;
+            }
             let active = prefix.strip_suffix(&["has", "made"]).is_some_and(|actor| {
                 matches!(
                     actor,
@@ -8815,7 +8822,11 @@ fn target_owned_attributed_launch_v17(policy: &EvidenceRelevanceTargetPolicy, ra
                         adjunct
                             .iter()
                             .all(|word| word.chars().all(char::is_alphanumeric))
-                            && made_available_tail_v17(adjunct)
+                            && made_available_tail_v17(
+                                &normalized(&adjunct.join(" "))
+                                    .split_whitespace()
+                                    .collect::<Vec<_>>(),
+                            )
                     })
                 }) {
                     return true;
@@ -9878,6 +9889,261 @@ fn aws_lambda_bilingual_prepared_environment_frame(
         found_fact = true;
     }
     found_fact
+}
+
+// A bounded operation relation, independent of provider/product identity.
+// Extend the typed vocabulary only with explicit question/source contracts;
+// unknown operations or extra conditions remain on the ordinary General path.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LocalOperationRelationV17 {
+    DeleteWithoutVersionId,
+}
+
+fn local_operation_question_v17(
+    policy: &EvidenceRelevanceTargetPolicy,
+) -> Option<LocalOperationRelationV17> {
+    if policy.relation != EvidenceRelevanceRelationKind::General {
+        return None;
+    }
+    let entity = policy.entity.as_ref()?;
+    let question = policy
+        .target_question
+        .to_lowercase()
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect::<String>();
+    let question = question.trim_end_matches(['?', '？', '。']);
+    for name in std::iter::once(&entity.canonical_name).chain(entity.aliases.iter()) {
+        let name = name.to_lowercase();
+        let Some(owner) = name.strip_suffix(" versioning") else {
+            continue;
+        };
+        if owner.is_empty() {
+            continue;
+        }
+        let owner = owner
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<String>();
+        for feature in [
+            format!("{owner}バージョニング"),
+            format!("{owner}versioning"),
+        ] {
+            let Some(rest) = question.strip_prefix(&feature) else {
+                continue;
+            };
+            let Some(rest) = [
+                "を有効にした状態で",
+                "が有効な場合、",
+                "が有効な場合",
+                "において",
+                "では",
+                "で",
+            ]
+            .iter()
+            .find_map(|prefix| rest.strip_prefix(prefix)) else {
+                continue;
+            };
+            // The condition and action are separate slots. Match the entire
+            // question, not a bag of bilingual keywords: extra constraints,
+            // pricing, permissions, etc. cannot borrow this relation.
+            for condition in ["versionid", "バージョンid", "バージョン識別子"] {
+                let Some(rest) = rest.strip_prefix(condition) else {
+                    continue;
+                };
+                let Some(rest) = [
+                    "を指定しないで",
+                    "を指定しない",
+                    "を指定せずに",
+                    "を指定せず",
+                    "なしの",
+                    "なしで",
+                ]
+                .iter()
+                .find_map(|prefix| rest.strip_prefix(prefix)) else {
+                    continue;
+                };
+                let Some(rest) = ["deleteリクエスト", "delete", "削除リクエスト", "削除"]
+                    .iter()
+                    .find_map(|prefix| rest.strip_prefix(prefix))
+                else {
+                    continue;
+                };
+                if [
+                    "するとどうなる",
+                    "したらどうなる",
+                    "する場合どうなる",
+                    "はどうなる",
+                    "では何が起きる",
+                    "すると何が起きる",
+                    "した場合どうなる",
+                    "するとどうなりますか",
+                    "はどうなりますか",
+                    "すると過去バージョンと削除マーカーはどうなる",
+                    "すると過去バージョンや削除マーカーはどうなる",
+                ]
+                .contains(&rest)
+                {
+                    return Some(LocalOperationRelationV17::DeleteWithoutVersionId);
+                }
+            }
+        }
+    }
+    None
+}
+
+// The source grammar binds a complete condition, exact target, action and
+// result. A second sentence may elaborate the first only when its subject is
+// the owner of the exact versioning feature in that same factual signal.
+fn local_operation_source_v17(
+    policy: &EvidenceRelevanceTargetPolicy,
+    text: &str,
+    operation: LocalOperationRelationV17,
+) -> bool {
+    if text_has_untrusted_instruction_marker_v15(text)
+        || text
+            .chars()
+            .any(|c| !c.is_ascii_alphanumeric() && !c.is_whitespace() && ![',', '.'].contains(&c))
+    {
+        return false;
+    }
+    let Some(entity) = &policy.entity else {
+        return false;
+    };
+    let text = text.trim();
+    let text = text.strip_suffix('.').unwrap_or(text).to_ascii_lowercase();
+    let sentences = text.split('.').map(str::trim).collect::<Vec<_>>();
+    let Some(first) = sentences.first() else {
+        return false;
+    };
+    for name in std::iter::once(&entity.canonical_name).chain(entity.aliases.iter()) {
+        let name = name.to_ascii_lowercase();
+        let Some(owner) = name.strip_suffix(" versioning") else {
+            continue;
+        };
+        if owner.is_empty() {
+            continue;
+        }
+        let prefixes = [
+            format!("with {name} enabled,"),
+            format!("when {name} is enabled,"),
+        ];
+        let Some(rest) = prefixes
+            .iter()
+            .find_map(|prefix| first.strip_prefix(prefix))
+        else {
+            continue;
+        };
+        let rest = rest.trim_start();
+        match operation {
+            LocalOperationRelationV17::DeleteWithoutVersionId => {
+                let Some(result) = [
+                    "a delete request without a version id ",
+                    "a delete request with no version id ",
+                ]
+                .iter()
+                .find_map(|prefix| rest.strip_prefix(prefix)) else {
+                    continue;
+                };
+                let marker = [
+                    "inserts a delete marker as the current version",
+                    "creates a delete marker as the current version",
+                ];
+                let retention = [
+                    "retains earlier object versions",
+                    "retains previous versions of the object",
+                    "preserves earlier object versions",
+                    "retains previous object versions",
+                ];
+                if sentences.len() == 1
+                    && marker.iter().any(|marker| {
+                        result
+                            .strip_prefix(marker)
+                            .and_then(|tail| tail.strip_prefix(" and "))
+                            .is_some_and(|tail| retention.contains(&tail))
+                    })
+                {
+                    return true;
+                }
+                if sentences.len() == 2
+                    && [
+                        "does not permanently remove previous versions of the object",
+                        "does not permanently delete earlier object versions",
+                    ]
+                    .contains(&result)
+                {
+                    let Some(tail) = sentences[1].strip_prefix(&format!("instead {owner} ")) else {
+                        continue;
+                    };
+                    if marker.iter().any(|marker| {
+                        tail.strip_prefix(marker)
+                            .and_then(|tail| tail.strip_prefix(", while "))
+                            .is_some_and(|tail| {
+                                [
+                                    "retaining earlier object versions",
+                                    "retaining previous versions of the object",
+                                    "preserving earlier object versions",
+                                ]
+                                .contains(&tail)
+                            })
+                    }) {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
+fn local_bilingual_operation_frame_v17(
+    policy: &EvidenceRelevanceTargetPolicy,
+    candidate: &EvidenceRelevanceCandidate,
+) -> bool {
+    let Some(operation) = local_operation_question_v17(policy) else {
+        return false;
+    };
+    let mut fact = false;
+    for signal in &candidate.signals {
+        match signal.kind {
+            EvidenceRelevanceSignalKind::Excerpt | EvidenceRelevanceSignalKind::Fact => {
+                // All fact-bearing signals must independently support the
+                // same operation; do not discard adjacent contradictions.
+                if !local_operation_source_v17(policy, &signal.text, operation) {
+                    return false;
+                }
+                fact = true;
+            }
+            EvidenceRelevanceSignalKind::SourceTitle
+            | EvidenceRelevanceSignalKind::Heading
+            | EvidenceRelevanceSignalKind::StructuredMetadata => {
+                if lambda_preparation_context_blocks_v17(&signal.text)
+                    || normalized(&signal.text).split_whitespace().any(|word| {
+                        [
+                            "preview",
+                            "draft",
+                            "rumor",
+                            "rumour",
+                            "reportedly",
+                            "might",
+                            "could",
+                            "hypothesis",
+                            "proposed",
+                            "proposal",
+                            "example",
+                            "different",
+                            "unrelated",
+                        ]
+                        .contains(&word)
+                    })
+                {
+                    return false;
+                }
+            }
+            _ => {}
+        }
+    }
+    fact
 }
 
 fn lambda_preparation_context_blocks_v17(text: &str) -> bool {
@@ -14034,7 +14300,7 @@ pub fn derive_effective_evidence_local_qualification_v17(
     // Recover only a locally proven bilingual preparation relation from exact
     // independent bindings and an anchored exact identity. Never clear a risk, explicit absence, or an
     // alternate relation. This is successor-only; v16/v29 stay frozen.
-    if aws_lambda_preparation_policy_v17(policy)
+    if (aws_lambda_preparation_policy_v17(policy) || local_operation_question_v17(policy).is_some())
         && effective.scope_risk == Risk::None
         && effective.identity_scope == Identity::ExactTarget
         && effective.relation_scope == EvidenceLocalRelationScope::Unresolved
@@ -14050,7 +14316,8 @@ pub fn derive_effective_evidence_local_qualification_v17(
         && anchor_match(policy, candidate).0
         && !deterministic_strict_named_target_absence(policy, candidate)
         && !deterministic_strict_target_relation_absence(policy, candidate)
-        && aws_lambda_bilingual_prepared_environment_frame(policy, candidate)
+        && (aws_lambda_bilingual_prepared_environment_frame(policy, candidate)
+            || local_bilingual_operation_frame_v17(policy, candidate))
     {
         effective.relation_scope = EvidenceLocalRelationScope::RequestedRelation;
     }
@@ -14679,7 +14946,8 @@ pub fn materialize_evidence_relevance_v30(
     let locally_proven_successor_relation = (policy.relation
         == EvidenceRelevanceRelationKind::ChangeOrLaunch
         && target_owned_launch_fact_v17(policy, candidate))
-        || aws_lambda_bilingual_prepared_environment_frame(policy, candidate);
+        || aws_lambda_bilingual_prepared_environment_frame(policy, candidate)
+        || local_bilingual_operation_frame_v17(policy, candidate);
     let materialize = if effective.scope_risk == EvidenceLocalBlockingReason::None
         && effective.relation_scope == Relation::RequestedRelation
         && locally_proven_successor_relation

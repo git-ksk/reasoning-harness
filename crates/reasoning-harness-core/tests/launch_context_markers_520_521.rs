@@ -3144,3 +3144,43 @@ fn issue_628_bounded_maker_attribution() {
         "id":format!("628-{i}"),"entity":"Quartz Lantern 2.4","signals":[{"kind":"excerpt","text":text}],"expected_relevant":expected
     })).collect());
 }
+
+#[test]
+fn issue_628_nonversioned_attribution_variants_and_scope_controls() {
+    let cases = [
+        (
+            "Cedar Beacon from Alpine Works was launched in June 2026.",
+            true,
+        ),
+        ("Cedar Beacon by North Star went live.", true),
+        (
+            "Fern Systems has made Cedar Beacon from Alpine Works generally available.",
+            true,
+        ),
+        ("Cedar Beacon by Alpine Works has been launched.", true),
+        (
+            "Cedar Beacon from Alpine Works was launched in June 2026 a documentation portal.",
+            false,
+        ),
+        (
+            "Cedar Beacon by Alpine Works was launched only in preview.",
+            false,
+        ),
+        (
+            "Cedar Beacon from Alpine Works, another product, was launched.",
+            false,
+        ),
+        (
+            "Cedar Beacon from Alpine Works was launched. The product does not exist.",
+            false,
+        ),
+        (
+            "Cedar Beacon from Alpine Works was launched. The original launch date was a hoax.",
+            false,
+        ),
+        ("Cedar Beacon by Alpine Works was not launched.", false),
+    ];
+    check(cases.into_iter().enumerate().map(|(i, (text, expected))| json!({
+        "id":format!("628-nonversioned-{i}"),"entity":"Cedar Beacon","signals":[{"kind":"excerpt","text":text}],"expected_relevant":expected
+    })).collect());
+}
