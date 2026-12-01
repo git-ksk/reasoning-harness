@@ -353,3 +353,58 @@ fn issue575_preserves_independent_advisory_and_scope_gates() {
         );
     }
 }
+
+#[test]
+fn issue575_explicit_enabled_container_and_action_question() {
+    let question = "Nimbus Vaultバージョニングが有効なバケットでversionIdを指定せずDELETEを実行すると、過去バージョンと削除マーカーはどう扱われますか？";
+    let source = "When Nimbus Vault Versioning is enabled, a delete request without a version ID creates a delete marker as the current version and retains earlier object versions.";
+    check(
+        "Nimbus Vault Versioning",
+        &[],
+        question,
+        &[
+            ("source_title", "Nimbus Vault Versioning"),
+            ("excerpt", source),
+        ],
+        true,
+    );
+    for changed in [
+        question.replace("有効な", "停止した"),
+        question.replace("指定せず", "指定して"),
+        question.replace("バケットで", "バケットでMFAなしで"),
+        question.replace("どう扱われますか", "いくら課金されますか"),
+    ] {
+        check(
+            "Nimbus Vault Versioning",
+            &[],
+            &changed,
+            &[("excerpt", source)],
+            false,
+        );
+    }
+    check(
+        "Nimbus Vault Versioning",
+        &[],
+        question,
+        &[
+            ("source_title", "Versioning suspended"),
+            ("excerpt", source),
+        ],
+        false,
+    );
+    check(
+        "Nimbus Vault Versioning",
+        &[],
+        question,
+        &[("excerpt", &source.replace("Nimbus Vault", "Harbor Vault"))],
+        false,
+    );
+    let question = "S3バージョニングが有効なバケットでversionIdを指定せずDELETEを実行すると、過去バージョンと削除マーカーはどう扱われますか？";
+    check(
+        "S3 Versioning",
+        &["Amazon S3 Versioning"],
+        question,
+        &[("source_title", "S3 Versioning"), ("excerpt", SOURCE)],
+        true,
+    );
+}
