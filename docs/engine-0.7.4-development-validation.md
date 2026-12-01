@@ -89,3 +89,19 @@ original observation and same eight cases/score, changes only the reference
 client's initial transport to native required-field JSON Schema, and improves
 partial-failure accounting. It is a separate development run, not a retry or
 replacement of the failed historical observation; no automatic fallback.
+
+## Native-schema v2 operational interruption and bounded continuation
+
+Original run 46701549933 completed three arms. L3-01: the released arm withheld
+and the candidate displayed the correct source-bound answer using the same
+advisory results. L3-02 candidate correctly withheld. The released L3-02
+qualification received HTTP 503 with Retry-After 30, after a valid binding
+response. Seven known-usage responses total 5931 tokens; one attempted request
+has unknown usage. Preserve the original HOLD and 3/16 completion.
+[The continuation plan](../evaluation/engine074-reference-resume-v1/README.md)
+retains those three arms, binds and replays only the valid original partial
+binding, and permits one new qualification request plus the 12 never-started
+arms. Maximum 49 new attempts within the original 64-attempt cohort cap.
+The original 503 remains recorded; incomplete total usage and split-run
+latency require separate review. No runtime, input, scoring or authority
+change, and no new independent quality claim.

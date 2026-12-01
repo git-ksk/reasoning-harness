@@ -1,0 +1,62 @@
+name: engine074-reference-resume-v1
+# This exact, first-attempt evaluation tag is distinct from all release and
+# historical evaluation tags. PR checks remain strictly provider-free.
+on:
+  push:
+    tags: ['eval-engine074-reference-resume-v1']
+  pull_request:
+    paths:
+      - '.github/workflows/engine074-reference-resume-v1.yml'
+      - 'evaluation/engine074-reference-resume-v1/**'
+      - 'crates/reasoning-harness-cli/examples/engine074_reference_resume.rs'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'push' && 'reasoning-harness-google-live' || format('engine074-reference-offline-{0}', github.run_id) }}
+  cancel-in-progress: false
+jobs:
+  reference-resume:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+          components: rustfmt, clippy
+      - name: Build exact paired cores without provider access
+        run: |
+          set -euo pipefail
+          bash evaluation/engine074-reference-resume-v1/build-pair.sh "$RUNNER_TEMP/engine074-pair"
+      - name: Provider-free reference client preflight
+        run: |
+          set -euo pipefail
+          CARGO_TARGET_DIR="$RUNNER_TEMP/engine074-pair/target-candidate" CARGO_PROFILE_TEST_DEBUG=0 cargo test --locked --offline -p reasoning-harness-cli --example engine074_reference_resume
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine074-reference-resume-v1 -p 'test_*.py' -v
+          python3 evaluation/engine074-reference-resume-v1/run.py offline \
+            --pair "$RUNNER_TEMP/engine074-pair" \
+            --out "$RUNNER_TEMP/engine074-result/offline"
+      - name: Live paired synthetic reference-client observations
+        if: github.event_name == 'push' && github.ref == 'refs/tags/eval-engine074-reference-resume-v1' && github.run_attempt == 1
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine074-reference-resume-v1/run.py live \
+            --pair "$RUNNER_TEMP/engine074-pair" \
+            --out "$RUNNER_TEMP/engine074-result/live" \
+            --offline-dir "$RUNNER_TEMP/engine074-result/offline"
+      - name: Preserve original complete or partial synthetic observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine074-reference-resume-v1-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/engine074-result
+          if-no-files-found: warn
+          retention-days: 90

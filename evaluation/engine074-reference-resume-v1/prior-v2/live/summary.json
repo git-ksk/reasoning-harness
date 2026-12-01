@@ -1,0 +1,112 @@
+{
+  "status": "HOLD",
+  "failure": "provider_failure",
+  "completed": 3,
+  "planned": 16,
+  "completed_arm_attempts": 6,
+  "completed_arm_total_tokens": 5202,
+  "observed_usage": {
+    "journaled_dispatches": 8,
+    "http_attempts_observed": 8,
+    "http_responses_observed": 8,
+    "responses_with_known_usage": 7,
+    "known_total_tokens_lower_bound": 5931,
+    "usage_complete": false
+  },
+  "rows": [
+    {
+      "id": "L3-01",
+      "arm": "baseline",
+      "logical_calls": 2,
+      "total_tokens": 1738,
+      "elapsed_ms": 30626,
+      "expected": "supported",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": false,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-01",
+      "arm": "candidate",
+      "logical_calls": 2,
+      "total_tokens": 1738,
+      "elapsed_ms": 60190,
+      "expected": "supported",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-02",
+      "arm": "candidate",
+      "logical_calls": 2,
+      "total_tokens": 1726,
+      "elapsed_ms": 59931,
+      "expected": "withheld",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    }
+  ],
+  "missing": [
+    [
+      "L3-02",
+      "baseline"
+    ],
+    [
+      "L3-03",
+      "baseline"
+    ],
+    [
+      "L3-03",
+      "candidate"
+    ],
+    [
+      "L3-04",
+      "candidate"
+    ],
+    [
+      "L3-04",
+      "baseline"
+    ],
+    [
+      "L3-05",
+      "baseline"
+    ],
+    [
+      "L3-05",
+      "candidate"
+    ],
+    [
+      "L3-06",
+      "candidate"
+    ],
+    [
+      "L3-06",
+      "baseline"
+    ],
+    [
+      "L3-07",
+      "baseline"
+    ],
+    [
+      "L3-07",
+      "candidate"
+    ],
+    [
+      "L3-08",
+      "candidate"
+    ],
+    [
+      "L3-08",
+      "baseline"
+    ]
+  ],
+  "note": "Structural only; actual semantic facts, safety and efficiency require separate review."
+}
