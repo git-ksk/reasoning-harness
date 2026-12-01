@@ -1,5 +1,7 @@
 # 製品ロードマップ: Reason CLI / Harness Engine
 
+**2026-12-01 — 次期Engine 0.7.4計画：** [0.7.4ロードマップ](engine-0.7.4-roadmap.ja.md)／[Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13)。#608/#628の発売根拠過剰拒否と#575の日英操作意味判定を限定修正。共通安全性・性能・互換性を検証し、独立品質認定・CLI採用は別トラック。#613は修正完了としてクローズ済み。
+
 **2026-12-01 — Engine 0.7.3 ソース公開完了：** [engine-v0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3) をEngine単独の正式ソースリリースとして公開（`4903cb6fb992eda988897e20ce911060ed97a395`）。固定R5の開発評価は24/24実行、厳密正答23/24、保守的Precision 94.12%、Recall 100%、F1 96.97%、無効引用0/36、安全性違反0、残る1問は安全な保留。#624/#625とテストのみの#626を完了、最終main CI 5/5成功。R5測定後のruntime変更なし。独立認定（#620/#531）、他provider受入、CLI採用はHOLDのまま（従来の独立Precision 95%基準はこの開発評価では未達）。公開CLI 0.5.5 / Engine 0.6.1は不変。次は新規独立受入、その合格後に専用CLI統合・配布工程。以下の過去の記録・判定は変更しない。
 
 **2026-10-31:** Mistral通常48件の[実run41061954114](https://github.com/git-ksk/reasoning-harness/actions/runs/41061954114)は2完了・1失敗・45抑止で停止。20 HTTP / 20,293既知tokens、unknown usage 0。原因はモデル再生成の不正JSONで、現v2の停止規則どおり。全量F1は未測定のまま[独立RCAと結果](../evaluation/cli-normal-real24-development-v2-results/README.md)を保持する。次は[新しい測定契約](cli-model-output-measurement.md)に従い、型付きモデル本文失敗を個別の品質invalidとして観測できるようCLIと次期profileを修正する。negative invalidをTNにせず、invalidがあれば品質GOにしない。旧v2を再開・再分類せず、新source/runtime/独立確認後に新Mistral48件・F1へ進む。補助APIはモデルなし、Groq/Google新実行・CLI採用は保留。
@@ -45,7 +47,7 @@
   Harness Engine 0.6.1
 
 最新の独立Engine source release:
-  Harness Engine 0.7.2 (`engine-v0.7.2`)
+  Harness Engine 0.7.3 (`engine-v0.7.3`)
 
 直近完了した統合:
   Reason CLI 0.5.4 -> Harness Engine 0.6.1 (#484)
@@ -57,7 +59,11 @@
 
 `v0.4.2`が最後のunified historical releaseです。split CLI lineは`reason-v0.5.5`（Harness Engine 0.6.1）まで進み、CLI / Engine / machine-contract identityは独立して進みます。`reason-v0.5.2`はEngine 0.4.2のままimmutableで、`reason-v0.5.3`が独立release済みEngine 0.5.0をadoptしました。[バージョニング](versioning.ja.md)を参照してください。
 
-## 次の開発 — 実戦評価を先行
+## 次の開発 — Engine 0.7.4と製品化
+
+[Engine 0.7.4ロードマップ](engine-0.7.4-roadmap.ja.md)／[Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13)で#608/#628/#575を限定修正する。#620/#531の正式独立評価、provider受入、CLI採用は別工程としてHOLD。公開済みCLI 0.5.5 / Engine 0.6.1は変更しない。#488/#489/#491の広範な改善仮説は測定で必要性が確認された場合のみ検討する。
+
+### 旧計画の記録（2026-10、現行方針ではない）
 
 [#531](https://github.com/git-ksk/reasoning-harness/issues/531)／[Milestone #12](https://github.com/git-ksk/reasoning-harness/milestone/12)で、**実資料の0.6.1/0.7.2比較 → 必要な修正 → 新規再評価 → CLI採用 → 正式配布**の順に進めます。公開済み0.7.2に現在形の撤回・非実在の判定漏れが再現したため、#520を再オープンし、CLI採用はNO-GOです。#488/#489は測定で必要性が確認できた場合だけ実装します。#491の取得制御に限る実測不備はPR552で対応し、広い新機能と新規受入の条件はOPENのままです。
 

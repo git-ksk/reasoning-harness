@@ -71,6 +71,7 @@
 - [Harness Engine 0.7計画](engine-0.7.0-roadmap.ja.md) — 公開済み0.7.0の範囲、保留中の機構、歴史的な評価条件。
 - [Harness Engine 0.7.1リリース](engine-0.7.1-release.ja.md) — 前回のソースパッチ、#512/#514/#515修正、検証と限界。
 - [Harness Engine 0.7.2リリース](engine-0.7.2-release.ja.md) — 現行の通常ソースパッチ、採用範囲・最終検証・公開座標。
+- [Harness Engine 0.7.4](engine-0.7.4-roadmap.ja.md) — 次期修正パッチの計画、共通受入条件と別トラック。
 - [Harness Engine 0.7.2](engine-0.7.2-roadmap.ja.md) — 公開済みの発売根拠安全性パッチと0.7系の保留仮説。
 - [#520/#521修正の証拠](launch-context-markers-520-521.md) — 元の失敗記録、限定した動作範囲、修正候補の最終検証。
 - [Engine 0.7ローカル承認レビューの開発候補v1](engine-0.7-local-reviewer-v1.ja.md) — 開発用OSキーチェーンレビュー。自動E2Eは独立した人間の承認証明ではなく、配布済みCLIへの反映は別工程。

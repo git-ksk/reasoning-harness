@@ -71,6 +71,7 @@ Use the short current views:
 - [Harness Engine 0.7 roadmap](engine-0.7.0-roadmap.md) — published 0.7.0 scope, deferred mechanisms and historical acceptance gates.
 - [Harness Engine 0.7.1 release](engine-0.7.1-release.md) — previous source patch, #512/#514/#515 corrections, evidence and limits.
 - [Harness Engine 0.7.2 release](engine-0.7.2-release.md) — current normal source patch, scope, final validation and publication coordinates.
+- [Harness Engine 0.7.4](engine-0.7.4-roadmap.md) — next corrective patch plan, shared acceptance and separate tracks.
 - [Harness Engine 0.7.2](engine-0.7.2-roadmap.md) — completed launch-relevance safety patch and remaining deferred 0.7 hypotheses.
 - [#520/#521 repair evidence](launch-context-markers-520-521.md) — original failed observations, bounded behavior and final source validation.
 - [Engine 0.7 local reviewer host development v1](engine-0.7-local-reviewer-v1.md) — development-only OS-keyring reviewer bridge; same-user automated E2E is not independent human consent, and published CLI integration remains separate.

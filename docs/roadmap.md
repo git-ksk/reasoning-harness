@@ -2,6 +2,8 @@
 
 > Historical engineering/acceptance ledger below. Current direction: [product roadmap](product-roadmap.md) and [#531 Engine0.7 real-world evaluation](engine-07-realworld-evaluation.md). Published CLI is0.5.5 / Engine0.6.1;[Engine 0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3) is released as Engine-only source; independent acceptance and CLI adoption remain incomplete.
 
+Next Engine plan: [0.7.4 roadmap](engine-0.7.4-roadmap.md) ([milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13)).
+
 ## Project direction
 
 Reasoning Harness is not trying to become a general-purpose model runner or a second Inspect/lm-eval. Its core differentiator is provider-neutral, authority-aware control of intermediate reasoning: deterministic structure and harness-owned evidence may create hard findings, while model-backed semantic discovery remains soft and observational until independently verified.

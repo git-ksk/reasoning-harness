@@ -2,6 +2,8 @@
 
 > 以下は過去の開発・受入の詳細記録です。現在の方針は[プロダクトロードマップ](product-roadmap.ja.md)と[#531 Engine0.7実戦評価](engine-07-realworld-evaluation.ja.md)を参照してください。公開CLIは0.5.5 / Engine0.6.1で、[Engine 0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3)はソース単独の正式版として公開済み、独立受入・CLI採用は未完了です。
 
+次期Engine計画：[0.7.4ロードマップ](engine-0.7.4-roadmap.ja.md)（[Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13)）。
+
 ## プロジェクトの方向性
 
 Reasoning Harness は汎用モデル runner や第二の Inspect/lm-eval になろうとしているわけではない。その中核となる差別化要因は、provider-neutral かつ authority-aware な中間 reasoning の制御である。deterministic な構造と harness-owned evidence は hard finding を生成し得る一方、model-backed semantic discovery は独立して検証されるまで soft かつ観測的なものに留まる。
