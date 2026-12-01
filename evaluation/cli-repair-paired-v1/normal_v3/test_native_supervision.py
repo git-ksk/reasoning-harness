@@ -29,9 +29,42 @@ def wait_for(predicate, timeout=5):
     raise AssertionError("process control did not reach its expected state")
 
 
+def read_inflight_supervision(record, requests):
+    # O_EXCL publishes the directory entry before the JSON is fully written.
+    # The real native lane durably writes supervision.json before sending GO;
+    # observing the first loopback HTTP request proves that GO was received.
+    # Read strictly only after that causal boundary, not after a sleep/retry.
+    wait_for(record.exists, 10)
+    wait_for(lambda: len(requests) == 1, 5)
+    return json.loads(record.read_bytes())["pid"]
+
+
 def not_running(pid):
     result = subprocess.run(["/bin/ps", "-p", str(pid), "-o", "stat="], capture_output=True, text=True)
     return result.returncode == 1 or result.stdout.lstrip().startswith("Z")
+
+
+class SupervisionReadControls(unittest.TestCase):
+    def test_visible_empty_record_is_read_only_after_http_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            record = Path(tmp) / "supervision.json"
+            # Deterministically reproduce the visible-but-incomplete file,
+            # then publish the record before the first HTTP observation.
+            record.touch()
+
+            class Requests:
+                def __len__(self):
+                    record.write_text('{"pid": 123}')
+                    return 1
+
+            self.assertEqual(read_inflight_supervision(record, Requests()), 123)
+
+    def test_malformed_record_after_http_boundary_is_not_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            record = Path(tmp) / "supervision.json"
+            record.write_text("{")
+            with self.assertRaises(json.JSONDecodeError):
+                read_inflight_supervision(record, [object()])
 
 
 class CancellationControls(unittest.TestCase):
@@ -171,8 +204,7 @@ lane.run_next()
             self.addCleanup(shutil.rmtree, root, True)
             for extra in info["extra_roots"]: self.addCleanup(shutil.rmtree, extra, True)
             record = root / "lane" / info["first_job"] / "supervision.json"
-            wait_for(lambda: record.exists(), 10); pid = json.loads(record.read_bytes())["pid"]
-            wait_for(lambda: len(server.requests) == 1, 5)
+            pid = read_inflight_supervision(record, server.requests)
             os.kill(driver.pid, sig); driver.communicate(timeout=5)
             wait_for(lambda: not_running(pid), 5)
             self.assertEqual(len(server.requests), 1)
