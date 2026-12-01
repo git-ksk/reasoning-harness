@@ -2,6 +2,12 @@
 
 `reason` CLI に関する、製品向けの注目すべき変更を記録する。research-only binary と fixture study の変更は research note に記載する。実行可能ファイルは semantic versioning に従うが、v0.x では product interface を引き続き hardening 中である。machine-readable contract identity は executable version より厳密な compatibility boundary である。
 
+## Harness Engine [0.7.3] - 2026-12-01
+
+- 制限付き取得、出典に結び付いた回答回復、明示された入力不足への対応を改善。根拠の権限境界とセッション互換性を保持。
+- 凍結済み撤回・非イベント修正（#520）とR5の回答完結性改善（#625）を統合。#626はネイティブ監視テストのみの修正で、実測runtimeに変更なし。
+- [Engine単独正式ソースリリース](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3)。開発評価F1 96.97%、Precision 94.12%、Recall 100%、厳密正答23/24、無効引用・安全性違反0。独立認定・CLI採用はHOLD、公開CLI 0.5.5 / Engine 0.6.1不変。
+
 ## Harness Engine [0.7.2] - 2026-10-14
 
 - #520: 見出し・title・別文にある架空・撤回・明示的な偽の文脈を保持し、後継v17/v30で肯定的な発売断片だけを受け入れる回帰を修正。

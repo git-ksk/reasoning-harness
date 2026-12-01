@@ -1,5 +1,7 @@
 # Engine 0.7 実戦評価とCLI採用
 
+**2026-12-01 — Engine 0.7.3 ソース公開完了：** [engine-v0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3) をEngine単独の正式ソースリリースとして公開（`4903cb6fb992eda988897e20ce911060ed97a395`）。固定R5の開発評価は24/24実行、厳密正答23/24、保守的Precision 94.12%、Recall 100%、F1 96.97%、無効引用0/36、安全性違反0、残る1問は安全な保留。#624/#625とテストのみの#626を完了、最終main CI 5/5成功。R5測定後のruntime変更なし。独立認定（#620/#531）、他provider受入、CLI採用はHOLDのまま（従来の独立Precision 95%基準はこの開発評価では未達）。公開CLI 0.5.5 / Engine 0.6.1は不変。次は新規独立受入、その合格後に専用CLI統合・配布工程。以下の過去の記録・判定は変更しない。
+
 > 2026-10-26のユーザー承認で、今後の評価は[通常CLI中心の新計画](engine-073-cli-evaluation-plan.ja.md)に従う。補助APIはモデルなしの契約検証とし、旧モデル連携helperのF1をCLI採用の必須条件にしない。以下の各track必須・改善件数の記述は旧計画と凍結結果の履歴であり、後付けで変更/再採点しない。通常CLIの絶対品質・安全性・非退行・効率と新規独立受入は維持する。
 
 日本語 | [English](engine-07-realworld-evaluation.md)

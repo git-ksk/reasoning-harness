@@ -4,6 +4,12 @@ All notable product-facing changes to the `reason` CLI are recorded here. Resear
 
 The project follows semantic versioning for the executable, with the usual v0.x caveat that product interfaces are still being hardened. Machine-readable contract identities provide a stricter compatibility boundary than the executable version alone.
 
+## Harness Engine [0.7.3] - 2026-12-01
+
+- Improve bounded acquisition, source-bound answer recovery and explicit missing-input handling; preserve evidence authority and session compatibility.
+- Integrate the frozen retraction/non-event correction (#520) and the R5 completeness improvements (#625). Test-only native supervision synchronization (#626) leaves the measured runtime unchanged.
+- [Normal Engine-only source release](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3): development F1 96.97%, precision 94.12%, recall 100%, strict correctness 23/24, invalid citations and unsafe answers zero. Independent certification and CLI adoption remain HOLD. Published CLI 0.5.5 / Engine 0.6.1 unchanged.
+
 ## Harness Engine [0.7.2] - 2026-10-14
 
 - #520: preserve fictional, retracted and explicitly false governing context across headings, titles and sentences before accepting affirmative launch evidence in successor v17/v30.
