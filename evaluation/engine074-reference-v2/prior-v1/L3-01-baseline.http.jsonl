@@ -1,0 +1,3 @@
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"attempt_start","call_id":"g8769-1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":0}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_headers","call_id":"g8769-1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":934,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_response","call_id":"g8769-1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":934,"status_code":200}

@@ -76,3 +76,16 @@ frozen run is replayed.
 ## L4 and release
 
 Provisional risk decision: these are localized successor relevance paths; L1/L2 plus correctly routed focused acceptance are the initial gates, not automatic fresh 24×2. The superseded ordinary-CLI plan is not an applicable measure of these changes. If broader regressions, inadequate final-answer coverage or authority changes emerge, escalate to L4 before acceptance. Formal #620/#531 independent/provider/CLI gates remain unchanged. Engine 0.7.4 release HOLD until full exact-head CI, scoped L3 and separate review pass, with no unresolved in-scope blocker. The Cargo version remains 0.7.3 during development; no release tag is created.
+
+## Reference-client transport correction
+
+The original v1 evaluation run 46697900901 is retained as incomplete: Linux
+paired builds and 8/8 candidate offline preflight passed, as did the free-tier
+admission. One released-arm call returned an empty JSON object (HTTP 200,
+932 tokens), missing both mandatory binding fields. Zero of 16 arms completed;
+no live quality score. No Engine regression was established. The prospective
+[v2 comparison](../evaluation/engine074-reference-v2/README.md) preserves the
+original observation and same eight cases/score, changes only the reference
+client's initial transport to native required-field JSON Schema, and improves
+partial-failure accounting. It is a separate development run, not a retry or
+replacement of the failed historical observation; no automatic fallback.

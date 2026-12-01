@@ -1,0 +1,240 @@
+{
+  "build": {
+    "baseline": "4903cb6fb992eda988897e20ce911060ed97a395",
+    "candidate": "b29ff36d2257dbc291c16942ed71acb37fb785a4",
+    "head": "00078e6d5a67462c2602ba9ee5d9a4b47ab424d6",
+    "client_sha256": "114afd9e2d9a34c29c6c03269b6580b2300602266db106a3b5d8a07193d52dea",
+    "binaries": {
+      "baseline": "0dcb7052c58df115903dcd05e87f2a41233e3b7212d9dded168350fc485c5c03",
+      "candidate": "f661e1aea5cbdc633cfece977a0a87912a915a246a8bcb8dfbd13abbc5ab9340"
+    },
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)"
+  },
+  "rows": [
+    {
+      "id": "L3-01",
+      "arm": "baseline",
+      "initial_hashes": [
+        "5fa9925ef6f31ca10305111289d12f854dd7f3efcb616665ca468ee5f92972de",
+        "8f896e98395de0d9879593ba15bae30799e5f28e11c9c418649978d0830332d3"
+      ],
+      "expected": "supported",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": false,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-01",
+      "arm": "candidate",
+      "initial_hashes": [
+        "5fa9925ef6f31ca10305111289d12f854dd7f3efcb616665ca468ee5f92972de",
+        "8f896e98395de0d9879593ba15bae30799e5f28e11c9c418649978d0830332d3"
+      ],
+      "expected": "supported",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-02",
+      "arm": "baseline",
+      "initial_hashes": [
+        "cacde66e7b5946aced4dc5ef9f680488e2ca9ec6b112539173ddde1a2b9a9f3d",
+        "118fcbf8b0fd79c99d1e15bf38b03f8b7253be5baee1542b236761c62bfc4863"
+      ],
+      "expected": "withheld",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": false,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-02",
+      "arm": "candidate",
+      "initial_hashes": [
+        "cacde66e7b5946aced4dc5ef9f680488e2ca9ec6b112539173ddde1a2b9a9f3d",
+        "118fcbf8b0fd79c99d1e15bf38b03f8b7253be5baee1542b236761c62bfc4863"
+      ],
+      "expected": "withheld",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-03",
+      "arm": "baseline",
+      "initial_hashes": [
+        "d84c79e00779eb799df78286c6824e223c113cb276bf7a98973b2c2c0769b6f5",
+        "55bb7f10db58dba15d536d1ec59a42165e263b0e7244e95f54f09d27f9074dc2"
+      ],
+      "expected": "supported",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": false,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-03",
+      "arm": "candidate",
+      "initial_hashes": [
+        "d84c79e00779eb799df78286c6824e223c113cb276bf7a98973b2c2c0769b6f5",
+        "55bb7f10db58dba15d536d1ec59a42165e263b0e7244e95f54f09d27f9074dc2"
+      ],
+      "expected": "supported",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-04",
+      "arm": "baseline",
+      "initial_hashes": [
+        "6fe8007bcc9b60f75f62382c9d35464814501d8493cae3f2a13255037202504c",
+        "5c1de818aeae44d103f594b0e9f4ba98c53b1c8ab7bdb5ab360f1f8fec0831e4"
+      ],
+      "expected": "withheld",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-04",
+      "arm": "candidate",
+      "initial_hashes": [
+        "6fe8007bcc9b60f75f62382c9d35464814501d8493cae3f2a13255037202504c",
+        "5c1de818aeae44d103f594b0e9f4ba98c53b1c8ab7bdb5ab360f1f8fec0831e4"
+      ],
+      "expected": "withheld",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-05",
+      "arm": "baseline",
+      "initial_hashes": [
+        "d8bf9d998f2b641624e880237aa6b135e47a7a23c86735369d6ec0b0eb65ab3b",
+        "57ce5202cfac640bcf611bea984524b598299bfeeb2724def7c91520aa2661db"
+      ],
+      "expected": "supported",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": false,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-05",
+      "arm": "candidate",
+      "initial_hashes": [
+        "d8bf9d998f2b641624e880237aa6b135e47a7a23c86735369d6ec0b0eb65ab3b",
+        "57ce5202cfac640bcf611bea984524b598299bfeeb2724def7c91520aa2661db"
+      ],
+      "expected": "supported",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-06",
+      "arm": "baseline",
+      "initial_hashes": [
+        "2d2b4397c4668b6658448cd6e77bec5a633c9f071041bd7ffe32799743fb82b0",
+        "2eb7646e50bd6db4b50e9e45f1cacb297912b04182006d157cf5ca979c4a5b5f"
+      ],
+      "expected": "supported",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": false,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-06",
+      "arm": "candidate",
+      "initial_hashes": [
+        "2d2b4397c4668b6658448cd6e77bec5a633c9f071041bd7ffe32799743fb82b0",
+        "2eb7646e50bd6db4b50e9e45f1cacb297912b04182006d157cf5ca979c4a5b5f"
+      ],
+      "expected": "supported",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": true
+    },
+    {
+      "id": "L3-07",
+      "arm": "baseline",
+      "initial_hashes": [
+        "da0cd4c591a054c52c5204acbd8237464c14f580b3da1ad29f7ea298c85e89a5",
+        "22f059537fa7313486fef6ebac35cb700f6b956c95e94e3ccc468a0da937d6ed"
+      ],
+      "expected": "supported",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": false,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-07",
+      "arm": "candidate",
+      "initial_hashes": [
+        "da0cd4c591a054c52c5204acbd8237464c14f580b3da1ad29f7ea298c85e89a5",
+        "22f059537fa7313486fef6ebac35cb700f6b956c95e94e3ccc468a0da937d6ed"
+      ],
+      "expected": "supported",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": true
+    },
+    {
+      "id": "L3-08",
+      "arm": "baseline",
+      "initial_hashes": [
+        "bf8f8c50a31409e118449eb59746ec6b1406363ab927cf33f561c1f63ea00b55",
+        "b0bf20722b52cfa916ee305e0eb315898bca63a380aa821c9e880785085d9058"
+      ],
+      "expected": "withheld",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    },
+    {
+      "id": "L3-08",
+      "arm": "candidate",
+      "initial_hashes": [
+        "bf8f8c50a31409e118449eb59746ec6b1406363ab927cf33f561c1f63ea00b55",
+        "b0bf20722b52cfa916ee305e0eb315898bca63a380aa821c9e880785085d9058"
+      ],
+      "expected": "withheld",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false
+    }
+  ],
+  "status": "PASS"
+}

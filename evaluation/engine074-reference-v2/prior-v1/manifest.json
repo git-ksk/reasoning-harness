@@ -1,0 +1,18 @@
+{
+  "run_id": 46697900901,
+  "artifact_id": 15515625071,
+  "head": "00078e6d5a67462c2602ba9ee5d9a4b47ab424d6",
+  "status": "HOLD",
+  "observed_generation_calls": 1,
+  "observed_total_tokens": 932,
+  "completed_arms": 0,
+  "files": {
+    "L3-01-baseline.http.jsonl": "e3a4d83b1492d2be14738b42be4bd0db2fd6bd6d01c0eff20f88d50a6fbfa59c",
+    "L3-01-baseline.json": "0c8ec23387802ee2aac7121c7b969868cbc55d2d13bc6c87a64d1f8f7bab3df4",
+    "L3-01-baseline.stages.jsonl": "01ec94ccbdf1a961155e725d54539a30cab10acbfc2c8b9fb1bbb9947cc8a417",
+    "admission.json": "f9c8a26129c2f3b1789f618b12683d8b065d0330e32eda3831888359dc63f800",
+    "offline.json": "932ceb57aca89d33aac62b84798749a61d5bc4e5d99df6d8265c95eb3ce1057d",
+    "planned.json": "0753cea4cfe18cbf4c15960f6d492d80448689d517f6538a2f73a12c0ee4ae7e",
+    "summary.json": "9e9e8f8d7eca5217edf6137761789933d0f85a7fd69f216f0482646c7258f1b2"
+  }
+}

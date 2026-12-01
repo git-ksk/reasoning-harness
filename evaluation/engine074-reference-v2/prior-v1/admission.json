@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "run_id": 46697900901,
+  "head": "00078e6d5a67462c2602ba9ee5d9a4b47ab424d6",
+  "billing_disabled_attested": true,
+  "key_fingerprint_matched": true,
+  "model": "gemini-3.5-flash-lite",
+  "metadata_http": 200,
+  "attestation": {
+    "billing_enabled": false,
+    "checked_utc": "2026-12-01T16:48:27.352122+00:00",
+    "expires_utc": "2026-12-01T22:48:27.352122+00:00",
+    "window_hours": 25,
+    "observed_all_api_requests": 182,
+    "latest_request_utc": "2026-12-01T00:13:50Z",
+    "pages_complete": true,
+    "free_requests_per_day": 500,
+    "free_requests_per_minute": 15,
+    "free_input_tokens_per_minute": 250000,
+    "unobserved_usage_reserve_requests": 100,
+    "credential_binding": "Existing CI-only fingerprint; recheck in CI before metadata or generation."
+  },
+  "policy_sha256": "40661838c7dbe80bb604ac5e34d670f7e077e4d9d2d6ecb81769be50a2350a0e"
+}
