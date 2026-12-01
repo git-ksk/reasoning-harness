@@ -8674,6 +8674,7 @@ fn target_owned_launch_fact_v17(
             // Reusing the historical permissive path would let "documentation
             // for TARGET" borrow authority even with an adjacent predicate.
             target_owned_nominal_launch_event_v17(policy, &segment)
+                || target_owned_attributed_launch_v17(policy, &raw)
                 || target_owned_active_launch_object_v17(policy, &raw, &segment)
                 || target_owned_made_generally_available_v17(policy, &segment, &makers)
                 || target_owned_launch_frame_with_predicates(
@@ -8698,6 +8699,131 @@ fn target_owned_launch_fact_v17(
                     true,
                 )
         })
+}
+
+// A maker is a bounded proper-name phrase, not a new event subject. Retain
+// the raw token boundary: punctuation, another clause or an artifact type
+// must not become part of a maker through normalization.
+fn launch_attribution_name_v17(words: &[&str]) -> bool {
+    (1..=4).contains(&words.len())
+        && words.iter().all(|word| {
+            word.chars().next().is_some_and(char::is_uppercase)
+                && word
+                    .split(['.', '-'])
+                    .all(|part| !part.is_empty() && part.chars().all(char::is_alphanumeric))
+                && ![
+                    "documentation",
+                    "docs",
+                    "manual",
+                    "guide",
+                    "tutorial",
+                    "preview",
+                    "pricing",
+                    "rival",
+                    "equipment",
+                    "announcement",
+                    "report",
+                    "website",
+                    "portal",
+                    "claim",
+                    "rumor",
+                    "not",
+                    "and",
+                    "or",
+                    "is",
+                    "was",
+                    "has",
+                    "available",
+                    "offer",
+                    "offers",
+                    "stay",
+                    "stays",
+                    "are",
+                    "release",
+                ]
+                .contains(&word.to_ascii_lowercase().as_str())
+        })
+        && launch_named_subject_v17(&words.join(" "))
+}
+
+// Match an entire target-owned attributed launch clause in original text.
+// Do not strip attribution from the source, widen the historical matcher,
+// or infer authority from a maker name mentioned in another statement.
+fn target_owned_attributed_launch_v17(policy: &EvidenceRelevanceTargetPolicy, raw: &str) -> bool {
+    let words = raw.split_whitespace().collect::<Vec<_>>();
+    let Some(entity) = &policy.entity else {
+        return false;
+    };
+    for target in std::iter::once(&entity.canonical_name).chain(entity.aliases.iter()) {
+        let name = target.split_whitespace().collect::<Vec<_>>();
+        if name.is_empty() {
+            continue;
+        }
+        for (start, matched) in words.windows(name.len()).enumerate() {
+            if !matched
+                .iter()
+                .zip(&name)
+                .all(|(a, b)| a.eq_ignore_ascii_case(b))
+            {
+                continue;
+            }
+            let prefix = &words[..start];
+            let active = prefix.strip_suffix(&["has", "made"]).is_some_and(|actor| {
+                matches!(
+                    actor,
+                    [
+                        "The" | "the",
+                        "vendor" | "provider" | "publisher" | "manufacturer"
+                    ]
+                ) || launch_attribution_name_v17(actor)
+            });
+            let prefix_normalized = normalized(&prefix.join(" "));
+            if !active
+                && !launch_subject_prefix_v17(
+                    &prefix_normalized.split_whitespace().collect::<Vec<_>>(),
+                )
+            {
+                continue;
+            }
+            let rest = &words[start + name.len()..];
+            if !matches!(rest.first(), Some(&"by" | &"from")) {
+                continue;
+            }
+            for count in 1..=4 {
+                let Some(maker) = rest.get(1..count + 1) else {
+                    break;
+                };
+                if !launch_attribution_name_v17(maker) {
+                    continue;
+                }
+                let tail = &rest[count + 1..];
+                let predicates: &[&[&str]] = if active {
+                    &[&["generally", "available"]]
+                } else {
+                    &[
+                        &["is", "now", "generally", "available"],
+                        &["is", "generally", "available"],
+                        &["became", "generally", "available"],
+                        &["was", "launched"],
+                        &["has", "been", "launched"],
+                        &["launched"],
+                        &["went", "live"],
+                    ]
+                };
+                if predicates.iter().any(|predicate| {
+                    tail.strip_prefix(*predicate).is_some_and(|adjunct| {
+                        adjunct
+                            .iter()
+                            .all(|word| word.chars().all(char::is_alphanumeric))
+                            && made_available_tail_v17(adjunct)
+                    })
+                }) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
 }
 
 fn launch_product_prefix_v17(prefix: &[&str]) -> bool {

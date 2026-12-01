@@ -3062,3 +3062,85 @@ fn issue_608_source_development_cases_and_adversarial_negatives() {
     check(first);
     check(adversarial);
 }
+
+#[test]
+fn issue_628_bounded_maker_attribution() {
+    let cases = [
+        ("Quartz Lantern 2.4 is now generally available.", true),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is now generally available.",
+            true,
+        ),
+        (
+            "Quartz Lantern 2.4 from Orchid Labs is now generally available.",
+            true,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid.dev is now generally available.",
+            true,
+        ),
+        (
+            "The vendor has made Quartz Lantern 2.4 from Orchid Labs generally available.",
+            true,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is not generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is now generally available?",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is reportedly now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs might become generally available if approved.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 appears in documentation, but Harbor Loom is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is now generally available. The announcement was withdrawn.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs Documentation is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs, Harbor Loom is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 from Orchid Labs. Harbor Loom is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is now generally available in preview.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is now generally available. The release claim was false.",
+            false,
+        ),
+        (
+            "The vendor has made Quartz Lantern 2.4 from Orchid Labs are generally available.",
+            false,
+        ),
+        (
+            "The vendor has made Quartz Lantern 2.4 from Orchid Labs offer generally available equipment.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs and Harbor Loom is now generally available.",
+            false,
+        ),
+    ];
+    check(cases.into_iter().enumerate().map(|(i, (text, expected))| json!({
+        "id":format!("628-{i}"),"entity":"Quartz Lantern 2.4","signals":[{"kind":"excerpt","text":text}],"expected_relevant":expected
+    })).collect());
+}
