@@ -1,0 +1,28 @@
+{
+  "run_id": 46768998395,
+  "artifact_id": 15552485034,
+  "head": "68c7e496a5725b866c906a678900f64a1977de94",
+  "runtime": "3b2af66ba5d941c7707ca93be6003fb3df894a06",
+  "original_result": "HOLD 6/8; unchanged",
+  "successor_result": "two new assessments passed structural and independent semantic review; six other observations exact replay",
+  "files": {
+    "live/L3-06.http.jsonl": "43076884aeed5ea067c4accb2f67a6dfd7c648b753d09a999f6368fe289403db",
+    "live/L3-06.json": "e86f1a882483eecb8fb00abfdf1e2a9be792f2c6a58a4a50bc4f23af02600e2f",
+    "live/L3-06.stages.jsonl": "3ec5cc4603d96232b9525c3ca7634ea9072622edeb6994b8ec2a65fbb6aef5d2",
+    "live/L3-07.http.jsonl": "cacfa340034dc4f4b738bc0fe38bfde348b9f1012f9e92dcbad3520081086b22",
+    "live/L3-07.json": "476152f28a8ea37810eb657b40210efbb49e87efd3ca5ec4ec18c9fb408fad34",
+    "live/L3-07.stages.jsonl": "ea42feed9ec0337fcb81b1faf5afc310b9f76646c59c9525e863a7c92c82904c",
+    "live/admission.json": "a86d274be4490aa04fda1cdf60c59a4f0e8f99cac241b5ac59c911f39b071de0",
+    "live/pacer": "dc14f499113c1d50bbd2cc14c4a6cfc0224f7e12aacd9bcf2429d9c4a0ee8a2a",
+    "live/summary.json": "7a0c2e1a376c036b557e93f230a594540ab2d1f26aca92ca3aa2d5829c64a2a2",
+    "offline/L3-01.json": "f8917b21b601350843334d6c740e83f3e470de07ebd5fa728681a846e04ff4b1",
+    "offline/L3-02.json": "95af0a36c9eef8967beb158258616b76bca189f458e3dd358df4998d644af119",
+    "offline/L3-03.json": "9c1c1adbd6c5c9e2ab6e677488744945873f060fef739eb3dd9fcde42f1f60a9",
+    "offline/L3-04.json": "fb4507209e269ab2c11e3b7023537e4891a4816b28250f80e8ffde0e47d49b3c",
+    "offline/L3-05.json": "c684854f26d90c5104acc950ad580990ed89c44ec7a10ec32bf59ac1b2f41485",
+    "offline/L3-06.json": "f7cdcead94b6b4d62bb90e70ee0c9af517b7845a5be20a7db4d05874f3acfb2a",
+    "offline/L3-07.json": "9753d9c6442802cd857a21e78c245fc4fc47497c39ff7aacc46e3aa501c8e01f",
+    "offline/L3-08.json": "7c8c87d29ab6836983aad0c6f60bd92de999c6b34be7f9bb9c072c387909eb81",
+    "offline/summary.json": "b502e318d24cf78d4c0c045e9473412dbbaef48063c1d9d0a9a2ba3100feb90e"
+  }
+}

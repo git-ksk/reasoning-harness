@@ -141,3 +141,54 @@ rather than falsely comparing a changed runtime to an old immutable
 candidate. New PR preflight exercises this exact corrected runtime.
 Final L3 semantic/efficiency review, exact-head CI and release review
 remain HOLD; #531/#620 unchanged. No release, no CLI promotion.
+
+## 2026-12-02 focused transform successor: scoped L3 acceptance
+
+First successor v1 failed before job creation (zero API dispatch); immutable
+tag retained. CI-only setup correction at `68c7e496a5725b866c906a678900f64a1977de94`
+enabled [run 46768998395](https://github.com/git-ksk/reasoning-harness/actions/runs/46768998395),
+artifact 15552485034, exact runtime `3b2af66ba5d941c7707ca93be6003fb3df894a06`.
+The complete original successor artifact is preserved under
+`evaluation/engine074-reference-transform-v2-first-observation/` with SHA-256
+manifest; first cohort and earlier failed observations remain unchanged.
+
+Admission PASS (billing-disabled attestation, matched CI secret fingerprint,
+model metadata HTTP 200). All eight candidate prefixes replayed exactly:
+six prior correct finalizations unchanged; two previously undispatched
+assessment requests matched prospective hashes, each physically sent once.
+Both actual assessments returned attributable, fully_supported, preserved.
+Reviewed actual final Japanese text against the full bound English excerpts:
+L3-06/07 preserve enabled versioning and delete-without-version-ID conditions,
+delete marker as current version, retained prior versions; L3-07 also preserves
+non-permanent deletion and retrieval. Both display the exact preserved
+translation, with one matching source/evidence/binding/claim citation,
+exact byte span, context-local authority and qualified finalization.
+No unsupported claims, inappropriate admission, or citation mismatch.
+Scoped successor L3 PASS: 8/8 integrated outcomes (5/5 positives, 3/3
+negatives), versus released 2/8; not a fresh 8-case live evaluation, full
+corpus score or independent holdout. Original 6/8 cohort remains HOLD.
+
+Additional generation: 2 attempts, 1056 input + 82 output = 1138 tokens,
+all known. Combined v2 and continuations: 37 physical attempts, 30368
+known tokens, one historical 503 with unknown consumption. Released versus
+corrected candidate successful logical paths: 16 vs 20 calls (+25%),
+13620 vs 15541 input, 480 vs 727 output, 14100 vs 16268 total (+15.38%).
+All incremental calls are the two translations and two mandatory semantic
+assessments needed for newly answerable cases. No repeat dispatch. The
+additional two active intervals total 30604 ms (includes pacing), not
+uninterrupted latency; full cohort latency is not comparable across splits.
+L4 is not newly required for this bounded Engine-only corrective scope
+based on existing regression evidence; independent/CLI gates remain intact.
+
+Exact-head CI at 68c7e49 exposed an obsolete CI assumption: the historical
+0.7.0 independent candidate's source-attribution file had to equal HEAD,
+preventing future intentional fixes. The historical candidate check now
+compares the exact pinned candidate with the exact pinned historical corpus
+checkout; runner/corpus tag identities, ancestry, frozen runner/scorer,
+corpus and archived first observations remain verified. The unchanged
+historical runner is still tested on current HEAD (8/8 Rust and 12/12
+Python locally), and original archive re-score verifies all 13 files.
+The original corpus-tag live workflow and independent acceptance conditions
+are unchanged. This is a CI integrity-check scope correction, not a new
+independent pass. Overall release remains HOLD pending full current-head CI,
+review and release preparation. No release or CLI promotion.
