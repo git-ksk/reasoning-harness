@@ -1,5 +1,7 @@
 # Product roadmap: Reason CLI and Harness Engine
 
+**2026-12-01 — Engine 0.7.4 plan:** [0.7.4 roadmap](engine-0.7.4-roadmap.md) / [milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13). Scoped #608/#628 launch evidence overwithholding and #575 bilingual operation relation corrections, with shared safety, performance and compatibility controls. Independent certification and CLI adoption remain separate. #613 closed for implemented repair.
+
 **2026-12-01 — Engine 0.7.3 source release complete:** [engine-v0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3) is a normal Engine-only source release at `4903cb6fb992eda988897e20ce911060ed97a395`. Frozen R5 owner development evaluation: 24/24 executed, 23/24 strictly correct, conservative precision 94.12%, recall 100%, F1 96.97%, invalid citations 0/36, unsafe answers 0, one safely unresolved. Release integration #624, R5 #625 and test-only follow-up #626 completed; final merged-source CI 5/5 passed. No runtime change after the R5 measurement. Independent certification (#620/#531), broader provider acceptance and CLI adoption remain HOLD; the prior independent precision threshold of 95% has not been met by this conservative development score. Published CLI 0.5.5 / Engine 0.6.1 is unchanged. Next: separate fresh independent acceptance and explicit CLI integration/distribution only when its gates pass. Historical checkpoints below remain unchanged.
 
 **2026-10-31:** Actual Mistral [run41061954114](https://github.com/git-ksk/reasoning-harness/actions/runs/41061954114) stopped at 2 complete / 1 failed / 45 suppressed jobs: 20 HTTP attempts, 20,293 known tokens, unknown usage0. Malformed regenerated model JSON triggered the frozen v2 stop rule correctly. Preserve unavailable full F1 and the [independent RCA/results](../evaluation/cli-normal-real24-development-v2-results/README.md). Next implement typed local-model-output diagnostics and a distinct profile under the [prospective measurement contract](cli-model-output-measurement.md). Negative invalids receive no TN credit; any terminal invalid blocks quality GO. Never resume or reclassify v2. Independently verify new source/runtime before new Mistral48/F1. Auxiliary APIs remain model-free; new Google/Groq execution and CLI adoption remain held.
@@ -45,7 +47,7 @@ Published split CLI:
   Harness Engine 0.6.1
 
 Latest independent Engine source release:
-  Harness Engine 0.7.2 (`engine-v0.7.2`)
+  Harness Engine 0.7.3 (`engine-v0.7.3`)
 
 Latest completed integration:
   Reason CLI 0.5.4 -> Harness Engine 0.6.1 (#484)
@@ -57,7 +59,11 @@ Final unified historical release:
 
 `v0.4.2` is the final unified historical release. The split CLI line is active through `reason-v0.5.5` (Harness Engine 0.6.1); CLI, Engine, and machine-contract identities advance independently. `reason-v0.5.2` remains immutable on Engine 0.4.2, while `reason-v0.5.3` adopts the independently released Engine 0.5.0. See [versioning](versioning.md).
 
-## Next development — evaluate real use first
+## Next development — Engine 0.7.4 and product adoption
+
+[Engine 0.7.4 roadmap](engine-0.7.4-roadmap.md) / [milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13) track scoped #608/#628/#575 corrections. Formal independent evaluation, broader provider acceptance and CLI adoption remain separate HOLD tracks under #620/#531. Published CLI 0.5.5 / Engine 0.6.1 is unchanged. Broader #488/#489/#491 hypotheses require demonstrated need.
+
+### Historical plan snapshot (October 2026, superseded)
 
 [#531](https://github.com/git-ksk/reasoning-harness/issues/531) / [milestone #12](https://github.com/git-ksk/reasoning-harness/milestone/12) order **real-data0.6.1/0.7.2 comparison → necessary fixes → fresh reacceptance → CLI adoption → distribution**. A new present-tense retraction/non-event residual reproduces in published0.7.2; #520 is reopened and adoption is NO-GO. #488/#489 remain conditional on measured need. The measured acquisition-control subset of #491 is now in PR552; its broader feature and fresh acceptance gates remain open.
 
