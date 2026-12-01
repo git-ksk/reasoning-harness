@@ -20,7 +20,7 @@ head="$(git rev-parse HEAD)"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$pair/target}"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"
 export CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
-cargo fetch --locked
+cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
 cargo build --locked --offline -p reasoning-harness-cli --example engine074_reference_client
 cp "$CARGO_TARGET_DIR/debug/examples/engine074_reference_client" "$pair/candidate"
 work="$pair/baseline-src"
