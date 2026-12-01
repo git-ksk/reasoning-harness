@@ -12,7 +12,7 @@ import threading
 import time
 import unittest
 import shutil
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from contracts import canonical, digest
 
 from native_lane import capture_process, NativeCancelled, validate_argv
@@ -29,9 +29,49 @@ def wait_for(predicate, timeout=5):
     raise AssertionError("process control did not reach its expected state")
 
 
+def read_inflight_supervision(record, requests):
+    # O_EXCL publishes the directory entry before the JSON is fully written.
+    # The real native lane durably writes supervision.json before sending GO;
+    # observing the first loopback HTTP request proves that GO was received.
+    # Read strictly only after that causal boundary, not after a sleep/retry.
+    wait_for(record.exists, 10)
+    wait_for(lambda: len(requests) == 1, 5)
+    return json.loads(record.read_bytes())["pid"]
+
+
 def not_running(pid):
     result = subprocess.run(["/bin/ps", "-p", str(pid), "-o", "stat="], capture_output=True, text=True)
     return result.returncode == 1 or result.stdout.lstrip().startswith("Z")
+
+
+class SupervisionReadControls(unittest.TestCase):
+    def test_visible_empty_record_is_read_only_after_http_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            record = Path(tmp) / "supervision.json"
+            # Deterministically reproduce the visible-but-incomplete file,
+            # then publish the record before the first HTTP observation.
+            record.touch()
+
+            class Requests:
+                def __len__(self):
+                    record.write_text('{"pid": 123}')
+                    return 1
+
+            self.assertEqual(read_inflight_supervision(record, Requests()), 123)
+
+    def test_no_http_observation_does_not_read_record(self):
+        record = Mock()
+        with patch(__name__ + ".wait_for", side_effect=[None, AssertionError("no HTTP")]):
+            with self.assertRaisesRegex(AssertionError, "no HTTP"):
+                read_inflight_supervision(record, [])
+        record.read_bytes.assert_not_called()
+
+    def test_malformed_record_after_http_boundary_is_not_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            record = Path(tmp) / "supervision.json"
+            record.write_text("{")
+            with self.assertRaises(json.JSONDecodeError):
+                read_inflight_supervision(record, [object()])
 
 
 class CancellationControls(unittest.TestCase):
@@ -135,9 +175,10 @@ class ActualLifelineControls(unittest.TestCase):
         server = controls.ScriptedServer("hold"); self.addCleanup(server.close)
         marker = self.root / "controller.json"
         code = '''
-import json,sys
+import json,sys,time
 from pathlib import Path
 import test_native_admission as controls
+import native_lane
 from native_lane import NativeLane
 c=controls.ActualNativeAdmissionTests
 c.setUpClass(); instance=c(); instance.setUp()
@@ -151,6 +192,18 @@ marker=Path(sys.argv[1]); temporary=marker.with_suffix('.tmp')
 temporary.write_text(json.dumps({'root':str(instance.root),'extra_roots':[str(c.root),str(c.template.path)],'profile':instance.store.profile.to_json(),
  'first_job':instance.plan['jobs'][0]['id']}))
 temporary.replace(marker)
+# Measure real preparation (including both mandatory bundle.verify calls)
+# separately from actual spawn/handshake. Delegate without altering arguments,
+# checks, runtime deadlines, or the native lifeline.
+original_capture = native_lane.capture_process
+preparation_started = time.monotonic()
+def capture_with_phase(*args, **kwargs):
+    phase = marker.with_name("capture-ready.json")
+    temporary = phase.with_suffix(".tmp")
+    temporary.write_text(json.dumps({"preparation_seconds": time.monotonic() - preparation_started}))
+    temporary.replace(phase)
+    return original_capture(*args, **kwargs)
+native_lane.capture_process = capture_with_phase
 lane.run_next()
 '''
         # Only the known control module path is supplied to this isolated
@@ -158,7 +211,9 @@ lane.run_next()
         env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(Path(__file__).resolve().parent)}
         driver = subprocess.Popen([sys.executable, "-B", "-c", code, str(marker), server.url],
             env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
-        info = None; pid = None
+        info = None; pid = None; record = None
+        phase = marker.with_name("capture-ready.json")
+        stage = "fixture enrollment"
         try:
             # This is source/binary enrollment before provider work. Slow Intel
             # CI must not consume the distinct five-second termination bound.
@@ -171,8 +226,17 @@ lane.run_next()
             self.addCleanup(shutil.rmtree, root, True)
             for extra in info["extra_roots"]: self.addCleanup(shutil.rmtree, extra, True)
             record = root / "lane" / info["first_job"] / "supervision.json"
-            wait_for(lambda: record.exists(), 10); pid = json.loads(record.read_bytes())["pid"]
-            wait_for(lambda: len(server.requests) == 1, 5)
+            # The fixture marker precedes run_next's full source verification.
+            # Bound that preparation independently; the original spawn/HTTP
+            # and post-signal deadlines begin only at their actual phases.
+            stage = "pre-spawn verification"
+            wait_for(lambda: phase.exists() or driver.poll() is not None, 120)
+            self.assertTrue(phase.exists(), "controller exited before native capture")
+            print("native supervision pre-spawn seconds:", json.loads(phase.read_bytes())["preparation_seconds"],
+                  file=sys.stderr, flush=True)
+            stage = "native spawn and first HTTP"
+            pid = read_inflight_supervision(record, server.requests)
+            stage = "controller termination and child exit"
             os.kill(driver.pid, sig); driver.communicate(timeout=5)
             wait_for(lambda: not_running(pid), 5)
             self.assertEqual(len(server.requests), 1)
@@ -184,8 +248,25 @@ lane.run_next()
             if sig == signal.SIGTERM:
                 result = json.loads((root / "lane" / info["first_job"] / "execution.json").read_bytes())
                 self.assertFalse(result["streams_complete"]); self.assertTrue(result["process_reaped"])
+        except BaseException:
+            print("native supervision failed at:", stage, "driver exit:", driver.poll(),
+                  "record visible:", record is not None and record.exists(),
+                  "loopback requests:", len(server.requests), file=sys.stderr, flush=True)
+            if driver.poll() is not None:
+                _, error = driver.communicate(timeout=5)
+                print(error.decode(errors="replace")[-3000:], file=sys.stderr, flush=True)
+            raise
         finally:
             if driver.poll() is None: driver.kill(); driver.communicate(timeout=5)
+            # If the HTTP boundary failed, the normal read has not happened.
+            # The controller is now stopped, so recover its fully written PID
+            # for cleanup only. Never turn malformed or absent evidence into PASS.
+            if pid is None and record is not None:
+                try:
+                    cleanup_pid = json.loads(record.read_bytes())["pid"]
+                    if type(cleanup_pid) is int and cleanup_pid > 0: pid = cleanup_pid
+                except (OSError, ValueError, KeyError, TypeError):
+                    pass
             if pid is not None and not not_running(pid):
                 try: os.killpg(pid, signal.SIGKILL)
                 except ProcessLookupError: pass
