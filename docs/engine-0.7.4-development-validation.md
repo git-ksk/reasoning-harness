@@ -105,3 +105,39 @@ arms. Maximum 49 new attempts within the original 64-attempt cohort cap.
 The original 503 remains recorded; incomplete total usage and split-run
 latency require separate review. No runtime, input, scoring or authority
 change, and no new independent quality claim.
+
+## 2026-12-02 completed live cohort and bounded source-transform correction
+
+Run 46761785316 completed all 16 arms; the original v2 503 remains unknown
+usage. Released 2/8 (0/5 positives, 2/3 negatives); candidate 6/8 (3/5
+positives, 3/3 negatives), no inappropriate admission. Both L3-06/07 admitted
+the correct source and obtained faithful Japanese translations but rejected
+them before the semantic assessment request. Original HOLD and all scores
+remain immutable. Combined v2/continuation: 35 attempts, 29,230 known tokens,
+one unknown 503. No live generation was used for the correction.
+
+Runtime `3b2af66ba5d941c7707ca93be6003fb3df894a06` corrects the deterministic
+source-attribution current-state guard: only the exact source-local delete
+marker creation/insertion role corresponding to the Japanese nominal current
+version is discounted, once per bound occurrence. Other current-state
+markers, numerical/causal/universal expansion, attribution, support,
+semantic review, authority and citation checks remain required. Exact
+recorded translations reproduce CurrentStateExpansion before the correction
+and pass after it. Core 378/378, related regression/replay 84+5+3=92/92,
+strict Core and successor example Clippy, formatting and diff check PASS.
+With actual first-observation prefixes replayed, all eight candidate arms
+pass structural checks offline; six prior finalizations are unchanged,
+while L3-06/07 use explicitly synthetic assessment verdicts, not live
+quality results.
+
+The [focused successor plan](../evaluation/engine074-reference-transform-v1/README.md)
+pins the original artifact and both new assessment request hashes. Only the
+two previously undispatched assessment calls may be live, never the
+earlier binding/qualification/translation stages. Combined cap 37/64
+and continuation 29/49 if both new calls occur. Existing attestation
+must remain unexpired with key binding and updated accounting; no paid
+fallback. Historical PR preflights use their original checkout pins
+rather than falsely comparing a changed runtime to an old immutable
+candidate. New PR preflight exercises this exact corrected runtime.
+Final L3 semantic/efficiency review, exact-head CI and release review
+remain HOLD; #531/#620 unchanged. No release, no CLI promotion.

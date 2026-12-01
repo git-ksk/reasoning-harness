@@ -22,6 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          # Historical offline replay only; new candidates have their own check.
+          ref: ${{ github.event_name == 'pull_request' && '00078e6d5a67462c2602ba9ee5d9a4b47ab424d6' || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable

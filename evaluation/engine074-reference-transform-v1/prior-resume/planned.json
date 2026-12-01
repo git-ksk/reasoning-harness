@@ -1,0 +1,91 @@
+{
+  "slots": [
+    [
+      "L3-02",
+      "baseline"
+    ],
+    [
+      "L3-03",
+      "baseline"
+    ],
+    [
+      "L3-03",
+      "candidate"
+    ],
+    [
+      "L3-04",
+      "candidate"
+    ],
+    [
+      "L3-04",
+      "baseline"
+    ],
+    [
+      "L3-05",
+      "baseline"
+    ],
+    [
+      "L3-05",
+      "candidate"
+    ],
+    [
+      "L3-06",
+      "candidate"
+    ],
+    [
+      "L3-06",
+      "baseline"
+    ],
+    [
+      "L3-07",
+      "baseline"
+    ],
+    [
+      "L3-07",
+      "candidate"
+    ],
+    [
+      "L3-08",
+      "candidate"
+    ],
+    [
+      "L3-08",
+      "baseline"
+    ]
+  ],
+  "preserved": [
+    [
+      "L3-01",
+      "baseline"
+    ],
+    [
+      "L3-01",
+      "candidate"
+    ],
+    [
+      "L3-02",
+      "candidate"
+    ]
+  ],
+  "prior_manifest_sha256": "36b679205114423c41604d9adac54bd440a57b706fe74153bb0c01272cc4e5b4",
+  "prefix": {
+    "slot": [
+      "L3-02",
+      "baseline"
+    ],
+    "stage": "binding",
+    "request_sha256": "8649b18951313cff437123f3f8d6f5b863658f14751fb639c83a1543fc0a7b58"
+  },
+  "build": {
+    "baseline": "4903cb6fb992eda988897e20ce911060ed97a395",
+    "candidate": "b29ff36d2257dbc291c16942ed71acb37fb785a4",
+    "head": "07c16e0c93a1cc3e26dfd8e98df5562b3db1c784",
+    "client_sha256": "ee2a1b08ea8d3f7888c8e6cbcc2648d9e3334e46db50257f006087ab4a7a61ee",
+    "binaries": {
+      "baseline": "244e1dec1c2e285f1f053a8c646f7b07118466e61e63707eac789c88cc841386",
+      "candidate": "8f8227c8066bf50f4450c0cd0ac8da4644460dbe931e0e084ec3a65eb4c1796d"
+    },
+    "rustc": "rustc 1.88.0 (6b00bc388 2025-06-23)"
+  },
+  "policy_sha256": "3f9b4b67bd21a7ad27768ec9df7ee8b077157f4868a0e15ebc7c551a3e11ef63"
+}

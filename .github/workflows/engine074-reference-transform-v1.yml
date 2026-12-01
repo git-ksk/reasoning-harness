@@ -1,0 +1,63 @@
+name: engine074-reference-transform-v1
+# New candidate, fixed historical prefixes. PR checks never receive credentials.
+on:
+  push:
+    tags: ['eval-engine074-reference-transform-v1']
+  pull_request:
+    paths:
+      - '.github/workflows/engine074-reference-transform-v1.yml'
+      - 'evaluation/engine074-reference-transform-v1/**'
+      - 'crates/reasoning-harness-cli/examples/engine074_reference_transform.rs'
+      - 'crates/reasoning-harness-core/src/source_attribution.rs'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: ${{ github.event_name == 'push' && 'reasoning-harness-google-live' || format('engine074-transform-offline-{0}', github.run_id) }}
+  cancel-in-progress: false
+jobs:
+  reference-transform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_TARGET_DIR: ${{ runner.temp }}/engine074-transform-target
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+          components: rustfmt, clippy
+      - name: Build corrected exact runtime
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          cargo clippy --locked --offline -p reasoning-harness-cli --example engine074_reference_transform -- -D warnings
+          cargo build --locked --offline -p reasoning-harness-cli --example engine074_reference_transform
+      - name: Replay all eight candidate observations without provider access
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s evaluation/engine074-reference-transform-v1 -p 'test_*.py' -v
+          python3 evaluation/engine074-reference-transform-v1/run.py offline --binary "$CARGO_TARGET_DIR/debug/examples/engine074_reference_transform" --out "$RUNNER_TEMP/engine074-transform-result/offline"
+      - name: Assess only previously undispatched L3-06 and L3-07 transforms
+        if: github.event_name == 'push' && github.ref == 'refs/tags/eval-engine074-reference-transform-v1' && github.run_attempt == 1
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine074-reference-transform-v1/run.py live --binary "$CARGO_TARGET_DIR/debug/examples/engine074_reference_transform" --out "$RUNNER_TEMP/engine074-transform-result/live" --offline "$RUNNER_TEMP/engine074-transform-result/offline"
+      - name: Preserve original and successor evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine074-reference-transform-v1-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/engine074-transform-result
+          if-no-files-found: warn
+          retention-days: 90
