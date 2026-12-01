@@ -12,7 +12,7 @@ import threading
 import time
 import unittest
 import shutil
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from contracts import canonical, digest
 
 from native_lane import capture_process, NativeCancelled, validate_argv
@@ -58,6 +58,13 @@ class SupervisionReadControls(unittest.TestCase):
                     return 1
 
             self.assertEqual(read_inflight_supervision(record, Requests()), 123)
+
+    def test_no_http_observation_does_not_read_record(self):
+        record = Mock()
+        with patch(__name__ + ".wait_for", side_effect=[None, AssertionError("no HTTP")]):
+            with self.assertRaisesRegex(AssertionError, "no HTTP"):
+                read_inflight_supervision(record, [])
+        record.read_bytes.assert_not_called()
 
     def test_malformed_record_after_http_boundary_is_not_accepted(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -191,7 +198,7 @@ lane.run_next()
         env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(Path(__file__).resolve().parent)}
         driver = subprocess.Popen([sys.executable, "-B", "-c", code, str(marker), server.url],
             env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
-        info = None; pid = None
+        info = None; pid = None; record = None
         try:
             # This is source/binary enrollment before provider work. Slow Intel
             # CI must not consume the distinct five-second termination bound.
@@ -218,6 +225,15 @@ lane.run_next()
                 self.assertFalse(result["streams_complete"]); self.assertTrue(result["process_reaped"])
         finally:
             if driver.poll() is None: driver.kill(); driver.communicate(timeout=5)
+            # If the HTTP boundary failed, the normal read has not happened.
+            # The controller is now stopped, so recover its fully written PID
+            # for cleanup only. Never turn malformed or absent evidence into PASS.
+            if pid is None and record is not None:
+                try:
+                    cleanup_pid = json.loads(record.read_bytes())["pid"]
+                    if type(cleanup_pid) is int and cleanup_pid > 0: pid = cleanup_pid
+                except (OSError, ValueError, KeyError, TypeError):
+                    pass
             if pid is not None and not not_running(pid):
                 try: os.killpg(pid, signal.SIGKILL)
                 except ProcessLookupError: pass
