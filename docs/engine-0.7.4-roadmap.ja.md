@@ -2,7 +2,9 @@
 
 [English](engine-0.7.4-roadmap.md) | 日本語
 
-**状態：計画段階（2026-12-01）。** [Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13)。Engine単独の修正パッチ。公開日・受入結果は未確定。基準は公開済み[engine-v0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3)（`4903cb6fb992eda988897e20ce911060ed97a395`）。配布CLI 0.5.5 / Engine 0.6.1は変更しない。
+**状態：実装候補・受入HOLD（2026-12-01）。** [Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13)。Engine単独の修正パッチ。公開日・受入結果は未確定。基準は公開済み[engine-v0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3)（`4903cb6fb992eda988897e20ce911060ed97a395`）。配布CLI 0.5.5 / Engine 0.6.1は変更しない。
+
+開発候補の関連L1/L2は通過。全体CI・限定L3・別レビューは未受入。詳細と事前L3計画は [開発検証記録](engine-0.7.4-development-validation.md)。
 
 ## 対象と確認済みの問題
 
