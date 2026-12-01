@@ -21,6 +21,10 @@
 3. Implement the narrowly scoped bilingual operation relation for #575. Use provider-neutral semantics, not product-specific keyword exceptions or rewritten evidence. Cover paraphrases, unsupported and contradictory sources, wrong target, preview/documentation-only text, ambiguity and existing #512 controls.
 4. Integrate and validate the combined candidate. If a defect cannot be safely corrected, keep it open and explicitly review any scope change; no silent waiver.
 
+## Evaluation policy — four levels
+
+Apply the [tiered Engine validation policy](engine-validation-policy.md). #608/#628 use L1/L2 with L3 escalated by actual integrated effects; #575 requires focused L3 in addition to applicable L1/L2. Full regression and combined focused L3 at integration. Determine L4 from actual scope and mandatory gates, rather than automatically repeating full fresh live evaluation for every patch. Independent certification and CLI adoption requirements remain intact.
+
 ## Shared acceptance and release
 
 - All three issue-specific reproduction suites pass their intended supported and withheld outcomes, including both v17/v30 axes, the #608 original 40 cases and archived launch/scope safety controls (including known 80-case controls). Add unseen adversarial development examples and separate review.
