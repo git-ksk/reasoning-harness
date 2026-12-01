@@ -17,7 +17,11 @@ git diff --quiet "$BASELINE" "$CANDIDATE" -- crates/reasoning-harness-providers 
 git diff --quiet HEAD -- "$CLIENT"
 git ls-files --error-unmatch "$CLIENT" >/dev/null
 head="$(git rev-parse HEAD)"
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$pair/target}"
+# Never share Cargo fingerprints/artifacts between different source roots.
+# Both targets must be fresh, even if the operator exported CARGO_TARGET_DIR.
+test ! -e "$pair/target-candidate"
+test ! -e "$pair/target-baseline"
+export CARGO_TARGET_DIR="$pair/target-candidate"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-4}"
 export CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
 cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
@@ -29,6 +33,7 @@ trap 'git -C "$repo" worktree remove --force "$work"' EXIT
 mkdir -p "$work/$(dirname "$CLIENT")"
 cp "$CLIENT" "$work/$CLIENT"
 cmp "$CLIENT" "$work/$CLIENT"
+export CARGO_TARGET_DIR="$pair/target-baseline"
 (cd "$work" && cargo build --locked --offline -p reasoning-harness-cli --example engine074_reference_client)
 cp "$CARGO_TARGET_DIR/debug/examples/engine074_reference_client" "$pair/baseline"
 python3 - "$pair" "$BASELINE" "$CANDIDATE" "$head" "$CLIENT" <<'PY'
