@@ -37,11 +37,33 @@ No clean paired latency is available. P/R/F1 remain null because no
 formal score exists for this structural cohort; no fresh independent
 acceptance, new calls or permission to release is inferred.
 
-The first slice is deliberately limited to the pinned reference cohort.
+The reference mode is deliberately limited to the pinned reference cohort.
 The existing formal scorers and historical metric files are untouched.
-A separate adapter is needed for existing archived scored ordinary-CLI
-pairs, including authentication, scorer/gold identity, missing denominator,
-and provider/track isolation. Do not compare heterogeneous report formats or
-infer an F1 from structural flags. #644 remains open for that work and
-exact-head/post-merge acceptance. No measured savings in human preparation
-time are claimed.
+The scored mode adds the pinned real24 v2 first-score archive:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/archived_quality_delta.py --scored
+```
+
+Receipt, runtime proof, execution summary, original score origin, frozen
+analysis, review method, encoding verification, report and independent
+interpretation are independently pinned and cross-bound. The original
+scorer and consumed corpus identities are preserved. This validates the
+public archived documents, not the unavailable private raw/scored rows.
+No scoring or provider invocation occurs.
+
+Full-cohort P/R/F1 deltas are available only for the two complete helper
+groups (Google and Mistral, 24/24 in both arms). Their recorded case F1
+is 0.222222 -> 0.400000, not a successful quality gate. Google ordinary
+has the same 23 complete cases in both arms, with recorded descriptive
+F1 0.933333 in both; the full-cohort delta remains null. Mistral ordinary
+has unequal complete subsets (15 versus 13), so no delta is reported.
+Groq was not run: no inferred zero/perfect F1. The eight case-level
+helper comparisons per provider are a reviewed subset, not all 24
+raw rows. Operational usage, original citation counts and runtime
+efficiency are separate from quality; safety is not certified.
+
+Both modes remain scoped adapters rather than a general arbitrary report
+comparator. Additional archives require their own pinned identity and
+denominator contracts. #644 remains pending exact-head/post-merge
+acceptance; no measured preparation-time savings are claimed.

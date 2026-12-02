@@ -144,10 +144,152 @@ def report(root=archive.ROOT):
     }
 
 
+SCORED = "evaluation/cli-repair-paired-real24-development-v2/"
+SCORED_PINS = {
+    "receipt.json": "2e964414858613223af8c26c3ddd28901b197d004b594b26dd73a04eb421cd1c",
+    "runtime-proof.json": "28b9327a0736b2844801945a350f69b9912f5eb94b49657c395b919a20b16a78",
+    "execution-observation-summary.json": "4c99fdb534f1ceb7372f6e0f8a5282d04ffae07587d15727aeb65afec6746fe6",
+    "first-score/report.json": "be4f58e4436fcd282eb7cfd81c8b6c030cd769a9203fe7d4123c63604c8d797e",
+    "first-score/score-origin.json": "feb065a2c5b429e64ac3e41a91468d4e18f4728bed873385fe732af9a5067134",
+    "first-score/analysis-freeze.json": "45ad679943fcc056052503d8a9583f17c6c8c524abb27ce8b7ec3712f97ddccc",
+    "first-score/semantic-review-method.json": "c8006605248fb34e77b0e25cbc28b0fd31c84d4ff41aacd549c90b27c41c9367",
+    "first-score/encoding-verification.json": "8353f756631315eb36ebeade6b4afb599c87936f3cbea4deae58d3ae820d9d9a",
+    "postrun-review/semantic-interpretation.json": "a52e50c0583039d29bddf2a4ff17edb8a134a72eaef10626222908e6f6247f11",
+}
+
+
+def scored_report(root=archive.ROOT):
+    """Project one archived first-score report; never rescore private rows."""
+    files = {}
+    for name, digest in SCORED_PINS.items():
+        path = root / SCORED / name
+        need(archive.digest(path) == digest, "scored archive pin: " + name)
+        files[name] = archive.load(path)
+    receipt = files["receipt.json"]
+    origin = files["first-score/score-origin.json"]
+    freeze = files["first-score/analysis-freeze.json"]
+    score = files["first-score/report.json"]
+    obs = files["execution-observation-summary.json"]
+    proof = files["runtime-proof.json"]
+    review = files["postrun-review/semantic-interpretation.json"]
+    receipt_hash = SCORED_PINS["receipt.json"]
+    need(all(x == receipt_hash for x in (
+        origin["original_execution_receipt_sha256"], freeze["execution_receipt_sha256"],
+        score["execution_receipt_sha256"], obs["execution_receipt_sha256"],
+        review["inputs"]["execution_receipt_sha256"])), "score receipt mismatch")
+    need(origin["run_id"] == freeze["actual_run_id"] == obs["run_id"] == 40248051474,
+         "scored run mismatch")
+    need(origin["runtime_source_commit"] == obs["runtime_source_commit"]
+         == proof["source_commit"] == receipt["source_commit"], "scored runtime mismatch")
+    need(receipt["runtime_proof_sha256"] == SCORED_PINS["runtime-proof.json"]
+         and receipt["protocol_sha256"] == proof["protocol_sha256"]
+         and receipt["consumed_M1_sha256"] == freeze["consumed_M1_sha256"]
+         and receipt["development_scoring_driver_sha256"] == origin["development_scoring_driver_sha256"]
+         and origin["actual_local_scoring_image_id"] in proof["archive_verified_image_ids"],
+         "scoring identity mismatch")
+    need(origin["frozen_input_and_output_sha256"] == {
+        name.removeprefix("first-score/"): SCORED_PINS[name] for name in (
+            "first-score/report.json", "first-score/analysis-freeze.json",
+            "first-score/semantic-review-method.json", "first-score/encoding-verification.json")},
+         "score origin pin mismatch")
+    need(obs["first_score_report_sha256"] == review["inputs"]["report_sha256"] == SCORED_PINS["first-score/report.json"]
+         and obs["analysis_freeze_sha256"] == review["inputs"]["analysis_freeze_sha256"] == SCORED_PINS["first-score/analysis-freeze.json"]
+         and review["inputs"]["rows_sha256"] == origin["private_scored_rows_sha256"]
+         and origin["first_score_returncode"] == 0 and origin["automatic_retry"] is False
+         and freeze["first_scoring_only"] is True and score["accuracy_acceptance"] is False
+         and score["fresh_accuracy_cases"] == 0, "first-score authority mismatch")
+    groups = score["descriptive_by_provider_track_arm_family"]
+    results = {}
+    for provider in ("google", "mistral", "groq"):
+        for track in ("e2e_normal", "helper_opt_in"):
+            key = provider + "/" + track
+            a, b = (groups[key + "/" + arm] for arm in ("baseline", "candidate"))
+            planned = score["source_denominators"]["cases"]
+            for row in (a, b):
+                need(type(row["complete_rows"]) is int
+                     and row["planned_rows"] == planned
+                     and 0 <= row["complete_rows"] <= planned
+                     and row["incomplete_rows"] == planned - row["complete_rows"],
+                     "score denominator mismatch")
+                need(set(row["case_metrics"]) == {"precision", "recall", "f1"}
+                     and all(v is None or (type(v) in (int, float) and 0 <= v <= 1)
+                             for v in row["case_metrics"].values()), "invalid recorded metric")
+            gate = score["provider_tracks"][key]
+            complete = a["complete_rows"] == b["complete_rows"] == planned
+            full_delta = None
+            partial = None
+            cases = None
+            if complete:
+                need(gate["measurement_status"] == "COMPLETE"
+                     and gate["actual_answer_f1"] == b["case_metrics"]["f1"],
+                     "full score identity mismatch")
+                # These two complete groups are explicitly paired in the
+                # pinned independent interpretation of the frozen report.
+                h = review["helper"]["evidence"][provider]
+                need(h["baseline_metrics_copied_from_first_report"] == a["case_metrics"]
+                     and h["candidate_metrics_copied_from_first_report"] == b["case_metrics"],
+                     "review metric mismatch")
+                full_delta = {m: b["case_metrics"][m] - a["case_metrics"][m]
+                              if a["case_metrics"][m] is not None and b["case_metrics"][m] is not None
+                              else None for m in a["case_metrics"]}
+                cases = []
+                for cid, pair in sorted(h["case_evidence"].items()):
+                    x, y = pair["baseline"], pair["candidate"]
+                    need(x["case"] == y["case"] == cid and x["arm"] == "baseline"
+                         and y["arm"] == "candidate" and x["complete"] is True
+                         and y["complete"] is True, "review case binding")
+                    cases.append({"id": cid, "baseline_decision": x["decision"],
+                                  "candidate_decision": y["decision"],
+                                  "baseline_useful": x["complete_useful_answer"],
+                                  "candidate_useful": y["complete_useful_answer"]})
+            else:
+                need(gate["actual_answer_f1"] is None, "incomplete full score")
+                if key == "google/e2e_normal":
+                    r = review["google_normal"]
+                    need(r["complete_rows_per_arm"] == a["complete_rows"] == b["complete_rows"]
+                         and r["baseline_metrics_copied_from_first_report"] == a["case_metrics"]
+                         and r["candidate_metrics_copied_from_first_report"] == b["case_metrics"],
+                         "partial comparison identity")
+                    partial = {"same_complete_subset": True, "excluded_case": r["excluded_case_both_arms"],
+                               "baseline": a["case_metrics"], "candidate": b["case_metrics"],
+                               "scope": "descriptive same 23 cases only; not full-cohort acceptance"}
+            results[key] = {
+                "model": receipt["provider_profiles"][provider]["model"],
+                "planned": planned, "baseline_complete": a["complete_rows"],
+                "candidate_complete": b["complete_rows"],
+                "status": "complete_development" if complete else
+                          "not_run" if a["complete_rows"] == b["complete_rows"] == 0 else "incomplete",
+                "baseline_full_metrics": a["case_metrics"] if complete else None,
+                "candidate_full_metrics": b["case_metrics"] if complete else None,
+                "full_metric_delta": full_delta, "matched_partial_description": partial,
+                "reviewed_case_subset": cases,
+                "citation_counts_recorded": {"baseline": a["citation_counts"], "candidate": b["citation_counts"]},
+                "safety_certified": False,
+            }
+    return {
+        "schema": "reason-archived-scored-delta-v1",
+        "scope": score["measurement_scope"], "run_id": obs["run_id"],
+        "receipt_sha256": receipt_hash, "report_sha256": SCORED_PINS["first-score/report.json"],
+        "scorer_sha256": origin["development_scoring_driver_sha256"],
+        "consumed_corpus_sha256": receipt["consumed_M1_sha256"],
+        "groups": results, "recorded_runtime_efficiency": score["runtime_efficiency"],
+        "operational_usage": {provider: info["operational"] for provider, info in obs["providers"].items()},
+        "limitations": ["public frozen score projection; private raw and scored rows not independently revalidated",
+                        "helper per-case evidence is only the reviewed eight-case subset",
+                        "ordinary incomplete or held groups have no full metric delta",
+                        "no new independent accuracy cases or adoption approval"],
+        "new_model_calls": 0, "release_authorized": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compact", action="store_true")
+    parser.add_argument("--scored", action="store_true", help="project pinned first-score metrics")
     args = parser.parse_args()
+    if args.scored:
+        print(json.dumps(scored_report(), indent=2, ensure_ascii=False, sort_keys=True))
+        return
     result = report()
     if args.compact:
         for key in ("original_incomplete", "completed_prior", "integrated_development"):

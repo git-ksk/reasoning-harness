@@ -88,5 +88,69 @@ class QualityDeltaTests(unittest.TestCase):
                 delta.report()
 
 
+class ScoredDeltaTests(unittest.TestCase):
+    def test_frozen_scores_isolate_provider_track_and_denominator(self):
+        result = delta.scored_report()
+        groups = result["groups"]
+        self.assertEqual(len(groups), 6)
+        for provider in ("google", "mistral"):
+            helper = groups[provider + "/helper_opt_in"]
+            self.assertEqual(helper["status"], "complete_development")
+            self.assertEqual(helper["baseline_full_metrics"]["f1"], 0.2222222222222222)
+            self.assertEqual(helper["candidate_full_metrics"]["f1"], 0.4)
+            self.assertAlmostEqual(helper["full_metric_delta"]["f1"], 0.1777777777777778)
+            self.assertEqual(len(helper["reviewed_case_subset"]), 8)
+            self.assertIsNone(groups[provider + "/e2e_normal"]["full_metric_delta"])
+        google = groups["google/e2e_normal"]
+        self.assertEqual(google["matched_partial_description"]["excluded_case"], "rw-20")
+        self.assertEqual(google["baseline_complete"], 23)
+        self.assertEqual(google["candidate_complete"], 23)
+        mistral = groups["mistral/e2e_normal"]
+        self.assertIsNone(mistral["matched_partial_description"])
+        self.assertEqual((mistral["baseline_complete"], mistral["candidate_complete"]), (15, 13))
+        for track in ("e2e_normal", "helper_opt_in"):
+            held = groups["groq/" + track]
+            self.assertEqual(held["status"], "not_run")
+            self.assertIsNone(held["full_metric_delta"])
+        self.assertFalse(result["release_authorized"])
+        self.assertEqual(result["new_model_calls"], 0)
+
+    def test_reject_tampered_score_archive(self):
+        original = delta.archive.digest
+
+        def digest(path):
+            return "0" * 64 if str(path).endswith("first-score/report.json") else original(path)
+
+        with patch.object(delta.archive, "digest", side_effect=digest):
+            with self.assertRaisesRegex(ValueError, "scored archive pin"):
+                delta.scored_report()
+
+    def test_reject_mismatched_scoring_identity(self):
+        original = delta.archive.load
+
+        def load(path):
+            value = original(path)
+            if str(path).endswith("first-score/score-origin.json"):
+                value["development_scoring_driver_sha256"] = "0" * 64
+            return value
+
+        with patch.object(delta.archive, "load", side_effect=load):
+            with self.assertRaisesRegex(ValueError, "scoring identity mismatch"):
+                delta.scored_report()
+
+    def test_reject_incomplete_cohort_with_claimed_full_score(self):
+        original = delta.archive.load
+
+        def load(path):
+            value = original(path)
+            if str(path).endswith("first-score/report.json"):
+                value["provider_tracks"]["mistral/e2e_normal"]["actual_answer_f1"] = 1.0
+            return value
+
+        with patch.object(delta.archive, "load", side_effect=load):
+            with self.assertRaisesRegex(ValueError, "incomplete full score"):
+                delta.scored_report()
+
+
 if __name__ == "__main__":
     unittest.main()
