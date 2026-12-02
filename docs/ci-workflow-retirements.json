@@ -528,6 +528,22 @@
       "disposition": "historical-tag-only-shared-frozen-ledgers",
       "trigger_tag": "planner-reliability-v1-freeze",
       "trigger_commit": "ce0842dd6e6f27a2004659cc9f2a47483f8cd4b5"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v1-live.yml",
+      "sha256": "233c2502276e704a19ee85f68d162339beae17c6daedc3db361af7eba457af4b",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v1-freeze",
+      "trigger_commit": "6c7551ecb9abffca5e42efc852cd4222995d9cc5"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v1-live.yml",
+      "sha256": "2cc9ac49aba99be12d7f7970fe61c2dd6a6a4268e8e1e00a22a3284454247dff",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v1-freeze",
+      "trigger_commit": "5fda8675e642ee98de57e2c4d69e34a5622fa485"
     }
   ]
 }

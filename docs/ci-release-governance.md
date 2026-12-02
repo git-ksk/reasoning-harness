@@ -181,3 +181,12 @@ This does not fetch 55 historical commits on every CI run. The original
 trigger commits and recovery paths remain in the retirement manifest.
 GitHub may retain workflow registrations/run history; no historical runs
 are deleted or replayed. No new live execution is authorized.
+
+### Additional exact-tag retirement
+
+The calibration-v1 and holdout-v1 evidence-relevance definitions are retired
+only after verifying their exact remote trigger commits, original workflow
+bytes, and the transitive checksum graph. Historical documentation, fixtures,
+evaluation records, tags, and execution history are unchanged. The shared
+group now contains 57 workflows and 55 ledgers. This brings the candidate
+source count from 72 to 70; CI and post-merge verification are still required.

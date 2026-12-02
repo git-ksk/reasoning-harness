@@ -55,7 +55,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
   assert(manifest['workflows'].size == 138)
   retirements = JSON.parse(File.read(File.join(W::ROOT, W::RETIREMENTS)))
   retired = W.retired_files(manifest, retirements)
-  assert(retired.size == 66)
+  assert(retired.size == 68)
   # Use a temporary checkout of the exact frozen workflow bytes and a
   # deliberately separate evolving active CI, without altering git history.
   Dir.mktmpdir do |dir|
@@ -73,7 +73,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     ci = File.join(dir, '.github/workflows/ci.yml')
     original = File.read(ci)
     File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
-    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 72)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 70)
     restored = File.join(dir, '.github/workflows', retired.first)
     File.write(restored, W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/#{retired.first}"))
     rejects { W.verify(dir, manifest, retirements: retirements) }
@@ -132,8 +132,8 @@ test('group retirement preserves transitive ledgers and rejects unexpected refer
   retirements = JSON.parse(File.read(File.join(W::ROOT, W::RETIREMENTS)))
   raw = File.binread(File.join(W::ROOT, W::GROUP_AUDIT))
   audit = W.group_audit(raw)
-  assert(audit['workflows'].size == 55)
-  assert(audit['ledgers'].size == 54)
+  assert(audit['workflows'].size == 57)
+  assert(audit['ledgers'].size == 55)
   assert(W.verify_group_dependencies(W::ROOT, manifest, retirements))
   rejects { W.group_audit(raw + " ") }
   assert(W.unapproved_group_references(audit['ledgers'].keys, audit).empty?)

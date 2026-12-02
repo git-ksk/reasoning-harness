@@ -15,8 +15,10 @@ module WorkflowGovernance
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
-  GROUP_AUDIT_SHA256 = "ecbdb56d39471b1485603873e278924679e0878349de16cb60c2c325d3c10f1c"
+  GROUP_AUDIT_SHA256 = "7f9dee283e249b3706c82982cb2f9dd3d7a89b0a515309ef414cd5aabb275929"
   GROUP_PINS = {
+    'engine-0.6-evidence-relevance-calibration-v1-live.yml' => '6c7551ecb9abffca5e42efc852cd4222995d9cc5',
+    'engine-0.6-evidence-relevance-holdout-v1-live.yml' => '5fda8675e642ee98de57e2c4d69e34a5622fa485',
     'engine-0.6-evidence-relevance-calibration-v10-live.yml' => '2acaf526823add813c07d96d0c258a39d864c20c',
     'engine-0.6-evidence-relevance-calibration-v11-live.yml' => '6eebdd4c90cbb646cb67b06b0345a3c9a51d2208',
     'engine-0.6-evidence-relevance-calibration-v12-live.yml' => '9534ae382640c154790abf1cc07c57d1065519b6',
