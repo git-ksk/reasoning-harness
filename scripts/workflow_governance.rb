@@ -12,14 +12,29 @@ module WorkflowGovernance
   ACTIVE_FLOOR = 'ea8644d52b5f3430ba5e8288b6a1ce5b840ecd94'
   MANIFEST = 'docs/ci-workflow-inventory.json'
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
-  # First reviewed retirement slice only. Expanding this set requires
+  # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   RETIREMENT_PINS = {
     'engine-0.6-evidence-need-calibration-v1-live.yml' => '8b49adf731f3fe3290b3e904d56b8216954288d9',
     'engine-0.6-evidence-need-calibration-v2-live.yml' => 'e4f57c347ef8bfc9c15d6dc19dcf7f88e70337d5',
     'engine-0.6-evidence-need-calibration-v3-live.yml' => '34494f498b2be6534fe01627de64486c86604965',
     'engine-0.6-evidence-need-holdout-v1-live.yml' => '1200a4faac7170b05cc5cfbf3f7c8e3cdba63ce5',
-    'engine-0.6-source-attribution-mistral-smoke.yml' => 'c5de91b337c2486c74c93c934d152d6c2a84cf1a'
+    'engine-0.6-source-attribution-mistral-smoke.yml' => 'c5de91b337c2486c74c93c934d152d6c2a84cf1a',
+    'action-materialization-v1-live.yml' => '75d61b891ebd13f7ba43b3e4351baadf38bebb40',
+    'action-materialization-v2-live.yml' => '5a99912ffd6cd90afc71664cabadbe5f8727e2e2',
+    'action-materialization-v3-live.yml' => '34eada58093d8e4086849a6d8c3ac08882be8448',
+    'engine-0.5-final-v1-live.yml' => '7ce08128754c7d0f9f8ac783625518bf8601d7b5',
+    'engine-0.5-final-v2-live.yml' => '9f816536bc948fd278fd3d2bcbb837e9649b5edb',
+    'engine-0.5-final-v3-live.yml' => '063833f38c38225109586b3db92348563b3822f8'
+  }.freeze
+
+  FROZEN_LEDGERS = {
+    'action-materialization-v1-live.yml' => 'fixtures/action-materialization-v1-surface.sha256',
+    'action-materialization-v2-live.yml' => 'fixtures/action-materialization-v2-surface.sha256',
+    'action-materialization-v3-live.yml' => 'fixtures/action-materialization-v3-surface.sha256',
+    'engine-0.5-final-v1-live.yml' => 'fixtures/engine-0.5-final-v1-surface.sha256',
+    'engine-0.5-final-v2-live.yml' => 'fixtures/engine-0.5-final-v2-surface.sha256',
+    'engine-0.5-final-v3-live.yml' => 'fixtures/engine-0.5-final-v3-surface.sha256'
   }.freeze
 
   MUTABLE = %w[ci.yml cli-platform-smoke.yml credential-store-smoke.yml fresh-install-acceptance.yml installer-smoke.yml lifecycle-smoke.yml]
@@ -182,12 +197,32 @@ module WorkflowGovernance
            old['triggers'].keys == ['push'] && old['triggers']['push']['tags'] == [row['trigger_tag']] &&
            row['frozen_commit'] == BASE && row['sha256'] == old['sha256'] &&
            row['trigger_commit'] == RETIREMENT_PINS[name] &&
-           row['disposition'] == 'historical-tag-only-no-current-reference',
+           row['disposition'] == (FROZEN_LEDGERS.key?(name) ? 'historical-tag-only-frozen-ledger' : 'historical-tag-only-no-current-reference'),
            "unapproved or changed retirement: #{name}")
       name
     end
     need(names.sort == RETIREMENT_PINS.keys.sort, 'retirement set changed')
     names
+  end
+  # Historical verification deliberately reads immutable Git objects rather
+  # than requiring retired workflow paths to exist on the current checkout.
+  def self.verify_frozen_ledgers(root, expected, retirements)
+    retired_files(expected, retirements)
+    retirements['retired'].each do |row|
+      name = row['file']
+      ledger = FROZEN_LEDGERS[name]
+      next unless ledger
+      path = ".github/workflows/#{name}"
+      frozen = row['trigger_commit']
+      original = git(root, 'show', "#{frozen}:#{path}")
+      need(Digest::SHA256.hexdigest(original) == row['sha256'], "trigger workflow hash changed: #{name}")
+      ledger_bytes = git(root, 'show', "#{frozen}:#{ledger}")
+      need(ledger_bytes == git(root, 'show', "#{BASE}:#{ledger}"), "frozen ledger mismatch: #{name}")
+      need(ledger_bytes.lines.map(&:chomp).count("#{row['sha256']}  #{path}") == 1,
+           "frozen ledger entry missing or ambiguous: #{name}")
+      need(File.binread(File.join(root, ledger)) == ledger_bytes, "current historical ledger changed: #{name}")
+    end
+    true
   end
   def self.verify(root, expected, retirements:)
     need(expected == snapshot(root), 'inventory does not match immutable baseline')
@@ -228,12 +263,17 @@ if __FILE__ == $0
   begin
     if ARGV == ['--snapshot']
       puts JSON.pretty_generate(WorkflowGovernance.snapshot(WorkflowGovernance::ROOT))
+    elsif ARGV == ['--verify-frozen-ledgers']
+      expected = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::MANIFEST)))
+      retirements = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::RETIREMENTS)))
+      WorkflowGovernance.verify_frozen_ledgers(WorkflowGovernance::ROOT, expected, retirements)
+      puts 'Frozen retirement ledgers verified'
     elsif ARGV.empty?
       expected = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::MANIFEST)))
       retirements = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::RETIREMENTS)))
       puts JSON.generate(WorkflowGovernance.verify(WorkflowGovernance::ROOT, expected, retirements: retirements))
     else
-      abort 'usage: workflow_governance.rb [--snapshot]'
+      abort 'usage: workflow_governance.rb [--snapshot|--verify-frozen-ledgers]'
     end
   rescue WorkflowGovernance::Invalid, JSON::ParserError => e
     abort e.message

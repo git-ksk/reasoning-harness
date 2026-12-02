@@ -55,7 +55,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
   assert(manifest['workflows'].size == 138)
   retirements = JSON.parse(File.read(File.join(W::ROOT, W::RETIREMENTS)))
   retired = W.retired_files(manifest, retirements)
-  assert(retired.size == 5)
+  assert(retired.size == 11)
   # Use a temporary checkout of the exact frozen workflow bytes and a
   # deliberately separate evolving active CI, without altering git history.
   Dir.mktmpdir do |dir|
@@ -73,7 +73,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     ci = File.join(dir, '.github/workflows/ci.yml')
     original = File.read(ci)
     File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
-    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 133)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 127)
     restored = File.join(dir, '.github/workflows', retired.first)
     File.write(restored, W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/#{retired.first}"))
     rejects { W.verify(dir, manifest, retirements: retirements) }
@@ -106,6 +106,27 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     rejects { W.verify(dir, altered, retirements: retirements) }
   end
 end
+test('frozen ledger provenance verified and altered metadata rejected') do
+  manifest = W.snapshot(W::ROOT)
+  retirements = JSON.parse(File.read(File.join(W::ROOT, W::RETIREMENTS)))
+  assert(W.verify_frozen_ledgers(W::ROOT, manifest, retirements))
+  altered = Marshal.load(Marshal.dump(retirements))
+  altered['retired'].find { |r| W::FROZEN_LEDGERS.key?(r['file']) }['disposition'] = 'historical-tag-only-no-current-reference'
+  rejects { W.verify_frozen_ledgers(W::ROOT, manifest, altered) }
+  Dir.mktmpdir do |dir|
+    gitdir = W.git(W::ROOT, 'rev-parse', '--absolute-git-dir').strip
+    File.write(File.join(dir, '.git'), "gitdir: #{gitdir}\n")
+    W::FROZEN_LEDGERS.each_value do |ledger|
+      target = File.join(dir, ledger)
+      FileUtils.mkdir_p(File.dirname(target))
+      FileUtils.cp(File.join(W::ROOT, ledger), target)
+    end
+    assert(W.verify_frozen_ledgers(dir, manifest, retirements))
+    ledger = File.join(dir, W::FROZEN_LEDGERS.values.first)
+    File.open(ledger, 'a') { |f| f.puts '# tamper' }
+    rejects { W.verify_frozen_ledgers(dir, manifest, retirements) }
+  end
+end
 test('targeted retry only for exact provider-free pre-step cancellation') do
   sha = 'a' * 40
   run = {'headSha'=>sha, 'event'=>'pull_request', 'workflowName'=>'cli-platform-smoke',
@@ -125,4 +146,4 @@ test('targeted retry only for exact provider-free pre-step cancellation') do
   rejects { W.retry_candidates(run.merge('workflowName'=>'live-benchmark'), sha, authorized: true) }
   rejects { W.retry_candidates(run.merge('status'=>'in_progress'), sha, authorized: true) }
 end
-puts '5 workflow governance tests passed'
+puts '6 workflow governance tests passed'

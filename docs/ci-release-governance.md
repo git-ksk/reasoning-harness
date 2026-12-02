@@ -139,3 +139,20 @@ configuration and verifier source; this is not an external enforcement service.
    savings and independent quality claims explicitly unestablished.
 
 This maintenance change does not publish Engine 0.7.5 or CLI 0.6.0.
+
+## Reviewed historical retirement (#641, second slice)
+
+Six additional exact-tag-only workflows are retired (133 to 127 definitions).
+Each has one historical checksum ledger and no other literal references
+outside the immutable inventory and the ledger; the ledger itself is
+referenced only by its corresponding historical workflow. The original
+workflow and ledger bytes match the released baseline and the exact
+remote trigger commit. The six ledgers remain unchanged on main.
+The provider-free CI fetches the pinned trigger commits and checks their
+workflow hashes, ledger bytes and exact entries, as well as current ledger
+immutability. Run `ruby scripts/workflow_governance.rb --verify-frozen-ledgers`
+after fetching the six commits recorded in the manifest.
+For historical inspection, use `git show COMMIT:PATH`; for full historical
+checksum verification use an isolated checkout of that exact commit, not
+current main. This is source retirement, not permission to dispatch or
+restore live triggers. No measured runner-time improvement is claimed.

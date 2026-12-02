@@ -40,6 +40,54 @@
       "disposition": "historical-tag-only-no-current-reference",
       "trigger_tag": "engine-0.6-source-attribution-v2-mistral-smoke",
       "trigger_commit": "c5de91b337c2486c74c93c934d152d6c2a84cf1a"
+    },
+    {
+      "file": "action-materialization-v1-live.yml",
+      "sha256": "2432b4e2484179f271ddd72532a279eb73cb4795256fdc513e84420de65a5031",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "action-materialization-v1-freeze",
+      "trigger_commit": "75d61b891ebd13f7ba43b3e4351baadf38bebb40"
+    },
+    {
+      "file": "action-materialization-v2-live.yml",
+      "sha256": "e90d5a49a8ba681221beb43975c1d03e9c8458956d5f4b0cc0a2e2233d6f338a",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "action-materialization-v2-freeze",
+      "trigger_commit": "5a99912ffd6cd90afc71664cabadbe5f8727e2e2"
+    },
+    {
+      "file": "action-materialization-v3-live.yml",
+      "sha256": "db33f457dfc2a1c6dad7b4fc101ec9e45a3e5ea4532b9e941b12d2cdb6db1b40",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "action-materialization-v3-freeze",
+      "trigger_commit": "34eada58093d8e4086849a6d8c3ac08882be8448"
+    },
+    {
+      "file": "engine-0.5-final-v1-live.yml",
+      "sha256": "59db161cac54e75628a5306a22f6bc91cfc8f5c7781e15cd82eeab028a4ac36e",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "engine-0.5-final-v1-freeze",
+      "trigger_commit": "7ce08128754c7d0f9f8ac783625518bf8601d7b5"
+    },
+    {
+      "file": "engine-0.5-final-v2-live.yml",
+      "sha256": "ca6853afa139c882260f31cf869c9c22dd50e3938e8571c228a0002419f3af4e",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "engine-0.5-final-v2-freeze",
+      "trigger_commit": "9f816536bc948fd278fd3d2bcbb837e9649b5edb"
+    },
+    {
+      "file": "engine-0.5-final-v3-live.yml",
+      "sha256": "7b93ac3512b5d19c7e9347d3d8ca3e976e1754c1d22f454ccd200d50c1872233",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "engine-0.5-final-v3-freeze",
+      "trigger_commit": "063833f38c38225109586b3db92348563b3822f8"
     }
   ]
 }
