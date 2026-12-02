@@ -210,7 +210,6 @@ jobs:
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine07-realworld-runner-v1 -p 'test_*.py' -v
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine07-quality-gates-v1 -p 'test_*.py' -v
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine073-source-gate-v1 -p 'test_*.py' -v
-          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine073-source-gate-v1 -p 'test_*.py' -v
           v3_review_python_env="${RUNNER_TEMP}/v3-review-verifier"
           python3 -m venv "$v3_review_python_env"
           "$v3_review_python_env/bin/python" -m pip install -r evaluation/cli-repair-paired-v1/normal_v3/review-requirements.txt

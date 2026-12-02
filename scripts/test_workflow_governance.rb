@@ -98,6 +98,16 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     File.write(ci, original.sub('      - name: Format', "      - name: Unsafe extra step\n        env:\n          ALL_KEYS: ${{ toJSON(secrets) }}\n        run: echo ok\n      - name: Format"))
     rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original)
+    duplicate = "          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine073-source-gate-v1 -p 'test_*.py' -v\n"
+    assert(original.include?(duplicate + duplicate))
+    dedup = original.sub(duplicate + duplicate, duplicate)
+    File.write(ci, dedup)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 70)
+    File.write(ci, dedup.sub(duplicate, ''))
+    rejects { W.verify(dir, manifest, retirements: retirements) }
+    File.write(ci, dedup.sub('cargo build --locked -p reasoning-harness-cli --bin reason', 'echo skipped'))
+    rejects { W.verify(dir, manifest, retirements: retirements) }
+    File.write(ci, original)
     historic = File.join(dir, '.github/workflows/engine074-reference-transform-v1.yml')
     File.open(historic, 'a') { |f| f.puts '# tamper' }
     rejects { W.verify(dir, manifest, retirements: retirements) }

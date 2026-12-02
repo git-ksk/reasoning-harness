@@ -350,6 +350,17 @@ module WorkflowGovernance
     end
     true
   end
+  # One specifically reviewed equivalence: identical adjacent deterministic
+  # source-gate unittest commands in the original active CI floor.
+  # No other command or step may be removed by this normalization.
+  def self.reviewed_gate_step(file, job, step)
+    return step unless file == 'ci.yml' && job == 'rust' &&
+      step['name'] == 'Test practical evaluation provider controls and runner offline'
+    line = "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine073-source-gate-v1 -p 'test_*.py' -v\n"
+    body = step.fetch('run')
+    need(body.lines.count(line) == 2 && body.include?(line + line), 'original duplicate gate identity changed')
+    step.merge('run' => body.sub(line + line, line))
+  end
   def self.verify(root, expected, retirements:)
     need(expected == snapshot(root), 'inventory does not match immutable baseline')
     retired = retired_files(expected, retirements)
@@ -372,7 +383,7 @@ module WorkflowGovernance
                "active job configuration changed: #{old['file']}/#{id}")
           remaining = job.fetch('steps', []).dup
           original.fetch('steps', []).each do |step|
-            index = remaining.index(step)
+            index = remaining.index(step) || remaining.index(reviewed_gate_step(old['file'], id, step))
             need(!index.nil?, "baseline gate removed or altered: #{old['file']}/#{id}")
             remaining = remaining.drop(index + 1)
           end
