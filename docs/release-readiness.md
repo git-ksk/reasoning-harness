@@ -45,3 +45,16 @@ exercise exact identity, stale success, missing/duplicate/skipped jobs,
 cancellation, incomplete results, unexpected runtime/fixture modifications
 and aggregation precedence. Offline CI runs tests only, not authenticated
 GitHub queries. No new workflow.
+
+### Exact remote release source and reviewed tag checks
+
+The read-only successor also verifies the released baseline and the pinned
+CI freeze tags, plus trigger tags in the candidate retirement manifest,
+against remote tag commit identities (peeled annotated tags). This is a
+bounded reviewed set, not a full historical tag inventory. Missing evidence
+is HOLD; changed pinned commits are FAIL. Post-merge source must now be
+the exact current remote main head in addition to matching the tested tree
+and local ancestry. An exact required job failure is FAIL even under an
+inconsistent success envelope. The reviewed 19-job PR floor stays fixed
+until the final #641 configuration is accepted; this cannot automatically
+reduce required coverage. Explicit L3 review and publication remain separate.

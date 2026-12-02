@@ -53,6 +53,10 @@ class RunTests(unittest.TestCase):
                   job(conclusion="skipped"), job(status="in_progress")):
             self.assertEqual(check([run()], [j])["status"], "HOLD")
 
+    def test_exact_failed_job_never_hidden_by_successful_run_envelope(self):
+        self.assertEqual(check([run()], [job(conclusion="failure")])["status"], "FAIL")
+        self.assertEqual(check([run()], [job(conclusion="failure", head_sha="b"*40)])["status"], "HOLD")
+
     def test_success_from_previous_attempt_same_run_allowed(self):
         self.assertEqual(check([run(run_attempt=2)], [job()])["status"], "PASS")
 
@@ -61,6 +65,35 @@ class RunTests(unittest.TestCase):
                                             readiness.finding("HOLD", "external")]), "HOLD")
         self.assertEqual(readiness.overall([readiness.finding("HOLD", "external"),
                                             readiness.finding("FAIL", "bad")]), "FAIL")
+
+
+class RemoteEvidenceTests(unittest.TestCase):
+    def test_annotated_tag_uses_peeled_commit(self):
+        refs = readiness.remote_ref_map(("b"*40 + "\trefs/tags/frozen\n" +
+                                         SHA + "\trefs/tags/frozen^{}\n").encode())
+        self.assertEqual(readiness.check_remote_pins(refs, {"frozen": SHA})["status"], "PASS")
+        self.assertEqual(readiness.check_remote_pins(refs, {"frozen": "c"*40})["status"], "FAIL")
+        self.assertEqual(readiness.check_remote_pins(refs, {"missing": SHA})["status"], "HOLD")
+
+    def test_malformed_duplicate_remote_ref_rejected(self):
+        line = SHA + "\trefs/heads/main\n"
+        with self.assertRaises(ValueError):
+            readiness.remote_ref_map((line * 2).encode())
+        with self.assertRaises(ValueError):
+            readiness.remote_ref_map(b"bad\trefs/heads/main\n")
+
+    def test_missing_retirement_manifest_does_not_hide_other_findings(self):
+        with patch.object(readiness, "git", return_value=b""), \
+             patch.object(readiness, "check_remote_pins", return_value=readiness.finding("PASS", "ok")):
+            self.assertEqual(readiness.historical_tag_checks(SHA)["reason"], "retirement_manifest_not_in_candidate")
+        with patch.object(readiness, "git", return_value=b""), \
+             patch.object(readiness, "check_remote_pins", return_value=readiness.finding("FAIL", "changed")):
+            self.assertEqual(readiness.historical_tag_checks(SHA)["status"], "FAIL")
+
+    def test_post_merge_requires_exact_current_remote_main(self):
+        self.assertEqual(readiness.main_source_check({"refs/heads/main": SHA}, SHA)["status"], "PASS")
+        self.assertEqual(readiness.main_source_check({"refs/heads/main": "b"*40}, SHA)["status"], "HOLD")
+        self.assertEqual(readiness.main_source_check({}, SHA)["status"], "HOLD")
 
 
 class SourceTests(unittest.TestCase):

@@ -81,6 +81,18 @@ def check_runs(runs, jobs_for, sha, branch, event, required=REQUIRED):
             continue
         # A rerun can retain earlier successful jobs. Require that every job
         # belongs to the exact run/SHA and is a completed success.
+        # A failed job on the exact run is FAIL even if the workflow
+        # envelope unexpectedly says success. Mismatched evidence is HOLD.
+        def exact_job(j):
+            return (j.get("run_id") == run["id"] and j.get("head_sha") == sha
+                    and type(j.get("run_attempt")) is int
+                    and 1 <= j["run_attempt"] <= run["run_attempt"])
+        failed = [j["name"] for j in jobs if exact_job(j)
+                  and j["status"] == "completed"
+                  and j["conclusion"] in {"failure", "timed_out", "action_required"}]
+        if failed:
+            result[path] = finding("FAIL", "exact_required_job_failed", jobs=failed, **identity)
+            continue
         bad = [j for j in jobs if j.get("run_id") != run["id"]
                or j.get("head_sha") != sha
                or type(j.get("run_attempt")) is not int
@@ -121,6 +133,67 @@ def source_checks(sha):
     return {"runtime_scope": scope, "version": version, "historical_evidence": frozen}
 
 
+def remote_ref_map(raw):
+    refs = {}
+    for line in raw.decode().splitlines():
+        oid, ref = line.split("\t")
+        need(SHA.fullmatch(oid) and ref not in refs, "invalid or duplicate remote ref")
+        refs[ref] = oid
+    return refs
+
+
+def check_remote_pins(refs, pins):
+    missing, changed = [], []
+    for tag, expected in sorted(pins.items()):
+        ref = "refs/tags/" + tag
+        actual = refs.get(ref + "^{}", refs.get(ref))
+        if actual is None:
+            missing.append(tag)
+        elif actual != expected:
+            changed.append(tag)
+    if changed:
+        return finding("FAIL", "reviewed_frozen_tag_changed", tags=changed, missing=missing)
+    if missing:
+        return finding("HOLD", "reviewed_frozen_tag_missing", tags=missing)
+    return finding("PASS", "reviewed_frozen_tags_match", count=len(pins))
+
+
+def historical_tag_checks(sha):
+    # This is a bounded set, not an assertion about every historical tag.
+    pins = {"engine-v0.7.4": BASE,
+            "engine-0.7-baseline-v1-spec-freeze": "d874bd3a98618a1d61ed3de50e9376d79d07dfa8",
+            "engine-0.7-reconciliation-dev-v1-spec-freeze": "426b70195623d1b4d7196c5d6a1ab4a2272741c6",
+            "engine-0.7-independent-v1-runner-freeze": "1124e5a7c34e42c088d81908c3cdc75aae2db309",
+            "engine-0.7-independent-v1-corpus-freeze": "78f99559bf044013e66025bde1a612895f2d41e6",
+            "engine-0.7-target-presentation-dev-v1-spec-freeze": "f5c098b2f5df2c93f5385a96bde1719c5e313a37",
+            "engine-0.7-reviewer-host-dev-v1-spec-freeze": "fa87aac3c6fc602c2874b604f6e027a4d093784a"}
+    path = "docs/ci-workflow-retirements.json"
+    has_ledger = bool(git("ls-tree", sha, "--", path).strip())
+    if has_ledger:
+        ledger = json.loads(git("show", f"{sha}:{path}"))
+        need(ledger["baseline_commit"] == BASE, "retirement baseline mismatch")
+        for row in ledger["retired"]:
+            tag, commit = row["trigger_tag"], row["trigger_commit"]
+            need(isinstance(tag, str) and re.fullmatch(r"[A-Za-z0-9._/-]+", tag)
+                 and SHA.fullmatch(commit) and pins.get(tag, commit) == commit,
+                 "invalid retirement tag pin")
+            pins[tag] = commit
+    refs = remote_ref_map(git("ls-remote", "--tags", "origin"))
+    check = check_remote_pins(refs, pins)
+    if not has_ledger and check["status"] == "PASS":
+        return finding("HOLD", "retirement_manifest_not_in_candidate", verified_base_tags=len(pins))
+    return check
+
+
+def main_source_check(refs, merged_sha):
+    if "refs/heads/main" not in refs:
+        return finding("HOLD", "remote_main_unavailable")
+    if refs["refs/heads/main"] != merged_sha:
+        return finding("HOLD", "remote_main_not_exact_release_merge",
+                       remote_main=refs["refs/heads/main"], sha=merged_sha)
+    return finding("PASS", "remote_main_exact_release_merge", sha=merged_sha)
+
+
 def get_runs(sha, event):
     data = gh(f"repos/{REPO}/actions/runs?head_sha={sha}&event={event}&per_page=100")
     need(data["total_count"] == len(data["workflow_runs"]), "run inventory incomplete")
@@ -140,6 +213,7 @@ def report(pr, sha):
          and pull["base"]["ref"] == "main", "PR source identity mismatch")
     branch = pull["head"]["ref"]
     source = source_checks(sha)
+    source["reviewed_remote_tags"] = historical_tag_checks(sha)
     ci = check_runs(get_runs(sha, "pull_request"), get_jobs, sha, branch, "pull_request")
     issues = {}
     for number in SCOPE_ISSUES:
@@ -158,12 +232,14 @@ def report(pr, sha):
         same_tree = git("rev-parse", sha + "^{tree}") == git("rev-parse", merged_sha + "^{tree}")
         ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", merged_sha, "origin/main"],
                                   cwd=ROOT, check=False).returncode == 0
-        if same_tree and ancestor:
+        current_main = main_source_check(remote_ref_map(git("ls-remote", "origin", "refs/heads/main")), merged_sha)
+        if same_tree and ancestor and current_main["status"] == "PASS":
             post_merge = check_runs(get_runs(merged_sha, "push"), get_jobs,
                                     merged_sha, "main", "push", MAIN_REQUIRED)
             merged = finding(overall(post_merge.values()), "exact_merged_source_and_main_CI", sha=merged_sha)
         else:
-            merged = finding("HOLD", "merge_tree_or_main_ancestry_not_verified", sha=merged_sha)
+            merged = finding("HOLD", "merge_tree_or_current_main_not_verified",
+                             sha=merged_sha, remote_main_check=current_main)
     else:
         merged = finding("HOLD", "post_merge_exact_source_and_CI_review_required")
     external = {
