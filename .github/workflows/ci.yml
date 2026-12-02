@@ -32,6 +32,8 @@ jobs:
             git fetch --no-tags --depth=1 origin 3b2af66ba5d941c7707ca93be6003fb3df894a06
             python3 scripts/verify_engine074_release_boundary.py
           fi
+      - name: Fetch immutable historical ledger commits (provider-free)
+        run: git fetch --no-tags --depth=1 origin 75d61b891ebd13f7ba43b3e4351baadf38bebb40 5a99912ffd6cd90afc71664cabadbe5f8727e2e2 34eada58093d8e4086849a6d8c3ac08882be8448 7ce08128754c7d0f9f8ac783625518bf8601d7b5 9f816536bc948fd278fd3d2bcbb837e9649b5edb 063833f38c38225109586b3db92348563b3822f8
       - name: Verify workflow inventory and frozen CI governance (provider-free)
         run: |
           set -euo pipefail
@@ -46,6 +48,8 @@ jobs:
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_abstention_diagnostics.py -v
       - name: Test offline evaluation checkpoint and archive replay (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_checkpoint.py -v
+      - name: Test archived quality delta projection (provider-free)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_archived_quality_delta.py -v
       - name: Validate prospective offline evaluation profile
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_preflight.py -v
@@ -195,6 +199,11 @@ jobs:
           grep -F 'local interactive terminal required' /tmp/engine-0.7-reviewer-headless-denial.log
       - name: Test non-provider workspace
         run: cargo test --locked --workspace --exclude reasoning-harness-providers
+      - name: Test provider-free MCP fixture OS diagnostic
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_mcp_fixture_transport_probe.py -v
+      - name: Record opt-in branch MCP fixture OS diagnostic
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/465-fixture-transport-diagnostics'
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/mcp_fixture_transport_probe.py --workers 8 --iterations 4
       - name: Test provider package with isolated subprocess fixtures
         run: cargo test --locked -p reasoning-harness-providers -- --test-threads=1
       - name: Test practical evaluation provider controls and runner offline
