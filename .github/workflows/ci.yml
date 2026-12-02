@@ -24,6 +24,14 @@ jobs:
           toolchain: 1.88.0
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Verify Engine 0.7.4 release runtime boundary (provider-free)
+        if: github.event_name == 'pull_request' && github.head_ref == 'fix/engine-074-evidence-relations'
+        run: |
+          set -euo pipefail
+          if grep -Eq '^version = "0.7.4"$' crates/reasoning-harness-core/Cargo.toml; then
+            git fetch --no-tags --depth=1 origin 3b2af66ba5d941c7707ca93be6003fb3df894a06
+            python3 scripts/verify_engine074_release_boundary.py
+          fi
       - name: Format
         run: cargo fmt --check
       - name: Clippy

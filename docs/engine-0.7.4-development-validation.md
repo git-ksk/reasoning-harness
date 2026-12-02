@@ -192,3 +192,27 @@ The original corpus-tag live workflow and independent acceptance conditions
 are unchanged. This is a CI integrity-check scope correction, not a new
 independent pass. Overall release remains HOLD pending full current-head CI,
 review and release preparation. No release or CLI promotion.
+
+## Release-coordinate preparation (not published)
+
+At prior head `502e6690655228a85e2a717f33e0bd1e828313df`, 20 checks passed,
+two macOS ARM64 jobs (credential store and candidate packaging) were
+cancelled before any step started, and the dependent no-Rust consumer job
+was skipped. These are uncompleted checks, not passing tests or evidence of
+a product failure. The new release-coordinate candidate runs the full CI
+again, without any new live model dispatch.
+
+Core package and lockfile are prepared at 0.7.4; the release tag
+`engine-v0.7.4` is proposed, not created. Source CLI remains 0.5.4;
+published Reason CLI 0.5.5 / Engine 0.6.1 and all historical release
+assets remain unchanged. Version-sensitive package/doctor checks now expect
+0.7.4. The version-boundary verifier requires exact equality to the
+accepted runtime `3b2af66ba5d941c7707ca93be6003fb3df894a06` except
+for the two precise package-version substitutions in the manifest and
+lockfile, and verifies the 18 archived successor files and client hash.
+Frozen historical replay continues at the exact original successor
+checkout. Current candidate source must pass workspace tests, packaging,
+lifecycle, and applicable release checks; no historical evidence or
+evaluation contract is modified. Independent #531/#620 remain unchanged.
+Overall HOLD: exact-head CI, separate release review, post-merge verification
+and explicit publication approval remain required.

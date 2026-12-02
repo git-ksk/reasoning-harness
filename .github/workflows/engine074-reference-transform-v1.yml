@@ -9,6 +9,8 @@ on:
       - 'evaluation/engine074-reference-transform-v1/**'
       - 'crates/reasoning-harness-cli/examples/engine074_reference_transform.rs'
       - 'crates/reasoning-harness-core/src/source_attribution.rs'
+      - 'crates/reasoning-harness-core/Cargo.toml'
+      - 'Cargo.lock'
 permissions:
   contents: read
   actions: read
@@ -26,6 +28,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          # The original exact-runtime replay remains historical; release HEAD
+          # is separately checked by the current-source version-boundary gate.
+          ref: ${{ github.event_name == 'pull_request' && '68c7e496a5725b866c906a678900f64a1977de94' || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
