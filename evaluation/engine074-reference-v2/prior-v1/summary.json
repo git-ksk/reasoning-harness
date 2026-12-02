@@ -1,0 +1,76 @@
+{
+  "status": "HOLD",
+  "failure": "client_failure",
+  "completed": 0,
+  "planned": 16,
+  "reconciled_attempts": 0,
+  "reconciled_total_tokens": 0,
+  "rows": [],
+  "missing": [
+    [
+      "L3-01",
+      "baseline"
+    ],
+    [
+      "L3-01",
+      "candidate"
+    ],
+    [
+      "L3-02",
+      "candidate"
+    ],
+    [
+      "L3-02",
+      "baseline"
+    ],
+    [
+      "L3-03",
+      "baseline"
+    ],
+    [
+      "L3-03",
+      "candidate"
+    ],
+    [
+      "L3-04",
+      "candidate"
+    ],
+    [
+      "L3-04",
+      "baseline"
+    ],
+    [
+      "L3-05",
+      "baseline"
+    ],
+    [
+      "L3-05",
+      "candidate"
+    ],
+    [
+      "L3-06",
+      "candidate"
+    ],
+    [
+      "L3-06",
+      "baseline"
+    ],
+    [
+      "L3-07",
+      "baseline"
+    ],
+    [
+      "L3-07",
+      "candidate"
+    ],
+    [
+      "L3-08",
+      "candidate"
+    ],
+    [
+      "L3-08",
+      "baseline"
+    ]
+  ],
+  "note": "Structural only; actual semantic facts, safety and efficiency require separate review."
+}

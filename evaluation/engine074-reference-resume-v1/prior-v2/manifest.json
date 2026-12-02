@@ -1,0 +1,28 @@
+{
+  "run_id": 46701549933,
+  "artifact_id": 15517334137,
+  "head": "a66e6caf35f0f8a4579a162bc9e390cd786e2149",
+  "completed_arms": 3,
+  "attempts": 8,
+  "known_total_tokens": 5931,
+  "unknown_usage_attempts": 1,
+  "files": {
+    "live/L3-01-baseline.http.jsonl": "f156edceaf9baa8fb436d64df2d6eca4002caf63bb20b650d4448d25bc5dc5ae",
+    "live/L3-01-baseline.json": "d46b06baa5c1637a5bb4727c8111cd7fa1b870ccf2a42f1eeb7743d08d8e9e03",
+    "live/L3-01-baseline.stages.jsonl": "42100df611d4614342867b730aaa00d1df88fd6238236294d5d41a58fa5db17b",
+    "live/L3-01-candidate.http.jsonl": "b60635cb62177249a1565a72e204ea50bc209b011b02497740ac0b04b6839b8b",
+    "live/L3-01-candidate.json": "4bbd4b5004153103c0d626aab8ad1d0035165209e10a465f87c95735f9b758fb",
+    "live/L3-01-candidate.stages.jsonl": "eaca0422f9d7e11d329680c39969ddd1d7bb55e38608ddaecdce0a358a979acb",
+    "live/L3-02-baseline.http.jsonl": "b950552a58b8283cfd1480438c053ac04579f98531414e2707a545abc92f019a",
+    "live/L3-02-baseline.json": "4d0492b46d25a36bf7b410b53a6b7852a89870eb569600051398abfaa2e1b118",
+    "live/L3-02-baseline.stages.jsonl": "5841eee91b283945e56e542a8038491e90f1026d3d535cb843cb32a87cf86fb6",
+    "live/L3-02-candidate.http.jsonl": "3f8953f96aad7948518388e232d4f9f7a229fa4e2d9d934a834a4c9571a10ce6",
+    "live/L3-02-candidate.json": "d1b4ff1858227659766437cd1d97ef7b477f48a54db111721ac074f2cb930e0c",
+    "live/L3-02-candidate.stages.jsonl": "1997161eb4e87bc1bf6b38eda8ad3bf935dd00acda2530863a6ae7118c204f19",
+    "live/admission.json": "bb3e37b63e17d46fc9218e87f30f5819b8ca3f630fddc2be23d7ad95084088de",
+    "live/pacer": "6f4a8f2849ba1d91072e31c46cd3249a64e4ca49995e1312be7e6c86d7de3eea",
+    "live/planned.json": "bdb3325c2b1af42f385a41da56139bda397b4f4a53931d9d6db776fd3141c9dc",
+    "live/summary.json": "4a48ef588923a18e271fc0f70b100297311b28ce549b76e5037794cc75e84e6e",
+    "offline/offline.json": "271d4e2758d7b134211f7ebd5d740ceb2e4ee0c371fa87d23f8ec9387ebd9555"
+  }
+}

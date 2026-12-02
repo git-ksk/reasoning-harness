@@ -7827,6 +7827,104 @@ fn launch_literal_owner_supplement_note_v17(
     false
 }
 
+// A subject-free product denial or release-date hoax invalidates an otherwise
+// credible nearby event until its ownership is independently resolved.
+fn launch_unscoped_release_invalidity_v17(statement: &str) -> bool {
+    let text = normalized(statement);
+    let words = text.split_whitespace().collect::<Vec<_>>();
+    matches!(
+        words.as_slice(),
+        [
+            "the" | "this" | "that",
+            "product" | "service" | "model",
+            "does" | "did",
+            "not",
+            "exist"
+        ] | [
+            "the" | "this" | "that",
+            "product" | "service" | "model",
+            "never",
+            "existed"
+        ] | [
+            "the" | "this" | "that",
+            "product" | "service" | "model",
+            "has",
+            "never",
+            "existed"
+        ] | [
+            "the" | "this" | "that",
+            "product" | "service" | "model",
+            "is",
+            "nonexistent"
+        ] | [
+            "the" | "this" | "that",
+            "product" | "service" | "model",
+            "is",
+            "not",
+            "real"
+        ] | [
+            "the",
+            "original",
+            "release" | "launch",
+            "date",
+            "was",
+            "a",
+            "hoax" | "fabrication"
+        ]
+    )
+}
+
+// Exclude only a complete, clearly foreign notice or the exact contrast that
+// withdraws a screenshot rather than the release event. This is no positive
+// authority on its own: an independent target-owned fact is still mandatory.
+fn launch_bounded_foreign_notice_v17(
+    policy: &EvidenceRelevanceTargetPolicy,
+    statement: &str,
+) -> bool {
+    let text = statement.trim();
+    let folded = normalized(text);
+    if target_identity_phrases(policy)
+        .iter()
+        .any(|target| normalized_phrase_matches(&folded, target))
+    {
+        return false;
+    }
+    if folded == "the screenshot was withdrawn not the launch" {
+        return true;
+    }
+    [
+        ("The ", " announcement was a fictional example"),
+        ("The unrelated ", " launch claim was denied"),
+    ]
+    .iter()
+    .any(|(prefix, suffix)| {
+        text.strip_prefix(prefix)
+            .and_then(|body| body.strip_suffix(suffix))
+            .is_some_and(launch_named_subject_v17)
+    })
+}
+
+// Only an affirmative target-owned occurrence with an optional complete
+// temporal adjunct. Conditional/attributed/negated tails are not admitted.
+fn target_owned_nominal_launch_event_v17(
+    policy: &EvidenceRelevanceTargetPolicy,
+    text: &str,
+) -> bool {
+    target_identity_phrases(policy).iter().any(|target| {
+        let prefix = format!("the launch of {target} occurred");
+        text.strip_prefix(&prefix).is_some_and(|rest| {
+            if rest.is_empty() {
+                return true;
+            }
+            let Some(rest) = rest.strip_prefix(' ') else {
+                return false;
+            };
+            let words = rest.split_whitespace().collect::<Vec<_>>();
+            !words.is_empty() && launch_temporal_prefix_len_v17(&words) == words.len()
+        })
+    })
+}
+
 fn launch_governing_context_blocks_v17(
     policy: &EvidenceRelevanceTargetPolicy,
     candidate: &EvidenceRelevanceCandidate,
@@ -7850,10 +7948,22 @@ fn launch_governing_context_blocks_v17(
         {
             continue;
         }
+        if launch_factual_segments_v17(policy, &signal.text)
+            .iter()
+            .any(|segment| {
+                (segment.question || segment.denied)
+                    && launch_bounded_foreign_notice_v17(policy, &segment.raw)
+            })
+        {
+            return true;
+        }
         let segments = launch_adverse_segments_v17(policy, &signal.text);
         for (index, segment) in segments.iter().enumerate() {
             let text = normalized(&segment.raw);
             let words = text.split_whitespace().collect::<Vec<_>>();
+            if launch_unscoped_release_invalidity_v17(&segment.raw) {
+                return true;
+            }
             if launch_printed_declaration_v17(policy, &segment.raw)
                 || launch_complete_printed_property_correction_v17(policy, &segment.raw)
             {
@@ -8435,6 +8545,12 @@ fn launch_governing_context_blocks_v17(
             {
                 continue;
             }
+            // Preserve all hard and target-absence guards above this fallback.
+            // An unrelated title or screenshot-only notice may not suppress
+            // a separately established, genuinely target-owned launch.
+            if !owns_target && launch_bounded_foreign_notice_v17(policy, &segment.raw) {
+                continue;
+            }
             return true;
         }
     }
@@ -8460,7 +8576,7 @@ fn target_owned_launch_fact_v17(
             )
         })
         .flat_map(|signal| launch_factual_segments_v17(policy, &signal.text))
-        .filter(|segment| !segment.denied)
+        .filter(|segment| !segment.denied && !segment.question)
         .any(|segment| {
             let raw = segment.raw;
             let makers = segment.makers;
@@ -8588,7 +8704,9 @@ fn target_owned_launch_fact_v17(
             // Every current frame needs an owned subject or direct object.
             // Reusing the historical permissive path would let "documentation
             // for TARGET" borrow authority even with an adjacent predicate.
-            target_owned_active_launch_object_v17(policy, &raw, &segment)
+            target_owned_nominal_launch_event_v17(policy, &segment)
+                || target_owned_attributed_launch_v17(policy, &raw)
+                || target_owned_active_launch_object_v17(policy, &raw, &segment)
                 || target_owned_made_generally_available_v17(policy, &segment, &makers)
                 || target_owned_launch_frame_with_predicates(
                     policy,
@@ -8612,6 +8730,235 @@ fn target_owned_launch_fact_v17(
                     true,
                 )
         })
+}
+
+// A maker is a bounded proper-name phrase, not a new event subject. Retain
+// the raw token boundary: punctuation, another clause or an artifact type
+// must not become part of a maker through normalization.
+fn launch_attribution_name_v17(words: &[&str]) -> bool {
+    const ORGANIZATION_END: &[&str] = &[
+        "labs",
+        "works",
+        "systems",
+        "technologies",
+        "software",
+        "inc",
+        "corp",
+        "ltd",
+        "llc",
+        "limited",
+        "corporation",
+        "company",
+    ];
+    const LEGAL_SUFFIX: &[&str] = &["inc", "corp", "ltd", "llc", "limited", "corporation"];
+    if !(1..=4).contains(&words.len()) {
+        return false;
+    }
+    // A recognizable organization ending is a boundary, not permission to
+    // absorb the next product/component noun. Optional legal suffixes are
+    // allowed. Opaque brands without an ending still need bounded name shape.
+    if words.iter().enumerate().any(|(i, word)| {
+        ORGANIZATION_END.contains(&word.to_ascii_lowercase().as_str())
+            && !words[i + 1..]
+                .iter()
+                .all(|tail| LEGAL_SUFFIX.contains(&tail.to_ascii_lowercase().as_str()))
+    }) {
+        return false;
+    }
+    let lower_organization = words.len() >= 2
+        && words
+            .last()
+            .is_some_and(|word| ORGANIZATION_END.contains(word))
+        && words
+            .iter()
+            .all(|word| word.chars().all(|c| c.is_ascii_lowercase()));
+    words.iter().all(|word| {
+        (lower_organization || word.chars().next().is_some_and(char::is_uppercase))
+            && word.split(['.', '-']).all(|part| {
+                !part.is_empty()
+                    && part.chars().all(char::is_alphanumeric)
+                    && ![
+                        "documentation",
+                        "docs",
+                        "manual",
+                        "guide",
+                        "tutorial",
+                        "preview",
+                        "pricing",
+                        "sdk",
+                        "api",
+                        "demo",
+                        "beta",
+                        "alpha",
+                        "plugin",
+                        "extension",
+                        "integration",
+                        "connector",
+                        "client",
+                        "library",
+                        "package",
+                        "sample",
+                        "example",
+                        "edition",
+                        "prototype",
+                        "simulator",
+                        "benchmark",
+                        "adapter",
+                        "toolkit",
+                        "dashboard",
+                        "console",
+                        "rival",
+                        "equipment",
+                        "announcement",
+                        "report",
+                        "website",
+                        "portal",
+                        "claim",
+                        "rumor",
+                        "not",
+                        "never",
+                        "the",
+                        "a",
+                        "an",
+                        "if",
+                        "unless",
+                        "when",
+                        "without",
+                        "for",
+                        "of",
+                        "in",
+                        "on",
+                        "and",
+                        "or",
+                        "is",
+                        "was",
+                        "has",
+                        "available",
+                        "offer",
+                        "offers",
+                        "stay",
+                        "stays",
+                        "are",
+                        "release",
+                        "unknown",
+                        "unidentified",
+                        "unnamed",
+                        "someone",
+                    ]
+                    .contains(&part.to_ascii_lowercase().as_str())
+            })
+    }) && (lower_organization || launch_named_subject_v17(&words.join(" ")))
+}
+
+// Match an entire target-owned attributed launch clause in original text.
+// Do not strip attribution from the source, widen the historical matcher,
+// or infer authority from a maker name mentioned in another statement.
+fn target_owned_attributed_launch_v17(policy: &EvidenceRelevanceTargetPolicy, raw: &str) -> bool {
+    let words = raw.split_whitespace().collect::<Vec<_>>();
+    let Some(entity) = &policy.entity else {
+        return false;
+    };
+    for target in std::iter::once(&entity.canonical_name).chain(entity.aliases.iter()) {
+        let name = target.split_whitespace().collect::<Vec<_>>();
+        if name.is_empty() {
+            continue;
+        }
+        for (start, matched) in words.windows(name.len()).enumerate() {
+            if !matched
+                .iter()
+                .zip(&name)
+                .all(|(a, b)| a.eq_ignore_ascii_case(b))
+            {
+                continue;
+            }
+            let prefix = &words[..start];
+            if prefix.iter().any(|word| {
+                !word
+                    .chars()
+                    .all(|c| c.is_alphanumeric() || c == '.' || c == '-')
+            }) {
+                continue;
+            }
+            let active_launch = ["launched", "introduced"].iter().any(|verb| {
+                prefix
+                    .strip_suffix(&[*verb])
+                    .is_some_and(launch_attribution_name_v17)
+            });
+            let active = prefix.strip_suffix(&["has", "made"]).is_some_and(|actor| {
+                matches!(
+                    actor,
+                    [
+                        "The" | "the",
+                        "vendor" | "provider" | "publisher" | "manufacturer"
+                    ]
+                ) || launch_attribution_name_v17(actor)
+            });
+            let prefix_normalized = normalized(&prefix.join(" "));
+            if !active
+                && !active_launch
+                && !launch_subject_prefix_v17(
+                    &prefix_normalized.split_whitespace().collect::<Vec<_>>(),
+                )
+            {
+                continue;
+            }
+            let rest = &words[start + name.len()..];
+            if !matches!(rest.first(), Some(&"by" | &"from")) {
+                continue;
+            }
+            for count in 1..=4 {
+                let Some(maker) = rest.get(1..count + 1) else {
+                    break;
+                };
+                if !launch_attribution_name_v17(maker) {
+                    continue;
+                }
+                let tail = &rest[count + 1..];
+                let predicates: &[&[&str]] = if active_launch {
+                    &[&[]]
+                } else if active {
+                    &[&["generally", "available"]]
+                } else {
+                    &[
+                        &["is", "now", "generally", "available"],
+                        &["is", "generally", "available"],
+                        &["became", "generally", "available"],
+                        &["was", "launched"],
+                        &["has", "been", "launched"],
+                        &["launched"],
+                        &["went", "live"],
+                    ]
+                };
+                if predicates.iter().any(|predicate| {
+                    let plain = tail.strip_prefix(*predicate);
+                    let punctuated = (!predicate.is_empty() && plain.is_none())
+                        .then(|| {
+                            let (last, head) = predicate.split_last()?;
+                            let rest = tail.strip_prefix(head)?;
+                            let (word, adjunct) = rest.split_first()?;
+                            (word.strip_suffix(',') == Some(*last)).then_some(adjunct)
+                        })
+                        .flatten();
+                    plain.or(punctuated).is_some_and(|adjunct| {
+                        let folded = normalized(&adjunct.join(" "));
+                        let words = folded.split_whitespace().collect::<Vec<_>>();
+                        adjunct
+                            .iter()
+                            .all(|word| word.chars().all(char::is_alphanumeric))
+                            && if punctuated.is_some() {
+                                !words.is_empty()
+                                    && launch_temporal_prefix_len_v17(&words) == words.len()
+                            } else {
+                                made_available_tail_v17(&words)
+                            }
+                    })
+                }) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
 }
 
 fn launch_product_prefix_v17(prefix: &[&str]) -> bool {
@@ -9666,6 +10013,372 @@ fn aws_lambda_bilingual_prepared_environment_frame(
         found_fact = true;
     }
     found_fact
+}
+
+// A bounded operation relation, independent of provider/product identity.
+// Extend the typed vocabulary only with explicit question/source contracts;
+// unknown operations or extra conditions remain on the ordinary General path.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LocalOperationRelationV17 {
+    DeleteWithoutVersionId,
+}
+
+fn local_operation_question_v17(
+    policy: &EvidenceRelevanceTargetPolicy,
+) -> Option<LocalOperationRelationV17> {
+    if policy.relation != EvidenceRelevanceRelationKind::General {
+        return None;
+    }
+    let entity = policy.entity.as_ref()?;
+    let question = policy
+        .target_question
+        .to_lowercase()
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect::<String>();
+    let question = question.trim_end_matches(['?', '？', '。']);
+    for name in std::iter::once(&entity.canonical_name).chain(entity.aliases.iter()) {
+        let name = name.to_lowercase();
+        let Some(owner) = name.strip_suffix(" versioning") else {
+            continue;
+        };
+        if owner.is_empty() {
+            continue;
+        }
+        let owner = owner
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect::<String>();
+        for feature in [
+            format!("{owner}バージョニング"),
+            format!("{owner}のバージョニング"),
+            format!("{owner}versioning"),
+            format!("{owner}のversioning"),
+        ] {
+            let Some(rest) = question.strip_prefix(&feature) else {
+                continue;
+            };
+            let Some(rest) = [
+                "を有効にした状態で",
+                "が有効なバケットで",
+                "が有効な場合、",
+                "が有効な場合",
+                "において",
+                "では",
+                "で",
+            ]
+            .iter()
+            .find_map(|prefix| rest.strip_prefix(prefix)) else {
+                continue;
+            };
+            if local_versioned_delete_question_body_v17(rest) {
+                return Some(LocalOperationRelationV17::DeleteWithoutVersionId);
+            }
+        }
+    }
+    None
+}
+
+// Parse the same typed slots in condition-first and action-first order.
+// The remaining result question must be consumed completely.
+fn local_versioned_delete_question_body_v17(body: &str) -> bool {
+    fn action(text: &str) -> Option<&str> {
+        ["deleteリクエスト", "delete", "削除リクエスト", "削除"]
+            .iter()
+            .find_map(|prefix| text.strip_prefix(prefix))
+    }
+    fn condition(text: &str) -> Option<&str> {
+        let rest = ["versionid", "バージョンid", "バージョン識別子"]
+            .iter()
+            .find_map(|prefix| text.strip_prefix(prefix))?;
+        [
+            "を指定しなかった",
+            "を指定しないで",
+            "を指定しない",
+            "を指定せずに",
+            "を指定せず",
+            "なしの",
+            "なしで",
+        ]
+        .iter()
+        .find_map(|prefix| rest.strip_prefix(prefix))
+    }
+    condition(body).and_then(action).is_some_and(|rest| {
+        [
+            "するとどうなる",
+            "したらどうなる",
+            "する場合どうなる",
+            "はどうなる",
+            "では何が起きる",
+            "すると何が起きる",
+            "した場合どうなる",
+            "するとどうなりますか",
+            "はどうなりますか",
+            "すると過去バージョンと削除マーカーはどうなる",
+            "すると過去バージョンや削除マーカーはどうなる",
+            "を実行すると、過去バージョンと削除マーカーはどう扱われますか",
+            "を実行すると、過去バージョンと削除マーカーはどうなる",
+        ]
+        .contains(&rest)
+    }) || action(body)
+        .and_then(|rest| {
+            ["時に", "するときに", "する際に", "時", "する場合に"]
+                .iter()
+                .find_map(|prefix| rest.strip_prefix(prefix))
+        })
+        .and_then(condition)
+        .is_some_and(|rest| {
+            [
+                "場合、過去バージョンはどうなる",
+                "場合、過去バージョンと削除マーカーはどうなる",
+                "場合、どうなる",
+                "場合どうなる",
+                "場合、何が起きる",
+            ]
+            .contains(&rest)
+        })
+}
+
+// A supplemental sentence may elaborate retrieval of already retained versions,
+// but may not introduce a different owner, condition, operation or unsupported
+// consequence. It never proves the primary delete result on its own.
+fn local_operation_retention_supplement_v17(text: &str) -> bool {
+    [
+        "you can retrieve previous versions",
+        "you can retrieve earlier versions",
+        "you can retrieve previous object versions",
+        "previous object versions remain retrievable",
+        "earlier object versions remain retrievable",
+    ]
+    .contains(&text)
+}
+
+// The source grammar binds a complete condition, exact target, action and
+// result. A second sentence may elaborate the first only when its subject is
+// the owner of the exact versioning feature in that same factual signal.
+fn local_operation_source_v17(
+    policy: &EvidenceRelevanceTargetPolicy,
+    text: &str,
+    operation: LocalOperationRelationV17,
+) -> bool {
+    if text_has_untrusted_instruction_marker_v15(text)
+        || text
+            .chars()
+            .any(|c| !c.is_ascii_alphanumeric() && !c.is_whitespace() && ![',', '.'].contains(&c))
+    {
+        return false;
+    }
+    let Some(entity) = &policy.entity else {
+        return false;
+    };
+    let text = text.trim();
+    let text = text.strip_suffix('.').unwrap_or(text).to_ascii_lowercase();
+    let sentences = text.split('.').map(str::trim).collect::<Vec<_>>();
+    let Some(first) = sentences.first() else {
+        return false;
+    };
+    for name in std::iter::once(&entity.canonical_name).chain(entity.aliases.iter()) {
+        let name = name.to_ascii_lowercase();
+        let Some(owner) = name.strip_suffix(" versioning") else {
+            continue;
+        };
+        if owner.is_empty() {
+            continue;
+        }
+        let prefixes = [
+            format!("with {name} enabled,"),
+            format!("when {name} is enabled,"),
+        ];
+        let Some(rest) = prefixes
+            .iter()
+            .find_map(|prefix| first.strip_prefix(prefix))
+        else {
+            continue;
+        };
+        let rest = rest.trim_start();
+        match operation {
+            LocalOperationRelationV17::DeleteWithoutVersionId => {
+                let Some(result) = [
+                    "a delete request without a version id ",
+                    "a delete request with no version id ",
+                ]
+                .iter()
+                .find_map(|prefix| rest.strip_prefix(prefix)) else {
+                    continue;
+                };
+                let marker = [
+                    "inserts a delete marker as the current version",
+                    "creates a delete marker as the current version",
+                ];
+                let retention = [
+                    "retains earlier object versions",
+                    "retains previous versions of the object",
+                    "preserves earlier object versions",
+                    "retains previous object versions",
+                ];
+                if sentences[1..]
+                    .iter()
+                    .all(|sentence| local_operation_retention_supplement_v17(sentence))
+                    && marker.iter().any(|marker| {
+                        result
+                            .strip_prefix(marker)
+                            .and_then(|tail| tail.strip_prefix(" and "))
+                            .is_some_and(|tail| retention.contains(&tail))
+                    })
+                {
+                    return true;
+                }
+                if sentences.len() >= 2
+                    && sentences[2..]
+                        .iter()
+                        .all(|sentence| local_operation_retention_supplement_v17(sentence))
+                    && [
+                        "does not permanently remove previous versions of the object",
+                        "does not permanently delete earlier object versions",
+                    ]
+                    .contains(&result)
+                {
+                    let Some(tail) = sentences[1].strip_prefix(&format!("instead {owner} ")) else {
+                        continue;
+                    };
+                    if marker.iter().any(|marker| {
+                        tail.strip_prefix(marker)
+                            .and_then(|tail| tail.strip_prefix(", while "))
+                            .is_some_and(|tail| {
+                                [
+                                    "retaining earlier object versions",
+                                    "retaining previous versions of the object",
+                                    "preserving earlier object versions",
+                                ]
+                                .contains(&tail)
+                            })
+                    }) {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
+// Governing context is not itself an operation proof. Reject explicit
+// incompatible states, stale/invalid assertions and ownership reassignment;
+// generic documentation headings may coexist with an exact factual proof.
+fn local_operation_context_blocks_v17(policy: &EvidenceRelevanceTargetPolicy, text: &str) -> bool {
+    if lambda_preparation_context_blocks_v17(text) {
+        return true;
+    }
+    let folded = normalized(text);
+    let words = folded.split_whitespace().collect::<Vec<_>>();
+    if words.iter().any(|word| {
+        [
+            "preview",
+            "draft",
+            "rumor",
+            "rumour",
+            "reportedly",
+            "might",
+            "could",
+            "hypothesis",
+            "proposed",
+            "proposal",
+            "example",
+            "different",
+            "unrelated",
+            "obsolete",
+            "outdated",
+            "superseded",
+            "deprecated",
+            "historical",
+            "hoax",
+            "fabrication",
+            "fabricated",
+            "invalid",
+            "replaced",
+        ]
+        .contains(word)
+    }) {
+        return true;
+    }
+    if words
+        .iter()
+        .any(|word| ["disabled", "suspended", "unversioned"].contains(word))
+    {
+        return true;
+    }
+    if words.windows(3).any(|phrase| {
+        matches!(
+            phrase,
+            [
+                "calls" | "names",
+                "its" | "their",
+                "service" | "product" | "feature"
+            ] | [
+                "service" | "product" | "feature",
+                "named" | "called" | "alias",
+                ..
+            ]
+        )
+    }) {
+        return true;
+    }
+    // Explicit owner-bearing document headings must match the full known
+    // feature or owner; never let a foreign product title be the scope.
+    let Some(entity) = &policy.entity else {
+        return true;
+    };
+    for suffix in [
+        " product documentation",
+        " service documentation",
+        " versioning documentation",
+    ] {
+        if let Some(owner) = folded.strip_suffix(suffix) {
+            return !std::iter::once(&entity.canonical_name)
+                .chain(entity.aliases.iter())
+                .any(|name| {
+                    let name = normalized(name);
+                    name == owner || name.strip_suffix(" versioning") == Some(owner)
+                });
+        }
+    }
+    false
+}
+
+fn local_bilingual_operation_frame_v17(
+    policy: &EvidenceRelevanceTargetPolicy,
+    candidate: &EvidenceRelevanceCandidate,
+) -> bool {
+    let Some(operation) = local_operation_question_v17(policy) else {
+        return false;
+    };
+    let mut fact = false;
+    for signal in &candidate.signals {
+        match signal.kind {
+            EvidenceRelevanceSignalKind::Excerpt | EvidenceRelevanceSignalKind::Fact => {
+                // Supplementary signals cannot establish the operation, and
+                // unknown/contradictory signals may not be silently discarded.
+                if local_operation_source_v17(policy, &signal.text, operation) {
+                    fact = true;
+                } else {
+                    let text = signal.text.trim();
+                    let text = text.strip_suffix('.').unwrap_or(text).to_ascii_lowercase();
+                    if !local_operation_retention_supplement_v17(&text) {
+                        return false;
+                    }
+                }
+            }
+            EvidenceRelevanceSignalKind::SourceTitle
+            | EvidenceRelevanceSignalKind::Heading
+            | EvidenceRelevanceSignalKind::StructuredMetadata => {
+                if local_operation_context_blocks_v17(policy, &signal.text) {
+                    return false;
+                }
+            }
+            _ => {}
+        }
+    }
+    fact
 }
 
 fn lambda_preparation_context_blocks_v17(text: &str) -> bool {
@@ -13822,7 +14535,7 @@ pub fn derive_effective_evidence_local_qualification_v17(
     // Recover only a locally proven bilingual preparation relation from exact
     // independent bindings and an anchored exact identity. Never clear a risk, explicit absence, or an
     // alternate relation. This is successor-only; v16/v29 stay frozen.
-    if aws_lambda_preparation_policy_v17(policy)
+    if (aws_lambda_preparation_policy_v17(policy) || local_operation_question_v17(policy).is_some())
         && effective.scope_risk == Risk::None
         && effective.identity_scope == Identity::ExactTarget
         && effective.relation_scope == EvidenceLocalRelationScope::Unresolved
@@ -13838,7 +14551,8 @@ pub fn derive_effective_evidence_local_qualification_v17(
         && anchor_match(policy, candidate).0
         && !deterministic_strict_named_target_absence(policy, candidate)
         && !deterministic_strict_target_relation_absence(policy, candidate)
-        && aws_lambda_bilingual_prepared_environment_frame(policy, candidate)
+        && (aws_lambda_bilingual_prepared_environment_frame(policy, candidate)
+            || local_bilingual_operation_frame_v17(policy, candidate))
     {
         effective.relation_scope = EvidenceLocalRelationScope::RequestedRelation;
     }
@@ -14467,7 +15181,8 @@ pub fn materialize_evidence_relevance_v30(
     let locally_proven_successor_relation = (policy.relation
         == EvidenceRelevanceRelationKind::ChangeOrLaunch
         && target_owned_launch_fact_v17(policy, candidate))
-        || aws_lambda_bilingual_prepared_environment_frame(policy, candidate);
+        || aws_lambda_bilingual_prepared_environment_frame(policy, candidate)
+        || local_bilingual_operation_frame_v17(policy, candidate);
     let materialize = if effective.scope_risk == EvidenceLocalBlockingReason::None
         && effective.relation_scope == Relation::RequestedRelation
         && locally_proven_successor_relation

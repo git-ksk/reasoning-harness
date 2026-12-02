@@ -2,7 +2,13 @@
 
 [日本語](engine-0.7.4-roadmap.ja.md) | English
 
-**Status: planned, 2026-12-01.** [Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13). Engine-only corrective patch; no release date or acceptance result yet. Baseline: [engine-v0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3), commit `4903cb6fb992eda988897e20ce911060ed97a395`. Published Reason CLI 0.5.5 remains on Engine 0.6.1.
+**Status: implemented development candidate; acceptance HOLD, 2026-12-01.** [Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13). Engine-only corrective patch; no release date or acceptance result yet. Baseline: [engine-v0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3), commit `4903cb6fb992eda988897e20ce911060ed97a395`. Published Reason CLI 0.5.5 remains on Engine 0.6.1.
+
+Scoped L1/L2 passed; full exact-head CI, focused L3 and separate review remain pending. See [development evidence and prospective L3 cohort](engine-0.7.4-development-validation.md).
+
+2026-12-02 update: ordinary CLI does not reach the changed auxiliary API; the proposed ordinary-CLI L3 run is superseded, unexecuted. Keep model-free API contracts separate from actual consumer answer verification. #575 actual-answer gate remains HOLD, with #531/#620 unchanged.
+
+The standalone public reference-client L3 plan reaches the changed APIs and Engine finalization with eight synthetic inputs; see [evaluation plan](../evaluation/engine074-reference-v1/README.md). Application-specific adoption is out of scope. Model-free API and existing ordinary CLI/independent gates remain separate.
 
 ## Scope and observed gaps
 

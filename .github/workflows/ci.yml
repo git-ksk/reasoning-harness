@@ -24,6 +24,14 @@ jobs:
           toolchain: 1.88.0
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Verify Engine 0.7.4 release runtime boundary (provider-free)
+        if: github.event_name == 'pull_request' && github.head_ref == 'fix/engine-074-evidence-relations'
+        run: |
+          set -euo pipefail
+          if grep -Eq '^version = "0.7.4"$' crates/reasoning-harness-core/Cargo.toml; then
+            git fetch --no-tags --depth=1 origin 3b2af66ba5d941c7707ca93be6003fb3df894a06
+            python3 scripts/verify_engine074_release_boundary.py
+          fi
       - name: Format
         run: cargo fmt --check
       - name: Clippy
@@ -71,17 +79,37 @@ jobs:
           set -euo pipefail
           python3 scripts/verify_engine_0_7_independent_v1_archive.py
 
-      - name: Validate Engine 0.7 independent runner before corpus authoring
+      - name: Verify immutable Engine 0.7 independent runner and candidate; test current runner offline
         run: |
           set -euo pipefail
-          # Fetch the exact immutable baseline; a shallow main depth drifts over time.
+          # The original provider gate applies to its frozen source, not all
+          # future Engine versions. Check the actual historical source and
+          # runner/corpus ordering, then exercise the unchanged runner on HEAD.
           git fetch --no-tags --depth=1 origin 4cae9326bcc3e210c3250f05772d84f00e41b645
-          git cat-file -e '4cae9326bcc3e210c3250f05772d84f00e41b645^{commit}'
-          git diff --exit-code 4cae9326bcc3e210c3250f05772d84f00e41b645 -- \
+          git fetch --no-tags origin refs/tags/engine-0.7-independent-v1-runner-freeze:refs/tags/engine-0.7-independent-v1-runner-freeze refs/tags/engine-0.7-independent-v1-corpus-freeze:refs/tags/engine-0.7-independent-v1-corpus-freeze
+          runner="$(git rev-parse 'engine-0.7-independent-v1-runner-freeze^{commit}')"
+          corpus="$(git rev-parse 'engine-0.7-independent-v1-corpus-freeze^{commit}')"
+          test "$runner" = '1124e5a7c34e42c088d81908c3cdc75aae2db309'
+          test "$corpus" = '78f99559bf044013e66025bde1a612895f2d41e6'
+          git merge-base --is-ancestor "$runner" "$corpus"
+          git diff --exit-code 4cae9326bcc3e210c3250f05772d84f00e41b645 "$corpus" -- \
             crates/reasoning-harness-core/src/source_attribution.rs \
             crates/reasoning-harness-core/src/source_reconciliation.rs \
             crates/reasoning-harness-core/src/lib.rs \
             crates/reasoning-harness-cli/src/bin/source_review_local.rs
+          git diff --exit-code "$runner" "$corpus" -- crates/reasoning-harness-cli/Cargo.toml
+          for ref in "$corpus" HEAD; do
+            git diff --exit-code "$runner" "$ref" -- \
+              crates/reasoning-harness-cli/src/bin/engine_0_7_independent.rs \
+              scripts/engine_0_7_independent_v1_score.py \
+              scripts/check_engine_0_7_independent_v1_freshness.py \
+              scripts/test_engine_0_7_independent_v1_score.py \
+              scripts/test_engine_0_7_independent_v1_freshness.py \
+              evaluation/engine-0.7-independent-v1-protocol.json \
+              .github/workflows/engine-0.7-independent-source-holdout-v1.yml
+          done
+          git diff --exit-code "$corpus" HEAD -- fixtures/engine-0.7-independent-holdout-v1
+          sha256sum -c fixtures/engine-0.7-independent-holdout-v1/manifest.sha256
           cargo test --locked -p reasoning-harness-cli \
             --bin reason-engine-070-independent-holdout -- --test-threads=1
           python3 -m unittest -v \
@@ -90,8 +118,8 @@ jobs:
           python3 -m py_compile \
             scripts/engine_0_7_independent_v1_score.py \
             scripts/check_engine_0_7_independent_v1_freshness.py
-          # The corpus is authored only after runner freeze; later CI runs
-          # must accept its existence. The corpus tag workflow verifies ordering.
+          # Current offline tests are not new independent provider acceptance.
+          # The original corpus-tag live workflow remains unchanged.
 
       - name: Verify frozen Engine 0.7 target-local source presentation
         run: |

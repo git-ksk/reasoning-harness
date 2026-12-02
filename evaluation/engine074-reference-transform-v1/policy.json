@@ -1,0 +1,44 @@
+{
+  "tag": "eval-engine074-reference-transform-v2",
+  "runtime": "3b2af66ba5d941c7707ca93be6003fb3df894a06",
+  "model": "gemini-3.5-flash-lite",
+  "cases_sha256": "e781e3b3c2e8237e8816e21216fcf083547a167b16e24395f4a189aea1e1809e",
+  "client_sha256": "22a9b2f9086b193e19ec6b2ae5878da4e7e5a9b0f96129b67445277ae6b3fa77",
+  "manifest_sha256": "a23741a579912ece16ac4edcd3f6a37d760408a45367c05ab22dafa2f361d647",
+  "prior_v2_manifest_sha256": "36b679205114423c41604d9adac54bd440a57b706fe74153bb0c01272cc4e5b4",
+  "max_new_generation_calls": 2,
+  "historical_attempts": 35,
+  "historical_known_tokens": 29230,
+  "historical_unknown_attempts": 1,
+  "historical_failed_attempt_token_reserve": 7397,
+  "max_combined_generation_calls": 64,
+  "max_output_tokens_per_call": 1024,
+  "max_output_tokens_per_arm": 4096,
+  "max_total_tokens_per_arm": 32192,
+  "max_arm_seconds": 2700,
+  "min_interval_ms": 30000,
+  "billing_attestation": {
+    "billing_enabled": false,
+    "checked_utc": "2026-12-01T22:35:15.147994+00:00",
+    "expires_utc": "2026-12-02T04:35:15.147994+00:00",
+    "window_hours": 25,
+    "observed_all_api_requests": 180,
+    "latest_request_utc": "2026-12-01T17:24:51Z",
+    "pages_complete": true,
+    "free_requests_per_day": 500,
+    "free_requests_per_minute": 15,
+    "free_input_tokens_per_minute": 250000,
+    "unobserved_usage_reserve_requests": 100,
+    "credential_binding": "Existing CI-only fingerprint; recheck in CI before metadata or generation."
+  },
+  "additional_observed_requests_since_attestation": 28,
+  "unobserved_usage_reserve_requests": 100,
+  "assessment_request_sha256": {
+    "L3-06": "2ab53c07cfe4f7a16c7defd8bd6f17c1dcf5cb8ec52ac320250f4c861f9f7a74",
+    "L3-07": "1e7247f30c03cb06bc18f354545f41c8eef97b19c86329fb6fba4ffd272ea0ed"
+  },
+  "zero_dispatch_setup_failures": [
+    46768517227,
+    46768523333
+  ]
+}

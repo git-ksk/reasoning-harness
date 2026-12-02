@@ -2,7 +2,13 @@
 
 [English](engine-0.7.4-roadmap.md) | 日本語
 
-**状態：計画段階（2026-12-01）。** [Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13)。Engine単独の修正パッチ。公開日・受入結果は未確定。基準は公開済み[engine-v0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3)（`4903cb6fb992eda988897e20ce911060ed97a395`）。配布CLI 0.5.5 / Engine 0.6.1は変更しない。
+**状態：実装候補・受入HOLD（2026-12-01）。** [Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13)。Engine単独の修正パッチ。公開日・受入結果は未確定。基準は公開済み[engine-v0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3)（`4903cb6fb992eda988897e20ce911060ed97a395`）。配布CLI 0.5.5 / Engine 0.6.1は変更しない。
+
+開発候補の関連L1/L2は通過。全体CI・限定L3・別レビューは未受入。詳細と事前L3計画は [開発検証記録](engine-0.7.4-development-validation.md)。
+
+2026-12-02追記：通常CLIでは変更対象の補助APIに到達しないため、従来のL3通常CLI案は未実行のまま撤回。補助APIのモデルなし契約検証と実利用経路の回答検証を分離する。#575の実回答ゲートはHOLD、既存の#531/#620の要件は維持。
+
+公開Engine単体のL3は[汎用参照クライアント評価](../evaluation/engine074-reference-v1/README.md)で8件の合成入力を比較し、変更APIとEngineの最終回答・引用に到達させる。個別アプリへの採用は範囲外。補助APIのモデルなし契約検証・通常CLI・既存独立ゲートを維持する。
 
 ## 対象と確認済みの問題
 

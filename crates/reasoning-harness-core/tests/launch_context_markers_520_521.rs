@@ -3034,3 +3034,299 @@ fn complete_property_anaphors_and_foreign_adjuncts_preserve_actual_denials() {
     }
     check(cases);
 }
+
+#[test]
+fn issue_608_source_development_cases_and_adversarial_negatives() {
+    let first: Vec<Value> = serde_json::from_str(include_str!(
+        "../../../evaluation/engine073-issue608-development-cases/initial40.json"
+    ))
+    .unwrap();
+    let adversarial: Vec<Value> = serde_json::from_str(include_str!(
+        "../../../evaluation/engine073-issue608-development-cases/adversarial46.json"
+    ))
+    .unwrap();
+    assert_eq!(
+        first
+            .iter()
+            .filter(|case| case["expected_relevant"] == true)
+            .count(),
+        20
+    );
+    assert_eq!(
+        adversarial
+            .iter()
+            .filter(|case| case["expected_relevant"] == false)
+            .count(),
+        36
+    );
+    check(first);
+    check(adversarial);
+}
+
+#[test]
+fn issue_628_bounded_maker_attribution() {
+    let cases = [
+        ("Quartz Lantern 2.4 is now generally available.", true),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is now generally available.",
+            true,
+        ),
+        (
+            "Quartz Lantern 2.4 from Orchid Labs is now generally available.",
+            true,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid.dev is now generally available.",
+            true,
+        ),
+        (
+            "The vendor has made Quartz Lantern 2.4 from Orchid Labs generally available.",
+            true,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is not generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is now generally available?",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is reportedly now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs might become generally available if approved.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 appears in documentation, but Harbor Loom is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is now generally available. The announcement was withdrawn.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs Documentation is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs, Harbor Loom is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 from Orchid Labs. Harbor Loom is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is now generally available in preview.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs is now generally available. The release claim was false.",
+            false,
+        ),
+        (
+            "The vendor has made Quartz Lantern 2.4 from Orchid Labs are generally available.",
+            false,
+        ),
+        (
+            "The vendor has made Quartz Lantern 2.4 from Orchid Labs offer generally available equipment.",
+            false,
+        ),
+        (
+            "Quartz Lantern 2.4 by Orchid Labs and Harbor Loom is now generally available.",
+            false,
+        ),
+    ];
+    check(cases.into_iter().enumerate().map(|(i, (text, expected))| json!({
+        "id":format!("628-{i}"),"entity":"Quartz Lantern 2.4","signals":[{"kind":"excerpt","text":text}],"expected_relevant":expected
+    })).collect());
+}
+
+#[test]
+fn issue_628_nonversioned_attribution_variants_and_scope_controls() {
+    let cases = [
+        (
+            "Cedar Beacon from Alpine Works was launched in June 2026.",
+            true,
+        ),
+        ("Cedar Beacon by North Star went live.", true),
+        (
+            "Fern Systems has made Cedar Beacon from Alpine Works generally available.",
+            true,
+        ),
+        ("Cedar Beacon by Alpine Works has been launched.", true),
+        (
+            "Cedar Beacon from Alpine Works was launched in June 2026 a documentation portal.",
+            false,
+        ),
+        (
+            "Cedar Beacon by Alpine Works was launched only in preview.",
+            false,
+        ),
+        (
+            "Cedar Beacon from Alpine Works, another product, was launched.",
+            false,
+        ),
+        (
+            "Cedar Beacon from Alpine Works was launched. The product does not exist.",
+            false,
+        ),
+        (
+            "Cedar Beacon from Alpine Works was launched. The original launch date was a hoax.",
+            false,
+        ),
+        ("Cedar Beacon by Alpine Works was not launched.", false),
+    ];
+    check(cases.into_iter().enumerate().map(|(i, (text, expected))| json!({
+        "id":format!("628-nonversioned-{i}"),"entity":"Cedar Beacon","signals":[{"kind":"excerpt","text":text}],"expected_relevant":expected
+    })).collect());
+}
+
+#[test]
+fn issue_608_628_review_artifact_and_context_boundaries() {
+    let cases = [
+        (
+            "Quartz Lantern by Orchid Labs Dashboard is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs Widget is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid-Labs-SDK is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid.API is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern by unknown labs is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs Inc is now generally available.",
+            true,
+        ),
+        (
+            "Quartz Lantern from North Star is now generally available.",
+            true,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs SDK is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern from Orchid Labs API is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs Press Release is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs Demo is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs Beta is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs Plugin is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs was launched for production use.",
+            true,
+        ),
+        (
+            "Quartz Lantern from orchid labs is now generally available.",
+            true,
+        ),
+        (
+            "Quartz Lantern from orchid labs sdk is now generally available.",
+            false,
+        ),
+        (
+            "Quartz Lantern from unknown rival works is now generally available.",
+            false,
+        ),
+        (
+            "Orchid Labs launched Quartz Lantern from Cedar Works.",
+            true,
+        ),
+        (
+            "Orchid Labs launched Quartz Lantern from Cedar Works API.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs was launched in June 2026.",
+            true,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs is now generally available. The product never existed.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs is now generally available. This service has never existed.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs is now generally available. The model is not real.",
+            false,
+        ),
+        (
+            "The launch of Quartz Lantern occurred in June 2026. The screenshot was withdrawn, not the launch.",
+            true,
+        ),
+        (
+            "The launch of Quartz Lantern occurred in June 2026. The screenshot was withdrawn not the launch?",
+            false,
+        ),
+        (
+            "The launch of Quartz Lantern occurred in June 2026. The unrelated Quartz Lantern Pro launch claim was denied.",
+            false,
+        ),
+        (
+            "The launch of Quartz Lantern occurred in June 2026. The Harbor Loom announcement was a fictional example?",
+            false,
+        ),
+        (
+            "The launch of Quartz Lantern occurred in June 2026. The original release date was a fabrication.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs launched in June 2026 for customers.",
+            true,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs was launched, in June 2026.",
+            true,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs was launched, Harbor Loom.",
+            false,
+        ),
+        (
+            "Quartz Lantern by Orchid Labs was launched, according to a rumor.",
+            false,
+        ),
+    ];
+    check(
+        cases
+            .into_iter()
+            .enumerate()
+            .map(|(i, (text, expected))| {
+                json!({
+                    "id":format!("608-628-review-{i}"),"entity":"Quartz Lantern",
+                    "signals":[{"kind":"excerpt","text":text}],"expected_relevant":expected
+                })
+            })
+            .collect(),
+    );
+}
