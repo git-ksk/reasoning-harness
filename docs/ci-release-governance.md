@@ -259,3 +259,17 @@ or alteration. The original dedicated workflow's historical bytes and run
 records remain accessible; this does not execute a historical live run.
 The combined candidate has 49 definitions. No historical archive or
 independent acceptance threshold changed.
+
+### Historical semantic/sufficiency route retirement
+
+Three more old manual research routes (sufficiency holdout v1, semantic
+decidability D2, and semantic decidability holdout v5) are retired. The
+workflow names also identify corpus paths and CLI surfaces; reviewed
+non-route matching lines are pinned individually in the retirement audit.
+No workflow-file consumer remains. Retain those corpus references and
+the underlying code. The original holdout checksum commands now run
+unconditionally in ordinary provider-free CI (24 + 48 files, all verified
+locally). Governance rejects removal or alteration of either replacement
+gate and unexpected new name references. Original live runs remain
+historical; no fresh research or independent acceptance is implied.
+Combined candidate: 46 definitions.

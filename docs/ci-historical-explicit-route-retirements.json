@@ -33,6 +33,42 @@
     },
     {
       "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "evidence-sufficiency-holdout-v1.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:48:26Z",
+        "databaseId": 33568061693,
+        "event": "workflow_dispatch",
+        "headSha": "c59790891911f9e75b85ac9cd30eb07994bec707",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:48:26Z",
+        "databaseId": 33568061693,
+        "event": "workflow_dispatch",
+        "headSha": "c59790891911f9e75b85ac9cd30eb07994bec707",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        ".github/workflows/ci.yml": "4232139c24034ce1d4657aa2a992ac0ceddeedcb39bba7c53652fc28b68eedbc",
+        "crates/reasoning-harness-cli/src/bin/sufficiency.rs": "94243a6e6459f8ec5a4293ae8c8ccc6d0957f8838d438a871a99211dc9274250",
+        "fixtures/evidence-sufficiency-holdout-v1.sha256": "d53e0f83f5fc655b093445d052b874ef838fb059630f895056c7d16862a92952",
+        "fixtures/natural-language-e2e-v10/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "fixtures/natural-language-e2e-v11/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "fixtures/natural-language-e2e-v6/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "fixtures/natural-language-e2e-v7/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "fixtures/natural-language-e2e-v8/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "fixtures/natural-language-e2e-v9/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "scripts/test_workflow_governance.rb": "1c3e4c6386b49f1cdb46cfa5a9a74da9f5165324c81c09b7e68c6870ad9366ab",
+        "scripts/workflow_governance.rb": "44e06537fecf93373d1d9b5200b24f4411edead040816a00e7697bec6e5920a4"
+      },
+      "retired_consumers": [],
+      "sha256": "f6c451626f3f40924eb00cb7eea9ac82ff69521787d65248cd90e86a0f4a5e8f",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
       "file": "evidence-sufficiency-replication.yml",
       "latest_run": {
         "conclusion": "success",
@@ -300,6 +336,71 @@
       },
       "retired_consumers": [],
       "sha256": "3cb9fea01af7817913c7dde44f7a8dfd788a9217e1157c9bcb59d4d9d23ee219",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-decidability-d2.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T09:25:47Z",
+        "databaseId": 33377619803,
+        "event": "workflow_dispatch",
+        "headSha": "f7d99d80336c7854195dbd0f826dd9bcca3e3457",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T09:25:47Z",
+        "databaseId": 33377619803,
+        "event": "workflow_dispatch",
+        "headSha": "f7d99d80336c7854195dbd0f826dd9bcca3e3457",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "crates/reasoning-harness-cli/src/bin/decidability.rs": "0d6c75f0d8601b8714aa37841a2ea744501d7b94093783a28dcb94cd7ff334ec",
+        "crates/reasoning-harness-core/tests/semantic_decidability.rs": "b3951c83fdf66a8bf605bbe0c2799b558b1fde8a51e86d33292d7701074dabb8"
+      },
+      "retired_consumers": [],
+      "sha256": "ac2ac1fdbba529ad31be8206dc88ef087d22e766f386a79b30f01ee7386d77ae",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-decidability-holdout-v5.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T10:06:34Z",
+        "databaseId": 33380880478,
+        "event": "workflow_dispatch",
+        "headSha": "7ee407ff340ef94d31ccfd04d876618afc6c9dad",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T10:06:34Z",
+        "databaseId": 33380880478,
+        "event": "workflow_dispatch",
+        "headSha": "7ee407ff340ef94d31ccfd04d876618afc6c9dad",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        ".github/workflows/ci.yml": "a3dc8b307f9aecf4a73ae15287a5d436dd9a27da330cf350974bb7f2cc8e56b2",
+        "crates/reasoning-harness-cli/src/bin/decidability.rs": "daab17c9a33659d4b14ab481b44390c72acdb37f8fd7bb1200a04608b406e328",
+        "crates/reasoning-harness-cli/src/bin/sufficiency.rs": "9fb6bd5f29d16e1a15252cefb2f2178a9994cc0e59be9453edd124e3ff581810",
+        "crates/reasoning-harness-core/tests/semantic_decidability_holdout_v5.rs": "b3dfe6d2381e0abe49f757ffc39acaaf21da0373629bf4183c5d2c79dac706e4",
+        "fixtures/natural-language-e2e-v10/manifest.json": "f18350a200e13f12535297a2921e2d558bf88713ebecfb755e04aba19fd38649",
+        "fixtures/natural-language-e2e-v11/manifest.json": "87843a5021e3e5f5873f111db76ad177634859a364cbdb70754b9bbfe82ef968",
+        "fixtures/natural-language-e2e-v6/manifest.json": "87843a5021e3e5f5873f111db76ad177634859a364cbdb70754b9bbfe82ef968",
+        "fixtures/natural-language-e2e-v7/manifest.json": "f18350a200e13f12535297a2921e2d558bf88713ebecfb755e04aba19fd38649",
+        "fixtures/natural-language-e2e-v8/manifest.json": "f18350a200e13f12535297a2921e2d558bf88713ebecfb755e04aba19fd38649",
+        "fixtures/natural-language-e2e-v9/manifest.json": "f18350a200e13f12535297a2921e2d558bf88713ebecfb755e04aba19fd38649",
+        "fixtures/semantic-decidability-holdout-v5.sha256": "3e529066ba6292063a974bf9bad87f7b7b57fd5697a67797eb867eba5db4eee1",
+        "scripts/test_workflow_governance.rb": "c04a95dcd0a4bf15ea621b4e45c8a47e78adc9f1d2380c1b8dd68b5f5804f9ac",
+        "scripts/workflow_governance.rb": "44e06537fecf93373d1d9b5200b24f4411edead040816a00e7697bec6e5920a4"
+      },
+      "retired_consumers": [],
+      "sha256": "b83fe34bd2220b71bfbed37934ec2892c8ff9ddc7f8bde91719dd87ca64f5209",
       "trigger_kind": "workflow_dispatch"
     },
     {

@@ -13,7 +13,7 @@ module WorkflowGovernance
   MANIFEST = 'docs/ci-workflow-inventory.json'
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
   EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
-  EXPLICIT_RETIREMENTS_SHA256 = '1c39b14f510b4a2ae4eb08168fd4e715db1cfe6ac8ddabfcb75d54714ce79733'
+  EXPLICIT_RETIREMENTS_SHA256 = 'e9d91dcf9b9051f9cdd7b419a285908c91523f48eb12c1473d4dc8267b026543'
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
@@ -393,6 +393,11 @@ module WorkflowGovernance
   def self.verify_explicit_dependencies(root, expected)
     names = explicit_retired_files(root, expected)
     terms = names + expected['workflows'].select { |e| names.include?(e['file']) }.map { |e| e['name'] }
+    audit = JSON.parse(File.binread(File.join(root, EXPLICIT_RETIREMENTS)))
+    rows = audit['retired'].to_h { |r| [r['file'], r] }
+    allowed_names = expected['workflows'].select { |e| names.include?(e['file']) }.to_h do |e|
+      [e['name'], rows[e['file']].fetch('non_route_name_references', {})]
+    end
     terms.uniq.each do |term|
       out, err, status = Open3.capture3('git', '-C', root, 'grep', '-l', '-F',
                                       '-e', term, '--',
@@ -404,7 +409,14 @@ module WorkflowGovernance
       if term == 'engine07-realworld-results.yml'
         references -= ['scripts/workflow_governance.rb']
       end
-      need(references.empty?, "retained explicit-route consumer: #{term}: #{references.join(', ')}")
+      reviewed = allowed_names.fetch(term, {})
+      need((references - reviewed.keys).empty?, "retained explicit-route consumer: #{term}: #{references.join(', ')}")
+      references.each do |path|
+        bytes = File.binread(File.join(root, path))
+        lines = bytes.lines.map { |line| line.chomp }.select { |line| line.include?(term) }
+        need(Digest::SHA256.hexdigest(lines.join("\n") + "\n") == reviewed[path],
+             "reviewed non-route name reference changed: #{path}")
+      end
     end
     true
   end
@@ -457,6 +469,10 @@ module WorkflowGovernance
       'name' => 'Verify immutable practical first-observation archives (provider-free)',
       'run' => 'python3 scripts/verify_engine07_realworld_results.py'
     } } == 1, 'consolidated archive verification missing or changed')
+    need(steps.count { |step| step == {
+      'name' => 'Verify historical semantic and sufficiency fixture checksums (provider-free)',
+      'run' => "sha256sum --check fixtures/evidence-sufficiency-holdout-v1.sha256\nsha256sum --check fixtures/semantic-decidability-holdout-v5.sha256\n"
+    } } == 1, 'consolidated historical fixture verification missing or changed')
     retained.group_by { |e| e['lane'] }.transform_values(&:size)
   end
 end

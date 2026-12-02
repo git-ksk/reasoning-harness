@@ -229,6 +229,10 @@ jobs:
           REASON_V3_NATIVE_CLI="$v3_native_source/.native-bin/reason" PYTHONDONTWRITEBYTECODE=1 "$v3_review_python_env/bin/python" -B -m unittest discover -s "$v3_native_source/evaluation/cli-repair-paired-v1/normal_v4" -p 'test_*.py' -v
       - name: Verify immutable practical first-observation archives (provider-free)
         run: python3 scripts/verify_engine07_realworld_results.py
+      - name: Verify historical semantic and sufficiency fixture checksums (provider-free)
+        run: |
+          sha256sum --check fixtures/evidence-sufficiency-holdout-v1.sha256
+          sha256sum --check fixtures/semantic-decidability-holdout-v5.sha256
       - name: Validate cross-model concurrency policy
         run: python3 scripts/validate_cross_model_concurrency_policy.py
       - name: Validate Google canonical pacing policy
