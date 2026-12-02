@@ -195,6 +195,11 @@ jobs:
           grep -F 'local interactive terminal required' /tmp/engine-0.7-reviewer-headless-denial.log
       - name: Test non-provider workspace
         run: cargo test --locked --workspace --exclude reasoning-harness-providers
+      - name: Test provider-free MCP fixture OS diagnostic
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_mcp_fixture_transport_probe.py -v
+      - name: Record opt-in branch MCP fixture OS diagnostic
+        if: github.event_name == 'pull_request' && github.head_ref == 'feat/465-fixture-transport-diagnostics'
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/mcp_fixture_transport_probe.py --workers 8 --iterations 4
       - name: Test provider package with isolated subprocess fixtures
         run: cargo test --locked -p reasoning-harness-providers -- --test-threads=1
       - name: Test practical evaluation provider controls and runner offline
