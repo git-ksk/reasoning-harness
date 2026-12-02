@@ -1,0 +1,110 @@
+# CI, frozen evaluation and release governance (#636)
+
+## Inventory and guard
+
+The immutable Engine 0.7.4 commit
+`40491cf7c0d24bd64cabf2748d3efee09c7a1c6c` is the baseline.
+The machine-readable [inventory](ci-workflow-inventory.json) records each of
+138 workflow files, its purpose/name, actual YAML event filters, job IDs,
+secret **reference names only**, and SHA-256 of the original bytes.
+
+| Lane | Count | Execution policy |
+| --- | ---: | --- |
+| Active provider-free CI | 6 | Existing automatic/manual triggers; retain all baseline gates |
+| Frozen mixed offline PR / live tag | 6 | Offline PR preflight; credentials only under exact tag and first-attempt guard |
+| Explicit live evaluation or readiness | 116 | Existing explicit tag, label or manual triggers; no unapproved dispatch/rerun |
+| Legacy explicit branch | 2 | Historical dedicated branch; do not push/recreate it for current work |
+| Historical offline or packaging | 7 | Preserve exact definitions; trigger filters still apply |
+| CLI release | 1 | Existing tag/manual packaging; not an Engine acceptance gate |
+
+The counts classify source definitions, not current GitHub enablement or
+whether every historic workflow can still run. Explicit/manual lanes may also
+contain offline preparation or metadata readiness. Never treat a workflow name
+or the absence of a secret reference as sufficient proof of provider-free
+execution. The two legacy branch exceptions are retained, not activated.
+
+Run locally with Ruby/Psych/JSON from the standard library:
+
+```sh
+ruby scripts/workflow_governance.rb
+ruby scripts/test_workflow_governance.rb
+```
+
+The existing CI job fetches the exact baseline and active gate floor
+`ea8644d52b5f3430ba5e8288b6a1ce5b840ecd94` (accepted #632/#633)
+and runs this check.
+No new workflow, provider credential, paid runner, scheduler or dispatch is
+introduced. Frozen workflows are compared with original Git object bytes, not
+with an evolving candidate HEAD. All six active workflows retain baseline job
+configuration, event and permission configuration, and original steps in
+order, including #632/#633; additive offline steps are allowed. Changing or retiring an existing
+gate, adding workflows or altering the immutable inventory requires a separate
+reviewed policy successor. The inventory cannot be regenerated against HEAD
+to legitimize changed historical evidence.
+
+The preflight is **not a full GitHub Actions compiler or security sandbox**:
+it rejects duplicate YAML keys, unsupported event structures, the observed
+invalid early runner context, changed baseline gates, and unguarded secret
+references in mixed PR/tag workflows. The exact one-shot tag condition is
+deliberately narrow. Shell commands, transitive scripts, third-party action
+behavior, and provider access without a secret reference require normal
+code review; the check does not prove their absence. It neither alters
+historical definitions nor grants authorization for live execution.
+
+## Acceptance and targeted retry
+
+Record the PR head SHA, workflow run ID, run attempt, job IDs, conclusions,
+and step evidence. Check exact-head and post-merge required CI separately.
+A cancelled job with no steps is an allocation/pre-step cancellation, not
+an assertion failure or proof of platform compatibility. Skipped jobs are
+not passes. A failed executed step requires investigation before rerun.
+
+Only for an explicitly authorized, completed **provider-free
+cli-platform-smoke PR** run at the intended exact SHA, the pure
+`retry_candidates` helper selects cancelled jobs with zero steps.
+Successful jobs, failures after steps started, skipped jobs, incomplete
+runs, mismatched SHAs, tag, label, release, and other workflows are not
+selected. The helper performs no API call and does not issue retries.
+
+After verifying the workflow/run identity and reviewing the actual job:
+
+```sh
+gh run view RUN_ID --json headSha,event,workflowName,status,jobs
+gh run rerun RUN_ID --job JOB_ID
+```
+
+Never blanket-rerun a frozen or model-backed evaluation. No historical
+tag movement, new provider call, or changed acceptance score is authorized
+by this checklist. Keep #465 independent.
+
+## Measured baseline, not a savings claim
+
+At #633 exact head b0bc314b6d0a2e38a6cae61c5b89a39c9070f3ca,
+CI run 46871686558 completed in approximately 15m51s.
+Platform smoke run 46871686421 attempt 1: Linux 3m02s, Windows 4m23s,
+macOS Intel 8m41s (job start to completion); macOS ARM was cancelled
+before any recorded steps. Only that job was requested for retry on
+attempt 2, which passed in 11m52s. These are observed job wall times, not billed runner minutes.
+No reduction in coverage, runner allocation or wall time is claimed;
+the workflow count remains 138 and the offline guard adds work. As with any in-repository check, deleting or
+modifying the guard itself must be prevented by review of the required CI
+configuration and verifier source; this is not an external enforcement service.
+
+## Release closeout (Engine and CLI are separate)
+
+1. Verify exact source SHA, intended runtime/version delta, frozen fixture
+   hashes, independent provider/quality gates where required (#531/#620),
+   scoped offline evidence, and remaining HOLD/FAIL items.
+2. Verify required checks on exact release PR head and post-merge main.
+   A prior SHA or cancelled platform is not a substitute.
+3. Verify the immutable published tag resolves to the intended commit
+   and GitHub release status/assets/checksums match the product being released.
+   Do not infer Engine acceptance from a CLI package or vice versa.
+4. Record release outcome in a subsequent reviewed main-branch closeout
+   document/issue; do not rewrite historical pre-release evidence or tags.
+5. Synchronize Issue, milestone, roadmap (both languages), release notes,
+   and remaining acceptance obligations. Remove only merged work branches.
+6. Record actual runner durations, retries, and model calls; leave unmeasured
+   savings and independent quality claims explicitly unestablished.
+
+This maintenance change does not publish Engine 0.7.5 or CLI 0.6.0.

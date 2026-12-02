@@ -1,0 +1,109 @@
+require_relative 'workflow_governance'
+require 'tmpdir'
+require 'fileutils'
+
+W = WorkflowGovernance
+def assert(condition)
+  raise 'assertion failed' unless condition
+end
+def rejects
+  yield
+  raise 'expected rejection'
+rescue W::Invalid
+  true
+end
+def test(name)
+  yield
+  puts "PASS #{name}"
+end
+source = <<~YAML
+  name: test
+  on:
+    pull_request:
+    push:
+      tags: [test-tag]
+  jobs:
+    test:
+      runs-on: ubuntu-latest
+      steps:
+        - run: echo ok
+YAML
+test('invalid runner context rejected; step context accepted') do
+  valid = source.sub('echo ok', 'echo ${{ runner.temp }}')
+  assert(W.entry('fixture.yml', valid)['lane'] == 'historical-offline-or-packaging')
+  invalid = source.sub('    runs-on: ubuntu-latest', "    runs-on: ubuntu-latest\n    env:\n      TMP: ${{ runner.temp }}")
+  rejects { W.entry('fixture.yml', invalid) }
+  rejects { W.entry('fixture.yml', source.sub('    runs-on: ubuntu-latest', "    runs-on: ubuntu-latest\n    if: runner.os == 'Linux'")) }
+end
+test('duplicate YAML key rejected') do
+  rejects { W.entry('fixture.yml', source.sub('    runs-on: ubuntu-latest', "    runs-on: ubuntu-latest\n    runs-on: windows-latest")) }
+end
+test('mixed PR secret requires exact first-tag guard') do
+  live = source.sub('      - run: echo ok', <<~YAML.chomp.lines.map { |l| '      ' + l }.join)
+    - if: github.event_name == 'push' && github.ref == 'refs/tags/test-tag' && github.run_attempt == 1
+      env:
+        KEY: ${{ secrets.MODEL_KEY }}
+      run: echo ok
+  YAML
+  assert(W.entry('fixture.yml', live)['lane'] == 'frozen-mixed-offline-pr-live-tag')
+  rejects { W.entry('fixture.yml', live.sub(' && github.run_attempt == 1', '')) }
+  rejects { W.entry('fixture.yml', live.sub("github.event_name == 'push'", "github.event_name == 'pull_request'")) }
+  rejects { W.entry('fixture.yml', live.sub('tags: [test-tag]', 'branches: [main]')) }
+end
+test('historical verification independent of evolving HEAD and rejects tamper') do
+  manifest = W.snapshot(W::ROOT)
+  assert(manifest['workflows'].size == 138)
+  # Use a temporary checkout of the exact frozen workflow bytes and a
+  # deliberately separate evolving active CI, without altering git history.
+  Dir.mktmpdir do |dir|
+    FileUtils.mkdir_p(File.join(dir, '.github/workflows'))
+    FileUtils.mkdir_p(File.join(dir, 'docs'))
+    # Git object store stays read-only through an absolute git-dir reference.
+    gitdir = W.git(W::ROOT, 'rev-parse', '--absolute-git-dir').strip
+    File.write(File.join(dir, '.git'), "gitdir: #{gitdir}\n")
+    manifest['workflows'].each do |entry|
+      file = ".github/workflows/#{entry['file']}"
+      ref = W::MUTABLE.include?(entry['file']) ? W::ACTIVE_FLOOR : W::BASE
+      File.write(File.join(dir, file), W.git(W::ROOT, 'show', "#{ref}:#{file}"))
+    end
+    ci = File.join(dir, '.github/workflows/ci.yml')
+    original = File.read(ci)
+    File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
+    assert(W.verify(dir, manifest).values.sum == 138)
+    File.write(ci, original.sub('cargo fmt --check', 'echo skipped'))
+    rejects { W.verify(dir, manifest) }
+    File.write(ci, original.lines.reject { |line| line.include?('test_evaluation_checkpoint.py') }.join)
+    rejects { W.verify(dir, manifest) }
+    File.write(ci, original.lines.reject { |line| line.include?('test_abstention_diagnostics.py') }.join)
+    rejects { W.verify(dir, manifest) }
+    File.write(ci, original.sub('      - name: Format', "      - name: Unsafe extra step\n        env:\n          ALL_KEYS: ${{ toJSON(secrets) }}\n        run: echo ok\n      - name: Format"))
+    rejects { W.verify(dir, manifest) }
+    File.write(ci, original)
+    historic = File.join(dir, '.github/workflows/engine074-reference-transform-v1.yml')
+    File.open(historic, 'a') { |f| f.puts '# tamper' }
+    rejects { W.verify(dir, manifest) }
+    altered = Marshal.load(Marshal.dump(manifest))
+    altered['workflows'][0]['sha256'] = '0' * 64
+    rejects { W.verify(dir, altered) }
+  end
+end
+test('targeted retry only for exact provider-free pre-step cancellation') do
+  sha = 'a' * 40
+  run = {'headSha'=>sha, 'event'=>'pull_request', 'workflowName'=>'cli-platform-smoke',
+         'status'=>'completed', 'jobs'=>[
+    {'databaseId'=>1, 'status'=>'completed', 'conclusion'=>'success', 'steps'=>[]},
+    {'databaseId'=>2, 'status'=>'completed', 'conclusion'=>'cancelled', 'steps'=>[]},
+    {'databaseId'=>3, 'status'=>'completed', 'conclusion'=>'failure', 'steps'=>[{'conclusion'=>'failure'}]},
+    {'databaseId'=>4, 'status'=>'completed', 'conclusion'=>'cancelled', 'steps'=>[{'conclusion'=>'success'}]},
+    {'databaseId'=>5, 'status'=>'completed', 'conclusion'=>'skipped', 'steps'=>[]}
+  ]}
+  assert(W.retry_candidates(run, sha, authorized: true) == [2])
+  assert(W.job_outcome(run['jobs'][2]) == 'step_failure')
+  assert(W.job_outcome(run['jobs'][4]) == 'skipped')
+  rejects { W.retry_candidates(run, sha, authorized: false) }
+  rejects { W.retry_candidates(run, 'b'*40, authorized: true) }
+  rejects { W.retry_candidates(run.merge('event'=>'push'), sha, authorized: true) }
+  rejects { W.retry_candidates(run.merge('workflowName'=>'live-benchmark'), sha, authorized: true) }
+  rejects { W.retry_candidates(run.merge('status'=>'in_progress'), sha, authorized: true) }
+end
+puts '5 workflow governance tests passed'
