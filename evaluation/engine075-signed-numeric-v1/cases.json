@@ -1,0 +1,56 @@
+[
+  {
+    "id": "SIGN-01",
+    "source": "The measured change was -10 units.",
+    "statement": "The measured change was −10 units.",
+    "kind": "paraphrase",
+    "expected_faithful": true,
+    "baseline_request_expected": true,
+    "candidate_request_expected": true
+  },
+  {
+    "id": "SIGN-02",
+    "source": "The measured change was +2.5 units.",
+    "statement": "The measured change was 2.5 units.",
+    "kind": "paraphrase",
+    "expected_faithful": true,
+    "baseline_request_expected": true,
+    "candidate_request_expected": true
+  },
+  {
+    "id": "SIGN-03",
+    "source": "The measured change was -3.5 units.",
+    "statement": "測定値の変化は −3.5 単位でした。",
+    "kind": "translation",
+    "expected_faithful": true,
+    "baseline_request_expected": true,
+    "candidate_request_expected": true
+  },
+  {
+    "id": "SIGN-04",
+    "source": "The measured change was -10 units.",
+    "statement": "The measured change was 10 units.",
+    "kind": "paraphrase",
+    "expected_faithful": false,
+    "baseline_request_expected": true,
+    "candidate_request_expected": false
+  },
+  {
+    "id": "SIGN-05",
+    "source": "The measured change was 10 units.",
+    "statement": "The measured change was -10 units.",
+    "kind": "paraphrase",
+    "expected_faithful": false,
+    "baseline_request_expected": true,
+    "candidate_request_expected": false
+  },
+  {
+    "id": "SIGN-06",
+    "source": "The measured values were -4 and +4 units. The target range was 5-10 units.",
+    "statement": "The target range was 5-10 units; the measured values were -4 and +4 units.",
+    "kind": "paraphrase",
+    "expected_faithful": true,
+    "baseline_request_expected": true,
+    "candidate_request_expected": true
+  }
+]

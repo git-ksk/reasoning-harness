@@ -46,6 +46,10 @@ jobs:
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_abstention_diagnostics.py -v
       - name: Test offline evaluation checkpoint and archive replay (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_checkpoint.py -v
+      - name: Validate prospective offline evaluation profile
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_preflight.py -v
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/evaluation_preflight.py evaluation/engine075-signed-numeric-v1/profile.json
       - name: Test lightweight development evaluation (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/dev-lite -p 'test_*.py' -v
       - name: Check Engine 0.7.3 synthetic source quality probe integrity (provider-free)
