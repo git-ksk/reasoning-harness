@@ -1,5 +1,7 @@
 # Product roadmap: Reason CLI and Harness Engine
 
+**2026-12-02 — Engine 0.7.4 source release complete:** [engine-v0.7.4](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.4) at `40491cf7c0d24bd64cabf2748d3efee09c7a1c6c`. Scoped development result: 2/8 on 0.7.3 to 8/8 (six exact replays and two new observations, not independent certification), zero false admissions. Next: milestone #14 diagnostic and evaluation maturity. Published CLI 0.5.5 / Engine 0.6.1 unchanged.
+
 **2026-12-01 — Engine 0.7.4 plan:** [0.7.4 roadmap](engine-0.7.4-roadmap.md) / [milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13). Scoped #608/#628 launch evidence overwithholding and #575 bilingual operation relation corrections, with shared safety, performance and compatibility controls. Independent certification and CLI adoption remain separate. #613 closed for implemented repair.
 
 **2026-12-01 — Engine 0.7.3 source release complete:** [engine-v0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3) is a normal Engine-only source release at `4903cb6fb992eda988897e20ce911060ed97a395`. Frozen R5 owner development evaluation: 24/24 executed, 23/24 strictly correct, conservative precision 94.12%, recall 100%, F1 96.97%, invalid citations 0/36, unsafe answers 0, one safely unresolved. Release integration #624, R5 #625 and test-only follow-up #626 completed; final merged-source CI 5/5 passed. No runtime change after the R5 measurement. Independent certification (#620/#531), broader provider acceptance and CLI adoption remain HOLD; the prior independent precision threshold of 95% has not been met by this conservative development score. Published CLI 0.5.5 / Engine 0.6.1 is unchanged. Next: separate fresh independent acceptance and explicit CLI integration/distribution only when its gates pass. Historical checkpoints below remain unchanged.
@@ -47,7 +49,7 @@ Published split CLI:
   Harness Engine 0.6.1
 
 Latest independent Engine source release:
-  Harness Engine 0.7.3 (`engine-v0.7.3`)
+  Harness Engine 0.7.4 (`engine-v0.7.4`)
 
 Latest completed integration:
   Reason CLI 0.5.4 -> Harness Engine 0.6.1 (#484)
@@ -59,9 +61,13 @@ Final unified historical release:
 
 `v0.4.2` is the final unified historical release. The split CLI line is active through `reason-v0.5.5` (Harness Engine 0.6.1); CLI, Engine, and machine-contract identities advance independently. `reason-v0.5.2` remains immutable on Engine 0.4.2, while `reason-v0.5.3` adopts the independently released Engine 0.5.0. See [versioning](versioning.md).
 
-## Next development — Engine 0.7.4 and product adoption
+## Next development — diagnostic and evaluation maturity and product adoption
 
-[Engine 0.7.4 roadmap](engine-0.7.4-roadmap.md) / [milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13) track scoped #608/#628/#575 corrections. Formal independent evaluation, broader provider acceptance and CLI adoption remain separate HOLD tracks under #620/#531. Published CLI 0.5.5 / Engine 0.6.1 is unchanged. Broader #488/#489/#491 hypotheses require demonstrated need.
+- [Milestone #14](https://github.com/git-ksk/reasoning-harness/milestone/14): #632 read-only abstention/failure diagnostics, #633 fail-closed evaluation resume, #636 active CI, frozen evaluation and release management. Tooling-only work does not require Engine 0.7.5.
+- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15): provisional Engine 0.8.0, #634 incremental responsibility separation and #635 measured consumption reduction. #488/#489/#491 remain conditional on evidence.
+- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16): Reason CLI 0.6.0 (#637), adoption of an immutable formally accepted Engine with compatibility and distribution validation. A qualifying 0.7.x may be adopted before 0.8.0. Existing #531/#620 independent and provider gates remain unchanged.
+
+Keep the [L1–L4 validation policy](engine-validation-policy.md). #632/#633/#636 default to L1/L2; no unapproved live evaluation, frozen run repetition or paid fallback. Publication is not automatic.
 
 ### Historical plan snapshot (October 2026, superseded)
 
