@@ -390,6 +390,101 @@
     },
     {
       "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v10-live.yml",
+      "frozen_file_references": {
+        "fixtures/natural-language-e2e-v10-surface.sha256": {
+          "ledger_sha256": "21c331cacb4ed2e8ad199d7b7fea6907229977508f1f3f6a02fc90946ba232fe",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "a121eb98d84e18aa9542331aa5939f9cb4dc159e090de5a0bea8543b0cacb453"
+        }
+      },
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160249,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "non_route_file_references": {},
+      "non_route_name_references": {
+        "fixtures/natural-language-e2e-v10-surface.sha256": "1a449028af494549d53de97fe9cc68560b22df1f7c8811c4b893709d5da2183c"
+      },
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v11-live.yml"
+      ],
+      "sha256": "a121eb98d84e18aa9542331aa5939f9cb4dc159e090de5a0bea8543b0cacb453",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v11-cross-model-live.yml",
+      "frozen_file_references": {
+        "fixtures/natural-language-e2e-v11-cross-model-v1-surface.sha256": {
+          "ledger_sha256": "0e5c4186523b0b9985edb65f23006342919f3652a5b796f1b6208e616116892e",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "d9b280b8be6633dc6a0fe7ca12dcf643dd7b4a489276bdfca8e2381fbd711d03"
+        }
+      },
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160248,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "non_route_file_references": {
+        "config/cross-model-concurrency-policy.json": "a12da0ee6f80e1f8a2843127c7cdc084e73093e7e5596fc6e1515211dc5fc4f0"
+      },
+      "non_route_name_references": {
+        "config/cross-model-concurrency-policy.json": "a12da0ee6f80e1f8a2843127c7cdc084e73093e7e5596fc6e1515211dc5fc4f0",
+        "fixtures/natural-language-e2e-v11-cross-model-v1-surface.sha256": "1d9fcbfbba586e582d8f4e313b8b5427f7eb641d8086e37937f2cdd51d3d1f9e"
+      },
+      "retired_consumers": [],
+      "sha256": "d9b280b8be6633dc6a0fe7ca12dcf643dd7b4a489276bdfca8e2381fbd711d03",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v11-live.yml",
+      "frozen_file_references": {
+        "fixtures/natural-language-e2e-v11-surface.sha256": {
+          "ledger_sha256": "e50090a04b98861264eb17bf8b6969c0f89b48b221dffcf68d0413abf424a04b",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "a71af7092e46cc6a6c6571f6d1b46b10703d69bc5606a335721c47ccf5fa4b8e"
+        }
+      },
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160174,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-07T13:52:09Z",
+        "databaseId": 34129798774,
+        "event": "pull_request",
+        "headSha": "a758af17a998493c1005702365b100e05b05f95d",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {
+        "fixtures/natural-language-e2e-v11-surface.sha256": "dfa4e73a989f64855f7e94119ea6dc15739f7cd9167c27fb39a909fa2c5e5326"
+      },
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v11-cross-model-live.yml"
+      ],
+      "sha256": "a71af7092e46cc6a6c6571f6d1b46b10703d69bc5606a335721c47ccf5fa4b8e",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
       "file": "natural-language-e2e-v2-live.yml",
       "latest_run": {
         "conclusion": "skipped",

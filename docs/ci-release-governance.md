@@ -288,3 +288,14 @@ released baseline, fetched explicitly for provider-free verification.
 No ledger bytes or evaluation evidence are rewritten. Retain the current
 independent source holdout and the CLI adoption gates (#531/#620/#637).
 Combined candidate: 41 definitions.
+
+### Natural-language v10/v11 historical label routes
+
+Retire the final three old natural-language v10/v11 label-only routes as
+a dependency group. Their released workflow bytes match the original
+frozen checksum entries. The historical mixed-provider exception remains
+unchanged in the concurrency policy; it is an audit reference, not an
+active dispatch dependency. Current provider-aware policy validation
+passes. Preserve all historical run records, including skipped runs,
+and all frozen inputs and evaluator source. Combined candidate: 38
+definitions. Independent and product-adoption gates are unchanged.

@@ -13,7 +13,7 @@ module WorkflowGovernance
   MANIFEST = 'docs/ci-workflow-inventory.json'
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
   EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
-  EXPLICIT_RETIREMENTS_SHA256 = '6e09e3f710e00f9988178caaf7e15dc196347828ee92304014727aae457545fe'
+  EXPLICIT_RETIREMENTS_SHA256 = 'e0e247f4bb285f77866abf16429698119021e9d6700ae56ce7f82578a34c6267'
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
@@ -434,7 +434,7 @@ module WorkflowGovernance
         references -= ['scripts/workflow_governance.rb']
       end
       references -= rows.fetch(term, {}).fetch('frozen_file_references', {}).keys
-      reviewed = allowed_names.fetch(term, {})
+      reviewed = allowed_names.fetch(term, {}).merge(rows.fetch(term, {}).fetch('non_route_file_references', {}))
       need((references - reviewed.keys).empty?, "retained explicit-route consumer: #{term}: #{references.join(', ')}")
       references.each do |path|
         bytes = File.binread(File.join(root, path))
