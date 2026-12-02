@@ -1,0 +1,45 @@
+{
+  "baseline_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+  "retired": [
+    {
+      "file": "engine-0.6-evidence-need-calibration-v1-live.yml",
+      "sha256": "d5a354f1035366fd25e943b04c18d5780bbc5937ebadc0d0a69f36032213f0a8",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-no-current-reference",
+      "trigger_tag": "engine-0.6-evidence-need-calibration-v1-freeze",
+      "trigger_commit": "8b49adf731f3fe3290b3e904d56b8216954288d9"
+    },
+    {
+      "file": "engine-0.6-evidence-need-calibration-v2-live.yml",
+      "sha256": "ae1eb7f8d403ce9764cc061b5d90f5e5654322d4ccb2d16ca50f56f1e2419da2",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-no-current-reference",
+      "trigger_tag": "engine-0.6-evidence-need-calibration-v2-freeze",
+      "trigger_commit": "e4f57c347ef8bfc9c15d6dc19dcf7f88e70337d5"
+    },
+    {
+      "file": "engine-0.6-evidence-need-calibration-v3-live.yml",
+      "sha256": "b7302da9fbe69c3a63fcde310947dd9a1e53f4613c4049f8d161858b0c4d2c90",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-no-current-reference",
+      "trigger_tag": "engine-0.6-evidence-need-calibration-v3-freeze",
+      "trigger_commit": "34494f498b2be6534fe01627de64486c86604965"
+    },
+    {
+      "file": "engine-0.6-evidence-need-holdout-v1-live.yml",
+      "sha256": "915de1e534acd7bf05a78d0db1cb831a9afe2e0232e3b38f542210747822eb27",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-no-current-reference",
+      "trigger_tag": "engine-0.6-evidence-need-holdout-v1-freeze",
+      "trigger_commit": "1200a4faac7170b05cc5cfbf3f7c8e3cdba63ce5"
+    },
+    {
+      "file": "engine-0.6-source-attribution-mistral-smoke.yml",
+      "sha256": "03d8399297b398bddba9a74b5eb9fc5965393d91c60b1eff6e49ae8af506ea86",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-no-current-reference",
+      "trigger_tag": "engine-0.6-source-attribution-v2-mistral-smoke",
+      "trigger_commit": "c5de91b337c2486c74c93c934d152d6c2a84cf1a"
+    }
+  ]
+}
