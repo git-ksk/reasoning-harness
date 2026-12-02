@@ -273,3 +273,18 @@ locally). Governance rejects removal or alteration of either replacement
 gate and unexpected new name references. Original live runs remain
 historical; no fresh research or independent acceptance is implied.
 Combined candidate: 46 definitions.
+
+### Legacy Engine development and branch routes
+
+Retire the three historical successor development definitions and the
+two dedicated legacy branch routes. Both dedicated remote branches were
+absent at review time. The release baseline definitions and observed
+run identities are recorded separately, including the failed latest v5
+run. Direct workflow checksum entries are validated against the exact
+historical object they identify; two entries refer to earlier revisions
+rather than the release baseline (c09725116b6b771ed085cb63331709c1c2a1a4ac
+and c0778d452a027b20ea8db2841b3fa9dfa892f2fc). Both are ancestors of the
+released baseline, fetched explicitly for provider-free verification.
+No ledger bytes or evaluation evidence are rewritten. Retain the current
+independent source holdout and the CLI adoption gates (#531/#620/#637).
+Combined candidate: 41 definitions.

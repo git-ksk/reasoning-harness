@@ -34,6 +34,8 @@ jobs:
           fi
       - name: Fetch immutable historical ledger commits (provider-free)
         run: git fetch --no-tags --depth=1 origin 75d61b891ebd13f7ba43b3e4351baadf38bebb40 5a99912ffd6cd90afc71664cabadbe5f8727e2e2 34eada58093d8e4086849a6d8c3ac08882be8448 7ce08128754c7d0f9f8ac783625518bf8601d7b5 9f816536bc948fd278fd3d2bcbb837e9649b5edb 063833f38c38225109586b3db92348563b3822f8
+      - name: Fetch two earlier historical route revisions (provider-free)
+        run: git fetch --no-tags --depth=1 origin c09725116b6b771ed085cb63331709c1c2a1a4ac c0778d452a027b20ea8db2841b3fa9dfa892f2fc
       - name: Verify workflow inventory and frozen CI governance (provider-free)
         run: |
           set -euo pipefail

@@ -13,7 +13,7 @@ module WorkflowGovernance
   MANIFEST = 'docs/ci-workflow-inventory.json'
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
   EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
-  EXPLICIT_RETIREMENTS_SHA256 = 'e9d91dcf9b9051f9cdd7b419a285908c91523f48eb12c1473d4dc8267b026543'
+  EXPLICIT_RETIREMENTS_SHA256 = '6e09e3f710e00f9988178caaf7e15dc196347828ee92304014727aae457545fe'
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
@@ -377,6 +377,12 @@ module WorkflowGovernance
                'step' => 'Verify immutable practical first-observation archives (provider-free)',
                'command' => 'python3 scripts/verify_engine07_realworld_results.py'
              }, 'unapproved offline consolidation')
+      elsif row['disposition'] == 'historical-legacy-branch'
+        need(old['lane'] == 'legacy-explicit-branch' &&
+             row['trigger_kind'] == 'legacy_explicit_branch' &&
+             row['retired_branch'] == LEGACY_BRANCH[row['file']] &&
+             old['triggers']['push']['branches'] == [row['retired_branch']],
+             'unapproved legacy branch retirement')
       else
         need(old['lane'] == 'explicit-live-or-readiness' &&
              old['triggers'].keys == [row['trigger_kind']] &&
@@ -398,6 +404,21 @@ module WorkflowGovernance
     allowed_names = expected['workflows'].select { |e| names.include?(e['file']) }.to_h do |e|
       [e['name'], rows[e['file']].fetch('non_route_name_references', {})]
     end
+    rows.each do |file, row|
+      row.fetch('frozen_file_references', {}).each do |path, proof|
+        need(path.start_with?('fixtures/') && path.end_with?('.sha256'),
+             'invalid historical route ledger path')
+        bytes = File.binread(File.join(root, path))
+        workflow = ".github/workflows/#{file}"
+        hash = proof.fetch('workflow_sha256')
+        original = git(root, 'show', "#{proof.fetch('workflow_commit')}:#{workflow}")
+        need(bytes == git(root, 'show', "#{BASE}:#{path}") &&
+             Digest::SHA256.hexdigest(bytes) == proof['ledger_sha256'] &&
+             Digest::SHA256.hexdigest(original) == hash &&
+             bytes.lines.map(&:chomp).count("#{hash}  #{workflow}") == 1,
+             "historical route ledger changed: #{path}")
+      end
+    end
     terms.uniq.each do |term|
       out, err, status = Open3.capture3('git', '-C', root, 'grep', '-l', '-F',
                                       '-e', term, '--',
@@ -409,6 +430,10 @@ module WorkflowGovernance
       if term == 'engine07-realworld-results.yml'
         references -= ['scripts/workflow_governance.rb']
       end
+      if LEGACY_BRANCH.keys.any? { |file| term == file || term == file.delete_suffix('.yml') }
+        references -= ['scripts/workflow_governance.rb']
+      end
+      references -= rows.fetch(term, {}).fetch('frozen_file_references', {}).keys
       reviewed = allowed_names.fetch(term, {})
       need((references - reviewed.keys).empty?, "retained explicit-route consumer: #{term}: #{references.join(', ')}")
       references.each do |path|

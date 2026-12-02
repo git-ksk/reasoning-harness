@@ -57,7 +57,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
   retired = W.retired_files(manifest, retirements)
   assert(retired.size == 68)
   explicit = W.explicit_retired_files(W::ROOT, manifest)
-  assert(explicit.size == 24)
+  assert(explicit.size == 29)
   retired += explicit
   # Use a temporary checkout of the exact frozen workflow bytes and a
   # deliberately separate evolving active CI, without altering git history.
@@ -79,7 +79,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify historical semantic and sufficiency fixture checksums (provider-free)\n        run: |\n          sha256sum --check fixtures/evidence-sufficiency-holdout-v1.sha256\n          sha256sum --check fixtures/semantic-decidability-holdout-v5.sha256\n      - name: Validate cross-model concurrency policy"))
     original = File.read(ci)
     File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
-    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 46)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 41)
     restored = File.join(dir, '.github/workflows', retired.first)
     File.write(restored, W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/#{retired.first}"))
     rejects { W.verify(dir, manifest, retirements: retirements) }
@@ -108,7 +108,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     assert(original.include?(duplicate + duplicate))
     dedup = original.sub(duplicate + duplicate, duplicate)
     File.write(ci, dedup)
-    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 46)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 41)
     File.write(ci, dedup.sub(duplicate, ''))
     rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, dedup.sub('cargo build --locked -p reasoning-harness-cli --bin reason', 'echo skipped'))
@@ -168,7 +168,7 @@ test('historical explicit routes pinned and have no retained consumers') do
     FileUtils.mkdir_p(File.join(dir, 'docs'))
     path = File.join(dir, W::EXPLICIT_RETIREMENTS)
     FileUtils.cp(File.join(W::ROOT, W::EXPLICIT_RETIREMENTS), path)
-    assert(W.explicit_retired_files(dir, manifest).size == 24)
+    assert(W.explicit_retired_files(dir, manifest).size == 29)
     File.open(path, 'a') { |f| f.puts ' ' }
     rejects { W.explicit_retired_files(dir, manifest) }
   end

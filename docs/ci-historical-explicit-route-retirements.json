@@ -3,6 +3,260 @@
   "baseline_tag": "engine-v0.7.4",
   "retired": [
     {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "engine-0.6-evidence-relevance-successor-v5-development.yml",
+      "frozen_file_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": {
+          "ledger_sha256": "9dc757a90cad4f413e8308a572cda15d04541e102e91af40d21b18a22d740185",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "255223f4848a5f6323d1abe68bb79ea6fee9d404d09666e2ae00ffc0dbda2705"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": {
+          "ledger_sha256": "2d37d752c614623ded9ff75106074d02178b6df96d735ac9aa184724076a6931",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "255223f4848a5f6323d1abe68bb79ea6fee9d404d09666e2ae00ffc0dbda2705"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v5/semantics-v5.sha256": {
+          "ledger_sha256": "d95063534f977ac4f372349b77ff02ab90b3a11f87d2e3628283e4212a5c74f0",
+          "workflow_commit": "c09725116b6b771ed085cb63331709c1c2a1a4ac",
+          "workflow_sha256": "9354908e78af114f7d494f6343951fc9d4923af7f7072f95cef37eb2eb185044"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": {
+          "ledger_sha256": "bab619af7ff6dc9c85a013693432372bb491b37e1d11f4795eb110775481949a",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "255223f4848a5f6323d1abe68bb79ea6fee9d404d09666e2ae00ffc0dbda2705"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": {
+          "ledger_sha256": "d1ec6d6ff76fc5a37e0143a5a9a88825f9ae958d07571ee9bd395d1dac6ea3d5",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "255223f4848a5f6323d1abe68bb79ea6fee9d404d09666e2ae00ffc0dbda2705"
+        }
+      },
+      "latest_run": {
+        "conclusion": "failure",
+        "createdAt": "2026-09-30T14:23:02Z",
+        "databaseId": 36728692685,
+        "event": "push",
+        "headSha": "7a8ee5059079e709d82ccf962528f2e6af034853",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T14:16:59Z",
+        "databaseId": 36727933931,
+        "event": "push",
+        "headSha": "279c495a740ccb16c114844e1cf7e4b92fa9a908",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": "7d56a211fea6ed218927115828dd1ad8fbfc7fe0a7ff2976488d09d444292a8e",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": "7d56a211fea6ed218927115828dd1ad8fbfc7fe0a7ff2976488d09d444292a8e",
+        "fixtures/evidence-relevance-holdout-successor-v5/semantics-v5.sha256": "aaf82a1eec3a1e60e6943133b8c32450a49a213b14444f4870e260bd9eb5a9cb",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": "7d56a211fea6ed218927115828dd1ad8fbfc7fe0a7ff2976488d09d444292a8e",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": "7d56a211fea6ed218927115828dd1ad8fbfc7fe0a7ff2976488d09d444292a8e",
+        "fixtures/evidence-relevance-successor-v5-development/observations-run-36666145098.json": "b7739f5754ff91f1c4ec533f467b4ae9f69f4440b84c80c9f25026b7fac8d17b",
+        "fixtures/evidence-relevance-successor-v5-development/observations-run-36676852262.json": "b7739f5754ff91f1c4ec533f467b4ae9f69f4440b84c80c9f25026b7fac8d17b"
+      },
+      "retired_consumers": [],
+      "sha256": "255223f4848a5f6323d1abe68bb79ea6fee9d404d09666e2ae00ffc0dbda2705",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "engine-0.6-evidence-relevance-successor-v6-development.yml",
+      "frozen_file_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": {
+          "ledger_sha256": "9dc757a90cad4f413e8308a572cda15d04541e102e91af40d21b18a22d740185",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": {
+          "ledger_sha256": "2d37d752c614623ded9ff75106074d02178b6df96d735ac9aa184724076a6931",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v6/semantics-v6.sha256": {
+          "ledger_sha256": "2b5efd8be76209d2cb487e3482c2ef62e0d7856773b98ec43c3c95f1517304bf",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": {
+          "ledger_sha256": "bab619af7ff6dc9c85a013693432372bb491b37e1d11f4795eb110775481949a",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": {
+          "ledger_sha256": "d1ec6d6ff76fc5a37e0143a5a9a88825f9ae958d07571ee9bd395d1dac6ea3d5",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-v6/surface-v6.sha256": {
+          "ledger_sha256": "d638269c029311c3fd824e9c08abdf1242798b5743556e25b41279be1fe06e3d",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-v7/surface-v7.sha256": {
+          "ledger_sha256": "1b8247ebd85f8e68c03c5c3795c36215cccb0651b6e75f6f48df3420006b1b82",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        }
+      },
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T14:23:02Z",
+        "databaseId": 36728692499,
+        "event": "push",
+        "headSha": "7a8ee5059079e709d82ccf962528f2e6af034853",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T14:23:02Z",
+        "databaseId": 36728692499,
+        "event": "push",
+        "headSha": "7a8ee5059079e709d82ccf962528f2e6af034853",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-successor-v6/semantics-v6.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-v6/surface-v6.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-v7/surface-v7.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f"
+      },
+      "retired_consumers": [],
+      "sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "engine-0.6-evidence-relevance-successor-v7-development.yml",
+      "frozen_file_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": {
+          "ledger_sha256": "9dc757a90cad4f413e8308a572cda15d04541e102e91af40d21b18a22d740185",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "154b01eb95275153656b2cfa918e556c56c4c91e97a32f4711deaf99ab6eacf2"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": {
+          "ledger_sha256": "2d37d752c614623ded9ff75106074d02178b6df96d735ac9aa184724076a6931",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "154b01eb95275153656b2cfa918e556c56c4c91e97a32f4711deaf99ab6eacf2"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": {
+          "ledger_sha256": "bab619af7ff6dc9c85a013693432372bb491b37e1d11f4795eb110775481949a",
+          "workflow_commit": "c0778d452a027b20ea8db2841b3fa9dfa892f2fc",
+          "workflow_sha256": "6ebc76f43cc079321d7467e08e96cbec2af62713cd178ea18b80fecdd46ed9f9"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": {
+          "ledger_sha256": "d1ec6d6ff76fc5a37e0143a5a9a88825f9ae958d07571ee9bd395d1dac6ea3d5",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "154b01eb95275153656b2cfa918e556c56c4c91e97a32f4711deaf99ab6eacf2"
+        }
+      },
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-02T13:48:00Z",
+        "databaseId": 37015407859,
+        "event": "workflow_dispatch",
+        "headSha": "78e635e1aea485e3f13fe78e01fa3a7f5ddd5e90",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-02T13:48:00Z",
+        "databaseId": 37015407859,
+        "event": "workflow_dispatch",
+        "headSha": "78e635e1aea485e3f13fe78e01fa3a7f5ddd5e90",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "fixtures/evidence-relevance-successor-v9-development/summary-run-37015407859.json": "b81da98ee72f490d779b3424ccd00710da69658e9e6e870fcd220ff894920f98"
+      },
+      "retired_consumers": [],
+      "sha256": "154b01eb95275153656b2cfa918e556c56c4c91e97a32f4711deaf99ab6eacf2",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-legacy-branch",
+      "file": "engine-0.6-evidence-relevance-v14-groq-readiness.yml",
+      "frozen_file_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": {
+          "ledger_sha256": "9dc757a90cad4f413e8308a572cda15d04541e102e91af40d21b18a22d740185",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "4fe12db6a5f2288a488d8a9a2eba1e7fb956f6f9e3876a72be4596068e38a003"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": {
+          "ledger_sha256": "2d37d752c614623ded9ff75106074d02178b6df96d735ac9aa184724076a6931",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "4fe12db6a5f2288a488d8a9a2eba1e7fb956f6f9e3876a72be4596068e38a003"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": {
+          "ledger_sha256": "bab619af7ff6dc9c85a013693432372bb491b37e1d11f4795eb110775481949a",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "4fe12db6a5f2288a488d8a9a2eba1e7fb956f6f9e3876a72be4596068e38a003"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": {
+          "ledger_sha256": "d1ec6d6ff76fc5a37e0143a5a9a88825f9ae958d07571ee9bd395d1dac6ea3d5",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "4fe12db6a5f2288a488d8a9a2eba1e7fb956f6f9e3876a72be4596068e38a003"
+        }
+      },
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T00:20:25Z",
+        "databaseId": 36649840951,
+        "event": "workflow_dispatch",
+        "headSha": "4e60db418175be36f1e910f52be88c4cb3b34830",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T00:20:25Z",
+        "databaseId": 36649840951,
+        "event": "workflow_dispatch",
+        "headSha": "4e60db418175be36f1e910f52be88c4cb3b34830",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": "4c4fe082f5889ec9e9f687c2cf73bb7697ec3075acf620ca47f17b47b9627e24",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": "4c4fe082f5889ec9e9f687c2cf73bb7697ec3075acf620ca47f17b47b9627e24",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": "4c4fe082f5889ec9e9f687c2cf73bb7697ec3075acf620ca47f17b47b9627e24",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": "4c4fe082f5889ec9e9f687c2cf73bb7697ec3075acf620ca47f17b47b9627e24"
+      },
+      "retired_branch": "feat/462-evidence-target-relevance-v14",
+      "retired_consumers": [],
+      "sha256": "4fe12db6a5f2288a488d8a9a2eba1e7fb956f6f9e3876a72be4596068e38a003",
+      "trigger_kind": "legacy_explicit_branch"
+    },
+    {
+      "disposition": "historical-legacy-branch",
+      "file": "engine-0.6.1-launch-live-acceptance.yml",
+      "frozen_file_references": {},
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-09T13:12:51Z",
+        "databaseId": 37935245178,
+        "event": "push",
+        "headSha": "c086721bee4147e82ea5d3a09d4fe5ce8819b8b0",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-09T13:12:51Z",
+        "databaseId": 37935245178,
+        "event": "push",
+        "headSha": "c086721bee4147e82ea5d3a09d4fe5ce8819b8b0",
+        "status": "completed"
+      },
+      "non_route_name_references": {},
+      "retired_branch": "acceptance/engine-061-launch-v2",
+      "retired_consumers": [],
+      "sha256": "2b77146c2edcf70281d537e825cbde34cff86031e7c3f8fed7d1fa290bb66b84",
+      "trigger_kind": "legacy_explicit_branch"
+    },
+    {
       "disposition": "historical-offline-gate-consolidated",
       "file": "engine07-realworld-results.yml",
       "latest_run": {
