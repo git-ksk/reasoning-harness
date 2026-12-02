@@ -156,3 +156,28 @@ For historical inspection, use `git show COMMIT:PATH`; for full historical
 checksum verification use an isolated checkout of that exact commit, not
 current main. This is source retirement, not permission to dispatch or
 restore live triggers. No measured runner-time improvement is claimed.
+
+## Reviewed historical retirement (#641, dependency-group slice)
+
+The candidate retires a further 55 exact-tag-only definitions, reducing
+127 to 72. All trigger commits were checked against the remote tags and
+original released workflow SHA-256 values. The dependency audit records
+per-workflow direct checksum references and all 54 transitive historical
+ledgers, with their immutable SHA-256 and literal consumers. All runtime
+consumers were inside the retired group; remaining references were other
+checksum ledgers or historical prose. No existing ledger, fixture, evaluation
+observation or historical document was edited.
+
+For six older definitions the matching ledgers were written by later
+historical successors; verify those ledgers at the released baseline, not
+by assuming they existed at the original trigger commit. CI verifies the
+54 exact ledger bytes, direct workflow hash entries, transitive ledger
+entries and absence of new literal runtime consumers. The reviewed audit
+file is hash-pinned. The current-tree literal scan is not a guarantee against
+computed paths; retained checksum commands and current CI were reviewed.
+A full local checkout can additionally run
+`ruby scripts/workflow_governance.rb --verify-group-trigger-objects`.
+This does not fetch 55 historical commits on every CI run. The original
+trigger commits and recovery paths remain in the retirement manifest.
+GitHub may retain workflow registrations/run history; no historical runs
+are deleted or replayed. No new live execution is authorized.
