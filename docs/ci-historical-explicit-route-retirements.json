@@ -1,0 +1,387 @@
+{
+  "baseline_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+  "baseline_tag": "engine-v0.7.4",
+  "retired": [
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "evidence-sufficiency-rsd1.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:08:14Z",
+        "databaseId": 33564744164,
+        "event": "workflow_dispatch",
+        "headSha": "23ab4050daa6935d538d7d6af426ff5c1cca417e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:08:14Z",
+        "databaseId": 33564744164,
+        "event": "workflow_dispatch",
+        "headSha": "23ab4050daa6935d538d7d6af426ff5c1cca417e",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "73d38d6c4251a6fc153c6329536879d4cf50867454923b90688b89e7cd3893b9",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v1-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160191,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v2-live.yml",
+        ".github/workflows/natural-language-e2e-v3-live.yml",
+        ".github/workflows/natural-language-e2e-v4-live.yml",
+        ".github/workflows/natural-language-e2e-v5-live.yml"
+      ],
+      "sha256": "fd5c83021d52ba26330f3c5c84ebdcb9fe169c997951a9b711023ee47011c951",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v2-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160113,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v3-live.yml",
+        ".github/workflows/natural-language-e2e-v4-live.yml",
+        ".github/workflows/natural-language-e2e-v5-live.yml"
+      ],
+      "sha256": "700d33cc829f0420ed28db87c87a9af7f73b9050e797174b5f43fa7874f50d83",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v3-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160067,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v4-live.yml",
+        ".github/workflows/natural-language-e2e-v5-live.yml"
+      ],
+      "sha256": "9c3cbf81af71a1bc0d1ef1fd23d190f6c2236935e6503a82a907df8f48fef653",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v4-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160072,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v5-live.yml"
+      ],
+      "sha256": "7e01965eb7365120b54019899b9603678f2c2cea828af19be21585c093655af0",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v5-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160122,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-06T12:07:43Z",
+        "databaseId": 34032191037,
+        "event": "pull_request",
+        "headSha": "3d3c09cc91d493d01975c1af4421d52a99742a85",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "c8b4a9f868f5b32e5571f1e88be9012cd9699b2d3821d8da026bf1b4db1b3840",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v6-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160146,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [],
+      "sha256": "73298a663925c8575a319f170b9a381d0bbe94076700b4c71716c66cc58fe8e8",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v7-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160173,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-07T02:52:01Z",
+        "databaseId": 34077700963,
+        "event": "pull_request",
+        "headSha": "1fecd47dffa2a7a1135b71a09122ead3ddb59e12",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "d6bfd3c7b1920a86f28e58f87f1728890d75357d058775a4c89caea7650c1a08",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v8-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160226,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-07T03:04:31Z",
+        "databaseId": 34078381222,
+        "event": "pull_request",
+        "headSha": "a262eba0b12bef569a631910c2fa7e80dae94010",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "e53b515059733d78e181eb8c5df45342b6420942d96551a4481bf003b9644542",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v9-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160186,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [],
+      "sha256": "4919e220f9280ac7a0ae4135bb5f2e0d3dd4f4fa4d5fa1b693eef447e28b700c",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-cross-model-study.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-06T01:45:51Z",
+        "databaseId": 34004730602,
+        "event": "workflow_dispatch",
+        "headSha": "f8ee0765a008efdc40f3c487d5d8bf7256a51e0f",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-06T01:45:51Z",
+        "databaseId": 34004730602,
+        "event": "workflow_dispatch",
+        "headSha": "f8ee0765a008efdc40f3c487d5d8bf7256a51e0f",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "da09a78a3f5ff740523ccc3fe1856fb47e3458a9ff03ce40ea5fde01c6879d67",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-d3-capability-preflight.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-07T01:39:03Z",
+        "databaseId": 34073701804,
+        "event": "workflow_dispatch",
+        "headSha": "50c750d976be63b4e489ba5d7d7f3225bdd839b8",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-07T01:39:03Z",
+        "databaseId": 34073701804,
+        "event": "workflow_dispatch",
+        "headSha": "50c750d976be63b4e489ba5d7d7f3225bdd839b8",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "3cb9fea01af7817913c7dde44f7a8dfd788a9217e1157c9bcb59d4d9d23ee219",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-format-study.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T03:47:59Z",
+        "databaseId": 33354991913,
+        "event": "workflow_dispatch",
+        "headSha": "ec2758e2760b73c610da82010849f20d40c3f0f7",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T03:47:59Z",
+        "databaseId": 33354991913,
+        "event": "workflow_dispatch",
+        "headSha": "ec2758e2760b73c610da82010849f20d40c3f0f7",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "4b5b57a3f8fea6efd3ef1f46ada3c9d0fb699d4a921c4ac805e348cce1554e1e",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-gemma4-replication.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T11:00:31Z",
+        "databaseId": 33384957101,
+        "event": "workflow_dispatch",
+        "headSha": "14871a8375881f07a3813a4d584209859c30ac93",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T11:00:31Z",
+        "databaseId": 33384957101,
+        "event": "workflow_dispatch",
+        "headSha": "14871a8375881f07a3813a4d584209859c30ac93",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "c415b0a081d845b3ef30508a8eb592ddd0562ed470f707ad11256b60db7c7cd7",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-materialization-study.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T06:34:12Z",
+        "databaseId": 33364727827,
+        "event": "workflow_dispatch",
+        "headSha": "4d4ce07c81bf7497d0e348bc2e7f9e7b9cc4c0fd",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T06:34:12Z",
+        "databaseId": 33364727827,
+        "event": "workflow_dispatch",
+        "headSha": "4d4ce07c81bf7497d0e348bc2e7f9e7b9cc4c0fd",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "564acb92e4c590f81478ce8863b2e82dd91b30594ee3c5ce0ac926eadca7a3f9",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-nemotron-d3-probe.yml",
+      "latest_run": {
+        "conclusion": "cancelled",
+        "createdAt": "2026-08-31T12:31:31Z",
+        "databaseId": 33392183569,
+        "event": "workflow_dispatch",
+        "headSha": "ac56908c8da0090e6923897342cc43222a904cea",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [],
+      "sha256": "783c61a083703c9f3a4c138c5b7ed9cd11040dce4fa6449bb60cdb652b1de022",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-stability-study.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T07:12:56Z",
+        "databaseId": 33367387279,
+        "event": "workflow_dispatch",
+        "headSha": "713af1405b4747b4e8821d515105b12cd1bc8bdf",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T07:12:56Z",
+        "databaseId": 33367387279,
+        "event": "workflow_dispatch",
+        "headSha": "713af1405b4747b4e8821d515105b12cd1bc8bdf",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "e6cbf9e39af9a073e5b4e8ad1cdac7ad235d751f45e3579272faad452cea4cd9",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-successor-r4.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T08:08:54Z",
+        "databaseId": 33371523453,
+        "event": "workflow_dispatch",
+        "headSha": "55dbda5e71e83bdec95bf4495f65354ca301ef34",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T08:08:54Z",
+        "databaseId": 33371523453,
+        "event": "workflow_dispatch",
+        "headSha": "55dbda5e71e83bdec95bf4495f65354ca301ef34",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "73b64b5b15d273a4517a1887841873698c5e5239f53e8483391145b449878bf7",
+      "trigger_kind": "workflow_dispatch"
+    }
+  ],
+  "reviewed_main": "9df7b3d7d0179b4066db570f769c6e9b5f2ee17a",
+  "schema": "historical-explicit-route-retirements-v1"
+}

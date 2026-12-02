@@ -12,6 +12,8 @@ module WorkflowGovernance
   ACTIVE_FLOOR = 'ea8644d52b5f3430ba5e8288b6a1ce5b840ecd94'
   MANIFEST = 'docs/ci-workflow-inventory.json'
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
+  EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
+  EXPLICIT_RETIREMENTS_SHA256 = 'a77a7626c380c4bd4aa1ed5b939fd6148a5b7d2c81e158fdb2f0c538b618ba73'
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
@@ -348,9 +350,44 @@ module WorkflowGovernance
     end
     true
   end
+  # Historical manual/label routes have no unique execution tag. Pin the
+  # released baseline bytes separately from the recorded run history.
+  def self.explicit_retired_files(root, expected)
+    raw = File.binread(File.join(root, EXPLICIT_RETIREMENTS))
+    need(Digest::SHA256.hexdigest(raw) == EXPLICIT_RETIREMENTS_SHA256, 'explicit retirement audit changed')
+    audit = JSON.parse(raw)
+    need(audit['schema'] == 'historical-explicit-route-retirements-v1' &&
+         audit['baseline_commit'] == BASE && audit['baseline_tag'] == 'engine-v0.7.4',
+         'explicit retirement provenance')
+    by_name = expected['workflows'].to_h { |e| [e['file'], e] }
+    names = audit['retired'].map do |row|
+      old = by_name[row['file']]
+      need(old && old['lane'] == 'explicit-live-or-readiness' &&
+           old['triggers'].keys == [row['trigger_kind']] &&
+           (row['trigger_kind'] == 'workflow_dispatch' ||
+            old['triggers']['pull_request'] == {'types' => ['labeled']}) &&
+           row['sha256'] == old['sha256'] &&
+           row['disposition'] == 'historical-explicit-route-no-retained-executable-reference' &&
+           row['latest_run']['status'] == 'completed', 'unapproved explicit retirement')
+      row['file']
+    end
+    need(names.uniq == names, 'duplicate explicit retirement')
+    names
+  end
+  def self.verify_explicit_dependencies(root, expected)
+    names = explicit_retired_files(root, expected)
+    terms = names + expected['workflows'].select { |e| names.include?(e['file']) }.map { |e| e['name'] }
+    out, err, status = Open3.capture3('git', '-C', root, 'grep', '-l', '-F',
+                                    *terms.uniq.flat_map { |t| ['-e', t] }, '--',
+                                    '.github', 'scripts', 'crates', 'evaluation', 'fixtures', 'config')
+    need([0, 1].include?(status.exitstatus), "explicit dependency scan failed: #{err.strip}")
+    need(out.lines.map(&:strip).empty?, "retained explicit-route consumer: #{out.strip}")
+    true
+  end
   def self.verify(root, expected, retirements:)
     need(expected == snapshot(root), 'inventory does not match immutable baseline')
-    retired = retired_files(expected, retirements)
+    retired = retired_files(expected, retirements) + explicit_retired_files(root, expected)
+    need(retired.uniq == retired, 'overlapping retirements')
     retained = expected['workflows'].reject { |e| retired.include?(e['file']) }
     paths = Dir[File.join(root, '.github/workflows/*.{yml,yaml}')].sort
     need(paths.map { |p| File.basename(p) } == retained.map { |e| e['file'] }, 'workflow set changed; explicit governance review required')
@@ -392,6 +429,7 @@ if __FILE__ == $0
       retirements = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::RETIREMENTS)))
       WorkflowGovernance.verify_frozen_ledgers(WorkflowGovernance::ROOT, expected, retirements)
       WorkflowGovernance.verify_group_dependencies(WorkflowGovernance::ROOT, expected, retirements)
+      WorkflowGovernance.verify_explicit_dependencies(WorkflowGovernance::ROOT, expected)
       puts 'Frozen retirement ledgers verified'
     elsif ARGV == ['--verify-group-trigger-objects']
       WorkflowGovernance.verify_group_trigger_objects(WorkflowGovernance::ROOT, WorkflowGovernance.snapshot(WorkflowGovernance::ROOT))

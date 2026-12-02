@@ -181,3 +181,31 @@ This does not fetch 55 historical commits on every CI run. The original
 trigger commits and recovery paths remain in the retirement manifest.
 GitHub may retain workflow registrations/run history; no historical runs
 are deleted or replayed. No new live execution is authorized.
+
+## Historical manual and label-only research routes (#641)
+
+A separate reviewed manifest, `ci-historical-explicit-route-retirements.json`,
+pins 18 obsolete explicit-only definitions to their exact bytes in the
+remote release tag engine-v0.7.4. Unlike the one-shot tag retirement ledger,
+these routes have no single immutable execution tag. Their latest observed
+run identities and latest observed successful run (if any) are recorded
+separately; a skipped, cancelled or absent successful run does not become
+passing evidence. All prior run histories, fixtures and tags remain unchanged.
+
+The slice contains nine old natural-language label routes (v1 through v9)
+and nine manual calibration/probe/replication routes. References between
+retired routes are recorded, and the executable trees, config and GitHub
+configuration contain no remaining literal filename or workflow-name
+consumer after removal. Current CLI/runtime smoke, independent #531/#620
+gates, current product controls and historic dependent definitions are retained.
+The dependency scan does not establish absence of all dynamically computed
+references; the affected workflows and existing CI paths were reviewed.
+The released baseline is the source recovery anchor, not authorization
+to dispatch a historical run. GitHub registration can remain active even
+after a file is absent from main; no disable/delete API or historical replay
+is used here.
+
+This candidate reduces the current 72 definitions to 54 before the
+separately reviewed two-definition retirement in #653. Exact-head CI and
+post-merge verification are required; the 10–15 target remains conditional
+on preserving existing gates.

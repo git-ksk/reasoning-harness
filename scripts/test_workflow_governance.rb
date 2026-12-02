@@ -56,11 +56,15 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
   retirements = JSON.parse(File.read(File.join(W::ROOT, W::RETIREMENTS)))
   retired = W.retired_files(manifest, retirements)
   assert(retired.size == 66)
+  explicit = W.explicit_retired_files(W::ROOT, manifest)
+  assert(explicit.size == 18)
+  retired += explicit
   # Use a temporary checkout of the exact frozen workflow bytes and a
   # deliberately separate evolving active CI, without altering git history.
   Dir.mktmpdir do |dir|
     FileUtils.mkdir_p(File.join(dir, '.github/workflows'))
     FileUtils.mkdir_p(File.join(dir, 'docs'))
+    FileUtils.cp(File.join(W::ROOT, W::EXPLICIT_RETIREMENTS), File.join(dir, W::EXPLICIT_RETIREMENTS))
     # Git object store stays read-only through an absolute git-dir reference.
     gitdir = W.git(W::ROOT, 'rev-parse', '--absolute-git-dir').strip
     File.write(File.join(dir, '.git'), "gitdir: #{gitdir}\n")
@@ -73,7 +77,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     ci = File.join(dir, '.github/workflows/ci.yml')
     original = File.read(ci)
     File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
-    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 72)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 54)
     restored = File.join(dir, '.github/workflows', retired.first)
     File.write(restored, W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/#{retired.first}"))
     rejects { W.verify(dir, manifest, retirements: retirements) }
@@ -139,6 +143,18 @@ test('group retirement preserves transitive ledgers and rejects unexpected refer
   assert(W.unapproved_group_references(audit['ledgers'].keys, audit).empty?)
   assert(W.unapproved_group_references(['scripts/new_consumer.py'], audit) == ['scripts/new_consumer.py'])
 end
+test('historical explicit routes pinned and have no retained consumers') do
+  manifest = W.snapshot(W::ROOT)
+  assert(W.verify_explicit_dependencies(W::ROOT, manifest))
+  Dir.mktmpdir do |dir|
+    FileUtils.mkdir_p(File.join(dir, 'docs'))
+    path = File.join(dir, W::EXPLICIT_RETIREMENTS)
+    FileUtils.cp(File.join(W::ROOT, W::EXPLICIT_RETIREMENTS), path)
+    assert(W.explicit_retired_files(dir, manifest).size == 18)
+    File.open(path, 'a') { |f| f.puts ' ' }
+    rejects { W.explicit_retired_files(dir, manifest) }
+  end
+end
 test('targeted retry only for exact provider-free pre-step cancellation') do
   sha = 'a' * 40
   run = {'headSha'=>sha, 'event'=>'pull_request', 'workflowName'=>'cli-platform-smoke',
@@ -158,4 +174,4 @@ test('targeted retry only for exact provider-free pre-step cancellation') do
   rejects { W.retry_candidates(run.merge('workflowName'=>'live-benchmark'), sha, authorized: true) }
   rejects { W.retry_candidates(run.merge('status'=>'in_progress'), sha, authorized: true) }
 end
-puts '7 workflow governance tests passed'
+puts '8 workflow governance tests passed'
