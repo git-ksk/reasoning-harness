@@ -15,8 +15,10 @@ module WorkflowGovernance
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
-  GROUP_AUDIT_SHA256 = "ecbdb56d39471b1485603873e278924679e0878349de16cb60c2c325d3c10f1c"
+  GROUP_AUDIT_SHA256 = "7f9dee283e249b3706c82982cb2f9dd3d7a89b0a515309ef414cd5aabb275929"
   GROUP_PINS = {
+    'engine-0.6-evidence-relevance-calibration-v1-live.yml' => '6c7551ecb9abffca5e42efc852cd4222995d9cc5',
+    'engine-0.6-evidence-relevance-holdout-v1-live.yml' => '5fda8675e642ee98de57e2c4d69e34a5622fa485',
     'engine-0.6-evidence-relevance-calibration-v10-live.yml' => '2acaf526823add813c07d96d0c258a39d864c20c',
     'engine-0.6-evidence-relevance-calibration-v11-live.yml' => '6eebdd4c90cbb646cb67b06b0345a3c9a51d2208',
     'engine-0.6-evidence-relevance-calibration-v12-live.yml' => '9534ae382640c154790abf1cc07c57d1065519b6',
@@ -348,6 +350,17 @@ module WorkflowGovernance
     end
     true
   end
+  # One specifically reviewed equivalence: identical adjacent deterministic
+  # source-gate unittest commands in the original active CI floor.
+  # No other command or step may be removed by this normalization.
+  def self.reviewed_gate_step(file, job, step)
+    return step unless file == 'ci.yml' && job == 'rust' &&
+      step['name'] == 'Test practical evaluation provider controls and runner offline'
+    line = "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine073-source-gate-v1 -p 'test_*.py' -v\n"
+    body = step.fetch('run')
+    need(body.lines.count(line) == 2 && body.include?(line + line), 'original duplicate gate identity changed')
+    step.merge('run' => body.sub(line + line, line))
+  end
   def self.verify(root, expected, retirements:)
     need(expected == snapshot(root), 'inventory does not match immutable baseline')
     retired = retired_files(expected, retirements)
@@ -370,7 +383,7 @@ module WorkflowGovernance
                "active job configuration changed: #{old['file']}/#{id}")
           remaining = job.fetch('steps', []).dup
           original.fetch('steps', []).each do |step|
-            index = remaining.index(step)
+            index = remaining.index(step) || remaining.index(reviewed_gate_step(old['file'], id, step))
             need(!index.nil?, "baseline gate removed or altered: #{old['file']}/#{id}")
             remaining = remaining.drop(index + 1)
           end
