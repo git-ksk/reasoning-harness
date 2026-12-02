@@ -72,12 +72,11 @@ def replay(root=archive.ROOT):
             checkpoint, allowed={"assessment"}, max_attempts=4,
             max_tokens=policy["max_total_tokens_per_arm"],
             max_elapsed_ms=policy["max_arm_seconds"] * 1000,
+            max_output_tokens=policy["max_output_tokens_per_arm"],
             new_token_reserve=expected[-1]["request_bytes"] + expected[-1]["request"]["max_tokens"] + 1024,
             new_elapsed_reserve_ms=360000, unknown_token_reserve=0, unknown_elapsed_reserve_ms=0,
             historical_elapsed_ms=raw["elapsed_ms"] - checkpoint.elapsed_ms,
         )
-        need(checkpoint.output_tokens + expected[-1]["request"]["max_tokens"]
-             <= policy["max_output_tokens_per_arm"], "output_budget")
         need(candidates == ("assessment",), "resume_selection")
         need(final["stages"][:3] == [{**s, "replayed": True} for s in checkpoint.completed]
              and request_identity(final["stages"][3]) == expected[-1], "successor_drift")
@@ -108,6 +107,7 @@ def replay(root=archive.ROOT):
         "historical_candidate_count": total_new,
         "controls": controls,
         "historical_503": {"interrupted": checkpoint.interrupted,
+                           "stop_reason": checkpoint.stop_reason,
                            "unknown_attempts": checkpoint.unknown_attempts,
                            "known_tokens": checkpoint.known_tokens,
                            "unknown_token_reserve": policy["historical_failed_attempt_token_reserve"],

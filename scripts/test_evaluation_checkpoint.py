@@ -34,9 +34,9 @@ class Checkpoints(unittest.TestCase):
     def candidates(self, cp, **overrides):
         return bounded_candidates(cp, **{
             "allowed": {"assessment"}, "max_attempts": 4, "max_tokens": 32192,
-            "max_elapsed_ms": 2700000, "new_token_reserve": 7000,
+            "max_elapsed_ms": 2700000, "max_output_tokens": 4096, "new_token_reserve": 7000,
             "new_elapsed_reserve_ms": 360000, "unknown_token_reserve": 7397,
-            "unknown_elapsed_reserve_ms": 360000, **overrides})
+            "unknown_elapsed_reserve_ms": 360000, "unknown_output_reserve": 1024, **overrides})
 
     def test_historical_replay(self):
         result = replay.replay()
@@ -92,9 +92,20 @@ class Checkpoints(unittest.TestCase):
         cp = self.inspect(journal=self.journal[:3], http=self.http[:3])
         self.assertEqual(cp.interrupted, "qualification")
         self.assertEqual(cp.unknown_attempts, 1)
+        self.assertEqual(cp.stop_reason, "dispatch_without_terminal_record")
         self.assertEqual(cp.undispatched, ("translation", "assessment"))
         with self.assertRaisesRegex(CheckpointError, "ambiguous_dispatch_hold"):
             self.candidates(cp, allowed={"translation", "assessment"})
+
+    def test_undispatched_unsupported_schema(self):
+        expected = copy.deepcopy(self.expected)
+        expected[-1]["request"]["output_format"]["schema"]["properties"]["support"]["pattern"] = ".*"
+        with self.assertRaisesRegex(CheckpointError, "unsupported_schema"):
+            self.inspect(expected=expected)
+
+    def test_missing_stage_journal(self):
+        with self.assertRaisesRegex(CheckpointError, "missing_stage_journal"):
+            inspect_checkpoint(self.expected, None, self.http, model=self.model)
 
     def test_http_missing_and_duplicate(self):
         for http in ([], self.http[:-1], self.http + self.http[:3]):
@@ -110,14 +121,27 @@ class Checkpoints(unittest.TestCase):
     def test_budget_exhaustion_and_unknown_reserve(self):
         cp = self.inspect()
         for kw in ({"max_attempts": 3}, {"max_tokens": 7000},
-                   {"max_elapsed_ms": 360000},
+                   {"max_elapsed_ms": 360000}, {"max_output_tokens": 1024},
+                   {"historical_unknown": 1, "historical_attempts": 1, "historical_output_tokens": 0, "unknown_output_reserve": 0},
                    {"historical_unknown": 1, "unknown_token_reserve": 0},
                    {"historical_attempts": 1}, {"historical_tokens": 31000},
                    {"historical_elapsed_ms": 2600000}):
             with self.assertRaises(CheckpointError):
                 self.candidates(cp, **kw)
         with self.assertRaises(CheckpointError):
-            self.candidates(cp, historical_unknown=1, max_tokens=9000)
+            self.candidates(cp, historical_unknown=1, historical_attempts=1, historical_output_tokens=0,
+                            max_attempts=5, max_tokens=9000)
+
+    def test_budget_reservation_and_scope(self):
+        cp = self.inspect()
+        with self.assertRaisesRegex(CheckpointError, "historical_output_missing"):
+            self.candidates(cp, historical_attempts=1, max_attempts=5)
+        with self.assertRaisesRegex(CheckpointError, "new_token_reserve_below_output_limit"):
+            self.candidates(cp, new_token_reserve=1)
+        with self.assertRaisesRegex(CheckpointError, "authorization_scope"):
+            self.candidates(cp, allowed="assessment")
+        self.assertEqual(self.candidates(cp, historical_attempts=1, historical_unknown=1,
+                                         historical_output_tokens=0, max_attempts=5), ("assessment",))
 
     def test_stale_or_paid_attestation(self):
         att = {"checked_utc": "2026-01-01T00:00:00+00:00",

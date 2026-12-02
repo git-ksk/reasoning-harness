@@ -52,19 +52,43 @@ def request_identity(record):
     keys = ("stage", "request", "request_sha256", "request_bytes")
     need(isinstance(record, dict) and all(k in record for k in keys), "missing_request_identity")
     result = {k: record[k] for k in keys}
+    need(isinstance(result["stage"], str) and bool(result["stage"].strip()), "stage_identity")
     need(isinstance(result["request_sha256"], str) and len(result["request_sha256"]) == 64
          and all(c in "0123456789abcdef" for c in result["request_sha256"])
          and integer(result["request_bytes"]) and result["request_bytes"] > 0, "request_identity")
     req = result["request"]
     need(isinstance(req, dict) and integer(req.get("max_tokens")) and req["max_tokens"] > 0, "request_limit")
     schema = req.get("output_format", {})
-    need(schema.get("type") == "json_schema", "native_schema_required")
+    need(isinstance(schema, dict) and schema.get("type") == "json_schema", "native_schema_required")
     schema = schema.get("schema", {})
-    need(schema.get("type") == "object" and schema.get("additionalProperties") is False
+    need(isinstance(schema, dict) and set(schema) == {"type", "required", "properties", "additionalProperties"}
+         and schema.get("type") == "object" and schema.get("additionalProperties") is False
          and isinstance(schema.get("properties"), dict) and isinstance(schema.get("required"), list)
-         and bool(schema["required"]) and len(set(schema["required"])) == len(schema["required"])
+         and bool(schema["required"]) and all(isinstance(k, str) for k in schema["required"])
+         and len(set(schema["required"])) == len(schema["required"])
          and set(schema["required"]) == set(schema["properties"]), "schema_contract")
+    for prop in schema["properties"].values():
+        check_schema(prop)
     return result
+
+
+def check_schema(schema):
+    """Reject unsupported or malformed schemas even for undispatched stages."""
+    need(isinstance(schema, dict), "unsupported_schema")
+    if schema.get("type") == "string":
+        need(set(schema) <= {"type", "enum"}, "unsupported_schema")
+        if "enum" in schema:
+            values = schema["enum"]
+            need(isinstance(values, list) and bool(values)
+                 and all(isinstance(v, str) for v in values)
+                 and len(set(values)) == len(values), "schema_enum")
+    elif schema.get("type") == "array":
+        need(set(schema) == {"type", "items", "minItems", "maxItems"}
+             and integer(schema["minItems"]) and integer(schema["maxItems"])
+             and schema["minItems"] <= schema["maxItems"], "schema_array")
+        check_schema(schema["items"])
+    else:
+        raise CheckpointError("unsupported_schema")
 
 
 def check_value(value, schema):
@@ -86,12 +110,13 @@ def check_value(value, schema):
 
 
 def completed_usage(record, model):
-    response = record.get("response", {})
+    response = record.get("response")
+    need(isinstance(response, dict), "response_identity")
     need(response.get("model") == model and response.get("finish_reason") == "completed"
          and type(response.get("provider_attempts")) is int and response["provider_attempts"] == 1,
          "response_identity")
-    usage = response.get("usage", {})
-    need(all(integer(usage.get(k)) for k in ("input_tokens", "output_tokens", "total_tokens")),
+    usage = response.get("usage")
+    need(isinstance(usage, dict) and all(integer(usage.get(k)) for k in ("input_tokens", "output_tokens", "total_tokens")),
          "unknown_usage")
     need(usage["total_tokens"] >= usage["input_tokens"] + usage["output_tokens"]
          and usage["output_tokens"] <= record["request"]["max_tokens"], "usage_bounds")
@@ -115,6 +140,8 @@ class Checkpoint:
     output_tokens: int
     elapsed_ms: int
     unknown_attempts: int
+    stop_reason: str | None
+    undispatched_output_limits: tuple
 
 
 def inspect_checkpoint(expected, journal, http, *, model):
@@ -123,11 +150,13 @@ def inspect_checkpoint(expected, journal, http, *, model):
     Expected request identities must be independently pinned by the caller.
     Missing HTTP evidence is never treated as proof of non-dispatch.
     """
+    need(isinstance(journal, list), "missing_stage_journal")
     expected = [request_identity(r) for r in expected]
     need(len({r["stage"] for r in expected}) == len(expected), "duplicate_stage")
     completed = []
     pending = None
     terminal = None
+    stop_reason = None
     attempts = tokens = output = elapsed = unknown = 0
     for event in journal:
         need(terminal is None and isinstance(event, dict)
@@ -151,14 +180,16 @@ def inspect_checkpoint(expected, journal, http, *, model):
                 completed.append(record)
             else:
                 need(set(record) == set(pending) | {"failure"}
-                     and isinstance(record["failure"], str), "failure_fields")
+                     and isinstance(record["failure"], str) and bool(record["failure"]), "failure_fields")
                 terminal = pending["stage"]
+                stop_reason = record["failure"]
                 unknown += 1
             pending = None
         else:
             raise CheckpointError("unsupported_journal_event")
     if pending is not None:
         terminal = pending["stage"]
+        stop_reason = "dispatch_without_terminal_record"
         unknown += 1
     # Require complete attempt evidence for completed calls; an interrupted
     # dispatch may lack headers/response (or start), but may never be resent.
@@ -183,30 +214,45 @@ def inspect_checkpoint(expected, journal, http, *, model):
                                          for g in group[1:]), "http_response")
     return Checkpoint(tuple(completed), terminal,
                       tuple(r["stage"] for r in expected[attempts:]),
-                      attempts, tokens, output, elapsed, unknown)
+                      attempts, tokens, output, elapsed, unknown, stop_reason,
+                      tuple(r["request"]["max_tokens"] for r in expected[attempts:]))
 
 
 def bounded_candidates(checkpoint, *, allowed, max_attempts, max_tokens,
-                       max_elapsed_ms, new_token_reserve, new_elapsed_reserve_ms,
+                       max_elapsed_ms, max_output_tokens, new_token_reserve, new_elapsed_reserve_ms,
                        unknown_token_reserve, unknown_elapsed_reserve_ms,
                        historical_attempts=0, historical_tokens=0, historical_elapsed_ms=0,
-                       historical_unknown=0):
+                       historical_unknown=0, historical_output_tokens=None, unknown_output_reserve=0):
     """Conservative planning only. A terminal dispatch blocks this checkpoint."""
-    values = (max_attempts, max_tokens, max_elapsed_ms, new_token_reserve,
+    need(isinstance(allowed, (set, frozenset)) and all(isinstance(x, str) for x in allowed),
+         "authorization_scope")
+    # Prior physical attempts must explicitly account for known output usage.
+    if historical_output_tokens is None:
+        need(historical_attempts == 0, "historical_output_missing")
+        historical_output_tokens = 0
+    values = (max_attempts, max_tokens, max_elapsed_ms, max_output_tokens, new_token_reserve,
               new_elapsed_reserve_ms, unknown_token_reserve, unknown_elapsed_reserve_ms,
-              historical_attempts, historical_tokens, historical_elapsed_ms, historical_unknown)
+              historical_attempts, historical_tokens, historical_elapsed_ms, historical_unknown,
+              historical_output_tokens, unknown_output_reserve)
     need(all(integer(v) for v in values), "budget_invalid")
     need(new_token_reserve > 0 and new_elapsed_reserve_ms > 0, "new_reserve_missing")
+    need(historical_unknown <= historical_attempts and historical_output_tokens <= historical_tokens,
+         "historical_usage_inconsistent")
     unknown = checkpoint.unknown_attempts + historical_unknown
-    need(not unknown or (unknown_token_reserve > 0 and unknown_elapsed_reserve_ms > 0), "unknown_reserve_missing")
+    need(not unknown or (unknown_token_reserve > 0 and unknown_elapsed_reserve_ms > 0
+                         and unknown_output_reserve > 0), "unknown_reserve_missing")
     need(checkpoint.interrupted is None, "ambiguous_dispatch_hold")
     candidates = tuple(s for s in checkpoint.undispatched if s in allowed)
     need(candidates == checkpoint.undispatched[:len(candidates)], "noncontiguous_resume")
+    need(all(new_token_reserve >= limit for limit in checkpoint.undispatched_output_limits[:len(candidates)]),
+         "new_token_reserve_below_output_limit")
     need(historical_attempts + checkpoint.attempts + len(candidates) <= max_attempts, "attempt_budget")
     need(historical_tokens + checkpoint.known_tokens + unknown * unknown_token_reserve
          + len(candidates) * new_token_reserve <= max_tokens, "token_budget")
     need(historical_elapsed_ms + checkpoint.elapsed_ms + unknown * unknown_elapsed_reserve_ms
          + len(candidates) * new_elapsed_reserve_ms <= max_elapsed_ms, "time_budget")
+    need(historical_output_tokens + checkpoint.output_tokens + unknown * unknown_output_reserve
+         + sum(checkpoint.undispatched_output_limits[:len(candidates)]) <= max_output_tokens, "output_budget")
     return candidates
 
 

@@ -40,7 +40,10 @@ An interrupted or failed dispatch remains terminal and is not a candidate for
 automatic resend. A missing or damaged journal is not an empty journal.
 The planner selects only a contiguous, explicitly allowed undispatched suffix;
 completed responses stay unchanged. The caller must account for previously
-consumed time, calls and tokens and reserve unknown consumption. Provider-specific
+consumed time, calls, total and output tokens and reserve unknown consumption.
+Output ceilings for prospective stages are taken from the pinned requests, and
+prior physical attempts require explicit known output accounting. The original
+terminal reason is preserved; a torn dispatch receives a distinct local stop code. Provider-specific
 admission and concurrency controls remain required in a separately approved
 future live runner; this module alone cannot prevent concurrent external writers
 or grant live authorization. It is a read-only validator, not a new journal writer.
