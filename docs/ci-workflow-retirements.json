@@ -40,6 +40,494 @@
       "disposition": "historical-tag-only-no-current-reference",
       "trigger_tag": "engine-0.6-source-attribution-v2-mistral-smoke",
       "trigger_commit": "c5de91b337c2486c74c93c934d152d6c2a84cf1a"
+    },
+    {
+      "file": "action-materialization-v1-live.yml",
+      "sha256": "2432b4e2484179f271ddd72532a279eb73cb4795256fdc513e84420de65a5031",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "action-materialization-v1-freeze",
+      "trigger_commit": "75d61b891ebd13f7ba43b3e4351baadf38bebb40"
+    },
+    {
+      "file": "action-materialization-v2-live.yml",
+      "sha256": "e90d5a49a8ba681221beb43975c1d03e9c8458956d5f4b0cc0a2e2233d6f338a",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "action-materialization-v2-freeze",
+      "trigger_commit": "5a99912ffd6cd90afc71664cabadbe5f8727e2e2"
+    },
+    {
+      "file": "action-materialization-v3-live.yml",
+      "sha256": "db33f457dfc2a1c6dad7b4fc101ec9e45a3e5ea4532b9e941b12d2cdb6db1b40",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "action-materialization-v3-freeze",
+      "trigger_commit": "34eada58093d8e4086849a6d8c3ac08882be8448"
+    },
+    {
+      "file": "engine-0.5-final-v1-live.yml",
+      "sha256": "59db161cac54e75628a5306a22f6bc91cfc8f5c7781e15cd82eeab028a4ac36e",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "engine-0.5-final-v1-freeze",
+      "trigger_commit": "7ce08128754c7d0f9f8ac783625518bf8601d7b5"
+    },
+    {
+      "file": "engine-0.5-final-v2-live.yml",
+      "sha256": "ca6853afa139c882260f31cf869c9c22dd50e3938e8571c228a0002419f3af4e",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "engine-0.5-final-v2-freeze",
+      "trigger_commit": "9f816536bc948fd278fd3d2bcbb837e9649b5edb"
+    },
+    {
+      "file": "engine-0.5-final-v3-live.yml",
+      "sha256": "7b93ac3512b5d19c7e9347d3d8ca3e976e1754c1d22f454ccd200d50c1872233",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-frozen-ledger",
+      "trigger_tag": "engine-0.5-final-v3-freeze",
+      "trigger_commit": "063833f38c38225109586b3db92348563b3822f8"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v10-live.yml",
+      "sha256": "55e977ef76c7e1e5f72f0eeb13e4b96f3034df472cf5e14e20c3990faff449ba",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v10-freeze",
+      "trigger_commit": "2acaf526823add813c07d96d0c258a39d864c20c"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v11-live.yml",
+      "sha256": "57891968862b6e498748097aa02e6918f2dd2063f169ad1fa1b445a7bcbc778c",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v11-freeze",
+      "trigger_commit": "6eebdd4c90cbb646cb67b06b0345a3c9a51d2208"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v12-live.yml",
+      "sha256": "236167e9874c7cb57b213755a377888c2bb977ef61607fdc1f74f99f10fd33b5",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v12-freeze",
+      "trigger_commit": "9534ae382640c154790abf1cc07c57d1065519b6"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v13-live.yml",
+      "sha256": "e4244ecc9bb0a59385480a3dca069b972441e6b576b57b96595edff4c45bd997",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v13-freeze",
+      "trigger_commit": "dc8ed61031a28bc156d4fa34dac0e2a9f87115fe"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v14-live.yml",
+      "sha256": "12ef1d91a7d504e0e915dca448e2f9fe52bf3b27cb70b1da7bb3fa37bdac2d91",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v14-freeze",
+      "trigger_commit": "1b29ad7bf752e38070a44d58fbc0300d041bbbc2"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v15-live.yml",
+      "sha256": "e43c35a791579d570439dc7d4e7507103340e049e96ac3a3be774a47d94185da",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v15-freeze",
+      "trigger_commit": "80aba233aa375fa88d4515d68c586f9f0c5f02bb"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v16-live.yml",
+      "sha256": "8712f36eba463ab921cd19d16b0e5385569fb130d6dd10af9a296eb417192a31",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v16-freeze",
+      "trigger_commit": "98cc85d495d7e9dba49389f5cf15505088609fa4"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v17-live.yml",
+      "sha256": "35f5c8e6edd6c85093589b2fc3f90c35f7f4ccc32d9fefe86f4cd17a3787af24",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v17-freeze",
+      "trigger_commit": "9647e70125b97dd77b1c4742004889c23fd10d58"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v18-live.yml",
+      "sha256": "11017bf2619df5f63d07e74e5b81a52081298860ec9d898c25bdd63584e3b270",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v18-freeze",
+      "trigger_commit": "8abb0f9b8d9b7e8a6859e6c791e7e600cdd54e9c"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v19-live.yml",
+      "sha256": "44706a955e1cffc69f35a2f40571c21cdfa0ced52b1535fe51c26eab05d7c5f6",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v19-freeze",
+      "trigger_commit": "471bc11a83ba36dbaf5cb69a5fa4550b0e35b578"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v2-live.yml",
+      "sha256": "3a0c090180a91efc572aac218896e714524af60cb99d0607e4457b0610c83f0d",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v2-freeze",
+      "trigger_commit": "e7ffdbe27572d7113410b5f5187a84570d3dd4a4"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v20-live.yml",
+      "sha256": "f4cb90833ef1510c3c3b0962f5808d19f1b50ea934b7da23b8a78e8e464d88f5",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v20-freeze",
+      "trigger_commit": "e9ca7cce6a60c9b69129375aeea62a60cc3b127f"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v21-live.yml",
+      "sha256": "a6965847f5de2bf82ce0b85bff27103761a3055f54b8726337526bedf965dcef",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v21-freeze",
+      "trigger_commit": "061aa323a2d5037511546a2eba4117292fa9cf4f"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v22-live.yml",
+      "sha256": "548902fbcf9c5540e877806a44158d8a103c31b26dd2f9e484fcd25a864fa503",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v22-freeze",
+      "trigger_commit": "2e0268dc0fb565dab35d591e831aa5170ad75601"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v23-live.yml",
+      "sha256": "76cf9f796742527047b1924f95a255317f7faeb358400c19be84f60c91451e80",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v23-freeze",
+      "trigger_commit": "0871169303d20c464b0454dbe0a150d2fef0ec43"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v3-live.yml",
+      "sha256": "32e653f96b3f50578eaf2758847accf197d168d962f24484f6de6d0fb231a71e",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v3-freeze",
+      "trigger_commit": "53402a19eb979b53c7ddaa80afceffcdfbee8fbe"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v4-live.yml",
+      "sha256": "c723eb4124d49bb69069af8f36fefb973bba70256c085c964668943736d86677",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v4-freeze",
+      "trigger_commit": "8537220b8d9226890f35dab0f7bf63d1a280ac22"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v5-live.yml",
+      "sha256": "c17bb18ea9d2dfc23898b53c0c9a7af1365a8d0237a05ad85bb1e7ad8cbec547",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v5-freeze",
+      "trigger_commit": "a6cdb5f6a6c67e7f1c7a0f514e649a461b2c0030"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v6-live.yml",
+      "sha256": "60396c9f8fe1a1395e9fb05d397ff0da335567a9fcb73b9b51f753080393c36e",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v6-freeze",
+      "trigger_commit": "c4c16dd4968b9418f0105fa42bf11895ef26bb1b"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v7-live.yml",
+      "sha256": "88d5c534a477c96bf174604066a4749d1d4b40787b388d1a0cbaf99d3720d375",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v7-freeze",
+      "trigger_commit": "965582b244630200e5a01632eab2312e5fc0214c"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v8-live.yml",
+      "sha256": "9775dc5c4f8b3568a0b62e5449e0938932283b09adc693f9f97b3a3232195d8b",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v8-freeze",
+      "trigger_commit": "5929fdbaffea4ec519c87025cedd38b170eb91ca"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v9-live.yml",
+      "sha256": "4aaa89b66fbc6b9a40ec6c8b3f93049291944ecc9997a8858c3f662858d98dba",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-calibration-v9-freeze",
+      "trigger_commit": "79089d0f1981207e47055fede9b342a60cb6f9a7"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-google-model-diagnostic-v1.yml",
+      "sha256": "6bf4e18572ae2a2eaf5961904beb9f453986d1736f622429264a64a59a8583c8",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-google-model-diagnostic-v1",
+      "trigger_commit": "bbc97cea0046d3d392340d886618b74542228361"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-google-recovery-diagnostic-v1.yml",
+      "sha256": "3522e32ca619d41393e2e13a64c818c4d2f84f2c2f4f1a149d55a6979bfd0cc4",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-google-recovery-diagnostic-v1",
+      "trigger_commit": "9a3e5450058260e0bf01e85c3fda33ee087290e2"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v10-live.yml",
+      "sha256": "801351f9e07321db7cbbc888e67264c1f9e3f7f8a7402ffc1ffe18e96a430555",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v10-freeze",
+      "trigger_commit": "4aa3aac37ea1a4110e4bf69b498661bc3599a36a"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v11-live.yml",
+      "sha256": "d61a818aa8bf285adcce97dc55df43c433235c325fcc4f61e660c030d4afbf19",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v11-freeze",
+      "trigger_commit": "4343e7939e964e91d466a0788358733d629e92f2"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v12-live.yml",
+      "sha256": "3c53f35df76b349eb1ed01ff0f6923a2e140d6e5d323972cf8aa7c09e1662e09",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v12-freeze",
+      "trigger_commit": "78c6894e871d9aa4dd79aef0a30c95647c075c4d"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v2-live.yml",
+      "sha256": "d7995413f5577b66a7c144a940e81eaf3c8ad21ee2605515b1585e5539e57137",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v2-freeze",
+      "trigger_commit": "c38b5f7dbfcf8c01dcaa6f6cd7341e43d3b87325"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v3-live.yml",
+      "sha256": "a50a7307584953a560fff3cc8df031344f7a6a1f05ce6ac5fcd024e015607732",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v3a-freeze",
+      "trigger_commit": "7d8d0cb5bb665f7fd26e147f3140076e63c38409"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v4-live.yml",
+      "sha256": "7146a22a83f6108928465fd8f9faa34802ca9b4ad62e626d5db55f7a385996e4",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v4-freeze",
+      "trigger_commit": "4e60db418175be36f1e910f52be88c4cb3b34830"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v5-live.yml",
+      "sha256": "2cc3f986c11f9d545fff2c630554e154f62af0f367d38bf6de03ec77883a620d",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v5-freeze",
+      "trigger_commit": "270c1907103c8ef85fa72875b47ff883feec9a86"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v6-live.yml",
+      "sha256": "5f48c5978c87c17c6eeb5f9347c5114710606c90ead5afb44476cf9d77507bd1",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v6-freeze",
+      "trigger_commit": "a8782eefd2609385ed7e598552aced05ddee0660"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v7-live.yml",
+      "sha256": "5370494df9d8594f1b02ddf60debc197637e13c02a19e9daf5ee5a42e442fa41",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v7-freeze",
+      "trigger_commit": "962709535a09de80246e2f9e7e626f508bf18230"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v8-live.yml",
+      "sha256": "5e1d94e429b06656fc4af1268ce33aa4b43a084e37d8e85599fdf15e4d94766d",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v8-freeze",
+      "trigger_commit": "867b7a90b4911c09c1397e2d15642b3dc9895022"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v9-live.yml",
+      "sha256": "5455fb890042565c06934186464262ba1675c23947d7b344e61b3ecd74ed8f67",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-holdout-v9-freeze",
+      "trigger_commit": "1b50e5c54cdff4bd850bb0b1c58cfc66ce46d8bf"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-identity-ambiguity-diagnostic-v1.yml",
+      "sha256": "b7e605e6e8c62445c548a5da082e11a75b00715033d5ff5a5a9b86b2d4f52154",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-identity-ambiguity-diagnostic-v1",
+      "trigger_commit": "18a226e5ab0b7d022c587a6c4ee7e57b1c154bb1"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v10-development-v2.yml",
+      "sha256": "a7896796aecae4dc2e10abc4c9d16737f2e65d65d960e724684ef04386b0c012",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-successor-v10-development-v2-freeze",
+      "trigger_commit": "44796d470fdbb359ea1356dad121aa9417a98cb7"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v10-development-v3.yml",
+      "sha256": "c824783e7d7999cc8ed4ec90704c3e89f91a0c87f2b460d8b679fff3b4e928ad",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-successor-v10-development-v3-freeze",
+      "trigger_commit": "d25d2a2d3828f85f198568e312f59fc8b55ff5e0"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v10-development-v4.yml",
+      "sha256": "f7c239fc42fb53b399c3250a278d54e646e3c42f3327da14b9512caab42180f6",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-successor-v10-development-v4-freeze",
+      "trigger_commit": "d9a5bd49d3c6f3ee5e79f9ba6704f0dc502a00c0"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v10-development.yml",
+      "sha256": "42dc2c72be7924382938a83f94940d6618f43959cd97fd8203633c7de27c273f",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-successor-v10-development-v1-freeze",
+      "trigger_commit": "7c21f3e3d207da72027924114009795b7508e167"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v11-development-v2.yml",
+      "sha256": "a992425ddc6c13b7679cef461ddbb39fea8c18cc6c8f1ba9040a0577be1fcc28",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-successor-v11-development-v2-freeze",
+      "trigger_commit": "db38a7eb525a07208bfeb467cfa4d9d8a8a59f51"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v11-development.yml",
+      "sha256": "218a6208dc484aadf35785ad64da1322e6d41dab704226ff2c4db25367c95125",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-successor-v11-development-v1-freeze",
+      "trigger_commit": "b97bf46f5e0badf434e5fccd8e3581fc8e77450f"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-v13-groq-postmortem-v1.yml",
+      "sha256": "c373da50d7b5e7631a6d8344c21fbbd8548a4dcb3d8cebd83ae8a983ad31062d",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-evidence-relevance-v13-groq-postmortem-v1",
+      "trigger_commit": "69c0d7207fc2b806cceff522d8c26595ee1d1e81"
+    },
+    {
+      "file": "engine-0.6-google-attempt-telemetry-diagnostic-v1.yml",
+      "sha256": "212b0950484bba67e7d27be0aa47375a53200d5512b6042b8ccac51327a8ad11",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-google-attempt-telemetry-diagnostic-v1",
+      "trigger_commit": "a483bb09ae006b05dd1f56807f54c643c181575a"
+    },
+    {
+      "file": "engine-0.6-google-full-requalification-v1.yml",
+      "sha256": "bc83d82e0c7e66c917ca164ef00627357c8cb55dc17286ac7b849aac6ea789b6",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-google-full-requalification-v1",
+      "trigger_commit": "81f141b95de7c50cb1921209719d63aed75122a1"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v1.yml",
+      "sha256": "1940ebeeed127fd8a8b8e077e9b4673fbfbc0079f2a8220b3c836767b27fb0cd",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-source-attribution-development-v1-freeze",
+      "trigger_commit": "afe0b4c0a68e43586c85ec8a1c1416a2cc5b2bba"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v2.yml",
+      "sha256": "36ce7d7f646dce73292a10c3780443ce95d81c1481c7c66adcb75ac8c6cab0db",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-source-attribution-development-v2-freeze",
+      "trigger_commit": "5ac14bea939804b2869f1815185dd78a0ad4bad0"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v3.yml",
+      "sha256": "5622b8d836d9d689e2ba24ffeb7558d7f6d726580601622dd5064e43cc6bef0f",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-source-attribution-development-v3-freeze",
+      "trigger_commit": "186ac629da0e0fe967895d7b9c33caad45677d3c"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v4.yml",
+      "sha256": "ae217a1d2527b7311818fea44ee1a72289367aab2dd6f97cf9df9e0807ee4579",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-source-attribution-development-v4-freeze",
+      "trigger_commit": "d98c0ebb43c8193b9039474b50831565143cc2f2"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v5.yml",
+      "sha256": "e62b6f770bccd829265c8d6c6f263060236c23d5268d79e9585c10f10ba9867c",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-source-attribution-development-v5-freeze",
+      "trigger_commit": "03cc85f6f9cca45e00f07c4f71d4f1f74a8369a0"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v6.yml",
+      "sha256": "0a2694aa93f3aec907cf0199a2bd942f7c9db9da2ff0029609dda56f3b45e372",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-source-attribution-development-v6-freeze",
+      "trigger_commit": "2287594cce8c0885e14987a4660b6bbc7f664819"
+    },
+    {
+      "file": "engine-0.6-source-attribution-holdout-v1.yml",
+      "sha256": "bf223854420e126f4310a0cf146255dea640a3c61496eb76cb1ac658f214d3e4",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-source-attribution-holdout-v1-freeze",
+      "trigger_commit": "96340c7677a2b33bd524cf1a3981b9a0cd3944be"
+    },
+    {
+      "file": "engine-0.6-source-attribution-holdout-v2.yml",
+      "sha256": "ee109318f9f39d45fbffcd87f44f219878141e5f8c812b1274b3a84cc45bff70",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "engine-0.6-source-attribution-holdout-v2-freeze",
+      "trigger_commit": "bb8d43616ee60370c099db6dda35f9a7f6d209f4"
+    },
+    {
+      "file": "issue-248-finalization-e2e-v2-live.yml",
+      "sha256": "6378a7a98a54c00025708221203ccaed93a3ca412790ff112ab289504be6a9ad",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "issue-248-finalization-e2e-v2-freeze",
+      "trigger_commit": "d5b4d8307943a04c55ddbc65df835d345830ccf9"
+    },
+    {
+      "file": "planner-reliability-v1-live.yml",
+      "sha256": "8d3694ff1cd3394c099962cf1a00f6898d9019acda92a1f01627412a2210dfd9",
+      "frozen_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+      "disposition": "historical-tag-only-shared-frozen-ledgers",
+      "trigger_tag": "planner-reliability-v1-freeze",
+      "trigger_commit": "ce0842dd6e6f27a2004659cc9f2a47483f8cd4b5"
     }
   ]
 }
