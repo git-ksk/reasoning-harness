@@ -1,5 +1,7 @@
 # 製品ロードマップ: Reason CLI / Harness Engine
 
+**2026-12-02 — Engine 0.7.4 ソース公開完了：** [engine-v0.7.4](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.4)（`40491cf7c0d24bd64cabf2748d3efee09c7a1c6c`）。限定開発評価は0.7.3の2/8から8/8（既存6件の厳密な再生＋新規2件、独立認定ではない）、誤採用0。次はMilestone #14の診断・評価基盤。CLI 0.5.5 / Engine 0.6.1は不変。
+
 **2026-12-01 — 次期Engine 0.7.4計画：** [0.7.4ロードマップ](engine-0.7.4-roadmap.ja.md)／[Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13)。#608/#628の発売根拠過剰拒否と#575の日英操作意味判定を限定修正。共通安全性・性能・互換性を検証し、独立品質認定・CLI採用は別トラック。#613は修正完了としてクローズ済み。
 
 **2026-12-01 — Engine 0.7.3 ソース公開完了：** [engine-v0.7.3](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.3) をEngine単独の正式ソースリリースとして公開（`4903cb6fb992eda988897e20ce911060ed97a395`）。固定R5の開発評価は24/24実行、厳密正答23/24、保守的Precision 94.12%、Recall 100%、F1 96.97%、無効引用0/36、安全性違反0、残る1問は安全な保留。#624/#625とテストのみの#626を完了、最終main CI 5/5成功。R5測定後のruntime変更なし。独立認定（#620/#531）、他provider受入、CLI採用はHOLDのまま（従来の独立Precision 95%基準はこの開発評価では未達）。公開CLI 0.5.5 / Engine 0.6.1は不変。次は新規独立受入、その合格後に専用CLI統合・配布工程。以下の過去の記録・判定は変更しない。
@@ -47,7 +49,7 @@
   Harness Engine 0.6.1
 
 最新の独立Engine source release:
-  Harness Engine 0.7.3 (`engine-v0.7.3`)
+  Harness Engine 0.7.4 (`engine-v0.7.4`)
 
 直近完了した統合:
   Reason CLI 0.5.4 -> Harness Engine 0.6.1 (#484)
@@ -59,9 +61,13 @@
 
 `v0.4.2`が最後のunified historical releaseです。split CLI lineは`reason-v0.5.5`（Harness Engine 0.6.1）まで進み、CLI / Engine / machine-contract identityは独立して進みます。`reason-v0.5.2`はEngine 0.4.2のままimmutableで、`reason-v0.5.3`が独立release済みEngine 0.5.0をadoptしました。[バージョニング](versioning.ja.md)を参照してください。
 
-## 次の開発 — Engine 0.7.4と製品化
+## 次の開発 — 診断・評価基盤と製品化
 
-[Engine 0.7.4ロードマップ](engine-0.7.4-roadmap.ja.md)／[Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13)で#608/#628/#575を限定修正する。#620/#531の正式独立評価、provider受入、CLI採用は別工程としてHOLD。公開済みCLI 0.5.5 / Engine 0.6.1は変更しない。#488/#489/#491の広範な改善仮説は測定で必要性が確認された場合のみ検討する。
+- [Milestone #14](https://github.com/git-ksk/reasoning-harness/milestone/14) — #632 読み取り専用の回答保留・失敗診断、#633 安全な評価再開、#636 CIと凍結評価・リリース管理。基盤のみなら0.7.5へのバージョン更新は不要。
+- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15) — 暫定Engine 0.8.0、#634 段階的責務分離と#635 実測に基づく消費量削減。#488/#489/#491は必要性が確認された場合のみ。
+- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16) — Reason CLI 0.6.0 (#637)。正式認定された不変のEngineを採用し互換性・配布を検証する。0.7.xで条件を満たせば0.8.0を待たない。#531/#620の独立・provider受入条件は変更しない。
+
+[L1–L4検証方針](engine-validation-policy.ja.md)を維持。#632/#633/#636は原則L1/L2で、未承認の実モデル評価・凍結評価の再実行・有料fallbackは不可。公開は自動ではない。
 
 ### 旧計画の記録（2026-10、現行方針ではない）
 
