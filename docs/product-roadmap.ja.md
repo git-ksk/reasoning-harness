@@ -63,11 +63,16 @@
 
 ## 次の開発 — 診断・評価基盤と製品化
 
-- [Milestone #14](https://github.com/git-ksk/reasoning-harness/milestone/14) — #632 読み取り専用の回答保留・失敗診断、#633 安全な評価再開、#636 CIと凍結評価・リリース管理。基盤のみなら0.7.5へのバージョン更新は不要。
+- [Milestone #14](https://github.com/git-ksk/reasoning-harness/milestone/14) — Engine 0.7.5成熟化候補。Engineの挙動変更は#642（独立数値の符号反転防止）のみに限定し、公開には該当受入条件を満たすこと。#632診断、#633安全な評価再開、#636凍結CI管理は受入済み。
+  - [#641](https://github.com/git-ksk/reasoning-harness/issues/641) — 歴史的ワークフローをmainから退役、既存checkpoint/admissionを再利用する後続評価共通入口、品質ゲートを維持したCI効率の実測・改善。
+  - [#644](https://github.com/git-ksk/reasoning-harness/issues/644) — 保存評価の品質差分集計。既存採点を再利用し、比較不能・不完全な分母を区別。
+  - [#465](https://github.com/git-ksk/reasoning-harness/issues/465) — 旧MCP transport fixtureの不安定性を調査・修正。runtime意味処理変更・一括再試行は不可。
+  - [#645](https://github.com/git-ksk/reasoning-harness/issues/645) — 読み取り専用リリース受入証跡チェック。公開は明示承認を維持。
+  - #642受入（実モデルは別途承認）、#641退役・共通基盤・CI計測、#644、#465、#645、統合受入・公開判断の順に独立PRで進める。独立した基盤作業は並行可。効果または同等の検証範囲を確認できなければno-op/deferを記録する。
 - [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15) — 暫定Engine 0.8.0、#634 段階的責務分離と#635 実測に基づく消費量削減。#488/#489/#491は必要性が確認された場合のみ。
 - [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16) — Reason CLI 0.6.0 (#637)。正式認定された不変のEngineを採用し互換性・配布を検証する。0.7.xで条件を満たせば0.8.0を待たない。#531/#620の独立・provider受入条件は変更しない。
 
-[L1–L4検証方針](engine-validation-policy.ja.md)を維持。#632/#633/#636は原則L1/L2で、未承認の実モデル評価・凍結評価の再実行・有料fallbackは不可。公開は自動ではない。
+[L1–L4検証方針](engine-validation-policy.ja.md)を維持。基盤は原則L1/L2、#642は該当L1–L4公開ゲートに従い、未承認の実モデル評価・凍結評価の再実行・有料fallbackは不可。公開は自動ではない。
 
 ### 旧計画の記録（2026-10、現行方針ではない）
 
