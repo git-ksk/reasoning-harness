@@ -13,7 +13,7 @@ module WorkflowGovernance
   MANIFEST = 'docs/ci-workflow-inventory.json'
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
   EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
-  EXPLICIT_RETIREMENTS_SHA256 = 'a77a7626c380c4bd4aa1ed5b939fd6148a5b7d2c81e158fdb2f0c538b618ba73'
+  EXPLICIT_RETIREMENTS_SHA256 = '1c39b14f510b4a2ae4eb08168fd4e715db1cfe6ac8ddabfcb75d54714ce79733'
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
@@ -364,13 +364,27 @@ module WorkflowGovernance
     by_name = expected['workflows'].to_h { |e| [e['file'], e] }
     names = audit['retired'].map do |row|
       old = by_name[row['file']]
-      need(old && old['lane'] == 'explicit-live-or-readiness' &&
-           old['triggers'].keys == [row['trigger_kind']] &&
-           (row['trigger_kind'] == 'workflow_dispatch' ||
-            old['triggers']['pull_request'] == {'types' => ['labeled']}) &&
-           row['sha256'] == old['sha256'] &&
-           row['disposition'] == 'historical-explicit-route-no-retained-executable-reference' &&
-           row['latest_run']['status'] == 'completed', 'unapproved explicit retirement')
+      need(old && row['sha256'] == old['sha256'] &&
+           row['latest_run']['status'] == 'completed', 'unapproved retirement identity')
+      if row['disposition'] == 'historical-offline-gate-consolidated'
+        need(row['file'] == 'engine07-realworld-results.yml' &&
+             old['lane'] == 'historical-offline-or-packaging' &&
+             old['triggers'].keys.sort == %w[pull_request push] &&
+             old['secret_refs'].empty? &&
+             row['trigger_kind'] == 'provider_free_pr_main' &&
+             row['replacement'] == {
+               'workflow' => 'ci.yml', 'job' => 'rust',
+               'step' => 'Verify immutable practical first-observation archives (provider-free)',
+               'command' => 'python3 scripts/verify_engine07_realworld_results.py'
+             }, 'unapproved offline consolidation')
+      else
+        need(old['lane'] == 'explicit-live-or-readiness' &&
+             old['triggers'].keys == [row['trigger_kind']] &&
+             (row['trigger_kind'] == 'workflow_dispatch' ||
+              old['triggers']['pull_request'] == {'types' => ['labeled']}) &&
+             row['disposition'] == 'historical-explicit-route-no-retained-executable-reference',
+             'unapproved explicit retirement')
+      end
       row['file']
     end
     need(names.uniq == names, 'duplicate explicit retirement')
@@ -379,11 +393,19 @@ module WorkflowGovernance
   def self.verify_explicit_dependencies(root, expected)
     names = explicit_retired_files(root, expected)
     terms = names + expected['workflows'].select { |e| names.include?(e['file']) }.map { |e| e['name'] }
-    out, err, status = Open3.capture3('git', '-C', root, 'grep', '-l', '-F',
-                                    *terms.uniq.flat_map { |t| ['-e', t] }, '--',
-                                    '.github', 'scripts', 'crates', 'evaluation', 'fixtures', 'config')
-    need([0, 1].include?(status.exitstatus), "explicit dependency scan failed: #{err.strip}")
-    need(out.lines.map(&:strip).empty?, "retained explicit-route consumer: #{out.strip}")
+    terms.uniq.each do |term|
+      out, err, status = Open3.capture3('git', '-C', root, 'grep', '-l', '-F',
+                                      '-e', term, '--',
+                                      '.github', 'scripts', 'crates', 'evaluation', 'fixtures', 'config')
+      need([0, 1].include?(status.exitstatus), "explicit dependency scan failed: #{err.strip}")
+      references = out.lines.map(&:strip)
+      # The exact consolidation policy must name the retired file. This
+      # is not an executable consumer of that workflow.
+      if term == 'engine07-realworld-results.yml'
+        references -= ['scripts/workflow_governance.rb']
+      end
+      need(references.empty?, "retained explicit-route consumer: #{term}: #{references.join(', ')}")
+    end
     true
   end
   # One specifically reviewed equivalence: identical adjacent deterministic
@@ -429,6 +451,12 @@ module WorkflowGovernance
         need(current == old, "frozen workflow changed: #{old['file']}")
       end
     end
+    ci, = parse(File.binread(File.join(root, '.github/workflows/ci.yml')))
+    steps = ci['jobs']['rust']['steps']
+    need(steps.count { |step| step == {
+      'name' => 'Verify immutable practical first-observation archives (provider-free)',
+      'run' => 'python3 scripts/verify_engine07_realworld_results.py'
+    } } == 1, 'consolidated archive verification missing or changed')
     retained.group_by { |e| e['lane'] }.transform_values(&:size)
   end
 end

@@ -3,6 +3,58 @@
   "baseline_tag": "engine-v0.7.4",
   "retired": [
     {
+      "disposition": "historical-offline-gate-consolidated",
+      "file": "engine07-realworld-results.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T05:04:05Z",
+        "databaseId": 38684779217,
+        "event": "push",
+        "headSha": "5c033a73ad3ea7acfaee0ca8c5d6f95b2fcb25ee",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T05:04:05Z",
+        "databaseId": 38684779217,
+        "event": "push",
+        "headSha": "5c033a73ad3ea7acfaee0ca8c5d6f95b2fcb25ee",
+        "status": "completed"
+      },
+      "replacement": {
+        "command": "python3 scripts/verify_engine07_realworld_results.py",
+        "job": "rust",
+        "step": "Verify immutable practical first-observation archives (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "93352ffb7b497922cab878ad46cc825d82b4dd1f28b3a6941cf7326fc56b93e4",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "evidence-sufficiency-replication.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:25:01Z",
+        "databaseId": 33566181542,
+        "event": "workflow_dispatch",
+        "headSha": "7c53ddd92fb424eff6b231615aecb80281083914",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:25:01Z",
+        "databaseId": 33566181542,
+        "event": "workflow_dispatch",
+        "headSha": "7c53ddd92fb424eff6b231615aecb80281083914",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "d19fd02c382dbd99a9eb7b350e26d4e0842611994bbd1688ca5266c967d65fb1",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
       "disposition": "historical-explicit-route-no-retained-executable-reference",
       "file": "evidence-sufficiency-rsd1.yml",
       "latest_run": {
@@ -380,6 +432,29 @@
       "retired_consumers": [],
       "sha256": "73b64b5b15d273a4517a1887841873698c5e5239f53e8483391145b449878bf7",
       "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "v36-raw-baseline-supplement-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160192,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-11T15:00:15Z",
+        "databaseId": 34613504021,
+        "event": "pull_request",
+        "headSha": "f40e2cfb1133262bd0ab3ba1e153ef44ada7a94e",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "53f01d1ede9b1c3b6f44eec3f744eb8e1113cfd0b2a5345ed77145923e92a46e",
+      "trigger_kind": "pull_request"
     }
   ],
   "reviewed_main": "9df7b3d7d0179b4066db570f769c6e9b5f2ee17a",

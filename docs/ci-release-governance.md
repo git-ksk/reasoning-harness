@@ -243,3 +243,19 @@ is used here.
 Following #653, this candidate reduces 70 definitions to 52. Exact-head CI and
 post-merge verification are required; the 10–15 target remains conditional
 on preserving existing gates.
+
+### Additional explicit routes and archive gate consolidation
+
+The evidence-sufficiency replication and v36 raw-safety supplement label
+routes are retired with their release-baseline bytes and run identities
+pinned. The existing offline v36 surface validation remains unchanged.
+The provider-free engine07-realworld-results workflow is consolidated:
+its exact public first-observation archive verifier now runs in normal
+CI on PRs and main; its operations tests are already in the immutable CI
+gate floor. Both original archive versions verified locally (144 normal
+and 72 helper rows each), and 26 operations tests passed. Governance
+requires the exact unconditional replacement step and refuses its removal
+or alteration. The original dedicated workflow's historical bytes and run
+records remain accessible; this does not execute a historical live run.
+The combined candidate has 49 definitions. No historical archive or
+independent acceptance threshold changed.
