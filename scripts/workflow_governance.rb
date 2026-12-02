@@ -8,6 +8,8 @@ require 'open3'
 module WorkflowGovernance
   ROOT = File.expand_path('..', __dir__)
   BASE = '40491cf7c0d24bd64cabf2748d3efee09c7a1c6c'
+  # Active gate floor includes the separately accepted #632 and #633 checks.
+  ACTIVE_FLOOR = 'ea8644d52b5f3430ba5e8288b6a1ce5b840ecd94'
   MANIFEST = 'docs/ci-workflow-inventory.json'
   MUTABLE = %w[ci.yml cli-platform-smoke.yml credential-store-smoke.yml fresh-install-acceptance.yml installer-smoke.yml lifecycle-smoke.yml]
   LEGACY_BRANCH = {
@@ -27,7 +29,8 @@ module WorkflowGovernance
     value.to_s.scan(/secrets\.([A-Za-z_][A-Za-z_0-9]*)/i).flatten.uniq.sort
   end
   def self.credential_reference?(value)
-    value.to_s.match?(/\bsecrets\s*(?:\.|\[)/i)
+    value.to_s.match?(/\bsecrets\s*(?:\.|\[)/i) ||
+      value.to_s.scan(/\$\{\{(.*?)\}\}/m).any? { |expr| expr.first.match?(/\bsecrets\b/i) }
   end
   # Psych's YAML 1.1 implicit boolean "on" is true. Parse the AST first
   # to reject duplicate mapping keys, then normalize this single known key.
@@ -164,7 +167,7 @@ module WorkflowGovernance
         # CI code may evolve; event/credential surface cannot silently change.
         need(current.reject { |k, _| k == 'sha256' } ==
              old.reject { |k, _| k == 'sha256' }, "active workflow surface changed: #{old['file']}")
-        baseline, = parse(git(root, 'show', "#{BASE}:.github/workflows/#{old['file']}"))
+        baseline, = parse(git(root, 'show', "#{ACTIVE_FLOOR}:.github/workflows/#{old['file']}"))
         latest, = parse(File.binread(path))
         need(baseline.reject { |k, _| k == 'jobs' } == latest.reject { |k, _| k == 'jobs' },
              "active workflow configuration changed: #{old['file']}")

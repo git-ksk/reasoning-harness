@@ -35,7 +35,7 @@ jobs:
       - name: Verify workflow inventory and frozen CI governance (provider-free)
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin 40491cf7c0d24bd64cabf2748d3efee09c7a1c6c
+          git fetch --no-tags --depth=1 origin 40491cf7c0d24bd64cabf2748d3efee09c7a1c6c ea8644d52b5f3430ba5e8288b6a1ce5b840ecd94
           ruby scripts/workflow_governance.rb
           ruby scripts/test_workflow_governance.rb
       - name: Format

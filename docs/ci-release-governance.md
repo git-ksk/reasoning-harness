@@ -30,12 +30,14 @@ ruby scripts/workflow_governance.rb
 ruby scripts/test_workflow_governance.rb
 ```
 
-The existing CI job fetches the exact baseline commit and runs this check.
+The existing CI job fetches the exact baseline and active gate floor
+`ea8644d52b5f3430ba5e8288b6a1ce5b840ecd94` (accepted #632/#633)
+and runs this check.
 No new workflow, provider credential, paid runner, scheduler or dispatch is
 introduced. Frozen workflows are compared with original Git object bytes, not
 with an evolving candidate HEAD. All six active workflows retain baseline job
 configuration, event and permission configuration, and original steps in
-order; additive offline steps are allowed. Changing or retiring an existing
+order, including #632/#633; additive offline steps are allowed. Changing or retiring an existing
 gate, adding workflows or altering the immutable inventory requires a separate
 reviewed policy successor. The inventory cannot be regenerated against HEAD
 to legitimize changed historical evidence.
@@ -82,9 +84,11 @@ CI run 46871686558 completed in approximately 15m51s.
 Platform smoke run 46871686421 attempt 1: Linux 3m02s, Windows 4m23s,
 macOS Intel 8m41s (job start to completion); macOS ARM was cancelled
 before any recorded steps. Only that job was requested for retry on
-attempt 2. These are observed job wall times, not billed runner minutes.
+attempt 2, which passed in 11m52s. These are observed job wall times, not billed runner minutes.
 No reduction in coverage, runner allocation or wall time is claimed;
-the workflow count remains 138 and the offline guard adds work.
+the workflow count remains 138 and the offline guard adds work. As with any in-repository check, deleting or
+modifying the guard itself must be prevented by review of the required CI
+configuration and verifier source; this is not an external enforcement service.
 
 ## Release closeout (Engine and CLI are separate)
 

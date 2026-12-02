@@ -63,13 +63,20 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     File.write(File.join(dir, '.git'), "gitdir: #{gitdir}\n")
     manifest['workflows'].each do |entry|
       file = ".github/workflows/#{entry['file']}"
-      File.write(File.join(dir, file), W.git(W::ROOT, 'show', "#{W::BASE}:#{file}"))
+      ref = W::MUTABLE.include?(entry['file']) ? W::ACTIVE_FLOOR : W::BASE
+      File.write(File.join(dir, file), W.git(W::ROOT, 'show', "#{ref}:#{file}"))
     end
     ci = File.join(dir, '.github/workflows/ci.yml')
     original = File.read(ci)
     File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
     assert(W.verify(dir, manifest).values.sum == 138)
     File.write(ci, original.sub('cargo fmt --check', 'echo skipped'))
+    rejects { W.verify(dir, manifest) }
+    File.write(ci, original.lines.reject { |line| line.include?('test_evaluation_checkpoint.py') }.join)
+    rejects { W.verify(dir, manifest) }
+    File.write(ci, original.lines.reject { |line| line.include?('test_abstention_diagnostics.py') }.join)
+    rejects { W.verify(dir, manifest) }
+    File.write(ci, original.sub('      - name: Format', "      - name: Unsafe extra step\n        env:\n          ALL_KEYS: ${{ toJSON(secrets) }}\n        run: echo ok\n      - name: Format"))
     rejects { W.verify(dir, manifest) }
     File.write(ci, original)
     historic = File.join(dir, '.github/workflows/engine074-reference-transform-v1.yml')
