@@ -51,6 +51,37 @@ behavior, and provider access without a secret reference require normal
 code review; the check does not prove their absence. It neither alters
 historical definitions nor grants authorization for live execution.
 
+## Reviewed historical retirement (#641, first slice)
+
+The immutable inventory remains 138 entries. The separately reviewed
+[retirement manifest](ci-workflow-retirements.json) authorizes five tag-only
+historical definitions to be absent from main. Each original SHA-256 and
+trigger tag/commit was checked against the exact original workflow bytes
+and the remote released Engine 0.7.4 tag. The local trigger-tag bytes match
+the release-baseline bytes for these five definitions. No tag, run,
+observation, fixture or score is changed.
+
+The active set is now 133 definitions on this candidate branch (138 minus
+5). All six normal CI definitions, the release workflow, and all mixed
+offline/live gates remain. The 74 initially identified retirement candidates
+include 69 with literal non-self references in current workflows, scripts,
+crates, evaluation or fixtures. These remain pending dependency disposition;
+a historical hash manifest is not automatically proof of a current runtime
+dependency. The five retired files had no such literal references. This is
+a bounded source audit, not a proof against every possible dynamic reference
+or guarantee of continued historical execution availability.
+
+The guard validates the unchanged 138-entry baseline against Git object
+bytes, the exact approved retirement set and hashes, and the exact remaining
+workflow set. It rejects restoration of retired definitions, unauthorized
+removals, changed retirement hashes and altered retained frozen workflows.
+The original trigger commits are reviewed provenance pins; the standard
+offline CI check validates the released baseline bytes and does not fetch
+or execute the historical triggers. A future expansion requires review of
+the manifest and policy together. GitHub Actions registration/history
+may still list retired workflows: source retirement is not deletion of
+historical runs or a claim of reduced billed runner minutes.
+
 ## Acceptance and targeted retry
 
 Record the PR head SHA, workflow run ID, run attempt, job IDs, conclusions,
@@ -86,7 +117,7 @@ macOS Intel 8m41s (job start to completion); macOS ARM was cancelled
 before any recorded steps. Only that job was requested for retry on
 attempt 2, which passed in 11m52s. These are observed job wall times, not billed runner minutes.
 No reduction in coverage, runner allocation or wall time is claimed;
-the workflow count remains 138 and the offline guard adds work. As with any in-repository check, deleting or
+the original #636 workflow count was 138 and the offline guard adds work; the #641 first-slice source count is 133. As with any in-repository check, deleting or
 modifying the guard itself must be prevented by review of the required CI
 configuration and verifier source; this is not an external enforcement service.
 

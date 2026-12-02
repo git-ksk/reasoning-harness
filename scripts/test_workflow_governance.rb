@@ -53,6 +53,9 @@ end
 test('historical verification independent of evolving HEAD and rejects tamper') do
   manifest = W.snapshot(W::ROOT)
   assert(manifest['workflows'].size == 138)
+  retirements = JSON.parse(File.read(File.join(W::ROOT, W::RETIREMENTS)))
+  retired = W.retired_files(manifest, retirements)
+  assert(retired.size == 5)
   # Use a temporary checkout of the exact frozen workflow bytes and a
   # deliberately separate evolving active CI, without altering git history.
   Dir.mktmpdir do |dir|
@@ -62,6 +65,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     gitdir = W.git(W::ROOT, 'rev-parse', '--absolute-git-dir').strip
     File.write(File.join(dir, '.git'), "gitdir: #{gitdir}\n")
     manifest['workflows'].each do |entry|
+      next if retired.include?(entry['file'])
       file = ".github/workflows/#{entry['file']}"
       ref = W::MUTABLE.include?(entry['file']) ? W::ACTIVE_FLOOR : W::BASE
       File.write(File.join(dir, file), W.git(W::ROOT, 'show', "#{ref}:#{file}"))
@@ -69,22 +73,37 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     ci = File.join(dir, '.github/workflows/ci.yml')
     original = File.read(ci)
     File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
-    assert(W.verify(dir, manifest).values.sum == 138)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 133)
+    restored = File.join(dir, '.github/workflows', retired.first)
+    File.write(restored, W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/#{retired.first}"))
+    rejects { W.verify(dir, manifest, retirements: retirements) }
+    File.delete(restored)
+    missing = File.join(dir, '.github/workflows/cli-platform-smoke.yml')
+    original_missing = File.read(missing)
+    File.delete(missing)
+    rejects { W.verify(dir, manifest, retirements: retirements) }
+    File.write(missing, original_missing)
+    altered_retirements = Marshal.load(Marshal.dump(retirements))
+    altered_retirements['retired'][0]['sha256'] = '0' * 64
+    rejects { W.verify(dir, manifest, retirements: altered_retirements) }
+    altered_retirements = Marshal.load(Marshal.dump(retirements))
+    altered_retirements['retired'].pop
+    rejects { W.verify(dir, manifest, retirements: altered_retirements) }
     File.write(ci, original.sub('cargo fmt --check', 'echo skipped'))
-    rejects { W.verify(dir, manifest) }
+    rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original.lines.reject { |line| line.include?('test_evaluation_checkpoint.py') }.join)
-    rejects { W.verify(dir, manifest) }
+    rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original.lines.reject { |line| line.include?('test_abstention_diagnostics.py') }.join)
-    rejects { W.verify(dir, manifest) }
+    rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original.sub('      - name: Format', "      - name: Unsafe extra step\n        env:\n          ALL_KEYS: ${{ toJSON(secrets) }}\n        run: echo ok\n      - name: Format"))
-    rejects { W.verify(dir, manifest) }
+    rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original)
     historic = File.join(dir, '.github/workflows/engine074-reference-transform-v1.yml')
     File.open(historic, 'a') { |f| f.puts '# tamper' }
-    rejects { W.verify(dir, manifest) }
+    rejects { W.verify(dir, manifest, retirements: retirements) }
     altered = Marshal.load(Marshal.dump(manifest))
     altered['workflows'][0]['sha256'] = '0' * 64
-    rejects { W.verify(dir, altered) }
+    rejects { W.verify(dir, altered, retirements: retirements) }
   end
 end
 test('targeted retry only for exact provider-free pre-step cancellation') do

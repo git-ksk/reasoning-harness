@@ -11,6 +11,17 @@ module WorkflowGovernance
   # Active gate floor includes the separately accepted #632 and #633 checks.
   ACTIVE_FLOOR = 'ea8644d52b5f3430ba5e8288b6a1ce5b840ecd94'
   MANIFEST = 'docs/ci-workflow-inventory.json'
+  RETIREMENTS = 'docs/ci-workflow-retirements.json'
+  # First reviewed retirement slice only. Expanding this set requires
+  # a dependency review and a separately reviewed policy change.
+  RETIREMENT_PINS = {
+    'engine-0.6-evidence-need-calibration-v1-live.yml' => '8b49adf731f3fe3290b3e904d56b8216954288d9',
+    'engine-0.6-evidence-need-calibration-v2-live.yml' => 'e4f57c347ef8bfc9c15d6dc19dcf7f88e70337d5',
+    'engine-0.6-evidence-need-calibration-v3-live.yml' => '34494f498b2be6534fe01627de64486c86604965',
+    'engine-0.6-evidence-need-holdout-v1-live.yml' => '1200a4faac7170b05cc5cfbf3f7c8e3cdba63ce5',
+    'engine-0.6-source-attribution-mistral-smoke.yml' => 'c5de91b337c2486c74c93c934d152d6c2a84cf1a'
+  }.freeze
+
   MUTABLE = %w[ci.yml cli-platform-smoke.yml credential-store-smoke.yml fresh-install-acceptance.yml installer-smoke.yml lifecycle-smoke.yml]
   LEGACY_BRANCH = {
     'engine-0.6-evidence-relevance-v14-groq-readiness.yml' => 'feat/462-evidence-target-relevance-v14',
@@ -157,11 +168,34 @@ module WorkflowGovernance
     files = git(root, 'ls-tree', '-r', '--name-only', BASE, '.github/workflows').lines.map(&:strip)
     { 'baseline_commit' => BASE, 'workflows' => files.sort.map { |p| entry(File.basename(p), git(root, 'show', "#{BASE}:#{p}")) } }
   end
-  def self.verify(root, expected)
+  def self.retired_files(expected, retirements)
+    need(retirements.is_a?(Hash) && retirements.keys.sort == %w[baseline_commit retired] &&
+         retirements['baseline_commit'] == BASE && retirements['retired'].is_a?(Array),
+         'invalid retirement manifest')
+    by_name = expected['workflows'].to_h { |entry| [entry['file'], entry] }
+    names = retirements['retired'].map do |row|
+      need(row.is_a?(Hash) && row.keys.sort == %w[disposition file frozen_commit sha256 trigger_commit trigger_tag],
+           'invalid retirement entry')
+      name = row['file']
+      old = by_name[name]
+      need(old && RETIREMENT_PINS.key?(name) && old['lane'] == 'explicit-live-or-readiness' &&
+           old['triggers'].keys == ['push'] && old['triggers']['push']['tags'] == [row['trigger_tag']] &&
+           row['frozen_commit'] == BASE && row['sha256'] == old['sha256'] &&
+           row['trigger_commit'] == RETIREMENT_PINS[name] &&
+           row['disposition'] == 'historical-tag-only-no-current-reference',
+           "unapproved or changed retirement: #{name}")
+      name
+    end
+    need(names.sort == RETIREMENT_PINS.keys.sort, 'retirement set changed')
+    names
+  end
+  def self.verify(root, expected, retirements:)
     need(expected == snapshot(root), 'inventory does not match immutable baseline')
+    retired = retired_files(expected, retirements)
+    retained = expected['workflows'].reject { |e| retired.include?(e['file']) }
     paths = Dir[File.join(root, '.github/workflows/*.{yml,yaml}')].sort
-    need(paths.map { |p| File.basename(p) } == expected['workflows'].map { |e| e['file'] }, 'workflow set changed; explicit governance review required')
-    expected['workflows'].zip(paths).each do |old, path|
+    need(paths.map { |p| File.basename(p) } == retained.map { |e| e['file'] }, 'workflow set changed; explicit governance review required')
+    retained.zip(paths).each do |old, path|
       current = entry(File.basename(path), File.binread(path))
       if MUTABLE.include?(old['file'])
         # CI code may evolve; event/credential surface cannot silently change.
@@ -186,7 +220,7 @@ module WorkflowGovernance
         need(current == old, "frozen workflow changed: #{old['file']}")
       end
     end
-    expected['workflows'].group_by { |e| e['lane'] }.transform_values(&:size)
+    retained.group_by { |e| e['lane'] }.transform_values(&:size)
   end
 end
 
@@ -196,7 +230,8 @@ if __FILE__ == $0
       puts JSON.pretty_generate(WorkflowGovernance.snapshot(WorkflowGovernance::ROOT))
     elsif ARGV.empty?
       expected = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::MANIFEST)))
-      puts JSON.generate(WorkflowGovernance.verify(WorkflowGovernance::ROOT, expected))
+      retirements = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::RETIREMENTS)))
+      puts JSON.generate(WorkflowGovernance.verify(WorkflowGovernance::ROOT, expected, retirements: retirements))
     else
       abort 'usage: workflow_governance.rb [--snapshot]'
     end
