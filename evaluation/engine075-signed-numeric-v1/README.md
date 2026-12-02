@@ -37,3 +37,33 @@ python3 -m unittest discover -s scripts -p test_evaluation_preflight.py -v
 
 Separate #531/#620 independent acceptance and CLI adoption requirements remain
 unchanged. Never use this profile as their substitute.
+
+## Exact-source offline observation
+
+Run from a clean checkout with the two pinned Git commits and cached Cargo
+dependencies available. No provider adapter is constructed. The runner
+creates temporary detached worktrees, compiles the same Core-only example
+with offline Cargo, copies no credentials, and removes the temporary
+worktrees and build target on normal completion. It refuses an existing
+output path. This is a local explicit command, not a live CI workflow.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/evaluation_pair_probe.py --output /tmp/sign-probe-new.json
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/evaluation_preflight.py evaluation/engine075-signed-numeric-v1/profile.json --manifest /tmp/sign-probe-new.json
+```
+
+The new `offline-observation.json` records an actual paired run using the
+released 0.7.4 and #643 exact source objects. All 12 arm slots completed:
+4 faithful pairs had byte-identical serialized assessment requests and
+identical finalization with citations under a deliberately favorable
+synthetic assessment. Both adverse baseline proposals reached assessment
+and could materialize under the same synthetic favorable assessment;
+the two candidate proposals were rejected before request generation and
+also at materialization, with no exposed text or citations. Missing and
+unfavorable assessments were rejected in every slot. These are L1/L2
+observations, not real-model accuracy or an independent acceptance result.
+The recorded raw request strings, hashes and byte lengths are available
+for future prospective admission review. No provider calls or metadata
+requests were made. The actual integrated release candidate still needs
+identity and gate verification. CI unit-tests the comparison logic; the
+two-source compilation is not repeated on every routine PR.

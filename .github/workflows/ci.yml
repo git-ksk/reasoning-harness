@@ -55,6 +55,7 @@ jobs:
       - name: Validate prospective offline evaluation profile
         run: |
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_preflight.py -v
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_pair_probe.py -v
           PYTHONDONTWRITEBYTECODE=1 python3 scripts/evaluation_preflight.py evaluation/engine075-signed-numeric-v1/profile.json
       - name: Test lightweight development evaluation (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/dev-lite -p 'test_*.py' -v
