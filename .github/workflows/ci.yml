@@ -32,6 +32,12 @@ jobs:
             git fetch --no-tags --depth=1 origin 3b2af66ba5d941c7707ca93be6003fb3df894a06
             python3 scripts/verify_engine074_release_boundary.py
           fi
+      - name: Verify workflow inventory and frozen CI governance (provider-free)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 40491cf7c0d24bd64cabf2748d3efee09c7a1c6c
+          ruby scripts/workflow_governance.rb
+          ruby scripts/test_workflow_governance.rb
       - name: Format
         run: cargo fmt --check
       - name: Clippy

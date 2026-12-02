@@ -1,0 +1,203 @@
+#!/usr/bin/env ruby
+# Standard-library-only, offline inventory and narrowly scoped preflight.
+require 'yaml'
+require 'json'
+require 'digest'
+require 'open3'
+
+module WorkflowGovernance
+  ROOT = File.expand_path('..', __dir__)
+  BASE = '40491cf7c0d24bd64cabf2748d3efee09c7a1c6c'
+  MANIFEST = 'docs/ci-workflow-inventory.json'
+  MUTABLE = %w[ci.yml cli-platform-smoke.yml credential-store-smoke.yml fresh-install-acceptance.yml installer-smoke.yml lifecycle-smoke.yml]
+  LEGACY_BRANCH = {
+    'engine-0.6-evidence-relevance-v14-groq-readiness.yml' => 'feat/462-evidence-target-relevance-v14',
+    'engine-0.6.1-launch-live-acceptance.yml' => 'acceptance/engine-061-launch-v2'
+  }.freeze
+  class Invalid < StandardError; end
+  def self.need(condition, reason)
+    raise Invalid, reason unless condition
+  end
+  def self.git(root, *args)
+    out, err, status = Open3.capture3('git', '-C', root, *args)
+    need(status.success?, "git #{args.first}: #{err.strip}")
+    out
+  end
+  def self.secret_names(value)
+    value.to_s.scan(/secrets\.([A-Za-z_][A-Za-z_0-9]*)/i).flatten.uniq.sort
+  end
+  def self.credential_reference?(value)
+    value.to_s.match?(/\bsecrets\s*(?:\.|\[)/i)
+  end
+  # Psych's YAML 1.1 implicit boolean "on" is true. Parse the AST first
+  # to reject duplicate mapping keys, then normalize this single known key.
+  def self.unique(node)
+    if node.is_a?(Psych::Nodes::Mapping)
+      keys = node.children.each_slice(2).map do |key, _|
+        need(key.is_a?(Psych::Nodes::Scalar), 'non-scalar YAML mapping key')
+        key.value
+      end
+      need(keys.uniq == keys, 'duplicate YAML mapping key')
+    end
+    (node.children || []).each { |child| unique(child) }
+  end
+  def self.parse(source)
+    tree = Psych.parse_stream(source)
+    need(tree.children.size == 1, 'expected one YAML document')
+    unique(tree)
+    y = YAML.safe_load(source, aliases: false)
+    need(y.is_a?(Hash) && !(y.key?(true) && y.key?('on')), 'invalid workflow root')
+    t = y['on'] || y[true]
+    need(t.is_a?(Hash) && !t.empty? && t.keys.all? { |k| k.is_a?(String) }, 'unsupported triggers')
+    need(y['jobs'].is_a?(Hash) && !y['jobs'].empty?, 'jobs missing')
+    [y, t]
+  rescue Psych::Exception => e
+    raise Invalid, "YAML: #{e.message}"
+  end
+  def self.runner_expression?(value)
+    value.to_s.scan(/\$\{\{(.*?)\}\}/m).any? { |expr| expr.first.match?(/\brunner\s*(?:\.|\[)/i) }
+  end
+  def self.lint_context(y)
+    need(!runner_expression?(y.reject { |k, _| k == 'jobs' }), 'runner context at workflow scope')
+    y['jobs'].each do |id, job|
+      need(job.is_a?(Hash), "invalid job #{id}")
+      # Step env/with/if/run may use runner; job-level env and scheduling
+      # configuration may not. Job outputs are evaluated after steps.
+      early = job.reject { |k, _| %w[steps outputs].include?(k) }
+      need(!runner_expression?(early) && !job['if'].to_s.match?(/\brunner\s*(?:\.|\[)/i), "runner context at job scope: #{id}")
+    end
+  end
+  def self.normal_pr?(t)
+    return false unless t.key?('pull_request')
+    pr = t['pull_request']
+    !(pr.is_a?(Hash) && pr['types'] == ['labeled'])
+  end
+  def self.tag_only?(t)
+    push = t['push']
+    push.is_a?(Hash) && push.key?('tags') && (push.keys - %w[tags paths paths-ignore]).empty?
+  end
+  def self.one_shot_tag?(condition, t)
+    return false unless tag_only?(t)
+    t['push']['tags'].any? do |tag|
+      condition == "github.event_name == 'push' && github.ref == 'refs/tags/#{tag}' && github.run_attempt == 1"
+    end
+  end
+  def self.classify(file, y, t, source)
+    credentials = credential_reference?(source)
+    return 'release' if file == 'release-cli.yml'
+    if credentials && LEGACY_BRANCH.key?(file)
+      need(t['push'].is_a?(Hash) && t['push']['branches'] == [LEGACY_BRANCH[file]] &&
+           (t.keys - %w[push workflow_dispatch]).empty?, 'legacy live branch trigger changed')
+      return 'legacy-explicit-branch'
+    end
+    if credentials && normal_pr?(t)
+      need(tag_only?(t) && (t.keys - %w[pull_request push]).empty?, 'unclassified automatic credential workflow')
+      need(!credential_reference?(y.reject { |k, _| k == 'jobs' }), 'workflow-level credential in mixed lane')
+      found = false
+      y['jobs'].each_value do |job|
+        if credential_reference?(job.reject { |k, _| k == 'steps' })
+          need(one_shot_tag?(job['if'], t), 'unguarded credential-bearing job')
+          found = true
+        end
+        job.fetch('steps', []).each do |step|
+          next unless credential_reference?(step)
+          found = true
+          need(one_shot_tag?(job['if'], t) || one_shot_tag?(step['if'], t), 'unguarded credential-bearing step')
+        end
+      end
+      need(found, 'unclassified credential syntax')
+      return 'frozen-mixed-offline-pr-live-tag'
+    end
+    if credentials
+      need((t.keys - %w[push pull_request workflow_dispatch]).empty? &&
+           (!t.key?('push') || tag_only?(t)) && !normal_pr?(t), 'unclassified live trigger')
+      return 'explicit-live-or-readiness'
+    end
+    return 'active-provider-free' if MUTABLE.include?(file)
+    return 'historical-offline-or-packaging'
+  end
+  def self.entry(file, source)
+    y, t = parse(source)
+    lint_context(y)
+    need((t.keys - %w[push pull_request workflow_dispatch release]).empty?, 'unreviewed event type')
+    { 'file' => file, 'name' => y['name'], 'lane' => classify(file, y, t, source),
+      'triggers' => t, 'jobs' => y['jobs'].keys.sort, 'secret_refs' => secret_names(source),
+      'sha256' => Digest::SHA256.hexdigest(source) }
+  rescue Invalid => e
+    raise Invalid, "#{file}: #{e.message}"
+  end
+  def self.job_outcome(job)
+    return 'incomplete' unless job['status'] == 'completed'
+    return 'pass' if job['conclusion'] == 'success'
+    return 'skipped' if job['conclusion'] == 'skipped'
+    steps = job['steps']
+    return 'allocation_or_pre_step_cancellation' if job['conclusion'] == 'cancelled' && steps == []
+    return 'step_failure' if steps.is_a?(Array) && steps.any? { |s| s['conclusion'] == 'failure' }
+    return 'cancelled_after_start' if job['conclusion'] == 'cancelled'
+    'other_failure'
+  end
+  def self.retry_candidates(run, head, authorized:)
+    # Only a reviewed provider-free PR gate and a completed run at the exact
+    # desired SHA. Never resubmit live, historical, release or label events.
+    need(authorized == true && head.is_a?(String) && head.match?(/\A[0-9a-f]{40}\z/) &&
+         run['headSha'] == head && run['event'] == 'pull_request' &&
+         run['workflowName'] == 'cli-platform-smoke' && run['status'] == 'completed',
+         'retry not authorized for exact provider-free PR gate')
+    jobs = run['jobs']
+    need(jobs.is_a?(Array) && !jobs.empty? && jobs.all? { |j| j['status'] == 'completed' },
+         'job evidence missing or incomplete')
+    ids = jobs.map { |j| j['databaseId'] }
+    need(ids.all? { |id| id.is_a?(Integer) && id > 0 } && ids.uniq == ids, 'job identity')
+    jobs.select { |job| job_outcome(job) == 'allocation_or_pre_step_cancellation' }.map { |job| job['databaseId'] }
+  end
+  def self.snapshot(root)
+    files = git(root, 'ls-tree', '-r', '--name-only', BASE, '.github/workflows').lines.map(&:strip)
+    { 'baseline_commit' => BASE, 'workflows' => files.sort.map { |p| entry(File.basename(p), git(root, 'show', "#{BASE}:#{p}")) } }
+  end
+  def self.verify(root, expected)
+    need(expected == snapshot(root), 'inventory does not match immutable baseline')
+    paths = Dir[File.join(root, '.github/workflows/*.{yml,yaml}')].sort
+    need(paths.map { |p| File.basename(p) } == expected['workflows'].map { |e| e['file'] }, 'workflow set changed; explicit governance review required')
+    expected['workflows'].zip(paths).each do |old, path|
+      current = entry(File.basename(path), File.binread(path))
+      if MUTABLE.include?(old['file'])
+        # CI code may evolve; event/credential surface cannot silently change.
+        need(current.reject { |k, _| k == 'sha256' } ==
+             old.reject { |k, _| k == 'sha256' }, "active workflow surface changed: #{old['file']}")
+        baseline, = parse(git(root, 'show', "#{BASE}:.github/workflows/#{old['file']}"))
+        latest, = parse(File.binread(path))
+        need(baseline.reject { |k, _| k == 'jobs' } == latest.reject { |k, _| k == 'jobs' },
+             "active workflow configuration changed: #{old['file']}")
+        baseline['jobs'].each do |id, original|
+          job = latest['jobs'][id]
+          need(original.reject { |k, _| k == 'steps' } == job.reject { |k, _| k == 'steps' },
+               "active job configuration changed: #{old['file']}/#{id}")
+          remaining = job.fetch('steps', []).dup
+          original.fetch('steps', []).each do |step|
+            index = remaining.index(step)
+            need(!index.nil?, "baseline gate removed or altered: #{old['file']}/#{id}")
+            remaining = remaining.drop(index + 1)
+          end
+        end
+      else
+        need(current == old, "frozen workflow changed: #{old['file']}")
+      end
+    end
+    expected['workflows'].group_by { |e| e['lane'] }.transform_values(&:size)
+  end
+end
+
+if __FILE__ == $0
+  begin
+    if ARGV == ['--snapshot']
+      puts JSON.pretty_generate(WorkflowGovernance.snapshot(WorkflowGovernance::ROOT))
+    elsif ARGV.empty?
+      expected = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::MANIFEST)))
+      puts JSON.generate(WorkflowGovernance.verify(WorkflowGovernance::ROOT, expected))
+    else
+      abort 'usage: workflow_governance.rb [--snapshot]'
+    end
+  rescue WorkflowGovernance::Invalid, JSON::ParserError => e
+    abort e.message
+  end
+end

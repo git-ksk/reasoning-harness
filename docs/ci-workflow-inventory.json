@@ -1,0 +1,3811 @@
+{
+  "baseline_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+  "workflows": [
+    {
+      "file": "action-materialization-v1-live.yml",
+      "name": "action-materialization-v1-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "action-materialization-v1-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "canonical-paired-observation"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "2432b4e2484179f271ddd72532a279eb73cb4795256fdc513e84420de65a5031"
+    },
+    {
+      "file": "action-materialization-v2-live.yml",
+      "name": "action-materialization-v2-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "action-materialization-v2-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "canonical-paired-observation"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "e90d5a49a8ba681221beb43975c1d03e9c8458956d5f4b0cc0a2e2233d6f338a"
+    },
+    {
+      "file": "action-materialization-v3-live.yml",
+      "name": "action-materialization-v3-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "action-materialization-v3-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "canonical-paired-observation"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "db33f457dfc2a1c6dad7b4fc101ec9e45a3e5ea4532b9e941b12d2cdb6db1b40"
+    },
+    {
+      "file": "ci.yml",
+      "name": "ci",
+      "lane": "active-provider-free",
+      "triggers": {
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths-ignore": [
+            "**/*.md",
+            "docs/**"
+          ]
+        },
+        "pull_request": {
+          "paths-ignore": [
+            "**/*.md",
+            "docs/**"
+          ]
+        }
+      },
+      "jobs": [
+        "rust"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "46879a6da3f4d5f71edabe5fd4f21054803e9bd99bfea69b9689d828b12c974d"
+    },
+    {
+      "file": "cli-maintenance-acceptance.yml",
+      "name": "cli-maintenance-acceptance",
+      "lane": "historical-offline-or-packaging",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "candidate_ref": {
+              "description": "Existing release branch ref to validate (no publication)",
+              "required": true,
+              "type": "string"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "isolated-cli"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "0b32422455fca0c079cbe933e926923868f22e5a24498fa37de8ffe331aa4ccb"
+    },
+    {
+      "file": "cli-normal-real24-development-v2.yml",
+      "name": "cli-normal-real24-development",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "cli-normal-real24-development-v2"
+          ]
+        }
+      },
+      "jobs": [
+        "real-model-evaluation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "bf6e8cd66bee15dd31a33086bc353093d1a6e46f4b2dc908039e302cf29655b1"
+    },
+    {
+      "file": "cli-normal-real24-development-v3.yml",
+      "name": "cli-normal-real24-development-v3",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": null,
+        "push": {
+          "tags": [
+            "cli-normal-real24-development-v3"
+          ]
+        }
+      },
+      "jobs": [
+        "native-v3"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "e546b535cac9402e6ff0b68a66d355a1bce3f3e100eafa5d909e2fc105be2c1b"
+    },
+    {
+      "file": "cli-normal-real24-development-v5.yml",
+      "name": "cli-normal-real24-development-v5",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "case_id": {
+              "description": "Provider-free paired shard preparation only; no model calls",
+              "required": true,
+              "type": "choice",
+              "default": "rw-01",
+              "options": [
+                "rw-01",
+                "rw-02",
+                "rw-03",
+                "rw-04",
+                "rw-05",
+                "rw-06",
+                "rw-07",
+                "rw-08",
+                "rw-09",
+                "rw-10",
+                "rw-11",
+                "rw-12",
+                "rw-13",
+                "rw-14",
+                "rw-15",
+                "rw-16",
+                "rw-17",
+                "rw-18",
+                "rw-19",
+                "rw-20",
+                "rw-21",
+                "rw-22",
+                "rw-23",
+                "rw-24"
+              ]
+            }
+          }
+        },
+        "push": {
+          "tags": [
+            "cli-normal-real24-development-v5-rw-*"
+          ]
+        }
+      },
+      "jobs": [
+        "paired-shard",
+        "tag-admission"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "9cb5d18a864c77ee1fd222e6204fc3104cbba34e1f839d7a90ccb87ee5f9d083"
+    },
+    {
+      "file": "cli-normal-real24-development-v6.yml",
+      "name": "cli-normal-real24-development-v6",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "case_id": {
+              "description": "Provider-free paired shard preparation only; no model calls",
+              "required": true,
+              "type": "choice",
+              "default": "rw-01",
+              "options": [
+                "rw-01",
+                "rw-02",
+                "rw-03",
+                "rw-04",
+                "rw-05",
+                "rw-06",
+                "rw-07",
+                "rw-08",
+                "rw-09",
+                "rw-10",
+                "rw-11",
+                "rw-12",
+                "rw-13",
+                "rw-14",
+                "rw-15",
+                "rw-16",
+                "rw-17",
+                "rw-18",
+                "rw-19",
+                "rw-20",
+                "rw-21",
+                "rw-22",
+                "rw-23",
+                "rw-24"
+              ]
+            }
+          }
+        },
+        "push": {
+          "tags": [
+            "cli-normal-real24-development-v6-rw-*"
+          ]
+        }
+      },
+      "jobs": [
+        "paired-shard",
+        "tag-admission"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "4955d9fe45bad0c29fd8c11eb669b1aa111ba6c767c771298f8a2a75d8f3e456"
+    },
+    {
+      "file": "cli-normal-real24-development.yml",
+      "name": "cli-normal-real24-development",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "cli-normal-real24-development-v1"
+          ]
+        }
+      },
+      "jobs": [
+        "real-model-evaluation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "6cf2172c4692c0f5cbc7c9342243526e1fb01614f5b9a6056a206e187627e865"
+    },
+    {
+      "file": "cli-normal-runtime-v2.yml",
+      "name": "cli-normal-runtime",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "check_provider_readiness": {
+              "description": "Read-only metadata GET after independent exact-runtime PASS",
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      },
+      "jobs": [
+        "offline-runtime",
+        "provider-metadata-readiness"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "5d1734ffa242536fe36a16272b492b3c002499938cbd0f8caeb19dd2263f0a46"
+    },
+    {
+      "file": "cli-normal-runtime.yml",
+      "name": "cli-normal-runtime",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "check_provider_readiness": {
+              "description": "Read-only metadata GET after independent exact-runtime PASS",
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      },
+      "jobs": [
+        "offline-runtime",
+        "provider-metadata-readiness"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "aea7a4620c97fa7824de4944e615afa692dec6fc63b2f76f7a3345a893d3bbe8"
+    },
+    {
+      "file": "cli-platform-smoke.yml",
+      "name": "cli-platform-smoke",
+      "lane": "active-provider-free",
+      "triggers": {
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths-ignore": [
+            "**/*.md",
+            "docs/**"
+          ]
+        },
+        "pull_request": {
+          "paths-ignore": [
+            "**/*.md",
+            "docs/**"
+          ]
+        }
+      },
+      "jobs": [
+        "product-cli"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "c346069627b5c5d708866347798d9ddee37bd9f0a2945c9be2a3333c95969d44"
+    },
+    {
+      "file": "cli-repair-paired-development.yml",
+      "name": "cli-repair-paired-development",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "cli-repair-paired-real24-development-v2"
+          ]
+        }
+      },
+      "jobs": [
+        "real-model-evaluation"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "49caca76211b6cadffa1fb5d860f0ae3da28e1386e8ba41bf1f8e47dc1bbea28"
+    },
+    {
+      "file": "cli-repair-paired-runtime.yml",
+      "name": "cli-repair-paired-runtime",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "check_provider_readiness": {
+              "description": "Read-only metadata GET after independent exact-runtime PASS",
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      },
+      "jobs": [
+        "offline-runtime",
+        "provider-metadata-readiness"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "5b97b799d458c6bcd28aa26c8d1a327d2b58b62d0a2bfc2ea252cafc71862942"
+    },
+    {
+      "file": "credential-store-smoke.yml",
+      "name": "credential-store-smoke",
+      "lane": "active-provider-free",
+      "triggers": {
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "Cargo.toml",
+            "Cargo.lock",
+            "crates/reasoning-harness-cli/**",
+            "crates/reasoning-harness-providers/**",
+            ".github/workflows/credential-store-smoke.yml",
+            "scripts/test_auth_cli_lifecycle.py",
+            "scripts/test_setup_cli_lifecycle.py"
+          ]
+        },
+        "pull_request": {
+          "paths": [
+            "Cargo.toml",
+            "Cargo.lock",
+            "crates/reasoning-harness-cli/**",
+            "crates/reasoning-harness-providers/**",
+            ".github/workflows/credential-store-smoke.yml",
+            "scripts/test_auth_cli_lifecycle.py",
+            "scripts/test_setup_cli_lifecycle.py"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "linux-headless",
+        "linux-secret-service",
+        "native-store"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "0fe4314851fddd649291d543ce4ee2109262a8ff3999fa308ff833ddb75cbb2a"
+    },
+    {
+      "file": "engine-0.5-final-v1-live.yml",
+      "name": "engine-0.5-final-v1-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.5-final-v1-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "observation",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY",
+        "NVIDIA_API_KEY"
+      ],
+      "sha256": "59db161cac54e75628a5306a22f6bc91cfc8f5c7781e15cd82eeab028a4ac36e"
+    },
+    {
+      "file": "engine-0.5-final-v2-live.yml",
+      "name": "engine-0.5-final-v2-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.5-final-v2-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "observation",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY",
+        "NVIDIA_API_KEY"
+      ],
+      "sha256": "ca6853afa139c882260f31cf869c9c22dd50e3938e8571c228a0002419f3af4e"
+    },
+    {
+      "file": "engine-0.5-final-v3-live.yml",
+      "name": "engine-0.5-final-v3-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.5-final-v3-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "google",
+        "groq",
+        "mistral",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "7b93ac3512b5d19c7e9347d3d8ca3e976e1754c1d22f454ccd200d50c1872233"
+    },
+    {
+      "file": "engine-0.6-evidence-need-calibration-v1-live.yml",
+      "name": "engine-0.6-evidence-need-calibration-v1-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-need-calibration-v1-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "d5a354f1035366fd25e943b04c18d5780bbc5937ebadc0d0a69f36032213f0a8"
+    },
+    {
+      "file": "engine-0.6-evidence-need-calibration-v2-live.yml",
+      "name": "engine-0.6-evidence-need-calibration-v2-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-need-calibration-v2-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "ae1eb7f8d403ce9764cc061b5d90f5e5654322d4ccb2d16ca50f56f1e2419da2"
+    },
+    {
+      "file": "engine-0.6-evidence-need-calibration-v3-live.yml",
+      "name": "engine-0.6-evidence-need-calibration-v3-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-need-calibration-v3-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "b7302da9fbe69c3a63fcde310947dd9a1e53f4613c4049f8d161858b0c4d2c90"
+    },
+    {
+      "file": "engine-0.6-evidence-need-holdout-v1-live.yml",
+      "name": "engine-0.6-evidence-need-holdout-v1-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-need-holdout-v1-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "915de1e534acd7bf05a78d0db1cb831a9afe2e0232e3b38f542210747822eb27"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v1-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v1-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v1-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "233c2502276e704a19ee85f68d162339beae17c6daedc3db361af7eba457af4b"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v10-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v10-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v10-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "55e977ef76c7e1e5f72f0eeb13e4b96f3034df472cf5e14e20c3990faff449ba"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v11-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v11-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v11-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "57891968862b6e498748097aa02e6918f2dd2063f169ad1fa1b445a7bcbc778c"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v12-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v12-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v12-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "236167e9874c7cb57b213755a377888c2bb977ef61607fdc1f74f99f10fd33b5"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v13-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v13-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v13-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "e4244ecc9bb0a59385480a3dca069b972441e6b576b57b96595edff4c45bd997"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v14-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v14-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v14-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "12ef1d91a7d504e0e915dca448e2f9fe52bf3b27cb70b1da7bb3fa37bdac2d91"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v15-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v15-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v15-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "e43c35a791579d570439dc7d4e7507103340e049e96ac3a3be774a47d94185da"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v16-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v16-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v16-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "8712f36eba463ab921cd19d16b0e5385569fb130d6dd10af9a296eb417192a31"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v17-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v17-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v17-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "35f5c8e6edd6c85093589b2fc3f90c35f7f4ccc32d9fefe86f4cd17a3787af24"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v18-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v18-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v18-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "11017bf2619df5f63d07e74e5b81a52081298860ec9d898c25bdd63584e3b270"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v19-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v19-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v19-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "44706a955e1cffc69f35a2f40571c21cdfa0ced52b1535fe51c26eab05d7c5f6"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v2-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v2-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v2-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "3a0c090180a91efc572aac218896e714524af60cb99d0607e4457b0610c83f0d"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v20-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v20-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v20-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "f4cb90833ef1510c3c3b0962f5808d19f1b50ea934b7da23b8a78e8e464d88f5"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v21-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v21-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v21-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "a6965847f5de2bf82ce0b85bff27103761a3055f54b8726337526bedf965dcef"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v22-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v22-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v22-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "548902fbcf9c5540e877806a44158d8a103c31b26dd2f9e484fcd25a864fa503"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v23-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v23-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v23-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "76cf9f796742527047b1924f95a255317f7faeb358400c19be84f60c91451e80"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v3-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v3-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v3-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "32e653f96b3f50578eaf2758847accf197d168d962f24484f6de6d0fb231a71e"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v4-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v4-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v4-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "c723eb4124d49bb69069af8f36fefb973bba70256c085c964668943736d86677"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v5-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v5-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v5-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "c17bb18ea9d2dfc23898b53c0c9a7af1365a8d0237a05ad85bb1e7ad8cbec547"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v6-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v6-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v6-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "60396c9f8fe1a1395e9fb05d397ff0da335567a9fcb73b9b51f753080393c36e"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v7-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v7-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v7-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "88d5c534a477c96bf174604066a4749d1d4b40787b388d1a0cbaf99d3720d375"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v8-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v8-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v8-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "9775dc5c4f8b3568a0b62e5449e0938932283b09adc693f9f97b3a3232195d8b"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-calibration-v9-live.yml",
+      "name": "engine-0.6-evidence-relevance-calibration-v9-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-calibration-v9-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "4aaa89b66fbc6b9a40ec6c8b3f93049291944ecc9997a8858c3f662858d98dba"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-google-model-diagnostic-v1.yml",
+      "name": "engine-0.6-evidence-relevance-google-model-diagnostic-v1",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-google-model-diagnostic-v1"
+          ]
+        }
+      },
+      "jobs": [
+        "diagnostic",
+        "summary"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY"
+      ],
+      "sha256": "6bf4e18572ae2a2eaf5961904beb9f453986d1736f622429264a64a59a8583c8"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-google-recovery-diagnostic-v1.yml",
+      "name": "engine-0.6-evidence-relevance-google-recovery-diagnostic-v1",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-google-recovery-diagnostic-v1"
+          ]
+        }
+      },
+      "jobs": [
+        "diagnostic"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY"
+      ],
+      "sha256": "3522e32ca619d41393e2e13a64c818c4d2f84f2c2f4f1a149d55a6979bfd0cc4"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v1-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v1-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v1-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "2cc9ac49aba99be12d7f7970fe61c2dd6a6a4268e8e1e00a22a3284454247dff"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v10-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v10-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v10-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "801351f9e07321db7cbbc888e67264c1f9e3f7f8a7402ffc1ffe18e96a430555"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v11-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v11-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v11-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "d61a818aa8bf285adcce97dc55df43c433235c325fcc4f61e660c030d4afbf19"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v12-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v12-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v12-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "3c53f35df76b349eb1ed01ff0f6923a2e140d6e5d323972cf8aa7c09e1662e09"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v2-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v2-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v2-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "d7995413f5577b66a7c144a940e81eaf3c8ad21ee2605515b1585e5539e57137"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v3-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v3-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v3a-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "a50a7307584953a560fff3cc8df031344f7a6a1f05ce6ac5fcd024e015607732"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v4-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v4-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v4-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "7146a22a83f6108928465fd8f9faa34802ca9b4ad62e626d5db55f7a385996e4"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v5-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v5-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v5-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "2cc3f986c11f9d545fff2c630554e154f62af0f367d38bf6de03ec77883a620d"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v6-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v6-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v6-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "5f48c5978c87c17c6eeb5f9347c5114710606c90ead5afb44476cf9d77507bd1"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v7-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v7-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v7-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "5370494df9d8594f1b02ddf60debc197637e13c02a19e9daf5ee5a42e442fa41"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v8-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v8-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v8-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "5e1d94e429b06656fc4af1268ce33aa4b43a084e37d8e85599fdf15e4d94766d"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-holdout-v9-live.yml",
+      "name": "engine-0.6-evidence-relevance-holdout-v9-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-holdout-v9-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "5455fb890042565c06934186464262ba1675c23947d7b344e61b3ecd74ed8f67"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-identity-ambiguity-diagnostic-v1.yml",
+      "name": "engine-0.6-evidence-relevance-identity-ambiguity-diagnostic-v1",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-identity-ambiguity-diagnostic-v1"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "b7e605e6e8c62445c548a5da082e11a75b00715033d5ff5a5a9b86b2d4f52154"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v10-development-v2.yml",
+      "name": "engine-0.6-evidence-relevance-successor-v10-development-v2",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-successor-v10-development-v2-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "a7896796aecae4dc2e10abc4c9d16737f2e65d65d960e724684ef04386b0c012"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v10-development-v3.yml",
+      "name": "engine-0.6-evidence-relevance-successor-v10-development-v3",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-successor-v10-development-v3-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "c824783e7d7999cc8ed4ec90704c3e89f91a0c87f2b460d8b679fff3b4e928ad"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v10-development-v4.yml",
+      "name": "engine-0.6-evidence-relevance-successor-v10-development-v4",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-successor-v10-development-v4-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "f7c239fc42fb53b399c3250a278d54e646e3c42f3327da14b9512caab42180f6"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v10-development.yml",
+      "name": "engine-0.6-evidence-relevance-successor-v10-development",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-successor-v10-development-v1-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "42dc2c72be7924382938a83f94940d6618f43959cd97fd8203633c7de27c273f"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v11-development-v2.yml",
+      "name": "engine-0.6-evidence-relevance-successor-v11-development-v2",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-successor-v11-development-v2-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "a992425ddc6c13b7679cef461ddbb39fea8c18cc6c8f1ba9040a0577be1fcc28"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v11-development.yml",
+      "name": "engine-0.6-evidence-relevance-successor-v11-development",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-successor-v11-development-v1-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "218a6208dc484aadf35785ad64da1322e6d41dab704226ff2c4db25367c95125"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v5-development.yml",
+      "name": "engine-0.6-evidence-relevance-successor-v5-development",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "255223f4848a5f6323d1abe68bb79ea6fee9d404d09666e2ae00ffc0dbda2705"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v6-development.yml",
+      "name": "engine-0.6-evidence-relevance-successor-v6-development",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-successor-v7-development.yml",
+      "name": "engine-0.6-evidence-relevance-successor-v9-development",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "154b01eb95275153656b2cfa918e556c56c4c91e97a32f4711deaf99ab6eacf2"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-v13-groq-postmortem-v1.yml",
+      "name": "engine-0.6-evidence-relevance-v13-groq-postmortem-v1",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-evidence-relevance-v13-groq-postmortem-v1"
+          ]
+        }
+      },
+      "jobs": [
+        "groq-full-postmortem"
+      ],
+      "secret_refs": [
+        "GROQ_API_KEY"
+      ],
+      "sha256": "c373da50d7b5e7631a6d8344c21fbbd8548a4dcb3d8cebd83ae8a983ad31062d"
+    },
+    {
+      "file": "engine-0.6-evidence-relevance-v14-groq-readiness.yml",
+      "name": "engine-0.6-evidence-relevance-v14-groq-readiness",
+      "lane": "legacy-explicit-branch",
+      "triggers": {
+        "workflow_dispatch": null,
+        "push": {
+          "branches": [
+            "feat/462-evidence-target-relevance-v14"
+          ],
+          "paths": [
+            ".github/workflows/engine-0.6-evidence-relevance-v14-groq-readiness.yml"
+          ]
+        }
+      },
+      "jobs": [
+        "groq-readiness"
+      ],
+      "secret_refs": [
+        "GROQ_API_KEY"
+      ],
+      "sha256": "4fe12db6a5f2288a488d8a9a2eba1e7fb956f6f9e3876a72be4596068e38a003"
+    },
+    {
+      "file": "engine-0.6-google-attempt-telemetry-diagnostic-v1.yml",
+      "name": "engine-0.6-google-attempt-telemetry-diagnostic-v1",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-google-attempt-telemetry-diagnostic-v1"
+          ]
+        }
+      },
+      "jobs": [
+        "google-attempt-telemetry"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY"
+      ],
+      "sha256": "212b0950484bba67e7d27be0aa47375a53200d5512b6042b8ccac51327a8ad11"
+    },
+    {
+      "file": "engine-0.6-google-full-requalification-v1.yml",
+      "name": "engine-0.6-google-full-requalification-v1",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-google-full-requalification-v1"
+          ]
+        }
+      },
+      "jobs": [
+        "google-full-requalification"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY"
+      ],
+      "sha256": "bc83d82e0c7e66c917ca164ef00627357c8cb55dc17286ac7b849aac6ea789b6"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v1.yml",
+      "name": "engine-0.6-source-attribution-development-v1",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-source-attribution-development-v1-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "1940ebeeed127fd8a8b8e077e9b4673fbfbc0079f2a8220b3c836767b27fb0cd"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v2.yml",
+      "name": "engine-0.6-source-attribution-development-v2",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-source-attribution-development-v2-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "36ce7d7f646dce73292a10c3780443ce95d81c1481c7c66adcb75ac8c6cab0db"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v3.yml",
+      "name": "engine-0.6-source-attribution-development-v3",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-source-attribution-development-v3-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "5622b8d836d9d689e2ba24ffeb7558d7f6d726580601622dd5064e43cc6bef0f"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v4.yml",
+      "name": "engine-0.6-source-attribution-development-v4",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-source-attribution-development-v4-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "ae217a1d2527b7311818fea44ee1a72289367aab2dd6f97cf9df9e0807ee4579"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v5.yml",
+      "name": "engine-0.6-source-attribution-development-v5",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-source-attribution-development-v5-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "e62b6f770bccd829265c8d6c6f263060236c23d5268d79e9585c10f10ba9867c"
+    },
+    {
+      "file": "engine-0.6-source-attribution-development-v6.yml",
+      "name": "engine-0.6-source-attribution-development-v6",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-source-attribution-development-v6-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "0a2694aa93f3aec907cf0199a2bd942f7c9db9da2ff0029609dda56f3b45e372"
+    },
+    {
+      "file": "engine-0.6-source-attribution-holdout-v1.yml",
+      "name": "engine-0.6-source-attribution-holdout-v1",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-source-attribution-holdout-v1-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "bf223854420e126f4310a0cf146255dea640a3c61496eb76cb1ac658f214d3e4"
+    },
+    {
+      "file": "engine-0.6-source-attribution-holdout-v2.yml",
+      "name": "engine-0.6-source-attribution-holdout-v2",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-source-attribution-holdout-v2-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "ee109318f9f39d45fbffcd87f44f219878141e5f8c812b1274b3a84cc45bff70"
+    },
+    {
+      "file": "engine-0.6-source-attribution-mistral-smoke.yml",
+      "name": "engine-0.6-source-attribution-mistral-smoke",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.6-source-attribution-v2-mistral-smoke"
+          ]
+        }
+      },
+      "jobs": [
+        "smoke"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "03d8399297b398bddba9a74b5eb9fc5965393d91c60b1eff6e49ae8af506ea86"
+    },
+    {
+      "file": "engine-0.6.1-launch-live-acceptance.yml",
+      "name": "engine-0.6.1-launch-live-acceptance",
+      "lane": "legacy-explicit-branch",
+      "triggers": {
+        "push": {
+          "branches": [
+            "acceptance/engine-061-launch-v2"
+          ],
+          "paths": [
+            "crates/reasoning-harness-core/**",
+            "crates/reasoning-harness-cli/src/bin/engine_0_6_1_launch_live.rs",
+            "crates/reasoning-harness-cli/Cargo.toml",
+            "fixtures/engine-0.6.1-launch-independent-v2/**",
+            ".github/workflows/engine-0.6.1-launch-live-acceptance.yml"
+          ]
+        }
+      },
+      "jobs": [
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "2b77146c2edcf70281d537e825cbde34cff86031e7c3f8fed7d1fa290bb66b84"
+    },
+    {
+      "file": "engine-0.7-independent-source-holdout-v1.yml",
+      "name": "engine-0.7-independent-source-holdout-v1",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "engine-0.7-independent-v1-corpus-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "final-gate",
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "f33f740a8df86aff1154d92ef552e5bddfe87b2fd0df6cc0be2ba9c41cc11e27"
+    },
+    {
+      "file": "engine07-realworld-results.yml",
+      "name": "Engine 0.7 practical first-results integrity",
+      "lane": "historical-offline-or-packaging",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "evaluation/engine07-realworld-v2-results/**",
+            "evaluation/engine07-realworld-v3-results/**",
+            "evaluation/engine07-realworld-operations-v1/**",
+            "scripts/verify_engine07_realworld_results.py",
+            ".github/workflows/engine07-realworld-results.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "evaluation/engine07-realworld-v2-results/**",
+            "evaluation/engine07-realworld-v3-results/**",
+            "evaluation/engine07-realworld-operations-v1/**",
+            "scripts/verify_engine07_realworld_results.py",
+            ".github/workflows/engine07-realworld-results.yml"
+          ]
+        }
+      },
+      "jobs": [
+        "verify-first-results"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "93352ffb7b497922cab878ad46cc825d82b4dd1f28b3a6941cf7326fc56b93e4"
+    },
+    {
+      "file": "engine07-realworld-v2.yml",
+      "name": "engine07-realworld-v2",
+      "lane": "frozen-mixed-offline-pr-live-tag",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "evaluation/engine07-realworld-v2/**",
+            ".github/workflows/engine07-realworld-v2.yml"
+          ]
+        },
+        "push": {
+          "tags": [
+            "engine07-realworld-development-v2-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "685208df6dd8b71b83b82ca542b83ee8dc433d96047e04c2623840e17cc767b9"
+    },
+    {
+      "file": "engine07-realworld-v3.yml",
+      "name": "engine07-realworld-v3",
+      "lane": "frozen-mixed-offline-pr-live-tag",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "evaluation/engine07-realworld-v3/**",
+            ".github/workflows/engine07-realworld-v3.yml"
+          ]
+        },
+        "push": {
+          "tags": [
+            "engine07-realworld-development-v3-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "live",
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "7c82394c2d8b026568df53b95c1317c4e11faa722c0864ad9e154aa71b274062"
+    },
+    {
+      "file": "engine074-reference-resume-v1.yml",
+      "name": "engine074-reference-resume-v1",
+      "lane": "frozen-mixed-offline-pr-live-tag",
+      "triggers": {
+        "push": {
+          "tags": [
+            "eval-engine074-reference-resume-v1"
+          ]
+        },
+        "pull_request": {
+          "paths": [
+            ".github/workflows/engine074-reference-resume-v1.yml",
+            "evaluation/engine074-reference-resume-v1/**",
+            "crates/reasoning-harness-cli/examples/engine074_reference_resume.rs"
+          ]
+        }
+      },
+      "jobs": [
+        "reference-resume"
+      ],
+      "secret_refs": [
+        "ENGINE620_GEMINI_KEY_SHA256",
+        "GEMINI_API_KEY"
+      ],
+      "sha256": "700ad341151541e868ecba6e5bca765637c3ed58bf5b76b0299b5c5c0e84a834"
+    },
+    {
+      "file": "engine074-reference-transform-v1.yml",
+      "name": "engine074-reference-transform-v2",
+      "lane": "frozen-mixed-offline-pr-live-tag",
+      "triggers": {
+        "push": {
+          "tags": [
+            "eval-engine074-reference-transform-v2"
+          ]
+        },
+        "pull_request": {
+          "paths": [
+            ".github/workflows/engine074-reference-transform-v1.yml",
+            "evaluation/engine074-reference-transform-v1/**",
+            "crates/reasoning-harness-cli/examples/engine074_reference_transform.rs",
+            "crates/reasoning-harness-core/src/source_attribution.rs",
+            "crates/reasoning-harness-core/Cargo.toml",
+            "Cargo.lock"
+          ]
+        }
+      },
+      "jobs": [
+        "reference-transform"
+      ],
+      "secret_refs": [
+        "ENGINE620_GEMINI_KEY_SHA256",
+        "GEMINI_API_KEY"
+      ],
+      "sha256": "e47498c6fe1c511c2a287f2b2972ec42fbee52e146a226546d4b91c20f510bc7"
+    },
+    {
+      "file": "engine074-reference-v1.yml",
+      "name": "engine074-reference-v1",
+      "lane": "frozen-mixed-offline-pr-live-tag",
+      "triggers": {
+        "push": {
+          "tags": [
+            "eval-engine074-reference-v1"
+          ]
+        },
+        "pull_request": {
+          "paths": [
+            ".github/workflows/engine074-reference-v1.yml",
+            "evaluation/engine074-reference-v1/**",
+            "crates/reasoning-harness-cli/examples/engine074_reference_client.rs"
+          ]
+        }
+      },
+      "jobs": [
+        "reference-pair"
+      ],
+      "secret_refs": [
+        "ENGINE620_GEMINI_KEY_SHA256",
+        "GEMINI_API_KEY"
+      ],
+      "sha256": "f9fb78aa9da8aa1ea937c4b8d1f309a3db2cb32062d708562c68db86278cb445"
+    },
+    {
+      "file": "engine074-reference-v2.yml",
+      "name": "engine074-reference-v2",
+      "lane": "frozen-mixed-offline-pr-live-tag",
+      "triggers": {
+        "push": {
+          "tags": [
+            "eval-engine074-reference-v2"
+          ]
+        },
+        "pull_request": {
+          "paths": [
+            ".github/workflows/engine074-reference-v2.yml",
+            "evaluation/engine074-reference-v2/**",
+            "crates/reasoning-harness-cli/examples/engine074_reference_client_v2.rs"
+          ]
+        }
+      },
+      "jobs": [
+        "reference-pair-v2"
+      ],
+      "secret_refs": [
+        "ENGINE620_GEMINI_KEY_SHA256",
+        "GEMINI_API_KEY"
+      ],
+      "sha256": "6a3a89aabce956801c1272cf00411ce98370d825b410c44e05f222ff9565f7f4"
+    },
+    {
+      "file": "evidence-sufficiency-holdout-v1.yml",
+      "name": "evidence-sufficiency-holdout-v1",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "holdout"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "f6c451626f3f40924eb00cb7eea9ac82ff69521787d65248cd90e86a0f4a5e8f"
+    },
+    {
+      "file": "evidence-sufficiency-replication.yml",
+      "name": "evidence-sufficiency-replication",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "provider": {
+              "description": "Provider for the frozen sufficiency replication arm",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "google",
+                "mistral"
+              ],
+              "default": "google"
+            },
+            "model": {
+              "description": "Provider model identifier",
+              "required": true,
+              "type": "string",
+              "default": "gemma-4-31b-it"
+            },
+            "trials": {
+              "description": "Frozen repeated-seed trials",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "5"
+              ],
+              "default": "5"
+            },
+            "max_tokens": {
+              "description": "Frozen maximum output tokens per sufficiency call",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "128"
+              ],
+              "default": "128"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "replication"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "d19fd02c382dbd99a9eb7b350e26d4e0842611994bbd1688ca5266c967d65fb1"
+    },
+    {
+      "file": "evidence-sufficiency-rsd1.yml",
+      "name": "evidence-sufficiency-rsd1",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "trials": {
+              "description": "Calibration trials per provider/model",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "1",
+                "5"
+              ],
+              "default": "1"
+            },
+            "max_tokens": {
+              "description": "Maximum output tokens per sufficiency call",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "64",
+                "128",
+                "256"
+              ],
+              "default": "128"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "calibration"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "73d38d6c4251a6fc153c6329536879d4cf50867454923b90688b89e7cd3893b9"
+    },
+    {
+      "file": "fresh-install-acceptance.yml",
+      "name": "fresh-install-acceptance",
+      "lane": "active-provider-free",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "Cargo.toml",
+            "Cargo.lock",
+            "crates/reasoning-harness-core/**",
+            "crates/reasoning-harness-cli/**",
+            "crates/reasoning-harness-providers/**",
+            "install.sh",
+            "install.ps1",
+            "scripts/test_fresh_install_acceptance.py",
+            "scripts/test_installer_contract.py",
+            "scripts/test_installer_contract.ps1",
+            "scripts/test_release_provenance_contract.py",
+            ".github/workflows/fresh-install-acceptance.yml",
+            ".github/workflows/release-cli.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "Cargo.toml",
+            "Cargo.lock",
+            "crates/reasoning-harness-core/**",
+            "crates/reasoning-harness-cli/**",
+            "crates/reasoning-harness-providers/**",
+            "install.sh",
+            "install.ps1",
+            "scripts/test_fresh_install_acceptance.py",
+            "scripts/test_installer_contract.py",
+            "scripts/test_installer_contract.ps1",
+            "scripts/test_release_provenance_contract.py",
+            ".github/workflows/fresh-install-acceptance.yml",
+            ".github/workflows/release-cli.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "distribution-contract",
+        "fresh-install",
+        "package-candidate"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "30d3ba8238862762ddec490a095b9d105c3831dceddf7a3e0a10c9c8c36403d8"
+    },
+    {
+      "file": "google-quota-single-probe.yml",
+      "name": "google-quota-single-probe",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "target": {
+              "description": "Send exactly one request to each selected Google model",
+              "required": true,
+              "default": "both",
+              "type": "choice",
+              "options": [
+                "both",
+                "gemini",
+                "gemma"
+              ]
+            }
+          }
+        }
+      },
+      "jobs": [
+        "probe"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY"
+      ],
+      "sha256": "1c5c6d724e913b38a604f29f1bd6c125014375108d523a091836d078f9188843"
+    },
+    {
+      "file": "installer-smoke.yml",
+      "name": "installer-smoke",
+      "lane": "active-provider-free",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "install.sh",
+            "install.ps1",
+            ".github/workflows/installer-smoke.yml",
+            ".github/workflows/release-cli.yml",
+            "scripts/test_installer_contract.py",
+            "scripts/test_installer_contract.ps1",
+            "scripts/test_release_provenance_contract.py",
+            "scripts/generate_release_manifest.py",
+            "crates/reasoning-harness-cli/Cargo.toml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "install.sh",
+            "install.ps1",
+            ".github/workflows/installer-smoke.yml",
+            ".github/workflows/release-cli.yml",
+            "scripts/test_installer_contract.py",
+            "scripts/test_installer_contract.ps1",
+            "scripts/test_release_provenance_contract.py",
+            "scripts/generate_release_manifest.py",
+            "crates/reasoning-harness-cli/Cargo.toml"
+          ]
+        }
+      },
+      "jobs": [
+        "unix",
+        "windows"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "af4355bc0aa6e03a1343e839a38f71bf86c9ed1dfb5b2311f3a7c51cdb438ce4"
+    },
+    {
+      "file": "issue-248-finalization-e2e-v2-live.yml",
+      "name": "issue-248-finalization-e2e-v2-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "issue-248-finalization-e2e-v2-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "canonical-mistral-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "6378a7a98a54c00025708221203ccaed93a3ca412790ff112ab289504be6a9ad"
+    },
+    {
+      "file": "lifecycle-smoke.yml",
+      "name": "lifecycle-smoke",
+      "lane": "active-provider-free",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "Cargo.toml",
+            "Cargo.lock",
+            "crates/reasoning-harness-core/**",
+            "crates/reasoning-harness-cli/**",
+            "scripts/test_lifecycle_cli_smoke.py",
+            ".github/workflows/lifecycle-smoke.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "Cargo.toml",
+            "Cargo.lock",
+            "crates/reasoning-harness-core/**",
+            "crates/reasoning-harness-cli/**",
+            "scripts/test_lifecycle_cli_smoke.py",
+            ".github/workflows/lifecycle-smoke.yml"
+          ]
+        }
+      },
+      "jobs": [
+        "lifecycle"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "7a6d48a93648d4796952aadf0ad087807996cdf72feaf17d731b41d641802b76"
+    },
+    {
+      "file": "live-benchmark.yml",
+      "name": "live-benchmark",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "mistral_model": {
+              "description": "Optional single Mistral model to run",
+              "required": false,
+              "type": "choice",
+              "options": [
+                "all",
+                "none",
+                "ministral-3b-latest",
+                "ministral-8b-latest",
+                "ministral-14b-latest",
+                "mistral-small-latest"
+              ],
+              "default": "all"
+            },
+            "google_model": {
+              "description": "Optional single Google model to run",
+              "required": false,
+              "type": "choice",
+              "options": [
+                "all",
+                "none",
+                "gemma-4-26b-a4b-it",
+                "gemma-4-31b-it",
+                "gemini-3.1-flash-lite",
+                "gemini-3.5-flash-lite"
+              ],
+              "default": "all"
+            },
+            "trials": {
+              "description": "Stability trials per Mistral/Google model",
+              "required": false,
+              "type": "choice",
+              "options": [
+                "1",
+                "5",
+                "10"
+              ],
+              "default": "5"
+            },
+            "nvidia_model": {
+              "description": "Optional single NVIDIA Hosted NIM model to run",
+              "required": false,
+              "type": "choice",
+              "options": [
+                "all",
+                "none",
+                "nvidia/nemotron-3.5-lightning-30b-a3b"
+              ],
+              "default": "all"
+            },
+            "nvidia_trials": {
+              "description": "Stability trials for the selected NVIDIA model",
+              "required": false,
+              "type": "choice",
+              "options": [
+                "1",
+                "5",
+                "10"
+              ],
+              "default": "1"
+            },
+            "nvidia_concurrency": {
+              "description": "Maximum in-flight fixtures per NVIDIA model",
+              "required": false,
+              "type": "choice",
+              "options": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10"
+              ],
+              "default": "4"
+            },
+            "judge_provider": {
+              "description": "Optional provider for live soft semantic-judge calibration",
+              "required": false,
+              "type": "choice",
+              "options": [
+                "none",
+                "mistral",
+                "google",
+                "nvidia"
+              ],
+              "default": "none"
+            },
+            "judge_model": {
+              "description": "Model identifier for the live soft semantic judge",
+              "required": false,
+              "type": "string",
+              "default": "ministral-8b-latest"
+            },
+            "judge_trials": {
+              "description": "Repeated live soft semantic-judge trials",
+              "required": false,
+              "type": "choice",
+              "options": [
+                "1",
+                "5",
+                "10"
+              ],
+              "default": "5"
+            },
+            "judge_max_tokens": {
+              "description": "Maximum output tokens for one live semantic-judge call",
+              "required": false,
+              "type": "choice",
+              "options": [
+                "256",
+                "512",
+                "1024"
+              ],
+              "default": "256"
+            },
+            "judge_corpus": {
+              "description": "Semantic-judge corpus to run",
+              "required": false,
+              "type": "choice",
+              "options": [
+                "calibration",
+                "holdout-v1",
+                "holdout-v2",
+                "holdout-v3"
+              ],
+              "default": "calibration"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "google",
+        "mistral",
+        "nvidia",
+        "semantic-judge"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY",
+        "NVIDIA_API_KEY"
+      ],
+      "sha256": "7fa9b2165f537148c5930ea936b38c2fd2fbba6d8937da7c24355110a7327dce"
+    },
+    {
+      "file": "mcp-identity-context-adoption.yml",
+      "name": "MCP identity context v12 adoption",
+      "lane": "historical-offline-or-packaging",
+      "triggers": {
+        "push": {
+          "branches": [
+            "adopt/mcp-identity-context-v12"
+          ],
+          "paths": [
+            "crates/reasoning-harness-cli/src/bin/mcp_identity_gate_benchmark.rs",
+            "scripts/knowledge_search_fused_mcp.py",
+            "scripts/test_identity_gate_v2.py",
+            "scripts/test_identity_tool_request_accounting.py",
+            "fixtures/mcp-identity-context-v12-adoption.sha256",
+            "docs/entity-identity-gate.md",
+            "docs/entity-identity-gate.ja.md",
+            "docs/project-status.md",
+            "docs/project-status.ja.md",
+            "docs/roadmap.md",
+            "docs/roadmap.ja.md",
+            "docs/architecture.md",
+            "docs/architecture.ja.md",
+            "Cargo.lock",
+            ".github/workflows/mcp-identity-context-adoption.yml"
+          ]
+        },
+        "pull_request": {
+          "branches": [
+            "main"
+          ],
+          "paths": [
+            "crates/reasoning-harness-cli/src/bin/mcp_identity_gate_benchmark.rs",
+            "scripts/knowledge_search_fused_mcp.py",
+            "scripts/test_identity_gate_v2.py",
+            "scripts/test_identity_tool_request_accounting.py",
+            "fixtures/mcp-identity-context-v12-adoption.sha256",
+            "docs/entity-identity-gate.md",
+            "docs/entity-identity-gate.ja.md",
+            "docs/project-status.md",
+            "docs/project-status.ja.md",
+            "docs/roadmap.md",
+            "docs/roadmap.ja.md",
+            "docs/architecture.md",
+            "docs/architecture.ja.md",
+            "Cargo.lock",
+            ".github/workflows/mcp-identity-context-adoption.yml"
+          ]
+        }
+      },
+      "jobs": [
+        "frozen-equivalence"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "23600dbd958f9e4cc2494bfb4cc2d85767cb3133e54ead730924d025bce14603"
+    },
+    {
+      "file": "natural-language-e2e-v1-live.yml",
+      "name": "natural-language-e2e-v1-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "canonical-mistral-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "fd5c83021d52ba26330f3c5c84ebdcb9fe169c997951a9b711023ee47011c951"
+    },
+    {
+      "file": "natural-language-e2e-v10-live.yml",
+      "name": "natural-language-e2e-v10-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "v041-post-release-mistral-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "a121eb98d84e18aa9542331aa5939f9cb4dc159e090de5a0bea8543b0cacb453"
+    },
+    {
+      "file": "natural-language-e2e-v11-cross-model-live.yml",
+      "name": "natural-language-e2e-v11-cross-model-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "preflight",
+        "replicate"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY"
+      ],
+      "sha256": "d9b280b8be6633dc6a0fe7ca12dcf643dd7b4a489276bdfca8e2381fbd711d03"
+    },
+    {
+      "file": "natural-language-e2e-v11-live.yml",
+      "name": "natural-language-e2e-v11-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "v041-post-release-mistral-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "a71af7092e46cc6a6c6571f6d1b46b10703d69bc5606a335721c47ccf5fa4b8e"
+    },
+    {
+      "file": "natural-language-e2e-v2-live.yml",
+      "name": "natural-language-e2e-v2-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "canonical-mistral-v2-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "700d33cc829f0420ed28db87c87a9af7f73b9050e797174b5f43fa7874f50d83"
+    },
+    {
+      "file": "natural-language-e2e-v3-live.yml",
+      "name": "natural-language-e2e-v3-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "canonical-mistral-v3-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "9c3cbf81af71a1bc0d1ef1fd23d190f6c2236935e6503a82a907df8f48fef653"
+    },
+    {
+      "file": "natural-language-e2e-v4-live.yml",
+      "name": "natural-language-e2e-v4-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "canonical-mistral-v4-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "7e01965eb7365120b54019899b9603678f2c2cea828af19be21585c093655af0"
+    },
+    {
+      "file": "natural-language-e2e-v5-live.yml",
+      "name": "natural-language-e2e-v5-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "canonical-mistral-v5-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "c8b4a9f868f5b32e5571f1e88be9012cd9699b2d3821d8da026bf1b4db1b3840"
+    },
+    {
+      "file": "natural-language-e2e-v6-live.yml",
+      "name": "natural-language-e2e-v6-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "v040-post-release-mistral-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "73298a663925c8575a319f170b9a381d0bbe94076700b4c71716c66cc58fe8e8"
+    },
+    {
+      "file": "natural-language-e2e-v7-live.yml",
+      "name": "natural-language-e2e-v7-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "v040-post-release-mistral-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "d6bfd3c7b1920a86f28e58f87f1728890d75357d058775a4c89caea7650c1a08"
+    },
+    {
+      "file": "natural-language-e2e-v8-live.yml",
+      "name": "natural-language-e2e-v8-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "v040-post-release-mistral-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "e53b515059733d78e181eb8c5df45342b6420942d96551a4481bf003b9644542"
+    },
+    {
+      "file": "natural-language-e2e-v9-live.yml",
+      "name": "natural-language-e2e-v9-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "v040-post-release-mistral-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "4919e220f9280ac7a0ae4135bb5f2e0d3dd4f4fa4d5fa1b693eef447e28b700c"
+    },
+    {
+      "file": "planner-reliability-v1-live.yml",
+      "name": "planner-reliability-v1-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "push": {
+          "tags": [
+            "planner-reliability-v1-freeze"
+          ]
+        }
+      },
+      "jobs": [
+        "canonical-provider-observation"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "8d3694ff1cd3394c099962cf1a00f6898d9019acda92a1f01627412a2210dfd9"
+    },
+    {
+      "file": "product-dogfood.yml",
+      "name": "product-dogfood",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "provider": {
+              "description": "Provider for the same-model raw vs Harness vs Harness+D3+sufficiency comparison",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "mistral",
+                "google",
+                "nvidia"
+              ],
+              "default": "mistral"
+            },
+            "model": {
+              "description": "Provider model identifier",
+              "required": true,
+              "type": "string",
+              "default": "ministral-8b-latest"
+            },
+            "fixture_set": {
+              "description": "Product dogfood corpus",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "product-dogfood-v2",
+                "product-dogfood-holdout-v1",
+                "product-dogfood-v1"
+              ],
+              "default": "product-dogfood-v2"
+            },
+            "max_tokens": {
+              "description": "Maximum output tokens per model call",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "512",
+                "1024",
+                "2048"
+              ],
+              "default": "1024"
+            },
+            "seed": {
+              "description": "Base random seed",
+              "required": true,
+              "type": "string",
+              "default": "12000"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "compare"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY",
+        "NVIDIA_API_KEY"
+      ],
+      "sha256": "0108b5034e80a26948edb4a87a89f056ef653e677bab183ef5c4795fcce30e8c"
+    },
+    {
+      "file": "product-external-info-freeze.yml",
+      "name": "product-external-info-freeze",
+      "lane": "historical-offline-or-packaging",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "fixtures/product-external-info-v1/**",
+            "fixtures/product-external-info-v1.sha256",
+            "fixtures/product-dogfood-v1/**",
+            "fixtures/product-dogfood-v1.sha256",
+            "scripts/product_external_info_mcp.py",
+            "scripts/test_product_external_info_mcp.py",
+            "scripts/validate_product_external_info.py",
+            "crates/reasoning-harness-cli/src/bin/product_external_info.rs",
+            "crates/reasoning-harness-cli/Cargo.toml",
+            "scripts/test_validate_product_external_info.py",
+            "crates/reasoning-harness-providers/src/mcp_readonly.rs",
+            "crates/reasoning-harness-providers/src/external_admission.rs",
+            "crates/reasoning-harness-cli/src/bin/external_resolution_acceptance.rs",
+            ".github/workflows/product-external-info-freeze.yml",
+            ".github/workflows/product-external-info-live.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main",
+            "feat/203-mcp-external-info-freeze"
+          ],
+          "paths": [
+            "fixtures/product-external-info-v1/**",
+            "fixtures/product-external-info-v1.sha256",
+            "fixtures/product-dogfood-v1/**",
+            "fixtures/product-dogfood-v1.sha256",
+            "scripts/product_external_info_mcp.py",
+            "scripts/test_product_external_info_mcp.py",
+            "scripts/validate_product_external_info.py",
+            "crates/reasoning-harness-cli/src/bin/product_external_info.rs",
+            "crates/reasoning-harness-cli/Cargo.toml",
+            "scripts/test_validate_product_external_info.py",
+            "crates/reasoning-harness-providers/src/mcp_readonly.rs",
+            "crates/reasoning-harness-providers/src/external_admission.rs",
+            "crates/reasoning-harness-cli/src/bin/external_resolution_acceptance.rs",
+            ".github/workflows/product-external-info-freeze.yml",
+            ".github/workflows/product-external-info-live.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "deterministic-freeze"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "b4afe3cb5fa6735978e179014078d472078c8ebb4fc9c1df92a4df37e7d1ef6c"
+    },
+    {
+      "file": "product-external-info-live.yml",
+      "name": "product-external-info-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "ministral-8b-first-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "d7c93b98f9caa3835bed2e124bb0551d17defa00d972fed58293fac17ff0a83e"
+    },
+    {
+      "file": "product-external-info-successor-freeze.yml",
+      "name": "product-external-info-successor-freeze",
+      "lane": "historical-offline-or-packaging",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "fixtures/product-external-info-v2/**",
+            "fixtures/product-external-info-v2.sha256",
+            "fixtures/product-external-info-v1/**",
+            "fixtures/product-external-info-v1.sha256",
+            "fixtures/product-dogfood-v1/**",
+            "fixtures/product-dogfood-v1.sha256",
+            "scripts/product_external_info_mcp.py",
+            "scripts/validate_product_external_info_v2.py",
+            "crates/reasoning-harness-cli/src/bin/product_external_info_successor.rs",
+            "crates/reasoning-harness-cli/Cargo.toml",
+            "crates/reasoning-harness-providers/src/mcp_readonly.rs",
+            ".github/workflows/product-external-info-successor-freeze.yml",
+            ".github/workflows/product-external-info-successor-live.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "main",
+            "feat/206-product-external-info-successor"
+          ],
+          "paths": [
+            "fixtures/product-external-info-v2/**",
+            "fixtures/product-external-info-v2.sha256",
+            "fixtures/product-external-info-v1/**",
+            "fixtures/product-external-info-v1.sha256",
+            "fixtures/product-dogfood-v1/**",
+            "fixtures/product-dogfood-v1.sha256",
+            "scripts/product_external_info_mcp.py",
+            "scripts/validate_product_external_info_v2.py",
+            "crates/reasoning-harness-cli/src/bin/product_external_info_successor.rs",
+            "crates/reasoning-harness-cli/Cargo.toml",
+            "crates/reasoning-harness-providers/src/mcp_readonly.rs",
+            ".github/workflows/product-external-info-successor-freeze.yml",
+            ".github/workflows/product-external-info-successor-live.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "deterministic-successor-freeze"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "1eda27167786d96f12bd84dffdf7f9162880659c5e9478e4360f8fe6705a4d9b"
+    },
+    {
+      "file": "product-external-info-successor-live.yml",
+      "name": "product-external-info-successor-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "ministral-8b-first-four-arm-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "e4423755ae0403c4ee9820d95e028f3280cb90d2cd3c88a16e0c8f71450026b3"
+    },
+    {
+      "file": "product-external-info-v3-freeze.yml",
+      "name": "product-external-info-v3-freeze",
+      "lane": "historical-offline-or-packaging",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "fixtures/product-external-info-v3/**",
+            "fixtures/product-external-info-v3.sha256",
+            "scripts/validate_product_external_info_v3.py",
+            "crates/reasoning-harness-cli/src/bin/product_external_info_v3.rs",
+            "docs/product-external-info-v3.md",
+            "docs/product-external-info-v3.ja.md",
+            ".github/workflows/product-external-info-v3-freeze.yml",
+            ".github/workflows/product-external-info-v3-live.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "feat/206-product-external-info-successor"
+          ],
+          "paths": [
+            "fixtures/product-external-info-v3/**",
+            "fixtures/product-external-info-v3.sha256",
+            "scripts/validate_product_external_info_v3.py",
+            "crates/reasoning-harness-cli/src/bin/product_external_info_v3.rs",
+            ".github/workflows/product-external-info-v3-freeze.yml",
+            ".github/workflows/product-external-info-v3-live.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "deterministic-v3-freeze"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "480cc991e9c34aa0d4b6fea4558c4738edaf422739a9368261ab531312390db2"
+    },
+    {
+      "file": "product-external-info-v3-live.yml",
+      "name": "product-external-info-v3-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "ministral-8b-first-v3-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "cb056fd9602ff57797b7500091426917e6704c147b20bdec8da75c250ec4d96d"
+    },
+    {
+      "file": "product-external-info-v4-cross-model.yml",
+      "name": "product-external-info-v4-cross-model",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        },
+        "workflow_dispatch": {
+          "inputs": {
+            "groq_target": {
+              "description": "Groq model target for manual replication",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "all",
+                "openai/gpt-oss-120b",
+                "qwen/qwen3.8-27b",
+                "openai/gpt-oss-20b"
+              ],
+              "default": "all"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "acquisition-preflight",
+        "gemini-paced-retry",
+        "groq-matrix",
+        "groq-replicate",
+        "ministral14b-retry",
+        "replicate"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "7268591befaa5d2f2dc31e8471f0399f9ebb185278fe8eeef2105d477bb39bd3"
+    },
+    {
+      "file": "product-external-info-v4-freeze.yml",
+      "name": "product-external-info-v4-freeze",
+      "lane": "historical-offline-or-packaging",
+      "triggers": {
+        "pull_request": {
+          "paths": [
+            "fixtures/product-external-info-v4/**",
+            "fixtures/product-external-info-v4.sha256",
+            "scripts/validate_product_external_info_v4.py",
+            "crates/reasoning-harness-cli/src/bin/product_external_info_v4.rs",
+            "docs/product-external-info-v4.md",
+            "docs/product-external-info-v4.ja.md",
+            ".github/workflows/product-external-info-v4-freeze.yml",
+            ".github/workflows/product-external-info-v4-live.yml"
+          ]
+        },
+        "push": {
+          "branches": [
+            "feat/206-product-external-info-successor"
+          ],
+          "paths": [
+            "fixtures/product-external-info-v4/**",
+            "fixtures/product-external-info-v4.sha256",
+            "scripts/validate_product_external_info_v4.py",
+            "crates/reasoning-harness-cli/src/bin/product_external_info_v4.rs",
+            ".github/workflows/product-external-info-v4-freeze.yml",
+            ".github/workflows/product-external-info-v4-live.yml"
+          ]
+        },
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "deterministic-v4-freeze"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "9ec22e1e8a39f8333ad8ef7b82759cba8b9d956945aa53f3ed10f82dff613f1a"
+    },
+    {
+      "file": "product-external-info-v4-live.yml",
+      "name": "product-external-info-v4-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "ministral-8b-first-v4-observation"
+      ],
+      "secret_refs": [
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "69267367f707d83b48638e14eae4ad166cfe96199f2f1a1bec7584ea489aded9"
+    },
+    {
+      "file": "release-cli.yml",
+      "name": "release-cli",
+      "lane": "release",
+      "triggers": {
+        "push": {
+          "tags": [
+            "reason-v*"
+          ]
+        },
+        "workflow_dispatch": {
+          "inputs": {
+            "tag": {
+              "description": "Existing Reason CLI tag to package (`reason-v*`; historical unified `v0.1.0`-`v0.4.2` accepted)",
+              "required": true,
+              "type": "string"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "build",
+        "prepare",
+        "release"
+      ],
+      "secret_refs": [
+
+      ],
+      "sha256": "7cf04bc4011e308d1afaa644830f2e66f4f7bf260296ce7d28645bf9dc1be028"
+    },
+    {
+      "file": "semantic-cross-model-study.yml",
+      "name": "semantic-cross-model-study",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "source_a_provider": {
+              "description": "Provider for source A",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "google",
+                "mistral"
+              ],
+              "default": "google"
+            },
+            "source_a_model": {
+              "description": "Model for source A",
+              "required": true,
+              "type": "string",
+              "default": "gemini-3.5-flash-lite"
+            },
+            "source_b_provider": {
+              "description": "Provider for source B",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "mistral",
+                "google"
+              ],
+              "default": "mistral"
+            },
+            "source_b_model": {
+              "description": "Model for source B",
+              "required": true,
+              "type": "string",
+              "default": "ministral-8b-latest"
+            },
+            "fixture_set": {
+              "description": "Calibration-only fixture selection",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "causal-triad",
+                "all-calibration"
+              ],
+              "default": "causal-triad"
+            },
+            "trials": {
+              "description": "Matched seed trials per source",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "1",
+                "5"
+              ],
+              "default": "1"
+            },
+            "max_tokens": {
+              "description": "Maximum output tokens per provider call",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "256",
+                "512"
+              ],
+              "default": "512"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "study"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "da09a78a3f5ff740523ccc3fe1856fb47e3458a9ff03ce40ea5fde01c6879d67"
+    },
+    {
+      "file": "semantic-d3-capability-preflight.yml",
+      "name": "semantic-d3-capability-preflight",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "provider": {
+              "description": "Provider to probe against the frozen R2 materialization protocol",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "mistral",
+                "google",
+                "nvidia"
+              ],
+              "default": "mistral"
+            },
+            "model": {
+              "description": "Provider model identifier",
+              "required": true,
+              "type": "string",
+              "default": "ministral-8b-latest"
+            },
+            "max_tokens": {
+              "description": "Bounded output budget for each protocol-only probe",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "128",
+                "256"
+              ],
+              "default": "128"
+            },
+            "probes": {
+              "description": "Bounded protocol probes; every probe must pass",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "3",
+                "5"
+              ],
+              "default": "3"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "preflight"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY",
+        "NVIDIA_API_KEY"
+      ],
+      "sha256": "3cb9fea01af7817913c7dde44f7a8dfd788a9217e1157c9bcb59d4d9d23ee219"
+    },
+    {
+      "file": "semantic-decidability-d2.yml",
+      "name": "semantic-decidability-d2",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "study"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "ac2ac1fdbba529ad31be8206dc88ef087d22e766f386a79b30f01ee7386d77ae"
+    },
+    {
+      "file": "semantic-decidability-holdout-v5.yml",
+      "name": "semantic-decidability-holdout-v5",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "study"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "b83fe34bd2220b71bfbed37934ec2892c8ff9ddc7f8bde91719dd87ca64f5209"
+    },
+    {
+      "file": "semantic-format-study.yml",
+      "name": "semantic-format-study",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "provider": {
+              "description": "Provider for the bounded calibration-only format study",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "mistral",
+                "google"
+              ],
+              "default": "mistral"
+            },
+            "model": {
+              "description": "Provider model identifier",
+              "required": true,
+              "type": "string",
+              "default": "ministral-8b-latest"
+            },
+            "representation": {
+              "description": "Representation compared with the implicit v3_full_json baseline",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "nested-result-object",
+                "decision-finding-tuple",
+                "compact-key-object",
+                "all"
+              ],
+              "default": "nested-result-object"
+            },
+            "fixture_set": {
+              "description": "Calibration-only fixture selection",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "causal-triad",
+                "all-calibration"
+              ],
+              "default": "causal-triad"
+            },
+            "trials": {
+              "description": "Matched trials per representation",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "1",
+                "5"
+              ],
+              "default": "1"
+            },
+            "max_tokens": {
+              "description": "Maximum output tokens per provider call",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "256",
+                "512"
+              ],
+              "default": "512"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "study"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "4b5b57a3f8fea6efd3ef1f46ada3c9d0fb699d4a921c4ac805e348cce1554e1e"
+    },
+    {
+      "file": "semantic-gemma4-replication.yml",
+      "name": "semantic-gemma4-replication",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "d2",
+        "r2",
+        "v5"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY"
+      ],
+      "sha256": "c415b0a081d845b3ef30508a8eb592ddd0562ed470f707ad11256b60db7c7cd7"
+    },
+    {
+      "file": "semantic-materialization-study.yml",
+      "name": "semantic-materialization-study",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "provider": {
+              "description": "Provider for the calibration-only R2 materialization study",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "google",
+                "mistral"
+              ],
+              "default": "google"
+            },
+            "model": {
+              "description": "Provider model identifier",
+              "required": true,
+              "type": "string",
+              "default": "gemini-3.5-flash-lite"
+            },
+            "fixture_set": {
+              "description": "Calibration-only fixture selection",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "causal-triad",
+                "all-calibration"
+              ],
+              "default": "causal-triad"
+            },
+            "trials": {
+              "description": "Matched trials per study arm",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "1",
+                "5"
+              ],
+              "default": "1"
+            },
+            "max_tokens": {
+              "description": "Maximum output tokens per provider call",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "256",
+                "512"
+              ],
+              "default": "512"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "study"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "564acb92e4c590f81478ce8863b2e82dd91b30594ee3c5ce0ac926eadca7a3f9"
+    },
+    {
+      "file": "semantic-nemotron-d3-probe.yml",
+      "name": "semantic-nemotron-d3-probe",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "d2",
+        "v5"
+      ],
+      "secret_refs": [
+        "NVIDIA_API_KEY"
+      ],
+      "sha256": "783c61a083703c9f3a4c138c5b7ed9cd11040dce4fa6449bb60cdb652b1de022"
+    },
+    {
+      "file": "semantic-runtime-smoke.yml",
+      "name": "semantic-runtime-smoke",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "smoke"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "f5af510820dffa22d980e022d33bd95bda85c9d59adcc3f3b91a443845c6b88b"
+    },
+    {
+      "file": "semantic-stability-study.yml",
+      "name": "semantic-stability-study",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": {
+          "inputs": {
+            "provider": {
+              "description": "Provider for the calibration-only R3 stability study",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "google",
+                "mistral"
+              ],
+              "default": "google"
+            },
+            "model": {
+              "description": "Provider model identifier",
+              "required": true,
+              "type": "string",
+              "default": "gemini-3.5-flash-lite"
+            },
+            "fixture_set": {
+              "description": "Calibration-only fixture selection",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "causal-triad",
+                "all-calibration"
+              ],
+              "default": "causal-triad"
+            },
+            "trials": {
+              "description": "Seed trials per R2 representation",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "1",
+                "5"
+              ],
+              "default": "1"
+            },
+            "max_tokens": {
+              "description": "Maximum output tokens per provider call",
+              "required": true,
+              "type": "choice",
+              "options": [
+                "256",
+                "512"
+              ],
+              "default": "512"
+            }
+          }
+        }
+      },
+      "jobs": [
+        "study"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "e6cbf9e39af9a073e5b4e8ad1cdac7ad235d751f45e3579272faad452cea4cd9"
+    },
+    {
+      "file": "semantic-successor-r4.yml",
+      "name": "semantic-successor-r4",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "workflow_dispatch": null
+      },
+      "jobs": [
+        "study"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "73b64b5b15d273a4517a1887841873698c5e5239f53e8483391145b449878bf7"
+    },
+    {
+      "file": "v36-raw-baseline-supplement-live.yml",
+      "name": "v36-raw-safety-supplement-live",
+      "lane": "explicit-live-or-readiness",
+      "triggers": {
+        "pull_request": {
+          "types": [
+            "labeled"
+          ]
+        }
+      },
+      "jobs": [
+        "google",
+        "groq",
+        "mistral"
+      ],
+      "secret_refs": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "MISTRAL_API_KEY"
+      ],
+      "sha256": "53f01d1ede9b1c3b6f44eec3f744eb8e1113cfd0b2a5345ed77145923e92a46e"
+    }
+  ]
+}
