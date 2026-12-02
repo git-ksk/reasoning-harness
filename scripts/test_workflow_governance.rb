@@ -55,7 +55,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
   assert(manifest['workflows'].size == 138)
   retirements = JSON.parse(File.read(File.join(W::ROOT, W::RETIREMENTS)))
   retired = W.retired_files(manifest, retirements)
-  assert(retired.size == 66)
+  assert(retired.size == 68)
   explicit = W.explicit_retired_files(W::ROOT, manifest)
   assert(explicit.size == 18)
   retired += explicit
@@ -77,7 +77,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     ci = File.join(dir, '.github/workflows/ci.yml')
     original = File.read(ci)
     File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
-    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 54)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 52)
     restored = File.join(dir, '.github/workflows', retired.first)
     File.write(restored, W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/#{retired.first}"))
     rejects { W.verify(dir, manifest, retirements: retirements) }
@@ -100,6 +100,16 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     File.write(ci, original.lines.reject { |line| line.include?('test_abstention_diagnostics.py') }.join)
     rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original.sub('      - name: Format', "      - name: Unsafe extra step\n        env:\n          ALL_KEYS: ${{ toJSON(secrets) }}\n        run: echo ok\n      - name: Format"))
+    rejects { W.verify(dir, manifest, retirements: retirements) }
+    File.write(ci, original)
+    duplicate = "          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine073-source-gate-v1 -p 'test_*.py' -v\n"
+    assert(original.include?(duplicate + duplicate))
+    dedup = original.sub(duplicate + duplicate, duplicate)
+    File.write(ci, dedup)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 52)
+    File.write(ci, dedup.sub(duplicate, ''))
+    rejects { W.verify(dir, manifest, retirements: retirements) }
+    File.write(ci, dedup.sub('cargo build --locked -p reasoning-harness-cli --bin reason', 'echo skipped'))
     rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original)
     historic = File.join(dir, '.github/workflows/engine074-reference-transform-v1.yml')
@@ -136,8 +146,8 @@ test('group retirement preserves transitive ledgers and rejects unexpected refer
   retirements = JSON.parse(File.read(File.join(W::ROOT, W::RETIREMENTS)))
   raw = File.binread(File.join(W::ROOT, W::GROUP_AUDIT))
   audit = W.group_audit(raw)
-  assert(audit['workflows'].size == 55)
-  assert(audit['ledgers'].size == 54)
+  assert(audit['workflows'].size == 57)
+  assert(audit['ledgers'].size == 55)
   assert(W.verify_group_dependencies(W::ROOT, manifest, retirements))
   rejects { W.group_audit(raw + " ") }
   assert(W.unapproved_group_references(audit['ledgers'].keys, audit).empty?)

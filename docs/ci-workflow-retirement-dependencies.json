@@ -250,6 +250,16 @@
       ],
       "sha256": "d1ec6d6ff76fc5a37e0143a5a9a88825f9ae958d07571ee9bd395d1dac6ea3d5"
     },
+    "fixtures/evidence-relevance-holdout-v1/surface-v1.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v2/surface-v2.sha256"
+      ],
+      "sha256": "b7ed680c6a078d39d557efc45c58a7166df8d2ddfb9a8cf41d2268fd8bf0d6e0"
+    },
     "fixtures/evidence-relevance-holdout-v10/surface-v10.sha256": {
       "consumers": [
         "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
@@ -434,8 +444,16 @@
       "sha256": "0359eb1ce9ff3bb502fec648ebfe14783a70bc9b491493be0187c9322a76f402"
     }
   },
-  "pre_retirement_commit": "d91d288d7982e7f1dbcaf8238739a7d1d925b654",
+  "pre_retirement_commit": "1d7eed035ae0aee35ce22e9da2fc5698d510359c",
   "workflows": {
+    "engine-0.6-evidence-relevance-calibration-v1-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
     "engine-0.6-evidence-relevance-calibration-v10-live.yml": {
       "direct_ledgers": [
         "fixtures/evidence-relevance-calibration-v10/surface-v10.sha256",
@@ -646,6 +664,15 @@
         "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
         "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
         "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v1-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v1/surface-v1.sha256"
       ]
     },
     "engine-0.6-evidence-relevance-holdout-v10-live.yml": {

@@ -182,6 +182,41 @@ trigger commits and recovery paths remain in the retirement manifest.
 GitHub may retain workflow registrations/run history; no historical runs
 are deleted or replayed. No new live execution is authorized.
 
+### Additional exact-tag retirement
+
+The calibration-v1 and holdout-v1 evidence-relevance definitions are retired
+only after verifying their exact remote trigger commits, original workflow
+bytes, and the transitive checksum graph. Historical documentation, fixtures,
+evaluation records, tags, and execution history are unchanged. The shared
+group now contains 57 workflows and 55 ledgers. This brings the candidate
+source count from 72 to 70; CI and post-merge verification are still required.
+
+## CI efficiency measurement and narrowly reviewed equivalence
+
+GitHub Actions completed Rust job durations on main (wall time from job
+start to completion, not billing minutes; runner/cache conditions vary):
+
+| Run | Source | Rust job | Non-provider workspace | Provider tests | Practical evaluation controls |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 46919037514 | 9929e08 | 1062 s | 425 s | 79 s | 423 s |
+| 46929046375 | 43fca42 | 1019 s | 410 s | 81 s | 395 s |
+| 46929854306 | 6a9da44 | 1016 s | 411 s | 78 s | 398 s |
+
+These observations do not establish causal time or billing savings from
+retiring inactive definitions. The two largest blocks are the Rust workspace
+suite and practical evaluation controls; preserve their current gates.
+
+One identical adjacent invocation of the pure deterministic
+engine073-source-gate-v1 unittest suite is removed, leaving the original
+10 tests once per CI run. The immutable active gate floor is unchanged;
+governance recognizes only this exact reviewed duplicate-line equivalence
+in the named Rust job and step. Tests reject deletion of the remaining
+invocation or another command in the same step. On the Mac, five runs
+per variant yielded median elapsed 0.1425 s (two invocations) versus
+0.0717 s (one); 10 tests passed in every invocation. This is a local
+command-level measurement, not a claim about whole-CI improvement.
+Exact-head and post-merge CI measurements are still required.
+
 ## Historical manual and label-only research routes (#641)
 
 A separate reviewed manifest, `ci-historical-explicit-route-retirements.json`,
@@ -205,7 +240,6 @@ to dispatch a historical run. GitHub registration can remain active even
 after a file is absent from main; no disable/delete API or historical replay
 is used here.
 
-This candidate reduces the current 72 definitions to 54 before the
-separately reviewed two-definition retirement in #653. Exact-head CI and
+Following #653, this candidate reduces 70 definitions to 52. Exact-head CI and
 post-merge verification are required; the 10–15 target remains conditional
 on preserving existing gates.
