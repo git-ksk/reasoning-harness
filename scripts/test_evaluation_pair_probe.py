@@ -1,8 +1,10 @@
 import copy
 import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from evaluation_checkpoint import CheckpointError
-from evaluation_pair_probe import compare, digest
+from evaluation_pair_probe import PROFILE, compare, digest, verify_saved
 
 
 class PairProbeTest(unittest.TestCase):
@@ -61,6 +63,23 @@ class PairProbeTest(unittest.TestCase):
         self.rows[0]["missing_rejected"] = False
         with self.assertRaisesRegex(CheckpointError, "assessment_boundary"):
             compare(self.rows, self.cases)
+
+
+class SavedObservationTest(unittest.TestCase):
+    SHA = "d9aa96d240ee3957dc96a2216ae94a66775d8018cc2b0a6233551489f5f1832a"
+
+    def test_actual_pinned_observation(self):
+        r = verify_saved(PROFILE, PROFILE.parent / "offline-observation.json", self.SHA)
+        self.assertEqual(r["paired_request_identity"], 4)
+        self.assertEqual(len(r["observations"]), 12)
+
+    def test_observation_tampering_is_rejected(self):
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp) / "changed.json"
+            raw = (PROFILE.parent / "offline-observation.json").read_bytes()
+            p.write_bytes(raw + b" ")
+            with self.assertRaisesRegex(CheckpointError, "observation_digest"):
+                verify_saved(PROFILE, p, self.SHA)
 
 
 if __name__ == "__main__":

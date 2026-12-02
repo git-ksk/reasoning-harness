@@ -109,12 +109,40 @@ def compare(rows, cases):
     return identical
 
 
+def verify_saved(profile, observation, expected_sha256):
+    profile, observation = Path(profile).resolve(), Path(observation).resolve()
+    raw = observation.read_bytes()
+    need(digest(raw) == expected_sha256, "observation_digest")
+    result = strict_json(raw)
+    preflight(profile, observation)
+    p = strict_json(profile.read_bytes())
+    need(result["probe_sha256"] == digest((profile.parent / "probe.rs").read_bytes()),
+         "probe_digest")
+    need(type(result["provider_calls"]) is int and result["provider_calls"] == 0,
+         "provider_call_count")
+    cases = strict_json((profile.parent / p["cases"]).read_bytes())
+    pairs = compare(result["observations"], cases)
+    need(type(result["paired_request_identity"]) is int
+         and result["paired_request_identity"] == pairs, "pair_identity_count")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", default=PROFILE)
-    parser.add_argument("--output", required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output")
+    mode.add_argument("--verify-observation")
+    parser.add_argument("--expected-sha256")
     args = parser.parse_args()
-    r = run_pair(args.profile, args.output)
+    if args.verify_observation:
+        if not args.expected_sha256:
+            parser.error("--expected-sha256 is required to verify archived observations")
+        r = verify_saved(args.profile, args.verify_observation, args.expected_sha256)
+    else:
+        if args.expected_sha256:
+            parser.error("--expected-sha256 applies only to archived observations")
+        r = run_pair(args.profile, args.output)
     print(json.dumps({"slots": len(r["observations"]),
                       "identical_faithful_pairs": r["paired_request_identity"],
                       "provider_calls": 0, "live_authorized": False}))
