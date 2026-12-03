@@ -333,3 +333,25 @@ verification. No historical source or result bytes are rewritten.
 
 Combined candidate: 30 definitions. Exact-head and post-merge CI
 remain required; do not infer savings in runner minutes from file count.
+
+### Fixed historical reference-client replay consolidation
+
+Retire reference-v1, reference-v2 and reference-resume-v1. Each PR
+workflow checked out a fixed historical commit rather than the current
+candidate. Its release baseline bytes differ from the original exact-tag
+definition only by that historical checkout selector. Both identities
+are preserved in the retirement manifest; the original live execution
+is not replayed. The three historical runner unit suites (4 + 5 + 6
+tests) now run in mandatory ordinary CI. The historical evaluation
+directories and example clients are compared to their released
+baseline bytes, and the earlier tagged workflow bytes are independently
+verified. Release readiness also checks the three remote tag pins.
+Archived builds and full offline replays remain reproducible by
+checking out the recorded historical commit and using the original
+offline-only build and run commands; they are not automatically rebuilt
+on every candidate change. The transform-v1 path remains an explicit
+release-readiness gate; ordinary CLI adoption and independent
+acceptance routes are unchanged.
+
+Combined candidate: 27 definitions. No provider calls, release actions,
+or modifications to historical inputs/results.

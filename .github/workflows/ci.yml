@@ -36,6 +36,8 @@ jobs:
         run: git fetch --no-tags --depth=1 origin 75d61b891ebd13f7ba43b3e4351baadf38bebb40 5a99912ffd6cd90afc71664cabadbe5f8727e2e2 34eada58093d8e4086849a6d8c3ac08882be8448 7ce08128754c7d0f9f8ac783625518bf8601d7b5 9f816536bc948fd278fd3d2bcbb837e9649b5edb 063833f38c38225109586b3db92348563b3822f8
       - name: Fetch two earlier historical route revisions (provider-free)
         run: git fetch --no-tags --depth=1 origin c09725116b6b771ed085cb63331709c1c2a1a4ac c0778d452a027b20ea8db2841b3fa9dfa892f2fc
+      - name: Fetch frozen reference replay sources (provider-free)
+        run: git fetch --no-tags --depth=1 origin 00078e6d5a67462c2602ba9ee5d9a4b47ab424d6 a66e6caf35f0f8a4579a162bc9e390cd786e2149 07c16e0c93a1cc3e26dfd8e98df5562b3db1c784
       - name: Verify workflow inventory and frozen CI governance (provider-free)
         run: |
           set -euo pipefail
@@ -241,6 +243,12 @@ jobs:
           set -euo pipefail
           git fetch --no-tags --depth=1 origin aa0a8325ea4c3b53b38c8fe83cf3aae691a38599 a365a46d5fa948063e9ac745ad14646c23456ede 103b898cc6fe6f41b4fd30c8debdef08f9d5ec7c ddaedd491941189a4d409de9bfe149b5d79abefd
           bash scripts/verify_product_external_archive.sh
+      - name: Verify historical reference runner contracts (provider-free)
+        run: |
+          set -euo pipefail
+          for suite in v1 v2 resume-v1; do
+            PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s "evaluation/engine074-reference-$suite" -p 'test_*.py' -v
+          done
       - name: Validate cross-model concurrency policy
         run: python3 scripts/validate_cross_model_concurrency_policy.py
       - name: Validate Google canonical pacing policy

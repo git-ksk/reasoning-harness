@@ -286,6 +286,149 @@
       "trigger_kind": "provider_free_pr_main"
     },
     {
+      "disposition": "historical-fixed-checkout-replay",
+      "file": "engine074-reference-resume-v1.yml",
+      "immutable_paths": [
+        "evaluation/engine074-reference-resume-v1",
+        "crates/reasoning-harness-cli/examples/engine074_reference_resume.rs"
+      ],
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891297,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891297,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "crates/reasoning-harness-cli/examples/engine074_reference_resume.rs": "4c09dfd8459722b633a12509f365ea7b6f4d8596f739cf33b655b8dd5284916c",
+        "evaluation/engine074-reference-resume-v1/policy.json": "1ede44fe1ebb186f4402a6d1e0c4a05de51b2e6c7694e612daf9e7a83f88efa9",
+        "evaluation/engine074-reference-resume-v1/run.py": "f96cb272bc57d1de60cb21c07af621378c83c12ff8427635caca6b27ae4da5ca",
+        "evaluation/engine074-reference-transform-v1/run.py": "562bd6816a94930e8625c1be2353b7f02155ab02910ae2c46bec9800bd7b3ef6",
+        "scripts/abstention_diagnostics.py": "551d239c395917b9c8c9a31be45ba2d3aea35dcdfd548b4e35475884ee77728e"
+      },
+      "retired_consumers": [],
+      "sha256": "700ad341151541e868ecba6e5bca765637c3ed58bf5b76b0299b5c5c0e84a834",
+      "trigger_commit": "07c16e0c93a1cc3e26dfd8e98df5562b3db1c784",
+      "trigger_kind": "fixed_historical_pr_and_exact_tag",
+      "trigger_tag": "eval-engine074-reference-resume-v1",
+      "trigger_workflow_sha256": "f629e9f1781dc69734d071d22f3578d590a753960edf6f99d92e0b79e822a35b"
+    },
+    {
+      "disposition": "historical-fixed-checkout-replay",
+      "file": "engine074-reference-v1.yml",
+      "immutable_paths": [
+        "evaluation/engine074-reference-v1",
+        "crates/reasoning-harness-cli/examples/engine074_reference_client.rs"
+      ],
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891187,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891187,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "crates/reasoning-harness-cli/examples/engine074_reference_client.rs": "2cb4d7ed61d1e4e258a8dd6b624ee693fceb4c23e09c7213381edbbfd3eddbb3",
+        "crates/reasoning-harness-cli/examples/engine074_reference_client_v2.rs": "9d90455efc865767ff6acf9749312f3d4f75c434f2ef11f6c764b9a4923d699b",
+        "crates/reasoning-harness-cli/examples/engine074_reference_resume.rs": "9d90455efc865767ff6acf9749312f3d4f75c434f2ef11f6c764b9a4923d699b",
+        "crates/reasoning-harness-cli/examples/engine074_reference_transform.rs": "9d90455efc865767ff6acf9749312f3d4f75c434f2ef11f6c764b9a4923d699b",
+        "evaluation/engine074-reference-resume-v1/prior-v2/live/L3-01-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-resume-v1/prior-v2/live/L3-01-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-resume-v1/prior-v2/live/L3-02-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-resume-v1/run.py": "22482d6b574af8498bdc94df9618e115b80acf21908a9e9d21550bb2d7dd6334",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-02-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-03-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-03-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-04-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-04-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-05-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-05-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-06-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-06-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-07-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-07-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-08-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-08-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/run.py": "2c1f1147a457a7f7c440d55141347198a5cddcdf699751636c4a681b4e8d488a",
+        "evaluation/engine074-reference-transform-v2-first-observation/live/L3-06.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/live/L3-07.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-01.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-02.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-03.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-04.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-05.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-06.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-07.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-08.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-v1/policy.json": "d4d91d46bf922fae6284260682da2c66db8d9bf1d134983091d7d972c6eebad9",
+        "evaluation/engine074-reference-v1/run.py": "b6a75fd846c93009074b471ec7e8313dca8848d2a89ebc6c73c4d06639583fd1",
+        "evaluation/engine074-reference-v2/README.md": "bce9ae130d0a78736609fcf336ba6f08945fabfde1e09ed70584d564cd85e1e9",
+        "evaluation/engine074-reference-v2/run.py": "22482d6b574af8498bdc94df9618e115b80acf21908a9e9d21550bb2d7dd6334"
+      },
+      "retired_consumers": [],
+      "sha256": "f9fb78aa9da8aa1ea937c4b8d1f309a3db2cb32062d708562c68db86278cb445",
+      "trigger_commit": "00078e6d5a67462c2602ba9ee5d9a4b47ab424d6",
+      "trigger_kind": "fixed_historical_pr_and_exact_tag",
+      "trigger_tag": "eval-engine074-reference-v1",
+      "trigger_workflow_sha256": "578ff6b0eaf82aa5082dbe1e2a1620e032d7ffd0f23e1844be3f0a8759d9583d"
+    },
+    {
+      "disposition": "historical-fixed-checkout-replay",
+      "file": "engine074-reference-v2.yml",
+      "immutable_paths": [
+        "evaluation/engine074-reference-v2",
+        "crates/reasoning-harness-cli/examples/engine074_reference_client_v2.rs"
+      ],
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891320,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891320,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "crates/reasoning-harness-cli/examples/engine074_reference_client_v2.rs": "53ecef25e559ee668f2ec51cd19644c53ba4ed389205b2640ab0e0f2b529f8a6",
+        "evaluation/engine074-reference-resume-v1/run.py": "2ee34c1cc7acdaabae8e91feb56e7f5ae39644e315b39d130632f1c70eaaf25d",
+        "evaluation/engine074-reference-resume-v1/test_run.py": "6e92eb4978c16fd70942bd92b8b44c62b0e7b09b614d7fe2f9e38c569a7b41f9",
+        "evaluation/engine074-reference-v2/README.md": "b663f4e29d169688f92f0d99a5055f03b42a32b21f205cf78157dcfbfcfd41c8",
+        "evaluation/engine074-reference-v2/policy.json": "913b9f61943e8edd42c26c4edc821c5bbd97d15f2861025d5e4fb112e6d2518a",
+        "evaluation/engine074-reference-v2/run.py": "6b3f55a035c99f29fb9e9974354f8bbf8f7f4a88bad11d631f14a484f08762b5"
+      },
+      "retired_consumers": [],
+      "sha256": "6a3a89aabce956801c1272cf00411ce98370d825b410c44e05f222ff9565f7f4",
+      "trigger_commit": "a66e6caf35f0f8a4579a162bc9e390cd786e2149",
+      "trigger_kind": "fixed_historical_pr_and_exact_tag",
+      "trigger_tag": "eval-engine074-reference-v2",
+      "trigger_workflow_sha256": "5af8f4a6e556d0bb0afed8c6f020ad20781d326e125273aecd9f03eec3c099df"
+    },
+    {
       "disposition": "historical-explicit-route-no-retained-executable-reference",
       "file": "evidence-sufficiency-holdout-v1.yml",
       "latest_run": {

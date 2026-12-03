@@ -13,7 +13,7 @@ module WorkflowGovernance
   MANIFEST = 'docs/ci-workflow-inventory.json'
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
   EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
-  EXPLICIT_RETIREMENTS_SHA256 = '3af9189ad96979222f51ec048c8a530e42ec3fae7b4218f02613e9d803d9f670'
+  EXPLICIT_RETIREMENTS_SHA256 = '8ffeec3f34a85915400f47ce973cdf2e0fd66cb442a5c8340b44e682afcbbe93'
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
@@ -389,6 +389,13 @@ module WorkflowGovernance
                'script' => 'scripts/verify_product_external_archive.sh',
                'sha256' => "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180"
              }, 'unapproved product gate consolidation')
+      elsif row['disposition'] == 'historical-fixed-checkout-replay'
+        need(old['lane'] == 'frozen-mixed-offline-pr-live-tag' &&
+             row['file'].match?(/\Aengine074-reference-(?:v1|v2|resume-v1)\.yml\z/) &&
+             old['triggers'].keys.sort == %w[pull_request push] &&
+             old['triggers']['push']['tags'] == [row['trigger_tag']] &&
+             row['trigger_kind'] == 'fixed_historical_pr_and_exact_tag',
+             'unapproved fixed replay retirement')
       elsif row['disposition'] == 'historical-legacy-branch'
         need(old['lane'] == 'legacy-explicit-branch' &&
              row['trigger_kind'] == 'legacy_explicit_branch' &&
@@ -421,6 +428,22 @@ module WorkflowGovernance
     replacements.each do |replacement|
       need(Digest::SHA256.hexdigest(File.binread(File.join(root, replacement['script']))) == replacement['sha256'],
            'consolidated product gate script changed')
+    end
+    rows.each do |file, row|
+      next unless row['disposition'] == 'historical-fixed-checkout-replay'
+      path = ".github/workflows/#{file}"
+      frozen = git(root, 'show', "#{row['trigger_commit']}:#{path}")
+      need(Digest::SHA256.hexdigest(frozen) == row['trigger_workflow_sha256'],
+           'historical replay trigger bytes changed')
+      original = git(root, 'show', "#{BASE}:#{path}")
+      extra = "          # Historical offline replay only; new candidates have their own check.\n" +
+              "          ref: ${{ github.event_name == 'pull_request' && '#{row['trigger_commit']}' || github.sha }}\n"
+      need(original.scan(extra).length == 1 && original.sub(extra, '') == frozen,
+           'historical replay checkout delta changed')
+      row['immutable_paths'].each do |scope|
+        need(git(root, 'diff', '--name-only', BASE, '--', scope).empty?,
+             "historical replay input changed: #{scope}")
+      end
     end
     rows.each do |file, row|
       row.fetch('frozen_file_references', {}).each do |path, proof|
@@ -520,6 +543,10 @@ module WorkflowGovernance
       'name' => 'Verify consolidated historical product external information gates (provider-free)',
       'run' => "set -euo pipefail\ngit fetch --no-tags --depth=1 origin aa0a8325ea4c3b53b38c8fe83cf3aae691a38599 a365a46d5fa948063e9ac745ad14646c23456ede 103b898cc6fe6f41b4fd30c8debdef08f9d5ec7c ddaedd491941189a4d409de9bfe149b5d79abefd\nbash scripts/verify_product_external_archive.sh\n"
     } } == 1, 'consolidated product gate missing or changed')
+    need(steps.count { |step| step == {
+      'name' => 'Verify historical reference runner contracts (provider-free)',
+      'run' => "set -euo pipefail\nfor suite in v1 v2 resume-v1; do\n  PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s \"evaluation/engine074-reference-$suite\" -p 'test_*.py' -v\ndone\n"
+    } } == 1, 'historical reference runner gate missing or changed')
     retained.group_by { |e| e['lane'] }.transform_values(&:size)
   end
 end
