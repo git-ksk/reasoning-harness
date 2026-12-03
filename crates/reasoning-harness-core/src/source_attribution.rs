@@ -415,6 +415,68 @@ fn numeric_tokens(text: &str) -> BTreeSet<String> {
     tokens
 }
 
+// Only standalone, whitespace-delimited integers/decimals are in scope.
+// Retain the legacy magnitude guard; a sign check must not reinterpret ranges,
+// version strings, identifiers, units attached to numbers, or mixed notation.
+fn standalone_numeric_sign(token: &str) -> Option<(&str, bool)> {
+    let token = token
+        .trim_start_matches(['(', '[', '{', '"', '\''])
+        .trim_end_matches([')', ']', '}', '"', '\'', '.', ',', ';', ':', '!', '?']);
+    let (magnitude, negative) =
+        if let Some(value) = token.strip_prefix('-').or_else(|| token.strip_prefix('−')) {
+            (value, true)
+        } else {
+            (token.strip_prefix('+').unwrap_or(token), false)
+        };
+    let mut parts = magnitude.split('.');
+    let whole = parts.next()?;
+    if whole.is_empty()
+        || !whole.bytes().all(|b| b.is_ascii_digit())
+        || parts.next().is_some_and(|fraction| {
+            fraction.is_empty() || !fraction.bytes().all(|b| b.is_ascii_digit())
+        })
+        || parts.next().is_some()
+    {
+        return None;
+    }
+    // Signed zero is not a reversal of the numerical value.
+    let nonzero = magnitude.bytes().any(|b| matches!(b, b'1'..=b'9'));
+    Some((magnitude, negative && nonzero))
+}
+
+fn contextual_numeric_signs(text: &str) -> impl Iterator<Item = (&str, Option<(&str, bool)>)> {
+    text.split_whitespace()
+        .scan(false, |previous_number, token| {
+            let sign = standalone_numeric_sign(token);
+            // "5 -10" can denote a range rather than a negative value.
+            let ambiguous_range = *previous_number && sign.is_some_and(|(_, negative)| negative);
+            *previous_number = sign.is_some();
+            Some((token, if ambiguous_range { None } else { sign }))
+        })
+}
+
+fn standalone_numeric_sign_reversal(source: &str, statement: &str) -> bool {
+    let mut source_signs = BTreeMap::<&str, BTreeSet<bool>>::new();
+    let mut ambiguous = BTreeSet::new();
+    for (token, sign) in contextual_numeric_signs(source) {
+        if let Some((magnitude, negative)) = sign {
+            source_signs.entry(magnitude).or_default().insert(negative);
+        } else {
+            // An occurrence outside this narrow grammar might license either
+            // sign. Do not make a mechanically unproven rejection.
+            ambiguous.extend(numeric_tokens(token));
+        }
+    }
+    contextual_numeric_signs(statement)
+        .filter_map(|(_, sign)| sign)
+        .any(|(magnitude, negative)| {
+            !ambiguous.contains(magnitude)
+                && source_signs
+                    .get(magnitude)
+                    .is_some_and(|signs| !signs.contains(&negative))
+        })
+}
+
 fn contains_any(text: &str, needles: &[&str]) -> bool {
     let lower = text.to_lowercase();
     needles.iter().any(|needle| lower.contains(needle))
@@ -467,7 +529,9 @@ pub fn deterministic_transform_guard(
     statement: &str,
 ) -> Result<(), SourceAttributionGuardReason> {
     let source = excerpts.join("\n");
-    if !numeric_tokens(statement).is_subset(&numeric_tokens(&source)) {
+    if !numeric_tokens(statement).is_subset(&numeric_tokens(&source))
+        || standalone_numeric_sign_reversal(&source, statement)
+    {
         return Err(SourceAttributionGuardReason::NumericPrecisionExpansion);
     }
 
@@ -1686,6 +1750,107 @@ mod tests {
                 "The limit is 10.5 items."
             ),
             Err(SourceAttributionGuardReason::NumericPrecisionExpansion)
+        );
+    }
+
+    #[test]
+    fn standalone_numeric_sign_reversal_is_rejected() {
+        for (source, statement) in [
+            (
+                "The measured change was -10 units.",
+                "The measured change was 10 units.",
+            ),
+            (
+                "The measured change was 10 units.",
+                "The measured change was -10 units.",
+            ),
+            (
+                "The measured change was -2.5 units.",
+                "The measured change was +2.5 units.",
+            ),
+        ] {
+            assert_eq!(
+                deterministic_transform_guard(&[source.into()], statement),
+                Err(SourceAttributionGuardReason::NumericPrecisionExpansion),
+                "{source} => {statement}"
+            );
+        }
+    }
+
+    #[test]
+    fn standalone_numeric_sign_guard_preserves_supported_and_ambiguous_contexts() {
+        for (source, statement) in [
+            ("The change was -10 units.", "Change: -10 units."),
+            ("The change was −10 units.", "Change: -10 units."),
+            ("The change was -2.5 units.", "Change: (−2.5)."),
+            ("The change was +10 units.", "Change: 10 units."),
+            ("The change was -0.0 units.", "Change: 0.0 units."),
+            ("The values were -10 and 10.", "Change: 10 units."),
+            ("The versions are v-10 and 10.", "Change: -10 units."),
+            ("The range is 5-10 units.", "The range is 5-10 units."),
+            ("The range is 5 -10 units.", "The range is 5 to 10 units."),
+            ("The range is 5 to 10 units.", "The range is 5 -10 units."),
+            ("The change was -10%.", "The change was -10%."),
+            ("The code is AB-10.", "Code: AB-10."),
+            (
+                "The change was -10 units; another is 10ms.",
+                "Change: 10 units.",
+            ),
+        ] {
+            assert_eq!(
+                deterministic_transform_guard(&[source.into()], statement),
+                Ok(()),
+                "{source} => {statement}"
+            );
+        }
+    }
+
+    #[test]
+    fn standalone_numeric_sign_reversal_blocks_request_and_materialization() {
+        let mut artifact = artifact();
+        let source = "The measured change was -10 units.";
+        let statement = "The measured change was 10 units.";
+        artifact.evidence[0].observation = source.into();
+        artifact.source_attribution.bindings[0].span.end_byte = source.len();
+        let proposal = SourceAttributionProposal {
+            target_id: "t1".into(),
+            binding_ids: vec!["b1".into()],
+            transform_kind: SourceAttributionTransformKind::Paraphrase,
+            transformed_statement: Some(statement.into()),
+            source_language: None,
+            output_language: None,
+        };
+        let assessment = SourceAttributionTransformAssessmentProposal {
+            target_id: "t1".into(),
+            binding_ids: vec!["b1".into()],
+            statement: statement.into(),
+            binding_attributions: vec![SourceAttributionAttributionDisposition::Attributable],
+            support: SourceAttributionSupportDisposition::FullySupported,
+            disposition: SourceAttributionTransformDisposition::Preserved,
+        };
+        let expected = SourceAttributionError::DeterministicStrengthening(
+            SourceAttributionGuardReason::NumericPrecisionExpansion,
+        );
+        assert_eq!(
+            build_source_attribution_transform_assessment_request(
+                &artifact,
+                &proposal,
+                Some(1024),
+                Some(74004)
+            )
+            .unwrap_err(),
+            expected
+        );
+        assert_eq!(
+            materialize_source_attributed_claim(
+                &artifact,
+                "c1",
+                Some("a1"),
+                &proposal,
+                Some(&assessment)
+            )
+            .unwrap_err(),
+            expected
         );
     }
 

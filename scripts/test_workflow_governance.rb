@@ -203,4 +203,23 @@ test('targeted retry only for exact provider-free pre-step cancellation') do
   rejects { W.retry_candidates(run.merge('workflowName'=>'live-benchmark'), sha, authorized: true) }
   rejects { W.retry_candidates(run.merge('status'=>'in_progress'), sha, authorized: true) }
 end
-puts '8 workflow governance tests passed'
+test('signed numeric reuses exact mutually exclusive manual route') do
+  original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
+  successor = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
+  assert(W.verify_signed_numeric_route(original, successor))
+  rejects { W.verify_signed_numeric_route(original, successor.sub("inputs.target != 'signed-numeric-075'", 'true')) }
+  rejects { W.verify_signed_numeric_route(original, successor.sub("github.run_attempt == '1'", 'true')) }
+end
+test('active Engine 0.7.5 coordinate retains strict package gate') do
+  original, = W.parse(W.git(W::ROOT, 'show', "#{W::ACTIVE_FLOOR}:.github/workflows/fresh-install-acceptance.yml"))
+  updated, = W.parse(File.binread(File.join(W::ROOT, '.github/workflows/fresh-install-acceptance.yml')))
+  a = original['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
+  b = updated['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
+  reviewed = W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a)
+  assert(reviewed == b)
+  assert(reviewed['run'].include?('test "$ENGINE_VERSION" = "0.7.5"'))
+  assert(reviewed != b.merge('run' => b['run'].sub('test "$ENGINE_VERSION" = "0.7.5"', 'true')))
+  assert(W.reviewed_gate_step('fresh-install-acceptance.yml', 'other-job', a) == a)
+  rejects { W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a.merge('run' => a['run'].sub('test "$ENGINE_VERSION" = "0.7.4"', 'true'))) }
+end
+puts '10 workflow governance tests passed'

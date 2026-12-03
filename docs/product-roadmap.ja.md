@@ -1,5 +1,7 @@
 # 製品ロードマップ: Reason CLI / Harness Engine
 
+**2026-12-04 — Engine 0.7.5候補：** [0.7.5リリース準備](engine-0.7.5-release.ja.md)／Milestone #14。限定L3初回観測PASS（正常4/4、不正出力0、送信前遮断2件、生成6→4回）。バージョン更新済み、最終統合・個別公開承認待ち。CLI 0.5.5 / Engine 0.6.1は不変。
+
 **2026-12-02 — Engine 0.7.4 ソース公開完了：** [engine-v0.7.4](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.4)（`40491cf7c0d24bd64cabf2748d3efee09c7a1c6c`）。限定開発評価は0.7.3の2/8から8/8（既存6件の厳密な再生＋新規2件、独立認定ではない）、誤採用0。次はMilestone #14の診断・評価基盤。CLI 0.5.5 / Engine 0.6.1は不変。
 
 **2026-12-01 — 次期Engine 0.7.4計画：** [0.7.4ロードマップ](engine-0.7.4-roadmap.ja.md)／[Milestone #13](https://github.com/git-ksk/reasoning-harness/milestone/13)。#608/#628の発売根拠過剰拒否と#575の日英操作意味判定を限定修正。共通安全性・性能・互換性を検証し、独立品質認定・CLI採用は別トラック。#613は修正完了としてクローズ済み。

@@ -12,6 +12,7 @@ on:
           - both
           - gemini
           - gemma
+          - signed-numeric-075
 
 permissions:
   contents: read
@@ -22,6 +23,7 @@ concurrency:
 
 jobs:
   probe:
+    if: inputs.target != 'signed-numeric-075'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -84,5 +86,36 @@ jobs:
         with:
           name: google-quota-single-probe-${{ inputs.target }}-${{ github.run_id }}
           path: /tmp/google-quota-single-probe/*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  signed-numeric:
+    if: inputs.target == 'signed-numeric-075' && github.ref == 'refs/heads/fix/engine075-signed-numeric-guard' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify exact reviewed runtime source
+        run: git fetch --no-tags --depth=1 origin 638be804c8780cd7a93f1bcbac18432152495c8f
+      - name: Verify offline transport and admission contracts
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_signed_numeric_live.py -v
+      - name: Run separately authorized signed-numeric assessment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE075_SIGNED_NUMERIC_ADMISSION_JSON: ${{ secrets.ENGINE075_SIGNED_NUMERIC_ADMISSION_JSON }}
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/evaluation_signed_numeric_live.py --output "$RUNNER_TEMP/engine075-signed-numeric"
+      - name: Preserve observed assessment evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine075-signed-numeric-${{ github.run_id }}
+          path: ${{ runner.temp }}/engine075-signed-numeric/
           if-no-files-found: warn
           retention-days: 30

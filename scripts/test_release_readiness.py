@@ -173,6 +173,25 @@ class SourceTests(unittest.TestCase):
         with patch.object(readiness, "git", side_effect=git):
             self.assertEqual(readiness.source_checks(SHA)["runtime_scope"]["status"], "FAIL")
 
+    def test_only_exact_cli_version_expectation_update_is_allowed(self):
+        original = b"prefix " + readiness.CLI_OLD + b" suffix"
+        updated = original.replace(readiness.CLI_OLD, readiness.CLI_NEW)
+        def git(*args):
+            if args[0] == "diff":
+                if "--diff-filter=DMRTUXB" in args:
+                    return b""
+                return (readiness.RUNTIME + "\n" + readiness.CLI_TEST + "\n").encode()
+            ref, path = args[1].split(":", 1)
+            if path == readiness.RUNTIME:
+                return b"exact-fix"
+            if path == readiness.CLI_TEST:
+                return original if ref == readiness.BASE else updated
+            return b"unchanged"
+        with patch.object(readiness, "git", side_effect=git):
+            self.assertEqual(readiness.source_checks(SHA)["runtime_scope"]["status"], "PASS")
+            updated += b"additional modification"
+            self.assertEqual(readiness.source_checks(SHA)["runtime_scope"]["status"], "FAIL")
+
     def test_frozen_evidence_tamper_fails(self):
         def git(*args):
             if "--diff-filter=DMRTUXB" in args:

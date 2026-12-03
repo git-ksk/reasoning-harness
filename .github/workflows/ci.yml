@@ -67,6 +67,20 @@ jobs:
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_session.py -v
           PYTHONDONTWRITEBYTECODE=1 python3 scripts/evaluation_preflight.py evaluation/engine075-signed-numeric-v1/profile.json
           PYTHONDONTWRITEBYTECODE=1 python3 scripts/evaluation_pair_probe.py --verify-observation evaluation/engine075-signed-numeric-v1/offline-observation.json --expected-sha256 d9aa96d240ee3957dc96a2216ae94a66775d8018cc2b0a6233551489f5f1832a
+      - name: Verify signed-numeric loopback wire evidence (provider-free)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_wire_probe.py -v
+      - name: Verify signed-numeric response application evidence (provider-free)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_application_probe.py -v
+      - name: Test bounded signed-numeric transport and admission contracts (provider-free)
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_transport_gate.py -v
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_http_exchange.py -v
+      - name: Verify one-shot signed-numeric CI admission (provider-free)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_signed_numeric_live.py -v
+      - name: Test signed-numeric first-observation review (provider-free)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_signed_numeric_review.py -v
+      - name: Verify immutable signed-numeric first live observation (provider-free)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_engine075_live_archive.py -v
       - name: Test lightweight development evaluation (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/dev-lite -p 'test_*.py' -v
       - name: Check Engine 0.7.3 synthetic source quality probe integrity (provider-free)

@@ -544,12 +544,42 @@ module WorkflowGovernance
   # source-gate unittest commands in the original active CI floor.
   # No other command or step may be removed by this normalization.
   def self.reviewed_gate_step(file, job, step)
+    # Exact active source-coordinate update only; keep every command,
+    # including the strict engine assertion and CLI boundary.
+    if file == 'fresh-install-acceptance.yml' && job == 'package-candidate' &&
+       step['name'] == 'Assert release coordinate boundary'
+      body = step.fetch('run')
+      comment = '# Active source checkout targets Harness Engine 0.7.4.'
+      assertion = 'test "$ENGINE_VERSION" = "0.7.4"'
+      need(body.lines.count { |line| line.chomp == comment } == 1 &&
+           body.lines.count { |line| line.chomp == assertion } == 1,
+           'original release coordinate gate identity changed')
+      return step.merge('run' => body.sub(comment, comment.sub('0.7.4', '0.7.5'))
+                                     .sub(assertion, assertion.sub('0.7.4', '0.7.5')))
+    end
     return step unless file == 'ci.yml' && job == 'rust' &&
       step['name'] == 'Test practical evaluation provider controls and runner offline'
     line = "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine073-source-gate-v1 -p 'test_*.py' -v\n"
     body = step.fetch('run')
     need(body.lines.count(line) == 2 && body.include?(line + line), 'original duplicate gate identity changed')
     step.merge('run' => body.sub(line + line, line))
+  end
+  # Reviewed additive, mutually exclusive mode of the existing manual
+  # Google route. Every other definition and the old diagnostic job stay frozen.
+  def self.verify_signed_numeric_route(original, successor)
+    need(Digest::SHA256.hexdigest(original) == '1c5c6d724e913b38a604f29f1bd6c125014375108d523a091836d078f9188843' &&
+         Digest::SHA256.hexdigest(successor) == "5cbb0e2d43af619405541f1236b390eb0c26e5645f0fb9b524132984b50536c1", 'unreviewed signed-numeric route bytes')
+    old, = parse(original)
+    latest, triggers = parse(successor)
+    extra = latest.fetch('jobs').delete('signed-numeric')
+    need(extra.fetch('if') == "inputs.target == 'signed-numeric-075' && github.ref == 'refs/heads/fix/engine075-signed-numeric-guard' && github.run_attempt == '1'",
+         'signed-numeric job admission condition changed')
+    need(latest['jobs']['probe'].delete('if') == "inputs.target != 'signed-numeric-075'",
+         'diagnostic isolation changed')
+    options = triggers.fetch('workflow_dispatch').fetch('inputs').fetch('target').fetch('options')
+    need(options.delete('signed-numeric-075') == 'signed-numeric-075', 'signed-numeric input missing')
+    need(old == latest, 'legacy Google diagnostic changed')
+    true
   end
   def self.verify(root, expected, retirements:)
     need(expected == snapshot(root), 'inventory does not match immutable baseline')
@@ -579,6 +609,9 @@ module WorkflowGovernance
             remaining = remaining.drop(index + 1)
           end
         end
+      elsif old['file'] == 'google-quota-single-probe.yml' && current != old
+        verify_signed_numeric_route(git(root, 'show', "#{BASE}:.github/workflows/google-quota-single-probe.yml"),
+                                    File.binread(path))
       else
         need(current == old, "frozen workflow changed: #{old['file']}")
       end
