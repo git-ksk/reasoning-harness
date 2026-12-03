@@ -38,6 +38,8 @@ jobs:
         run: git fetch --no-tags --depth=1 origin c09725116b6b771ed085cb63331709c1c2a1a4ac c0778d452a027b20ea8db2841b3fa9dfa892f2fc
       - name: Fetch frozen reference replay sources (provider-free)
         run: git fetch --no-tags --depth=1 origin 00078e6d5a67462c2602ba9ee5d9a4b47ab424d6 a66e6caf35f0f8a4579a162bc9e390cd786e2149 07c16e0c93a1cc3e26dfd8e98df5562b3db1c784
+      - name: Fetch frozen practical evaluation sources (provider-free)
+        run: git fetch --no-tags --depth=1 origin 107c05dc3f2ffe20ea2116db84a69e57e85a1389 7432710f61d747595cb8498aa2dea9e44d2ff7fb
       - name: Verify workflow inventory and frozen CI governance (provider-free)
         run: |
           set -euo pipefail
@@ -254,6 +256,11 @@ jobs:
           set -euo pipefail
           git fetch --no-tags --depth=1 origin 49656e83316bdfc1dfe4cc4b84b75eab264924f9
           bash scripts/verify_mcp_identity_adoption.sh
+      - name: Verify frozen practical evaluation scoring (provider-free)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 107c05dc3f2ffe20ea2116db84a69e57e85a1389 7432710f61d747595cb8498aa2dea9e44d2ff7fb
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_realworld.py
       - name: Validate cross-model concurrency policy
         run: python3 scripts/validate_cross_model_concurrency_policy.py
       - name: Validate Google canonical pacing policy

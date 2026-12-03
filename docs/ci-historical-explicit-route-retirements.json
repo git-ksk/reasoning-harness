@@ -286,6 +286,111 @@
       "trigger_kind": "provider_free_pr_main"
     },
     {
+      "disposition": "historical-realworld-frozen-replay",
+      "file": "engine07-realworld-v2.yml",
+      "immutable_paths": [
+        "evaluation/engine07-realworld-v2"
+      ],
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T04:22:33Z",
+        "databaseId": 38681124437,
+        "event": "pull_request",
+        "headSha": "68f415a8f4cc1efeadefd3afead167c80c5b0827",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T04:22:33Z",
+        "databaseId": 38681124437,
+        "event": "pull_request",
+        "headSha": "68f415a8f4cc1efeadefd3afead167c80c5b0827",
+        "status": "completed"
+      },
+      "non_route_file_references": {
+        "evaluation/engine07-realworld-v2/manifest.sha256": "510451a55efdc05ec281e5d48862dd28add7b52bee1156d76fd8ec75af7ded90"
+      },
+      "non_route_name_references": {
+        "evaluation/engine07-realworld-v2-results/README.md": "855d8884af6454aafd86cc49b562ac1a80270070f6dc65789ff5b54f5f6f5bed",
+        "evaluation/engine07-realworld-v2-results/index.json": "07b0011cb09915a6979035bd0b8bfddfd99659a68925a6dbbaf7b5d26b982d9a",
+        "evaluation/engine07-realworld-v2/corpus.json": "d71b04ac88f217fd95919a83078611b01afcac87960fec224fc2614f9d000146",
+        "evaluation/engine07-realworld-v2/manifest.sha256": "510451a55efdc05ec281e5d48862dd28add7b52bee1156d76fd8ec75af7ded90"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_historical_realworld.py",
+        "sha256": "965072f76a829b79719f15c4fd06b13eec861eaa7fa12a4385098f8f5c119de6",
+        "step": "Verify frozen practical evaluation scoring (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "685208df6dd8b71b83b82ca542b83ee8dc433d96047e04c2623840e17cc767b9",
+      "trigger_commit": "107c05dc3f2ffe20ea2116db84a69e57e85a1389",
+      "trigger_kind": "fixed_historical_pr_and_exact_tag",
+      "trigger_tag": "engine07-realworld-development-v2-freeze",
+      "trigger_workflow_sha256": "685208df6dd8b71b83b82ca542b83ee8dc433d96047e04c2623840e17cc767b9"
+    },
+    {
+      "disposition": "historical-realworld-frozen-replay",
+      "file": "engine07-realworld-v3.yml",
+      "immutable_paths": [
+        "evaluation/engine07-realworld-v3"
+      ],
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T04:22:33Z",
+        "databaseId": 38681124446,
+        "event": "pull_request",
+        "headSha": "68f415a8f4cc1efeadefd3afead167c80c5b0827",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T04:22:33Z",
+        "databaseId": 38681124446,
+        "event": "pull_request",
+        "headSha": "68f415a8f4cc1efeadefd3afead167c80c5b0827",
+        "status": "completed"
+      },
+      "non_route_file_references": {
+        "evaluation/engine07-realworld-v3/manifest.sha256": "a4a766c6e07f775fc994216b302d66a642386ff2be07300d7b9f183b2da540d3"
+      },
+      "non_route_name_references": {
+        "evaluation/engine07-cli-path-preparation-v1/baseline-guarded-config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v1/candidate-guarded-config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v1/first-build-and-controlled-run.py": "a62eeb34340ce2adc35bac5799b0a609a8d2bf8f50cd9537b3d3fb0870328d10",
+        "evaluation/engine07-cli-path-preparation-v1/first-guarded-pair.py": "200ee048387f2ec1327e3549ea872a30d4ee9adf8c828b09b8543af8798844a1",
+        "evaluation/engine07-cli-path-preparation-v1/guarded-pair-first/plan.json": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+        "evaluation/engine07-cli-path-preparation-v1/guarded-plan.json": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+        "evaluation/engine07-cli-path-preparation-v1/run-baseline/config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v1/run-candidate/config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v2/baseline-guarded-config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v2/candidate-guarded-config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v2/first-guarded-pair.py": "f9f1366506dbe0096b9d66053414f23b95ac2567ba0e2a9b9e4d1e4f0992b59b",
+        "evaluation/engine07-cli-path-preparation-v2/guarded-pair-first/plan.json": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+        "evaluation/engine07-cli-path-preparation-v2/guarded-plan.json": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+        "evaluation/engine07-realworld-operations-v1/test_bridge.py": "5c582feb1d6a9a4ebb5a0019bccf31dfe8940f050c8d60e53eeab1d1bc14f080",
+        "evaluation/engine07-realworld-v3-results/README.md": "43edeef46c47fcb8ea535069da2cb77b0365ae7cc16efcbba74821475fb563d7",
+        "evaluation/engine07-realworld-v3-results/index.json": "ca5966233d4cb4a6d2caa923ff9bd8db9e6ffeee23790ab12b9b9b10f4e811c2",
+        "evaluation/engine07-realworld-v3/corpus.json": "ab2b42e7e8937e4c129a523aa9cadb0981c304d0f04ae59cbe0702ea3917cae2",
+        "evaluation/engine07-realworld-v3/manifest.sha256": "a4a766c6e07f775fc994216b302d66a642386ff2be07300d7b9f183b2da540d3",
+        "evaluation/engine073-safe-runner-independent-review-v2/saved-cli-evidence-verification.json": "21d21a96ec59c0bf7d65b238afba7e9ab21f0580818f1413e6821affa27a383e"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_historical_realworld.py",
+        "sha256": "965072f76a829b79719f15c4fd06b13eec861eaa7fa12a4385098f8f5c119de6",
+        "step": "Verify frozen practical evaluation scoring (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "7c82394c2d8b026568df53b95c1317c4e11faa722c0864ad9e154aa71b274062",
+      "trigger_commit": "7432710f61d747595cb8498aa2dea9e44d2ff7fb",
+      "trigger_kind": "fixed_historical_pr_and_exact_tag",
+      "trigger_tag": "engine07-realworld-development-v3-freeze",
+      "trigger_workflow_sha256": "7c82394c2d8b026568df53b95c1317c4e11faa722c0864ad9e154aa71b274062"
+    },
+    {
       "disposition": "historical-fixed-checkout-replay",
       "file": "engine074-reference-resume-v1.yml",
       "immutable_paths": [
@@ -381,7 +486,8 @@
         "evaluation/engine074-reference-v1/policy.json": "d4d91d46bf922fae6284260682da2c66db8d9bf1d134983091d7d972c6eebad9",
         "evaluation/engine074-reference-v1/run.py": "b6a75fd846c93009074b471ec7e8313dca8848d2a89ebc6c73c4d06639583fd1",
         "evaluation/engine074-reference-v2/README.md": "bce9ae130d0a78736609fcf336ba6f08945fabfde1e09ed70584d564cd85e1e9",
-        "evaluation/engine074-reference-v2/run.py": "22482d6b574af8498bdc94df9618e115b80acf21908a9e9d21550bb2d7dd6334"
+        "evaluation/engine074-reference-v2/run.py": "22482d6b574af8498bdc94df9618e115b80acf21908a9e9d21550bb2d7dd6334",
+        "scripts/test_release_readiness.py": "e8ea2f4b6ce8c40a37a3e4d8bdde6cc5aa15f333803c623948c4fa01a567b12a"
       },
       "retired_consumers": [],
       "sha256": "f9fb78aa9da8aa1ea937c4b8d1f309a3db2cb32062d708562c68db86278cb445",

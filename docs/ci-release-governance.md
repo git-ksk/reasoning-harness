@@ -367,3 +367,28 @@ are retained. The pinned adoption commit was fetched remotely and the
 replacement completed locally (12 Python and 22 Rust tests, compile and
 checksums PASS). Documentation-only changes follow ordinary CI's
 existing path-ignore rules. Combined candidate: 26 definitions.
+
+### Frozen practical evaluation v2/v3
+
+Retire two old mixed offline-PR/exact-tag live definitions, whose
+cohorts compare Engine 0.6.1 and 0.7.2 in the fixed CLI 0.5.5 host.
+The first-observation archives retain NO_GO; no new adoption claim
+or fresh observation is made. The annotated freeze tags are bound
+to their peeled commits, and original workflow bytes and complete
+suite manifests are verified without requiring retired paths in
+the current checkout. The common verifier extracts only the
+immutable suite and workflow into an isolated temporary directory,
+checks every manifest entry and runs the two validate-only and
+scoring test suites (24 cases per track; 18 + 19 tests). The public
+result verifier also uses this isolated frozen suite, because the
+historical verifier indirectly requires the old workflow path.
+Both public archives (144 normal and 72 helper rows each) still
+validate exactly. Historical code and results remain unchanged.
+The old paired binary build and full helper preflight are available
+from the original freeze commit for explicit offline reproduction,
+not rebuilt on each current PR. Release readiness checks the two
+additional peeled tag pins, with a regression test. No live calls.
+
+Combined candidate: 24 definitions. CLI adoption routes, current
+independent holdout, transform readiness, reusable benchmark and
+quota diagnosis remain until equivalent replacements are verified.

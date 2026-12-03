@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import patch
 
@@ -89,6 +90,33 @@ class RemoteEvidenceTests(unittest.TestCase):
         with patch.object(readiness, "git", return_value=b""), \
              patch.object(readiness, "check_remote_pins", return_value=readiness.finding("FAIL", "changed")):
             self.assertEqual(readiness.historical_tag_checks(SHA)["status"], "FAIL")
+
+    def test_retired_replay_tags_are_checked_not_silently_ignored(self):
+        explicit = {"baseline_commit": readiness.BASE, "retired": [
+            {"disposition": "historical-fixed-checkout-replay",
+             "trigger_tag": "eval-engine074-reference-v1", "trigger_commit": "b" * 40},
+            {"disposition": "historical-realworld-frozen-replay",
+             "trigger_tag": "engine07-realworld-development-v2-freeze", "trigger_commit": "c" * 40},
+        ]}
+        ledger = {"baseline_commit": readiness.BASE, "retired": []}
+
+        def git(*args):
+            if args[0] == "ls-tree":
+                return b"present"
+            if args[0] == "show":
+                return json.dumps(explicit if "explicit-route" in args[1] else ledger).encode()
+            if args[0] == "ls-remote":
+                return b""
+            raise AssertionError(args)
+
+        with patch.object(readiness, "git", side_effect=git), \
+             patch.object(readiness, "check_remote_pins", return_value=readiness.finding("PASS", "ok")) as check:
+            readiness.historical_tag_checks(SHA)
+            self.assertEqual(check.call_args.args[1]["eval-engine074-reference-v1"], "b" * 40)
+            self.assertEqual(check.call_args.args[1]["engine07-realworld-development-v2-freeze"], "c" * 40)
+        explicit["retired"][1]["trigger_tag"] = "unreviewed"
+        with patch.object(readiness, "git", side_effect=git), self.assertRaises(ValueError):
+            readiness.historical_tag_checks(SHA)
 
     def test_post_merge_requires_exact_current_remote_main(self):
         self.assertEqual(readiness.main_source_check({"refs/heads/main": SHA}, SHA)["status"], "PASS")

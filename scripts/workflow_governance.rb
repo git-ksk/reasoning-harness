@@ -13,7 +13,7 @@ module WorkflowGovernance
   MANIFEST = 'docs/ci-workflow-inventory.json'
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
   EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
-  EXPLICIT_RETIREMENTS_SHA256 = 'fb07d709690d4a96db098aacfa82f69ed5e4e0196dc6c72e923f19a30f2495dc'
+  EXPLICIT_RETIREMENTS_SHA256 = '991e3fba97fc2ab5bc11f76f38268e09fda5e0579d883144c0885a9bb933f364'
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
@@ -401,6 +401,19 @@ module WorkflowGovernance
                'script' => 'scripts/verify_mcp_identity_adoption.sh',
                'sha256' => "a7ef4ee18d7ffd3888003aac9ea16f352fe314a7c402e5b4c4cfed728b593838"
              }, 'unapproved MCP adoption consolidation')
+      elsif row['disposition'] == 'historical-realworld-frozen-replay'
+        need(old['lane'] == 'frozen-mixed-offline-pr-live-tag' &&
+             row['file'].match?(/\Aengine07-realworld-v[23]\.yml\z/) &&
+             old['triggers'].keys.sort == %w[pull_request push] &&
+             old['triggers']['push']['tags'] == [row['trigger_tag']] &&
+             row['trigger_workflow_sha256'] == row['sha256'] &&
+             row['trigger_kind'] == 'fixed_historical_pr_and_exact_tag' &&
+             row['replacement'] == {
+               'workflow' => 'ci.yml', 'job' => 'rust',
+               'step' => 'Verify frozen practical evaluation scoring (provider-free)',
+               'script' => 'scripts/verify_historical_realworld.py',
+               'sha256' => "965072f76a829b79719f15c4fd06b13eec861eaa7fa12a4385098f8f5c119de6"
+             }, 'unapproved historical realworld retirement')
       elsif row['disposition'] == 'historical-fixed-checkout-replay'
         need(old['lane'] == 'frozen-mixed-offline-pr-live-tag' &&
              row['file'].match?(/\Aengine074-reference-(?:v1|v2|resume-v1)\.yml\z/) &&
@@ -435,14 +448,14 @@ module WorkflowGovernance
     allowed_names = expected['workflows'].select { |e| names.include?(e['file']) }.to_h do |e|
       [e['name'], rows[e['file']].fetch('non_route_name_references', {})]
     end
-    replacements = rows.values.select { |r| %w[historical-product-offline-consolidated historical-mcp-adoption-offline-consolidated].include?(r['disposition']) }.map { |r| r.fetch('replacement') }.uniq
-    need(replacements.size == 2, 'offline consolidation scope')
+    replacements = rows.values.select { |r| %w[historical-product-offline-consolidated historical-mcp-adoption-offline-consolidated historical-realworld-frozen-replay].include?(r['disposition']) }.map { |r| r.fetch('replacement') }.uniq
+    need(replacements.size == 3, 'offline consolidation scope')
     replacements.each do |replacement|
       need(Digest::SHA256.hexdigest(File.binread(File.join(root, replacement['script']))) == replacement['sha256'],
            'consolidated product gate script changed')
     end
     rows.each do |file, row|
-      next unless row['disposition'] == 'historical-fixed-checkout-replay'
+      next unless %w[historical-fixed-checkout-replay historical-realworld-frozen-replay].include?(row['disposition'])
       path = ".github/workflows/#{file}"
       frozen = git(root, 'show', "#{row['trigger_commit']}:#{path}")
       need(Digest::SHA256.hexdigest(frozen) == row['trigger_workflow_sha256'],
@@ -450,8 +463,12 @@ module WorkflowGovernance
       original = git(root, 'show', "#{BASE}:#{path}")
       extra = "          # Historical offline replay only; new candidates have their own check.\n" +
               "          ref: ${{ github.event_name == 'pull_request' && '#{row['trigger_commit']}' || github.sha }}\n"
-      need(original.scan(extra).length == 1 && original.sub(extra, '') == frozen,
-           'historical replay checkout delta changed')
+      if row['disposition'] == 'historical-realworld-frozen-replay'
+        need(original == frozen, 'historical realworld workflow changed')
+      else
+        need(original.scan(extra).length == 1 && original.sub(extra, '') == frozen,
+             'historical replay checkout delta changed')
+      end
       row['immutable_paths'].each do |scope|
         need(git(root, 'diff', '--name-only', BASE, '--', scope).empty?,
              "historical replay input changed: #{scope}")
@@ -563,6 +580,10 @@ module WorkflowGovernance
       'name' => 'Verify historical MCP identity adoption contracts (provider-free)',
       'run' => "set -euo pipefail\ngit fetch --no-tags --depth=1 origin 49656e83316bdfc1dfe4cc4b84b75eab264924f9\nbash scripts/verify_mcp_identity_adoption.sh\n"
     } } == 1, 'MCP adoption gate missing or changed')
+    need(steps.count { |step| step == {
+      'name' => 'Verify frozen practical evaluation scoring (provider-free)',
+      'run' => "set -euo pipefail\ngit fetch --no-tags --depth=1 origin 107c05dc3f2ffe20ea2116db84a69e57e85a1389 7432710f61d747595cb8498aa2dea9e44d2ff7fb\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_realworld.py\n"
+    } } == 1, 'historical practical scoring gate missing or changed')
     retained.group_by { |e| e['lane'] }.transform_values(&:size)
   end
 end
