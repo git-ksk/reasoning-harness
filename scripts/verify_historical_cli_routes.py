@@ -22,6 +22,7 @@ ROUTES = {
     "cli-repair-paired-development.yml": "76dde2887d5110d8606cfd449ededabe6258ed36",
     "cli-repair-paired-runtime.yml": "76dde2887d5110d8606cfd449ededabe6258ed36",
 }
+UPSTREAM = "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
 SUITES = (
     ("cli-normal-v1", "test_runtime_archive.py"),
     ("cli-normal-v2", "test_*.py"),
@@ -34,6 +35,10 @@ def git(*args):
 
 
 def main():
+    # The v2 preparation recursively archives this earlier immutable
+    # upstream commit. Shallow CI must fetch it explicitly.
+    for commit in {BASE, UPSTREAM, *ROUTES.values()}:
+        git("cat-file", "-e", commit + "^{commit}")
     paths = [f".github/workflows/{name}" for name in ROUTES]
     for name, commit in ROUTES.items():
         path = ".github/workflows/" + name

@@ -36,7 +36,7 @@
       "replacement": {
         "job": "rust",
         "script": "scripts/verify_historical_cli_routes.py",
-        "sha256": "4064b2d8b8aef432acf8bf04457c330a01be6c73cbe5341ba77d385109a0766b",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
         "step": "Verify frozen CLI admission chain (provider-free)",
         "workflow": "ci.yml"
       },
@@ -45,7 +45,8 @@
       "trigger_commit": "dcf95657c6d61c40ab21f921ced441085236c50c",
       "trigger_kind": "legacy_exact_tag_or_runtime",
       "trigger_tag": "cli-normal-real24-development-v2",
-      "trigger_workflow_sha256": "bf6e8cd66bee15dd31a33086bc353093d1a6e46f4b2dc908039e302cf29655b1"
+      "trigger_workflow_sha256": "bf6e8cd66bee15dd31a33086bc353093d1a6e46f4b2dc908039e302cf29655b1",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
     },
     {
       "disposition": "historical-cli-frozen-chain",
@@ -87,7 +88,7 @@
       "replacement": {
         "job": "rust",
         "script": "scripts/verify_historical_cli_routes.py",
-        "sha256": "4064b2d8b8aef432acf8bf04457c330a01be6c73cbe5341ba77d385109a0766b",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
         "step": "Verify frozen CLI admission chain (provider-free)",
         "workflow": "ci.yml"
       },
@@ -96,7 +97,8 @@
       "trigger_commit": "7073471d7490c64841200ae9ddaf252317c34721",
       "trigger_kind": "legacy_exact_tag_or_runtime",
       "trigger_tag": "cli-normal-real24-development-v1",
-      "trigger_workflow_sha256": "6cf2172c4692c0f5cbc7c9342243526e1fb01614f5b9a6056a206e187627e865"
+      "trigger_workflow_sha256": "6cf2172c4692c0f5cbc7c9342243526e1fb01614f5b9a6056a206e187627e865",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
     },
     {
       "disposition": "historical-cli-frozen-chain",
@@ -137,7 +139,7 @@
       "replacement": {
         "job": "rust",
         "script": "scripts/verify_historical_cli_routes.py",
-        "sha256": "4064b2d8b8aef432acf8bf04457c330a01be6c73cbe5341ba77d385109a0766b",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
         "step": "Verify frozen CLI admission chain (provider-free)",
         "workflow": "ci.yml"
       },
@@ -146,7 +148,8 @@
       "trigger_commit": "dcf95657c6d61c40ab21f921ced441085236c50c",
       "trigger_kind": "legacy_exact_tag_or_runtime",
       "trigger_tag": "cli-normal-real24-development-v2",
-      "trigger_workflow_sha256": "5d1734ffa242536fe36a16272b492b3c002499938cbd0f8caeb19dd2263f0a46"
+      "trigger_workflow_sha256": "5d1734ffa242536fe36a16272b492b3c002499938cbd0f8caeb19dd2263f0a46",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
     },
     {
       "disposition": "historical-cli-frozen-chain",
@@ -196,7 +199,7 @@
       "replacement": {
         "job": "rust",
         "script": "scripts/verify_historical_cli_routes.py",
-        "sha256": "4064b2d8b8aef432acf8bf04457c330a01be6c73cbe5341ba77d385109a0766b",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
         "step": "Verify frozen CLI admission chain (provider-free)",
         "workflow": "ci.yml"
       },
@@ -205,7 +208,8 @@
       "trigger_commit": "7073471d7490c64841200ae9ddaf252317c34721",
       "trigger_kind": "legacy_exact_tag_or_runtime",
       "trigger_tag": "cli-normal-real24-development-v1",
-      "trigger_workflow_sha256": "aea7a4620c97fa7824de4944e615afa692dec6fc63b2f76f7a3345a893d3bbe8"
+      "trigger_workflow_sha256": "aea7a4620c97fa7824de4944e615afa692dec6fc63b2f76f7a3345a893d3bbe8",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
     },
     {
       "disposition": "historical-cli-frozen-chain",
@@ -257,7 +261,7 @@
       "replacement": {
         "job": "rust",
         "script": "scripts/verify_historical_cli_routes.py",
-        "sha256": "4064b2d8b8aef432acf8bf04457c330a01be6c73cbe5341ba77d385109a0766b",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
         "step": "Verify frozen CLI admission chain (provider-free)",
         "workflow": "ci.yml"
       },
@@ -266,7 +270,8 @@
       "trigger_commit": "76dde2887d5110d8606cfd449ededabe6258ed36",
       "trigger_kind": "legacy_exact_tag_or_runtime",
       "trigger_tag": "cli-repair-paired-real24-development-v2",
-      "trigger_workflow_sha256": "49caca76211b6cadffa1fb5d860f0ae3da28e1386e8ba41bf1f8e47dc1bbea28"
+      "trigger_workflow_sha256": "49caca76211b6cadffa1fb5d860f0ae3da28e1386e8ba41bf1f8e47dc1bbea28",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
     },
     {
       "disposition": "historical-cli-frozen-chain",
@@ -317,7 +322,7 @@
       "replacement": {
         "job": "rust",
         "script": "scripts/verify_historical_cli_routes.py",
-        "sha256": "4064b2d8b8aef432acf8bf04457c330a01be6c73cbe5341ba77d385109a0766b",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
         "step": "Verify frozen CLI admission chain (provider-free)",
         "workflow": "ci.yml"
       },
@@ -326,7 +331,8 @@
       "trigger_commit": "76dde2887d5110d8606cfd449ededabe6258ed36",
       "trigger_kind": "legacy_exact_tag_or_runtime",
       "trigger_tag": "cli-repair-paired-real24-development-v2",
-      "trigger_workflow_sha256": "5b97b799d458c6bcd28aa26c8d1a327d2b58b62d0a2bfc2ea252cafc71862942"
+      "trigger_workflow_sha256": "5b97b799d458c6bcd28aa26c8d1a327d2b58b62d0a2bfc2ea252cafc71862942",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
     },
     {
       "disposition": "historical-explicit-route-no-retained-executable-reference",

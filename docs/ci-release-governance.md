@@ -414,3 +414,12 @@ admission and independent evaluation gates are retained without
 changes; no fresh adoption or quality PASS is implied.
 
 Combined candidate: 18 definitions. Full exact-head CI is still required.
+
+The first exact-head CI of the 18-definition candidate failed in the
+historical CLI preparation contract (four platform jobs passed).
+The old v2 derivation recursively archives an additional fixed upstream
+commit, 6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98. A full local repository
+had masked the shallow-checkout dependency. Explicitly fetch and check
+that object before executing the frozen chain. Reproduced missing-object
+failure in a new depth-one local Git repository and verified all 26
+contracts after fetching the missing object. No historical code changed.

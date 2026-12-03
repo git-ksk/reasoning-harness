@@ -13,7 +13,7 @@ module WorkflowGovernance
   MANIFEST = 'docs/ci-workflow-inventory.json'
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
   EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
-  EXPLICIT_RETIREMENTS_SHA256 = 'ee335db503edd1c7f75e8a2b5f23d910d0c93bc185f398a23d3af7c4b5e3eb7e'
+  EXPLICIT_RETIREMENTS_SHA256 = '118bf702109ec92c8c464788aed1036f8abfaeb8b3d6c08571fc687253ec3de3'
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
@@ -408,11 +408,12 @@ module WorkflowGovernance
               old['triggers'] == {'push' => {'tags' => [row['trigger_tag']]}}) &&
              row['trigger_workflow_sha256'] == row['sha256'] &&
              row['trigger_kind'] == 'legacy_exact_tag_or_runtime' &&
+             row['upstream_commit'] == '6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98' &&
              row['replacement'] == {
                'workflow' => 'ci.yml', 'job' => 'rust',
                'step' => 'Verify frozen CLI admission chain (provider-free)',
                'script' => 'scripts/verify_historical_cli_routes.py',
-               'sha256' => "4064b2d8b8aef432acf8bf04457c330a01be6c73cbe5341ba77d385109a0766b"
+               'sha256' => "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596"
              }, 'unapproved historical CLI retirement')
       elsif row['disposition'] == 'historical-realworld-frozen-replay'
         need(old['lane'] == 'frozen-mixed-offline-pr-live-tag' &&
@@ -610,7 +611,7 @@ module WorkflowGovernance
     } } == 1, 'historical practical scoring gate missing or changed')
     need(steps.count { |step| step == {
       'name' => 'Verify frozen CLI admission chain (provider-free)',
-      'run' => "set -euo pipefail\ngit fetch --no-tags --depth=1 origin 7073471d7490c64841200ae9ddaf252317c34721 dcf95657c6d61c40ab21f921ced441085236c50c 76dde2887d5110d8606cfd449ededabe6258ed36\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_cli_routes.py\n"
+      'run' => "set -euo pipefail\ngit fetch --no-tags --depth=1 origin 7073471d7490c64841200ae9ddaf252317c34721 dcf95657c6d61c40ab21f921ced441085236c50c 76dde2887d5110d8606cfd449ededabe6258ed36 6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_cli_routes.py\n"
     } } == 1, 'historical CLI admission gate missing or changed')
     retained.group_by { |e| e['lane'] }.transform_values(&:size)
   end
