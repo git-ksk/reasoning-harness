@@ -32,3 +32,32 @@ new workflows, historical archive changes or model calls.
 Do not classify local HTTP or the previous synthetic response application
 as L3 semantic acceptance. The candidate remains HOLD for live admission,
 L3, the version bump and final publication approval.
+
+## Exact one-shot CI route (candidate-only)
+
+Reuse the existing google-quota-single-probe workflow with the new
+signed-numeric-075 target. The ordinary probe job is excluded for this
+target. The legacy default and all three previous target choices remain
+unchanged. No new workflow definition. The selected job is restricted to
+the signed-numeric candidate branch, first attempt and manual dispatch.
+The runner independently requires exact head, repository, workflow,
+branch, event, run history, source equivalence, fresh quota attestation,
+and the existing CI key fingerprint. The separately approved admission
+secret binds the exact head, plan identity, wire digest and model; it is
+not installed merely by preparing the candidate. No key or project ID
+is printed or embedded in the repository. No provider metadata or
+generation request is allowed before admission. Fixed TLS endpoint,
+single attempts, no redirects or automatic retries. Metadata version
+must be present; missing/unknown/invalid evidence is HOLD. Only first
+observations are preserved, with dispatch and HTTP events durably recorded
+before proceeding. A first-run failure never authorizes another run.
+
+After verified GitHub run/artifact identity, the read-only
+evaluation_signed_numeric_review.py command applies actual responses
+to the exact baseline/candidate Core sources via the existing application
+probe. Full paired coverage, response/usage and call identities, blocked
+slots, no citation leak and all four faithful candidate outputs are
+required. A passing structural report still needs separate L3 review
+and does not authorize publication or CLI adoption. The candidate
+remains draft until exact-head CI and the explicitly approved evaluation
+are reviewed. The existing 18 workflow definitions are retained.

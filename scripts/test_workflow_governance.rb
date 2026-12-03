@@ -203,4 +203,11 @@ test('targeted retry only for exact provider-free pre-step cancellation') do
   rejects { W.retry_candidates(run.merge('workflowName'=>'live-benchmark'), sha, authorized: true) }
   rejects { W.retry_candidates(run.merge('status'=>'in_progress'), sha, authorized: true) }
 end
-puts '8 workflow governance tests passed'
+test('signed numeric reuses exact mutually exclusive manual route') do
+  original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
+  successor = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
+  assert(W.verify_signed_numeric_route(original, successor))
+  rejects { W.verify_signed_numeric_route(original, successor.sub("inputs.target != 'signed-numeric-075'", 'true')) }
+  rejects { W.verify_signed_numeric_route(original, successor.sub("github.run_attempt == '1'", 'true')) }
+end
+puts '9 workflow governance tests passed'
