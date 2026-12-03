@@ -216,3 +216,210 @@ per variant yielded median elapsed 0.1425 s (two invocations) versus
 0.0717 s (one); 10 tests passed in every invocation. This is a local
 command-level measurement, not a claim about whole-CI improvement.
 Exact-head and post-merge CI measurements are still required.
+
+## Historical manual and label-only research routes (#641)
+
+A separate reviewed manifest, `ci-historical-explicit-route-retirements.json`,
+pins 18 obsolete explicit-only definitions to their exact bytes in the
+remote release tag engine-v0.7.4. Unlike the one-shot tag retirement ledger,
+these routes have no single immutable execution tag. Their latest observed
+run identities and latest observed successful run (if any) are recorded
+separately; a skipped, cancelled or absent successful run does not become
+passing evidence. All prior run histories, fixtures and tags remain unchanged.
+
+The slice contains nine old natural-language label routes (v1 through v9)
+and nine manual calibration/probe/replication routes. References between
+retired routes are recorded, and the executable trees, config and GitHub
+configuration contain no remaining literal filename or workflow-name
+consumer after removal. Current CLI/runtime smoke, independent #531/#620
+gates, current product controls and historic dependent definitions are retained.
+The dependency scan does not establish absence of all dynamically computed
+references; the affected workflows and existing CI paths were reviewed.
+The released baseline is the source recovery anchor, not authorization
+to dispatch a historical run. GitHub registration can remain active even
+after a file is absent from main; no disable/delete API or historical replay
+is used here.
+
+Following #653, this candidate reduces 70 definitions to 52. Exact-head CI and
+post-merge verification are required; the 10–15 target remains conditional
+on preserving existing gates.
+
+### Additional explicit routes and archive gate consolidation
+
+The evidence-sufficiency replication and v36 raw-safety supplement label
+routes are retired with their release-baseline bytes and run identities
+pinned. The existing offline v36 surface validation remains unchanged.
+The provider-free engine07-realworld-results workflow is consolidated:
+its exact public first-observation archive verifier now runs in normal
+CI on PRs and main; its operations tests are already in the immutable CI
+gate floor. Both original archive versions verified locally (144 normal
+and 72 helper rows each), and 26 operations tests passed. Governance
+requires the exact unconditional replacement step and refuses its removal
+or alteration. The original dedicated workflow's historical bytes and run
+records remain accessible; this does not execute a historical live run.
+The combined candidate has 49 definitions. No historical archive or
+independent acceptance threshold changed.
+
+### Historical semantic/sufficiency route retirement
+
+Three more old manual research routes (sufficiency holdout v1, semantic
+decidability D2, and semantic decidability holdout v5) are retired. The
+workflow names also identify corpus paths and CLI surfaces; reviewed
+non-route matching lines are pinned individually in the retirement audit.
+No workflow-file consumer remains. Retain those corpus references and
+the underlying code. The original holdout checksum commands now run
+unconditionally in ordinary provider-free CI (24 + 48 files, all verified
+locally). Governance rejects removal or alteration of either replacement
+gate and unexpected new name references. Original live runs remain
+historical; no fresh research or independent acceptance is implied.
+Combined candidate: 46 definitions.
+
+### Legacy Engine development and branch routes
+
+Retire the three historical successor development definitions and the
+two dedicated legacy branch routes. Both dedicated remote branches were
+absent at review time. The release baseline definitions and observed
+run identities are recorded separately, including the failed latest v5
+run. Direct workflow checksum entries are validated against the exact
+historical object they identify; two entries refer to earlier revisions
+rather than the release baseline (c09725116b6b771ed085cb63331709c1c2a1a4ac
+and c0778d452a027b20ea8db2841b3fa9dfa892f2fc). Both are ancestors of the
+released baseline, fetched explicitly for provider-free verification.
+No ledger bytes or evaluation evidence are rewritten. Retain the current
+independent source holdout and the CLI adoption gates (#531/#620/#637).
+Combined candidate: 41 definitions.
+
+### Natural-language v10/v11 historical label routes
+
+Retire the final three old natural-language v10/v11 label-only routes as
+a dependency group. Their released workflow bytes match the original
+frozen checksum entries. The historical mixed-provider exception remains
+unchanged in the concurrency policy; it is an audit reference, not an
+active dispatch dependency. Current provider-aware policy validation
+passes. Preserve all historical run records, including skipped runs,
+and all frozen inputs and evaluator source. Combined candidate: 38
+definitions. Independent and product-adoption gates are unchanged.
+
+### Product external-information archive consolidation
+
+Retire the four historical v1/v2/v3/v4 first-observation label routes
+and their four separate offline freeze workflows. The released bytes
+and latest run/success identities are pinned separately; failed or
+skipped historical runs are not reclassified. The four offline freeze
+contracts are consolidated into the hash-pinned
+`scripts/verify_product_external_archive.sh` in ordinary CI, keeping
+corpus/checksum checks, original JSON predicates for validate-only
+evaluator wiring, deterministic external-resolution acceptance, and
+distinct safety/compile tests. Identical filtered safety commands are
+deduplicated and provider tests use the existing serialized policy.
+The old v3 freeze check had a known v2 workflow difference: only the
+reviewed serial MCP test flag differs. Compare the historical Git
+objects directly and verify that exact one-line change, rather than
+requiring retired workflow paths in the current tree. Current corpus
+and evaluator integrity comparisons are retained.
+
+Local execution completed successfully after the initial cold-build
+timeout: all four corpus validators and all four validate-only
+evaluators covered 21 cases each, deterministic external-resolution
+acceptance passed, and safety/compile commands completed without live
+credentials or provider calls. The four comparison commits were
+fetched successfully from the remote. Current v4 cross-model
+replication and its acquisition/pacing controls remain available;
+they are not replaced by the archive gate. Documentation-only changes
+now follow ordinary CI's existing path-ignore policy, rather than
+starting the old v3/v4 freeze jobs; code/corpus/CI changes run the
+consolidated gate, and the script is available for explicit offline
+verification. No historical source or result bytes are rewritten.
+
+Combined candidate: 30 definitions. Exact-head and post-merge CI
+remain required; do not infer savings in runner minutes from file count.
+
+### Fixed historical reference-client replay consolidation
+
+Retire reference-v1, reference-v2 and reference-resume-v1. Each PR
+workflow checked out a fixed historical commit rather than the current
+candidate. Its release baseline bytes differ from the original exact-tag
+definition only by that historical checkout selector. Both identities
+are preserved in the retirement manifest; the original live execution
+is not replayed. The three historical runner unit suites (4 + 5 + 6
+tests) now run in mandatory ordinary CI. The historical evaluation
+directories and example clients are compared to their released
+baseline bytes, and the earlier tagged workflow bytes are independently
+verified. Release readiness also checks the three remote tag pins.
+Archived builds and full offline replays remain reproducible by
+checking out the recorded historical commit and using the original
+offline-only build and run commands; they are not automatically rebuilt
+on every candidate change. The transform-v1 path remains an explicit
+release-readiness gate; ordinary CLI adoption and independent
+acceptance routes are unchanged.
+
+Combined candidate: 27 definitions. No provider calls, release actions,
+or modifications to historical inputs/results.
+
+### Historical MCP identity adoption gate consolidation
+
+The old v12 adoption branch no longer exists remotely. Its standalone
+provider-free workflow is replaced by a hash-pinned script in ordinary
+CI; the canonical source and historical lock checksum comparisons,
+absence of observed holdout inputs, Python compilation/unit contracts,
+benchmark unit tests and compile, and post-test frozen-source checks
+are retained. The pinned adoption commit was fetched remotely and the
+replacement completed locally (12 Python and 22 Rust tests, compile and
+checksums PASS). Documentation-only changes follow ordinary CI's
+existing path-ignore rules. Combined candidate: 26 definitions.
+
+### Frozen practical evaluation v2/v3
+
+Retire two old mixed offline-PR/exact-tag live definitions, whose
+cohorts compare Engine 0.6.1 and 0.7.2 in the fixed CLI 0.5.5 host.
+The first-observation archives retain NO_GO; no new adoption claim
+or fresh observation is made. The annotated freeze tags are bound
+to their peeled commits, and original workflow bytes and complete
+suite manifests are verified without requiring retired paths in
+the current checkout. The common verifier extracts only the
+immutable suite and workflow into an isolated temporary directory,
+checks every manifest entry and runs the two validate-only and
+scoring test suites (24 cases per track; 18 + 19 tests). The public
+result verifier also uses this isolated frozen suite, because the
+historical verifier indirectly requires the old workflow path.
+Both public archives (144 normal and 72 helper rows each) still
+validate exactly. Historical code and results remain unchanged.
+The old paired binary build and full helper preflight are available
+from the original freeze commit for explicit offline reproduction,
+not rebuilt on each current PR. Release readiness checks the two
+additional peeled tag pins, with a regression test. No live calls.
+
+Combined candidate: 24 definitions. CLI adoption routes, current
+independent holdout, transform readiness, reusable benchmark and
+quota diagnosis remain until equivalent replacements are verified.
+
+### Legacy CLI v1/v2 and paired-repair chain
+
+Retire the six older development and runtime-readiness definitions as
+one dependency group. All six match the original immutable tagged
+workflow bytes exactly. The two annotated normal tags are resolved to
+their peeled commits; the paired-repair tag is a direct commit. The
+original runtime preparation and provenance tests require these files
+at their historical relative paths, so they are verified in a temporary
+archive with the original workflow files and evaluator sources. The
+temporary Git object lookup uses an alternate, not the current index or
+a credential-bearing checkout. No Docker, model invocation, metadata
+request or new admission is executed. All 26 offline historical
+admission, derivation and host archive tests passed after removal.
+Exact filename references are individually pinned to avoid confusing
+historical workflow names with retained v3/v5/v6 names and profile IDs.
+The historical definitions, previous observations and frozen source
+remain reproducible at their original tags. Current v3/v5/v6 signed
+admission and independent evaluation gates are retained without
+changes; no fresh adoption or quality PASS is implied.
+
+Combined candidate: 18 definitions. Full exact-head CI is still required.
+
+The first exact-head CI of the 18-definition candidate failed in the
+historical CLI preparation contract (four platform jobs passed).
+The old v2 derivation recursively archives an additional fixed upstream
+commit, 6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98. A full local repository
+had masked the shallow-checkout dependency. Explicitly fetch and check
+that object before executing the frozen chain. Reproduced missing-object
+failure in a new depth-one local Git repository and verified all 26
+contracts after fetching the missing object. No historical code changed.

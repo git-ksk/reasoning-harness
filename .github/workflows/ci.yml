@@ -34,6 +34,14 @@ jobs:
           fi
       - name: Fetch immutable historical ledger commits (provider-free)
         run: git fetch --no-tags --depth=1 origin 75d61b891ebd13f7ba43b3e4351baadf38bebb40 5a99912ffd6cd90afc71664cabadbe5f8727e2e2 34eada58093d8e4086849a6d8c3ac08882be8448 7ce08128754c7d0f9f8ac783625518bf8601d7b5 9f816536bc948fd278fd3d2bcbb837e9649b5edb 063833f38c38225109586b3db92348563b3822f8
+      - name: Fetch two earlier historical route revisions (provider-free)
+        run: git fetch --no-tags --depth=1 origin c09725116b6b771ed085cb63331709c1c2a1a4ac c0778d452a027b20ea8db2841b3fa9dfa892f2fc
+      - name: Fetch frozen reference replay sources (provider-free)
+        run: git fetch --no-tags --depth=1 origin 00078e6d5a67462c2602ba9ee5d9a4b47ab424d6 a66e6caf35f0f8a4579a162bc9e390cd786e2149 07c16e0c93a1cc3e26dfd8e98df5562b3db1c784
+      - name: Fetch frozen practical evaluation sources (provider-free)
+        run: git fetch --no-tags --depth=1 origin 107c05dc3f2ffe20ea2116db84a69e57e85a1389 7432710f61d747595cb8498aa2dea9e44d2ff7fb
+      - name: Fetch frozen CLI admission sources (provider-free)
+        run: git fetch --no-tags --depth=1 origin 7073471d7490c64841200ae9ddaf252317c34721 dcf95657c6d61c40ab21f921ced441085236c50c 76dde2887d5110d8606cfd449ededabe6258ed36 6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98
       - name: Verify workflow inventory and frozen CI governance (provider-free)
         run: |
           set -euo pipefail
@@ -228,6 +236,38 @@ jobs:
           IFS= read -r v3_native_source < "$v3_snapshot_pointer"
           REASON_V3_NATIVE_CLI="$v3_native_source/.native-bin/reason" PYTHONDONTWRITEBYTECODE=1 "$v3_review_python_env/bin/python" -B -m unittest discover -s "$v3_native_source/evaluation/cli-repair-paired-v1/normal_v3" -p 'test_*.py' -v
           REASON_V3_NATIVE_CLI="$v3_native_source/.native-bin/reason" PYTHONDONTWRITEBYTECODE=1 "$v3_review_python_env/bin/python" -B -m unittest discover -s "$v3_native_source/evaluation/cli-repair-paired-v1/normal_v4" -p 'test_*.py' -v
+      - name: Verify immutable practical first-observation archives (provider-free)
+        run: python3 scripts/verify_engine07_realworld_results.py
+      - name: Verify historical semantic and sufficiency fixture checksums (provider-free)
+        run: |
+          sha256sum --check fixtures/evidence-sufficiency-holdout-v1.sha256
+          sha256sum --check fixtures/semantic-decidability-holdout-v5.sha256
+      - name: Verify consolidated historical product external information gates (provider-free)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin aa0a8325ea4c3b53b38c8fe83cf3aae691a38599 a365a46d5fa948063e9ac745ad14646c23456ede 103b898cc6fe6f41b4fd30c8debdef08f9d5ec7c ddaedd491941189a4d409de9bfe149b5d79abefd
+          bash scripts/verify_product_external_archive.sh
+      - name: Verify historical reference runner contracts (provider-free)
+        run: |
+          set -euo pipefail
+          for suite in v1 v2 resume-v1; do
+            PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s "evaluation/engine074-reference-$suite" -p 'test_*.py' -v
+          done
+      - name: Verify historical MCP identity adoption contracts (provider-free)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 49656e83316bdfc1dfe4cc4b84b75eab264924f9
+          bash scripts/verify_mcp_identity_adoption.sh
+      - name: Verify frozen practical evaluation scoring (provider-free)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 107c05dc3f2ffe20ea2116db84a69e57e85a1389 7432710f61d747595cb8498aa2dea9e44d2ff7fb
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_realworld.py
+      - name: Verify frozen CLI admission chain (provider-free)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 7073471d7490c64841200ae9ddaf252317c34721 dcf95657c6d61c40ab21f921ced441085236c50c 76dde2887d5110d8606cfd449ededabe6258ed36 6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_cli_routes.py
       - name: Validate cross-model concurrency policy
         run: python3 scripts/validate_cross_model_concurrency_policy.py
       - name: Validate Google canonical pacing policy

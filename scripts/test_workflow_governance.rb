@@ -56,11 +56,15 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
   retirements = JSON.parse(File.read(File.join(W::ROOT, W::RETIREMENTS)))
   retired = W.retired_files(manifest, retirements)
   assert(retired.size == 68)
+  explicit = W.explicit_retired_files(W::ROOT, manifest)
+  assert(explicit.size == 52)
+  retired += explicit
   # Use a temporary checkout of the exact frozen workflow bytes and a
   # deliberately separate evolving active CI, without altering git history.
   Dir.mktmpdir do |dir|
     FileUtils.mkdir_p(File.join(dir, '.github/workflows'))
     FileUtils.mkdir_p(File.join(dir, 'docs'))
+    FileUtils.cp(File.join(W::ROOT, W::EXPLICIT_RETIREMENTS), File.join(dir, W::EXPLICIT_RETIREMENTS))
     # Git object store stays read-only through an absolute git-dir reference.
     gitdir = W.git(W::ROOT, 'rev-parse', '--absolute-git-dir').strip
     File.write(File.join(dir, '.git'), "gitdir: #{gitdir}\n")
@@ -71,9 +75,16 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
       File.write(File.join(dir, file), W.git(W::ROOT, 'show', "#{ref}:#{file}"))
     end
     ci = File.join(dir, '.github/workflows/ci.yml')
+    File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify immutable practical first-observation archives (provider-free)\n        run: python3 scripts/verify_engine07_realworld_results.py\n      - name: Validate cross-model concurrency policy"))
+    File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify historical semantic and sufficiency fixture checksums (provider-free)\n        run: |\n          sha256sum --check fixtures/evidence-sufficiency-holdout-v1.sha256\n          sha256sum --check fixtures/semantic-decidability-holdout-v5.sha256\n      - name: Validate cross-model concurrency policy"))
+    File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify consolidated historical product external information gates (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin aa0a8325ea4c3b53b38c8fe83cf3aae691a38599 a365a46d5fa948063e9ac745ad14646c23456ede 103b898cc6fe6f41b4fd30c8debdef08f9d5ec7c ddaedd491941189a4d409de9bfe149b5d79abefd\n          bash scripts/verify_product_external_archive.sh\n      - name: Validate cross-model concurrency policy"))
+    File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify historical reference runner contracts (provider-free)\n        run: |\n          set -euo pipefail\n          for suite in v1 v2 resume-v1; do\n            PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s \"evaluation/engine074-reference-$suite\" -p 'test_*.py' -v\n          done\n      - name: Validate cross-model concurrency policy"))
+    File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify historical MCP identity adoption contracts (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 49656e83316bdfc1dfe4cc4b84b75eab264924f9\n          bash scripts/verify_mcp_identity_adoption.sh\n      - name: Validate cross-model concurrency policy"))
+    File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify frozen practical evaluation scoring (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 107c05dc3f2ffe20ea2116db84a69e57e85a1389 7432710f61d747595cb8498aa2dea9e44d2ff7fb\n          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_realworld.py\n      - name: Validate cross-model concurrency policy"))
+    File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify frozen CLI admission chain (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 7073471d7490c64841200ae9ddaf252317c34721 dcf95657c6d61c40ab21f921ced441085236c50c 76dde2887d5110d8606cfd449ededabe6258ed36 6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98\n          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_cli_routes.py\n      - name: Validate cross-model concurrency policy"))
     original = File.read(ci)
     File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
-    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 70)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 18)
     restored = File.join(dir, '.github/workflows', retired.first)
     File.write(restored, W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/#{retired.first}"))
     rejects { W.verify(dir, manifest, retirements: retirements) }
@@ -102,10 +113,22 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     assert(original.include?(duplicate + duplicate))
     dedup = original.sub(duplicate + duplicate, duplicate)
     File.write(ci, dedup)
-    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 70)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 18)
     File.write(ci, dedup.sub(duplicate, ''))
     rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, dedup.sub('cargo build --locked -p reasoning-harness-cli --bin reason', 'echo skipped'))
+    rejects { W.verify(dir, manifest, retirements: retirements) }
+    File.write(ci, original)
+    File.write(ci, original.sub('python3 scripts/verify_engine07_realworld_results.py', 'echo skipped'))
+    rejects { W.verify(dir, manifest, retirements: retirements) }
+    File.write(ci, original)
+    File.write(ci, original.sub('sha256sum --check fixtures/semantic-decidability-holdout-v5.sha256', 'echo skipped'))
+    rejects { W.verify(dir, manifest, retirements: retirements) }
+    File.write(ci, original)
+    File.write(ci, original.sub('bash scripts/verify_product_external_archive.sh', 'echo skipped'))
+    rejects { W.verify(dir, manifest, retirements: retirements) }
+    File.write(ci, original)
+    File.write(ci, original.sub('bash scripts/verify_mcp_identity_adoption.sh', 'echo skipped'))
     rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original)
     historic = File.join(dir, '.github/workflows/engine074-reference-transform-v1.yml')
@@ -149,6 +172,18 @@ test('group retirement preserves transitive ledgers and rejects unexpected refer
   assert(W.unapproved_group_references(audit['ledgers'].keys, audit).empty?)
   assert(W.unapproved_group_references(['scripts/new_consumer.py'], audit) == ['scripts/new_consumer.py'])
 end
+test('historical explicit routes pinned and have no retained consumers') do
+  manifest = W.snapshot(W::ROOT)
+  assert(W.verify_explicit_dependencies(W::ROOT, manifest))
+  Dir.mktmpdir do |dir|
+    FileUtils.mkdir_p(File.join(dir, 'docs'))
+    path = File.join(dir, W::EXPLICIT_RETIREMENTS)
+    FileUtils.cp(File.join(W::ROOT, W::EXPLICIT_RETIREMENTS), path)
+    assert(W.explicit_retired_files(dir, manifest).size == 52)
+    File.open(path, 'a') { |f| f.puts ' ' }
+    rejects { W.explicit_retired_files(dir, manifest) }
+  end
+end
 test('targeted retry only for exact provider-free pre-step cancellation') do
   sha = 'a' * 40
   run = {'headSha'=>sha, 'event'=>'pull_request', 'workflowName'=>'cli-platform-smoke',
@@ -168,4 +203,4 @@ test('targeted retry only for exact provider-free pre-step cancellation') do
   rejects { W.retry_candidates(run.merge('workflowName'=>'live-benchmark'), sha, authorized: true) }
   rejects { W.retry_candidates(run.merge('status'=>'in_progress'), sha, authorized: true) }
 end
-puts '7 workflow governance tests passed'
+puts '8 workflow governance tests passed'
