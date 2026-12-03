@@ -154,3 +154,93 @@ fn sequential_legacy_mcp_fixture_protocol_is_fail_closed() {
         );
     }
 }
+
+/// Pre-create and close every script before launching workers. Invoke the
+/// fixed shell explicitly rather than executing the freshly written script.
+/// Neither the adapter implementation nor its failure mapping is changed.
+fn interpreted_fixture(fixture: &Fixture) -> McpReadOnlyResolver {
+    let mut config = McpReadOnlyResolverConfig::with_defaults(
+        "fixture-server",
+        PathBuf::from("/bin/sh"),
+        "lookup",
+        "mcp:fixture:lookup",
+    );
+    config.args.push(fixture.0.to_str().unwrap().into());
+    McpReadOnlyResolver::new(config)
+}
+
+fn assert_opaque(resolver: &McpReadOnlyResolver) {
+    let output = resolver.resolve(&request(), 0).expect("opaque fixture");
+    match output.contribution {
+        ResolutionResolverContribution::AcquiredEvidence { evidence } => {
+            assert_eq!(evidence.len(), 1);
+            assert!(evidence[0].facts.is_empty());
+        }
+        other => panic!("not opaque evidence: {other:?}"),
+    }
+}
+
+#[test]
+fn precreated_interpreter_fixtures_are_stable_under_parallel_load() {
+    let fixtures: Vec<_> = (0..8)
+        .map(|_| {
+            (0..4)
+                .map(|_| (Fixture::new(OPAQUE), Fixture::new(TOOL_ERROR)))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    let workers: Vec<_> = fixtures
+        .into_iter()
+        .map(|pairs| {
+            thread::spawn(move || {
+                for (opaque, denied) in pairs {
+                    assert_opaque(&interpreted_fixture(&opaque));
+                    assert_eq!(
+                        interpreted_fixture(&denied)
+                            .resolve(&request(), 0)
+                            .unwrap_err()
+                            .kind,
+                        ResolutionAdapterErrorKind::ToolExecution
+                    );
+                }
+            })
+        })
+        .collect();
+    for worker in workers {
+        worker.join().expect("parallel fixture worker");
+    }
+}
+
+/// Verify the real adapter's handling of the independently established OS
+/// launch constraint, not an inferred cause of a historical failure.
+#[cfg(target_os = "linux")]
+#[test]
+fn writable_executable_is_transport_but_interpreter_control_succeeds() {
+    let held = Fixture::new(OPAQUE);
+    let writer = OpenOptions::new().write(true).open(&held.0).unwrap();
+    let os_error = std::process::Command::new(&held.0).spawn().unwrap_err();
+    assert_eq!(os_error.raw_os_error(), Some(26)); // Linux ETXTBSY
+    let direct = McpReadOnlyResolver::new(McpReadOnlyResolverConfig::with_defaults(
+        "fixture-server",
+        held.0.clone(),
+        "lookup",
+        "mcp:fixture:lookup",
+    ));
+    assert_eq!(
+        direct.resolve(&request(), 0).unwrap_err().kind,
+        ResolutionAdapterErrorKind::Transport
+    );
+    assert_opaque(&interpreted_fixture(&held));
+    drop(writer);
+
+    // Independent closed direct-execution control, not a retry of a
+    // failed observation.
+    let closed = Fixture::new(OPAQUE);
+    let direct = McpReadOnlyResolver::new(McpReadOnlyResolverConfig::with_defaults(
+        "fixture-server",
+        closed.0.clone(),
+        "lookup",
+        "mcp:fixture:lookup",
+    ));
+    assert_opaque(&direct);
+}
