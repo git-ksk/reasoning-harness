@@ -210,4 +210,16 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   rejects { W.verify_signed_numeric_route(original, successor.sub("inputs.target != 'signed-numeric-075'", 'true')) }
   rejects { W.verify_signed_numeric_route(original, successor.sub("github.run_attempt == '1'", 'true')) }
 end
-puts '9 workflow governance tests passed'
+test('active Engine 0.7.5 coordinate retains strict package gate') do
+  original, = W.parse(W.git(W::ROOT, 'show', "#{W::ACTIVE_FLOOR}:.github/workflows/fresh-install-acceptance.yml"))
+  updated, = W.parse(File.binread(File.join(W::ROOT, '.github/workflows/fresh-install-acceptance.yml')))
+  a = original['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
+  b = updated['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
+  reviewed = W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a)
+  assert(reviewed == b)
+  assert(reviewed['run'].include?('test "$ENGINE_VERSION" = "0.7.5"'))
+  assert(reviewed != b.merge('run' => b['run'].sub('test "$ENGINE_VERSION" = "0.7.5"', 'true')))
+  assert(W.reviewed_gate_step('fresh-install-acceptance.yml', 'other-job', a) == a)
+  rejects { W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a.merge('run' => a['run'].sub('test "$ENGINE_VERSION" = "0.7.4"', 'true'))) }
+end
+puts '10 workflow governance tests passed'

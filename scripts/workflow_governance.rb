@@ -544,6 +544,19 @@ module WorkflowGovernance
   # source-gate unittest commands in the original active CI floor.
   # No other command or step may be removed by this normalization.
   def self.reviewed_gate_step(file, job, step)
+    # Exact active source-coordinate update only; keep every command,
+    # including the strict engine assertion and CLI boundary.
+    if file == 'fresh-install-acceptance.yml' && job == 'package-candidate' &&
+       step['name'] == 'Assert release coordinate boundary'
+      body = step.fetch('run')
+      comment = '# Active source checkout targets Harness Engine 0.7.4.'
+      assertion = 'test "$ENGINE_VERSION" = "0.7.4"'
+      need(body.lines.count { |line| line.chomp == comment } == 1 &&
+           body.lines.count { |line| line.chomp == assertion } == 1,
+           'original release coordinate gate identity changed')
+      return step.merge('run' => body.sub(comment, comment.sub('0.7.4', '0.7.5'))
+                                     .sub(assertion, assertion.sub('0.7.4', '0.7.5')))
+    end
     return step unless file == 'ci.yml' && job == 'rust' &&
       step['name'] == 'Test practical evaluation provider controls and runner offline'
     line = "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine073-source-gate-v1 -p 'test_*.py' -v\n"

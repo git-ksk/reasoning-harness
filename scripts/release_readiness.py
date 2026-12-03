@@ -15,6 +15,9 @@ RUNTIME = "crates/reasoning-harness-core/src/source_attribution.rs"
 MANIFEST = "crates/reasoning-harness-core/Cargo.toml"
 MCP_TEST = "crates/reasoning-harness-providers/tests/mcp_readonly_fixture_stress.rs"
 MCP_TEST_SHA256 = "d9c78d7e4dbb52351932979a4e436c494f922b26754b5dbabbcae048ac2f29be"
+CLI_TEST = "crates/reasoning-harness-cli/tests/product_cli_contract.rs"
+CLI_OLD = b'assert_eq!(json["result"]["versions"]["engine"], "0.7.4");'
+CLI_NEW = b'assert_eq!(json["result"]["versions"]["engine"], "0.7.5");'
 PLATFORMS = ("linux-x86_64", "macos-aarch64", "macos-x86_64", "windows-x86_64")
 REQUIRED = {
     ".github/workflows/ci.yml": {"rust"},
@@ -114,15 +117,20 @@ def source_checks(sha):
     need(SHA.fullmatch(sha), "invalid source SHA")
     paths = ["crates", "Cargo.toml", "Cargo.lock"]
     changed = set(git("diff", "--name-only", BASE, sha, "--", *paths).decode().splitlines())
-    allowed = {RUNTIME, MANIFEST, "Cargo.lock", MCP_TEST}
+    allowed = {RUNTIME, MANIFEST, "Cargo.lock", MCP_TEST, CLI_TEST}
     same_fix = git("show", f"{sha}:{RUNTIME}") == git("show", f"{CORRECTION}:{RUNTIME}")
     # Permit only the exact reviewed test-only append for #465. The
     # immutable MCP runtime/inline tests remain outside the allowed set.
     test_only = MCP_TEST not in changed or (
         hashlib.sha256(git("show", f"{sha}:{MCP_TEST}")).hexdigest() == MCP_TEST_SHA256
         and git("show", f"{sha}:{MCP_TEST}").startswith(git("show", f"{BASE}:{MCP_TEST}")))
+    cli_test = True
+    if CLI_TEST in changed:
+        original = git("show", f"{BASE}:{CLI_TEST}")
+        cli_test = (original.count(CLI_OLD) == 1 and
+                    git("show", f"{sha}:{CLI_TEST}") == original.replace(CLI_OLD, CLI_NEW, 1))
     scope = finding("PASS", "only_reviewed_numeric_guard_version_and_test_paths") if (
-        changed <= allowed and same_fix and test_only) else finding("FAIL", "unreviewed_runtime_delta", changed=sorted(changed))
+        changed <= allowed and same_fix and test_only and cli_test) else finding("FAIL", "unreviewed_runtime_delta", changed=sorted(changed))
     # Version changes must be exact string replacements, not incidental
     # dependency or metadata changes.
     versioned = all(git("show", f"{sha}:{path}") == git("show", f"{BASE}:{path}").replace(old, new, 1)
