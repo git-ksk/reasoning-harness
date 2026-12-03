@@ -183,10 +183,10 @@ def historical_tag_checks(sha):
         explicit = json.loads(git("show", f"{sha}:{explicit_path}"))
         need(explicit["baseline_commit"] == BASE, "explicit retirement baseline mismatch")
         for row in explicit["retired"]:
-            if row.get("disposition") not in {"historical-fixed-checkout-replay", "historical-realworld-frozen-replay"}:
+            if row.get("disposition") not in {"historical-fixed-checkout-replay", "historical-realworld-frozen-replay", "historical-cli-frozen-chain"}:
                 continue
             tag, commit = row["trigger_tag"], row["trigger_commit"]
-            need(isinstance(tag, str) and re.fullmatch(r"(?:eval-engine074-reference-(?:v1|v2|resume-v1)|engine07-realworld-development-v[23]-freeze)", tag)
+            need(isinstance(tag, str) and re.fullmatch(r"(?:eval-engine074-reference-(?:v1|v2|resume-v1)|engine07-realworld-development-v[23]-freeze|cli-normal-real24-development-v[12]|cli-repair-paired-real24-development-v2)", tag)
                  and SHA.fullmatch(commit) and pins.get(tag, commit) == commit,
                  "invalid explicit replay tag pin")
             pins[tag] = commit

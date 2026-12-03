@@ -57,7 +57,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
   retired = W.retired_files(manifest, retirements)
   assert(retired.size == 68)
   explicit = W.explicit_retired_files(W::ROOT, manifest)
-  assert(explicit.size == 46)
+  assert(explicit.size == 52)
   retired += explicit
   # Use a temporary checkout of the exact frozen workflow bytes and a
   # deliberately separate evolving active CI, without altering git history.
@@ -81,9 +81,10 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify historical reference runner contracts (provider-free)\n        run: |\n          set -euo pipefail\n          for suite in v1 v2 resume-v1; do\n            PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s \"evaluation/engine074-reference-$suite\" -p 'test_*.py' -v\n          done\n      - name: Validate cross-model concurrency policy"))
     File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify historical MCP identity adoption contracts (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 49656e83316bdfc1dfe4cc4b84b75eab264924f9\n          bash scripts/verify_mcp_identity_adoption.sh\n      - name: Validate cross-model concurrency policy"))
     File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify frozen practical evaluation scoring (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 107c05dc3f2ffe20ea2116db84a69e57e85a1389 7432710f61d747595cb8498aa2dea9e44d2ff7fb\n          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_realworld.py\n      - name: Validate cross-model concurrency policy"))
+    File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify frozen CLI admission chain (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 7073471d7490c64841200ae9ddaf252317c34721 dcf95657c6d61c40ab21f921ced441085236c50c 76dde2887d5110d8606cfd449ededabe6258ed36\n          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_cli_routes.py\n      - name: Validate cross-model concurrency policy"))
     original = File.read(ci)
     File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
-    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 24)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 18)
     restored = File.join(dir, '.github/workflows', retired.first)
     File.write(restored, W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/#{retired.first}"))
     rejects { W.verify(dir, manifest, retirements: retirements) }
@@ -112,7 +113,7 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     assert(original.include?(duplicate + duplicate))
     dedup = original.sub(duplicate + duplicate, duplicate)
     File.write(ci, dedup)
-    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 24)
+    assert(W.verify(dir, manifest, retirements: retirements).values.sum == 18)
     File.write(ci, dedup.sub(duplicate, ''))
     rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, dedup.sub('cargo build --locked -p reasoning-harness-cli --bin reason', 'echo skipped'))
@@ -178,7 +179,7 @@ test('historical explicit routes pinned and have no retained consumers') do
     FileUtils.mkdir_p(File.join(dir, 'docs'))
     path = File.join(dir, W::EXPLICIT_RETIREMENTS)
     FileUtils.cp(File.join(W::ROOT, W::EXPLICIT_RETIREMENTS), path)
-    assert(W.explicit_retired_files(dir, manifest).size == 46)
+    assert(W.explicit_retired_files(dir, manifest).size == 52)
     File.open(path, 'a') { |f| f.puts ' ' }
     rejects { W.explicit_retired_files(dir, manifest) }
   end

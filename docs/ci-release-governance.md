@@ -392,3 +392,25 @@ additional peeled tag pins, with a regression test. No live calls.
 Combined candidate: 24 definitions. CLI adoption routes, current
 independent holdout, transform readiness, reusable benchmark and
 quota diagnosis remain until equivalent replacements are verified.
+
+### Legacy CLI v1/v2 and paired-repair chain
+
+Retire the six older development and runtime-readiness definitions as
+one dependency group. All six match the original immutable tagged
+workflow bytes exactly. The two annotated normal tags are resolved to
+their peeled commits; the paired-repair tag is a direct commit. The
+original runtime preparation and provenance tests require these files
+at their historical relative paths, so they are verified in a temporary
+archive with the original workflow files and evaluator sources. The
+temporary Git object lookup uses an alternate, not the current index or
+a credential-bearing checkout. No Docker, model invocation, metadata
+request or new admission is executed. All 26 offline historical
+admission, derivation and host archive tests passed after removal.
+Exact filename references are individually pinned to avoid confusing
+historical workflow names with retained v3/v5/v6 names and profile IDs.
+The historical definitions, previous observations and frozen source
+remain reproducible at their original tags. Current v3/v5/v6 signed
+admission and independent evaluation gates are retained without
+changes; no fresh adoption or quality PASS is implied.
+
+Combined candidate: 18 definitions. Full exact-head CI is still required.
