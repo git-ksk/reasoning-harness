@@ -1,4 +1,5 @@
 import json
+import hashlib
 import unittest
 from unittest.mock import patch
 
@@ -150,6 +151,26 @@ class SourceTests(unittest.TestCase):
             return git(*args)
 
         with patch.object(readiness, "git", side_effect=tampered):
+            self.assertEqual(readiness.source_checks(SHA)["runtime_scope"]["status"], "FAIL")
+
+    def test_only_exact_reviewed_test_append_is_allowed(self):
+        original = b"original test"
+        appended = original + b"new test"
+        def git(*args):
+            if args[0] == "diff":
+                if "--diff-filter=DMRTUXB" in args:
+                    return b""
+                return (readiness.RUNTIME + "\n" + readiness.MCP_TEST + "\n").encode()
+            ref, path = args[1].split(":", 1)
+            if path == readiness.RUNTIME:
+                return b"exact-fix"
+            if path == readiness.MCP_TEST:
+                return original if ref == readiness.BASE else appended
+            return b"unchanged"
+        with patch.object(readiness, "git", side_effect=git), patch.object(
+                readiness, "MCP_TEST_SHA256", hashlib.sha256(appended).hexdigest()):
+            self.assertEqual(readiness.source_checks(SHA)["runtime_scope"]["status"], "PASS")
+        with patch.object(readiness, "git", side_effect=git):
             self.assertEqual(readiness.source_checks(SHA)["runtime_scope"]["status"], "FAIL")
 
     def test_frozen_evidence_tamper_fails(self):

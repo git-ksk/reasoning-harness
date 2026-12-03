@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only Engine 0.7.5 release evidence; never authorizes publication."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -12,6 +13,8 @@ BASE = "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c"
 CORRECTION = "638be804c8780cd7a93f1bcbac18432152495c8f"
 RUNTIME = "crates/reasoning-harness-core/src/source_attribution.rs"
 MANIFEST = "crates/reasoning-harness-core/Cargo.toml"
+MCP_TEST = "crates/reasoning-harness-providers/tests/mcp_readonly_fixture_stress.rs"
+MCP_TEST_SHA256 = "d9c78d7e4dbb52351932979a4e436c494f922b26754b5dbabbcae048ac2f29be"
 PLATFORMS = ("linux-x86_64", "macos-aarch64", "macos-x86_64", "windows-x86_64")
 REQUIRED = {
     ".github/workflows/ci.yml": {"rust"},
@@ -111,10 +114,15 @@ def source_checks(sha):
     need(SHA.fullmatch(sha), "invalid source SHA")
     paths = ["crates", "Cargo.toml", "Cargo.lock"]
     changed = set(git("diff", "--name-only", BASE, sha, "--", *paths).decode().splitlines())
-    allowed = {RUNTIME, MANIFEST, "Cargo.lock"}
+    allowed = {RUNTIME, MANIFEST, "Cargo.lock", MCP_TEST}
     same_fix = git("show", f"{sha}:{RUNTIME}") == git("show", f"{CORRECTION}:{RUNTIME}")
-    scope = finding("PASS", "only_reviewed_numeric_guard_and_version_paths") if (
-        changed <= allowed and same_fix) else finding("FAIL", "unreviewed_runtime_delta", changed=sorted(changed))
+    # Permit only the exact reviewed test-only append for #465. The
+    # immutable MCP runtime/inline tests remain outside the allowed set.
+    test_only = MCP_TEST not in changed or (
+        hashlib.sha256(git("show", f"{sha}:{MCP_TEST}")).hexdigest() == MCP_TEST_SHA256
+        and git("show", f"{sha}:{MCP_TEST}").startswith(git("show", f"{BASE}:{MCP_TEST}")))
+    scope = finding("PASS", "only_reviewed_numeric_guard_version_and_test_paths") if (
+        changed <= allowed and same_fix and test_only) else finding("FAIL", "unreviewed_runtime_delta", changed=sorted(changed))
     # Version changes must be exact string replacements, not incidental
     # dependency or metadata changes.
     versioned = all(git("show", f"{sha}:{path}") == git("show", f"{BASE}:{path}").replace(old, new, 1)
