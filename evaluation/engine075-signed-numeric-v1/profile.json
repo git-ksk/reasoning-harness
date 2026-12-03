@@ -1,0 +1,22 @@
+{
+  "schema": "offline-evaluation-profile-v1",
+  "profile": "engine075-signed-numeric-v1",
+  "baseline": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+  "candidate": "638be804c8780cd7a93f1bcbac18432152495c8f",
+  "cases": "cases.json",
+  "cases_sha256": "0434feb8865ff77aa0e575649cb1b45184cbbcbd55edb97f0ec522a8fd1ad012",
+  "provider": "google",
+  "model": "gemini-3.5-flash-lite",
+  "mode": "offline_only",
+  "stage": "assessment",
+  "seed": 74004,
+  "max_output_tokens": 1024,
+  "max_request_bytes": 16000,
+  "min_interval_seconds": 30,
+  "max_generation_calls": 10,
+  "max_metadata_calls": 1,
+  "max_attempts_per_request": 1,
+  "paid_fallback": false,
+  "unknown_usage": "stop",
+  "approval_required": true
+}

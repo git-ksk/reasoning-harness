@@ -63,11 +63,16 @@ Final unified historical release:
 
 ## Next development — diagnostic and evaluation maturity and product adoption
 
-- [Milestone #14](https://github.com/git-ksk/reasoning-harness/milestone/14): #632 read-only abstention/failure diagnostics, #633 fail-closed evaluation resume, #636 active CI, frozen evaluation and release management. Tooling-only work does not require Engine 0.7.5.
+- [Milestone #14](https://github.com/git-ksk/reasoning-harness/milestone/14): Engine 0.7.5 maturity release candidate. #642 is the sole Engine behavior correction (standalone numeric sign reversal); its release requires applicable acceptance. #632 diagnostics, #633 fail-closed evaluation resume and #636 frozen CI governance are accepted.
+  - [#641](https://github.com/git-ksk/reasoning-harness/issues/641): retire historical workflows from main, reuse existing checkpoint/admission controls for prospective shared evaluation entrypoints, and measure CI efficiency without weakening gates.
+  - [#644](https://github.com/git-ksk/reasoning-harness/issues/644): comparable archived quality-delta reporting; reuse existing scorers and preserve incomparable/incomplete denominators.
+  - [#465](https://github.com/git-ksk/reasoning-harness/issues/465): investigate and stabilize the legacy MCP transport fixture without runtime semantic changes or blanket retries.
+  - [#645](https://github.com/git-ksk/reasoning-harness/issues/645): read-only release readiness evidence checks; publication remains explicitly authorized.
+  - Proceed in separate reviewed slices: #642 acceptance (live gate separately authorized), #641 retirement/shared tooling/CI measurement, #644 comparison, #465 fixture stability, #645 readiness, integrated acceptance and release decision. Independent tooling may proceed in parallel. Record no-op/defer when benefit or equivalent coverage cannot be established.
 - [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15): provisional Engine 0.8.0, #634 incremental responsibility separation and #635 measured consumption reduction. #488/#489/#491 remain conditional on evidence.
 - [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16): Reason CLI 0.6.0 (#637), adoption of an immutable formally accepted Engine with compatibility and distribution validation. A qualifying 0.7.x may be adopted before 0.8.0. Existing #531/#620 independent and provider gates remain unchanged.
 
-Keep the [L1–L4 validation policy](engine-validation-policy.md). #632/#633/#636 default to L1/L2; no unapproved live evaluation, frozen run repetition or paid fallback. Publication is not automatic.
+Keep the [L1–L4 validation policy](engine-validation-policy.md). Tooling defaults to L1/L2; #642 follows the applicable L1–L4 release gates; no unapproved live evaluation, frozen run repetition or paid fallback. Publication is not automatic.
 
 ### Historical plan snapshot (October 2026, superseded)
 

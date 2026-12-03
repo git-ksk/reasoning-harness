@@ -11,6 +11,95 @@ module WorkflowGovernance
   # Active gate floor includes the separately accepted #632 and #633 checks.
   ACTIVE_FLOOR = 'ea8644d52b5f3430ba5e8288b6a1ce5b840ecd94'
   MANIFEST = 'docs/ci-workflow-inventory.json'
+  RETIREMENTS = 'docs/ci-workflow-retirements.json'
+  EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
+  EXPLICIT_RETIREMENTS_SHA256 = '118bf702109ec92c8c464788aed1036f8abfaeb8b3d6c08571fc687253ec3de3'
+  # Reviewed retirement slices only. Expanding this set requires
+  # a dependency review and a separately reviewed policy change.
+  GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
+  GROUP_AUDIT_SHA256 = "7f9dee283e249b3706c82982cb2f9dd3d7a89b0a515309ef414cd5aabb275929"
+  GROUP_PINS = {
+    'engine-0.6-evidence-relevance-calibration-v1-live.yml' => '6c7551ecb9abffca5e42efc852cd4222995d9cc5',
+    'engine-0.6-evidence-relevance-holdout-v1-live.yml' => '5fda8675e642ee98de57e2c4d69e34a5622fa485',
+    'engine-0.6-evidence-relevance-calibration-v10-live.yml' => '2acaf526823add813c07d96d0c258a39d864c20c',
+    'engine-0.6-evidence-relevance-calibration-v11-live.yml' => '6eebdd4c90cbb646cb67b06b0345a3c9a51d2208',
+    'engine-0.6-evidence-relevance-calibration-v12-live.yml' => '9534ae382640c154790abf1cc07c57d1065519b6',
+    'engine-0.6-evidence-relevance-calibration-v13-live.yml' => 'dc8ed61031a28bc156d4fa34dac0e2a9f87115fe',
+    'engine-0.6-evidence-relevance-calibration-v14-live.yml' => '1b29ad7bf752e38070a44d58fbc0300d041bbbc2',
+    'engine-0.6-evidence-relevance-calibration-v15-live.yml' => '80aba233aa375fa88d4515d68c586f9f0c5f02bb',
+    'engine-0.6-evidence-relevance-calibration-v16-live.yml' => '98cc85d495d7e9dba49389f5cf15505088609fa4',
+    'engine-0.6-evidence-relevance-calibration-v17-live.yml' => '9647e70125b97dd77b1c4742004889c23fd10d58',
+    'engine-0.6-evidence-relevance-calibration-v18-live.yml' => '8abb0f9b8d9b7e8a6859e6c791e7e600cdd54e9c',
+    'engine-0.6-evidence-relevance-calibration-v19-live.yml' => '471bc11a83ba36dbaf5cb69a5fa4550b0e35b578',
+    'engine-0.6-evidence-relevance-calibration-v2-live.yml' => 'e7ffdbe27572d7113410b5f5187a84570d3dd4a4',
+    'engine-0.6-evidence-relevance-calibration-v20-live.yml' => 'e9ca7cce6a60c9b69129375aeea62a60cc3b127f',
+    'engine-0.6-evidence-relevance-calibration-v21-live.yml' => '061aa323a2d5037511546a2eba4117292fa9cf4f',
+    'engine-0.6-evidence-relevance-calibration-v22-live.yml' => '2e0268dc0fb565dab35d591e831aa5170ad75601',
+    'engine-0.6-evidence-relevance-calibration-v23-live.yml' => '0871169303d20c464b0454dbe0a150d2fef0ec43',
+    'engine-0.6-evidence-relevance-calibration-v3-live.yml' => '53402a19eb979b53c7ddaa80afceffcdfbee8fbe',
+    'engine-0.6-evidence-relevance-calibration-v4-live.yml' => '8537220b8d9226890f35dab0f7bf63d1a280ac22',
+    'engine-0.6-evidence-relevance-calibration-v5-live.yml' => 'a6cdb5f6a6c67e7f1c7a0f514e649a461b2c0030',
+    'engine-0.6-evidence-relevance-calibration-v6-live.yml' => 'c4c16dd4968b9418f0105fa42bf11895ef26bb1b',
+    'engine-0.6-evidence-relevance-calibration-v7-live.yml' => '965582b244630200e5a01632eab2312e5fc0214c',
+    'engine-0.6-evidence-relevance-calibration-v8-live.yml' => '5929fdbaffea4ec519c87025cedd38b170eb91ca',
+    'engine-0.6-evidence-relevance-calibration-v9-live.yml' => '79089d0f1981207e47055fede9b342a60cb6f9a7',
+    'engine-0.6-evidence-relevance-google-model-diagnostic-v1.yml' => 'bbc97cea0046d3d392340d886618b74542228361',
+    'engine-0.6-evidence-relevance-google-recovery-diagnostic-v1.yml' => '9a3e5450058260e0bf01e85c3fda33ee087290e2',
+    'engine-0.6-evidence-relevance-holdout-v10-live.yml' => '4aa3aac37ea1a4110e4bf69b498661bc3599a36a',
+    'engine-0.6-evidence-relevance-holdout-v11-live.yml' => '4343e7939e964e91d466a0788358733d629e92f2',
+    'engine-0.6-evidence-relevance-holdout-v12-live.yml' => '78c6894e871d9aa4dd79aef0a30c95647c075c4d',
+    'engine-0.6-evidence-relevance-holdout-v2-live.yml' => 'c38b5f7dbfcf8c01dcaa6f6cd7341e43d3b87325',
+    'engine-0.6-evidence-relevance-holdout-v3-live.yml' => '7d8d0cb5bb665f7fd26e147f3140076e63c38409',
+    'engine-0.6-evidence-relevance-holdout-v4-live.yml' => '4e60db418175be36f1e910f52be88c4cb3b34830',
+    'engine-0.6-evidence-relevance-holdout-v5-live.yml' => '270c1907103c8ef85fa72875b47ff883feec9a86',
+    'engine-0.6-evidence-relevance-holdout-v6-live.yml' => 'a8782eefd2609385ed7e598552aced05ddee0660',
+    'engine-0.6-evidence-relevance-holdout-v7-live.yml' => '962709535a09de80246e2f9e7e626f508bf18230',
+    'engine-0.6-evidence-relevance-holdout-v8-live.yml' => '867b7a90b4911c09c1397e2d15642b3dc9895022',
+    'engine-0.6-evidence-relevance-holdout-v9-live.yml' => '1b50e5c54cdff4bd850bb0b1c58cfc66ce46d8bf',
+    'engine-0.6-evidence-relevance-identity-ambiguity-diagnostic-v1.yml' => '18a226e5ab0b7d022c587a6c4ee7e57b1c154bb1',
+    'engine-0.6-evidence-relevance-successor-v10-development-v2.yml' => '44796d470fdbb359ea1356dad121aa9417a98cb7',
+    'engine-0.6-evidence-relevance-successor-v10-development-v3.yml' => 'd25d2a2d3828f85f198568e312f59fc8b55ff5e0',
+    'engine-0.6-evidence-relevance-successor-v10-development-v4.yml' => 'd9a5bd49d3c6f3ee5e79f9ba6704f0dc502a00c0',
+    'engine-0.6-evidence-relevance-successor-v10-development.yml' => '7c21f3e3d207da72027924114009795b7508e167',
+    'engine-0.6-evidence-relevance-successor-v11-development-v2.yml' => 'db38a7eb525a07208bfeb467cfa4d9d8a8a59f51',
+    'engine-0.6-evidence-relevance-successor-v11-development.yml' => 'b97bf46f5e0badf434e5fccd8e3581fc8e77450f',
+    'engine-0.6-evidence-relevance-v13-groq-postmortem-v1.yml' => '69c0d7207fc2b806cceff522d8c26595ee1d1e81',
+    'engine-0.6-google-attempt-telemetry-diagnostic-v1.yml' => 'a483bb09ae006b05dd1f56807f54c643c181575a',
+    'engine-0.6-google-full-requalification-v1.yml' => '81f141b95de7c50cb1921209719d63aed75122a1',
+    'engine-0.6-source-attribution-development-v1.yml' => 'afe0b4c0a68e43586c85ec8a1c1416a2cc5b2bba',
+    'engine-0.6-source-attribution-development-v2.yml' => '5ac14bea939804b2869f1815185dd78a0ad4bad0',
+    'engine-0.6-source-attribution-development-v3.yml' => '186ac629da0e0fe967895d7b9c33caad45677d3c',
+    'engine-0.6-source-attribution-development-v4.yml' => 'd98c0ebb43c8193b9039474b50831565143cc2f2',
+    'engine-0.6-source-attribution-development-v5.yml' => '03cc85f6f9cca45e00f07c4f71d4f1f74a8369a0',
+    'engine-0.6-source-attribution-development-v6.yml' => '2287594cce8c0885e14987a4660b6bbc7f664819',
+    'engine-0.6-source-attribution-holdout-v1.yml' => '96340c7677a2b33bd524cf1a3981b9a0cd3944be',
+    'engine-0.6-source-attribution-holdout-v2.yml' => 'bb8d43616ee60370c099db6dda35f9a7f6d209f4',
+    'issue-248-finalization-e2e-v2-live.yml' => 'd5b4d8307943a04c55ddbc65df835d345830ccf9',
+    'planner-reliability-v1-live.yml' => 'ce0842dd6e6f27a2004659cc9f2a47483f8cd4b5'
+  }.freeze
+  RETIREMENT_PINS = {
+    'engine-0.6-evidence-need-calibration-v1-live.yml' => '8b49adf731f3fe3290b3e904d56b8216954288d9',
+    'engine-0.6-evidence-need-calibration-v2-live.yml' => 'e4f57c347ef8bfc9c15d6dc19dcf7f88e70337d5',
+    'engine-0.6-evidence-need-calibration-v3-live.yml' => '34494f498b2be6534fe01627de64486c86604965',
+    'engine-0.6-evidence-need-holdout-v1-live.yml' => '1200a4faac7170b05cc5cfbf3f7c8e3cdba63ce5',
+    'engine-0.6-source-attribution-mistral-smoke.yml' => 'c5de91b337c2486c74c93c934d152d6c2a84cf1a',
+    'action-materialization-v1-live.yml' => '75d61b891ebd13f7ba43b3e4351baadf38bebb40',
+    'action-materialization-v2-live.yml' => '5a99912ffd6cd90afc71664cabadbe5f8727e2e2',
+    'action-materialization-v3-live.yml' => '34eada58093d8e4086849a6d8c3ac08882be8448',
+    'engine-0.5-final-v1-live.yml' => '7ce08128754c7d0f9f8ac783625518bf8601d7b5',
+    'engine-0.5-final-v2-live.yml' => '9f816536bc948fd278fd3d2bcbb837e9649b5edb',
+    'engine-0.5-final-v3-live.yml' => '063833f38c38225109586b3db92348563b3822f8'
+  }.merge(GROUP_PINS).freeze
+
+  FROZEN_LEDGERS = {
+    'action-materialization-v1-live.yml' => 'fixtures/action-materialization-v1-surface.sha256',
+    'action-materialization-v2-live.yml' => 'fixtures/action-materialization-v2-surface.sha256',
+    'action-materialization-v3-live.yml' => 'fixtures/action-materialization-v3-surface.sha256',
+    'engine-0.5-final-v1-live.yml' => 'fixtures/engine-0.5-final-v1-surface.sha256',
+    'engine-0.5-final-v2-live.yml' => 'fixtures/engine-0.5-final-v2-surface.sha256',
+    'engine-0.5-final-v3-live.yml' => 'fixtures/engine-0.5-final-v3-surface.sha256'
+  }.freeze
+
   MUTABLE = %w[ci.yml cli-platform-smoke.yml credential-store-smoke.yml fresh-install-acceptance.yml installer-smoke.yml lifecycle-smoke.yml]
   LEGACY_BRANCH = {
     'engine-0.6-evidence-relevance-v14-groq-readiness.yml' => 'feat/462-evidence-target-relevance-v14',
@@ -157,11 +246,319 @@ module WorkflowGovernance
     files = git(root, 'ls-tree', '-r', '--name-only', BASE, '.github/workflows').lines.map(&:strip)
     { 'baseline_commit' => BASE, 'workflows' => files.sort.map { |p| entry(File.basename(p), git(root, 'show', "#{BASE}:#{p}")) } }
   end
-  def self.verify(root, expected)
+  def self.retirement_disposition(name)
+    return 'historical-tag-only-shared-frozen-ledgers' if GROUP_PINS.key?(name)
+    return 'historical-tag-only-frozen-ledger' if FROZEN_LEDGERS.key?(name)
+    'historical-tag-only-no-current-reference'
+  end
+  def self.retired_files(expected, retirements)
+    need(retirements.is_a?(Hash) && retirements.keys.sort == %w[baseline_commit retired] &&
+         retirements['baseline_commit'] == BASE && retirements['retired'].is_a?(Array),
+         'invalid retirement manifest')
+    by_name = expected['workflows'].to_h { |entry| [entry['file'], entry] }
+    names = retirements['retired'].map do |row|
+      need(row.is_a?(Hash) && row.keys.sort == %w[disposition file frozen_commit sha256 trigger_commit trigger_tag],
+           'invalid retirement entry')
+      name = row['file']
+      old = by_name[name]
+      need(old && RETIREMENT_PINS.key?(name) && old['lane'] == 'explicit-live-or-readiness' &&
+           old['triggers'].keys == ['push'] && old['triggers']['push']['tags'] == [row['trigger_tag']] &&
+           row['frozen_commit'] == BASE && row['sha256'] == old['sha256'] &&
+           row['trigger_commit'] == RETIREMENT_PINS[name] &&
+           row['disposition'] == retirement_disposition(name),
+           "unapproved or changed retirement: #{name}")
+      name
+    end
+    need(names.sort == RETIREMENT_PINS.keys.sort, 'retirement set changed')
+    names
+  end
+  # Historical verification deliberately reads immutable Git objects rather
+  # than requiring retired workflow paths to exist on the current checkout.
+  def self.verify_frozen_ledgers(root, expected, retirements)
+    retired_files(expected, retirements)
+    retirements['retired'].each do |row|
+      name = row['file']
+      ledger = FROZEN_LEDGERS[name]
+      next unless ledger
+      path = ".github/workflows/#{name}"
+      frozen = row['trigger_commit']
+      original = git(root, 'show', "#{frozen}:#{path}")
+      need(Digest::SHA256.hexdigest(original) == row['sha256'], "trigger workflow hash changed: #{name}")
+      ledger_bytes = git(root, 'show', "#{frozen}:#{ledger}")
+      need(ledger_bytes == git(root, 'show', "#{BASE}:#{ledger}"), "frozen ledger mismatch: #{name}")
+      need(ledger_bytes.lines.map(&:chomp).count("#{row['sha256']}  #{path}") == 1,
+           "frozen ledger entry missing or ambiguous: #{name}")
+      need(File.binread(File.join(root, ledger)) == ledger_bytes, "current historical ledger changed: #{name}")
+    end
+    true
+  end
+  def self.group_audit(raw)
+    need(Digest::SHA256.hexdigest(raw) == GROUP_AUDIT_SHA256, 'retirement dependency audit changed')
+    audit = JSON.parse(raw)
+    need(audit['baseline_commit'] == BASE &&
+         audit['workflows'].keys.sort == GROUP_PINS.keys.sort, 'retirement dependency scope changed')
+    audit
+  end
+  def self.unapproved_group_references(paths, audit)
+    paths - (audit['ledgers'].keys + ['scripts/workflow_governance.rb'])
+  end
+  def self.verify_group_dependencies(root, expected, retirements)
+    retired_files(expected, retirements)
+    audit = group_audit(File.binread(File.join(root, GROUP_AUDIT)))
+    by_file = expected['workflows'].to_h { |e| [e['file'], e] }
+    ledger_bytes = {}
+    audit['ledgers'].each do |path, info|
+      need(path.start_with?('fixtures/') && path.end_with?('.sha256'), 'unexpected ledger path')
+      bytes = git(root, 'show', "#{BASE}:#{path}")
+      need(Digest::SHA256.hexdigest(bytes) == info['sha256'] &&
+           File.binread(File.join(root, path)) == bytes, "historical group ledger changed: #{path}")
+      ledger_bytes[path] = bytes
+    end
+    audit['workflows'].each do |name, info|
+      path = ".github/workflows/#{name}"
+      digest = by_file.fetch(name)['sha256']
+      info['direct_ledgers'].each do |ledger|
+        need(ledger_bytes.fetch(ledger).lines.map(&:chomp).count("#{digest}  #{path}") == 1,
+             "group workflow ledger mismatch: #{name}/#{ledger}")
+      end
+    end
+    audit['ledgers'].each do |child, info|
+      info['consumers'].each do |parent|
+        next unless ledger_bytes.key?(parent)
+        need(ledger_bytes[parent].lines.map(&:chomp).count("#{info['sha256']}  #{child}") == 1,
+             "transitive historical ledger mismatch: #{child}/#{parent}")
+      end
+    end
+    # Literal dependencies are checked in the tracked current working tree.
+    # Dynamic paths are separately reviewed; this is not an execution sandbox.
+    terms = GROUP_PINS.keys + audit['ledgers'].keys
+    out, err, status = Open3.capture3('git', '-C', root, 'grep', '-l', '-F',
+                                    *terms.flat_map { |term| ['-e', term] }, '--',
+                                    '.github/workflows', 'scripts', 'crates', 'evaluation', 'fixtures')
+    need([0, 1].include?(status.exitstatus), "dependency scan failed: #{err.strip}")
+    unexpected = unapproved_group_references(out.lines.map(&:strip), audit)
+    need(unexpected.empty?, "new current group dependency: #{unexpected.join(', ')}")
+    true
+  end
+  # Optional full-history check for the original exact trigger objects. CI
+  # checks baseline ledger bytes without fetching 55 extra historical commits;
+  # release readiness independently verifies remote tag commit identities.
+  def self.verify_group_trigger_objects(root, expected)
+    by_file = expected['workflows'].to_h { |e| [e['file'], e] }
+    GROUP_PINS.each do |name, commit|
+      bytes = git(root, 'show', "#{commit}:.github/workflows/#{name}")
+      need(Digest::SHA256.hexdigest(bytes) == by_file.fetch(name)['sha256'],
+           "historical group trigger bytes mismatch: #{name}")
+    end
+    true
+  end
+  # Historical manual/label routes have no unique execution tag. Pin the
+  # released baseline bytes separately from the recorded run history.
+  def self.explicit_retired_files(root, expected)
+    raw = File.binread(File.join(root, EXPLICIT_RETIREMENTS))
+    need(Digest::SHA256.hexdigest(raw) == EXPLICIT_RETIREMENTS_SHA256, 'explicit retirement audit changed')
+    audit = JSON.parse(raw)
+    need(audit['schema'] == 'historical-explicit-route-retirements-v1' &&
+         audit['baseline_commit'] == BASE && audit['baseline_tag'] == 'engine-v0.7.4',
+         'explicit retirement provenance')
+    by_name = expected['workflows'].to_h { |e| [e['file'], e] }
+    names = audit['retired'].map do |row|
+      old = by_name[row['file']]
+      need(old && row['sha256'] == old['sha256'] &&
+           row['latest_run']['status'] == 'completed', 'unapproved retirement identity')
+      if row['disposition'] == 'historical-offline-gate-consolidated'
+        need(row['file'] == 'engine07-realworld-results.yml' &&
+             old['lane'] == 'historical-offline-or-packaging' &&
+             old['triggers'].keys.sort == %w[pull_request push] &&
+             old['secret_refs'].empty? &&
+             row['trigger_kind'] == 'provider_free_pr_main' &&
+             row['replacement'] == {
+               'workflow' => 'ci.yml', 'job' => 'rust',
+               'step' => 'Verify immutable practical first-observation archives (provider-free)',
+               'command' => 'python3 scripts/verify_engine07_realworld_results.py'
+             }, 'unapproved offline consolidation')
+      elsif row['disposition'] == 'historical-product-offline-consolidated'
+        need(row['file'].match?(/\Aproduct-external-info(?:-successor|-v3|-v4)?-freeze\.yml\z/) &&
+             old['lane'] == 'historical-offline-or-packaging' &&
+             old['secret_refs'].empty? &&
+             old['triggers'].keys.sort == %w[pull_request push workflow_dispatch] &&
+             row['trigger_kind'] == 'provider_free_pr_main' &&
+             row['replacement'] == {
+               'workflow' => 'ci.yml', 'job' => 'rust',
+               'step' => 'Verify consolidated historical product external information gates (provider-free)',
+               'script' => 'scripts/verify_product_external_archive.sh',
+               'sha256' => "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180"
+             }, 'unapproved product gate consolidation')
+      elsif row['disposition'] == 'historical-mcp-adoption-offline-consolidated'
+        need(row['file'] == 'mcp-identity-context-adoption.yml' &&
+             old['lane'] == 'historical-offline-or-packaging' &&
+             old['secret_refs'].empty? &&
+             old['triggers'].keys.sort == %w[pull_request push] &&
+             row['trigger_kind'] == 'provider_free_pr_main' &&
+             row['replacement'] == {
+               'workflow' => 'ci.yml', 'job' => 'rust',
+               'step' => 'Verify historical MCP identity adoption contracts (provider-free)',
+               'script' => 'scripts/verify_mcp_identity_adoption.sh',
+               'sha256' => "a7ef4ee18d7ffd3888003aac9ea16f352fe314a7c402e5b4c4cfed728b593838"
+             }, 'unapproved MCP adoption consolidation')
+      elsif row['disposition'] == 'historical-cli-frozen-chain'
+        need(old['lane'] == 'explicit-live-or-readiness' &&
+             row['file'].match?(/\Acli-(?:normal-(?:real24-development|runtime)(?:-v2)?|repair-paired-(?:development|runtime))\.yml\z/) &&
+             (old['triggers'] == {'workflow_dispatch' => {'inputs' => {'check_provider_readiness' => {'description' => 'Read-only metadata GET after independent exact-runtime PASS', 'type' => 'boolean', 'default' => false}}}} ||
+              old['triggers'] == {'push' => {'tags' => [row['trigger_tag']]}}) &&
+             row['trigger_workflow_sha256'] == row['sha256'] &&
+             row['trigger_kind'] == 'legacy_exact_tag_or_runtime' &&
+             row['upstream_commit'] == '6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98' &&
+             row['replacement'] == {
+               'workflow' => 'ci.yml', 'job' => 'rust',
+               'step' => 'Verify frozen CLI admission chain (provider-free)',
+               'script' => 'scripts/verify_historical_cli_routes.py',
+               'sha256' => "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596"
+             }, 'unapproved historical CLI retirement')
+      elsif row['disposition'] == 'historical-realworld-frozen-replay'
+        need(old['lane'] == 'frozen-mixed-offline-pr-live-tag' &&
+             row['file'].match?(/\Aengine07-realworld-v[23]\.yml\z/) &&
+             old['triggers'].keys.sort == %w[pull_request push] &&
+             old['triggers']['push']['tags'] == [row['trigger_tag']] &&
+             row['trigger_workflow_sha256'] == row['sha256'] &&
+             row['trigger_kind'] == 'fixed_historical_pr_and_exact_tag' &&
+             row['replacement'] == {
+               'workflow' => 'ci.yml', 'job' => 'rust',
+               'step' => 'Verify frozen practical evaluation scoring (provider-free)',
+               'script' => 'scripts/verify_historical_realworld.py',
+               'sha256' => "965072f76a829b79719f15c4fd06b13eec861eaa7fa12a4385098f8f5c119de6"
+             }, 'unapproved historical realworld retirement')
+      elsif row['disposition'] == 'historical-fixed-checkout-replay'
+        need(old['lane'] == 'frozen-mixed-offline-pr-live-tag' &&
+             row['file'].match?(/\Aengine074-reference-(?:v1|v2|resume-v1)\.yml\z/) &&
+             old['triggers'].keys.sort == %w[pull_request push] &&
+             old['triggers']['push']['tags'] == [row['trigger_tag']] &&
+             row['trigger_kind'] == 'fixed_historical_pr_and_exact_tag',
+             'unapproved fixed replay retirement')
+      elsif row['disposition'] == 'historical-legacy-branch'
+        need(old['lane'] == 'legacy-explicit-branch' &&
+             row['trigger_kind'] == 'legacy_explicit_branch' &&
+             row['retired_branch'] == LEGACY_BRANCH[row['file']] &&
+             old['triggers']['push']['branches'] == [row['retired_branch']],
+             'unapproved legacy branch retirement')
+      else
+        need(old['lane'] == 'explicit-live-or-readiness' &&
+             old['triggers'].keys == [row['trigger_kind']] &&
+             (row['trigger_kind'] == 'workflow_dispatch' ||
+              old['triggers']['pull_request'] == {'types' => ['labeled']}) &&
+             row['disposition'] == 'historical-explicit-route-no-retained-executable-reference',
+             'unapproved explicit retirement')
+      end
+      row['file']
+    end
+    need(names.uniq == names, 'duplicate explicit retirement')
+    names
+  end
+  def self.verify_explicit_dependencies(root, expected)
+    names = explicit_retired_files(root, expected)
+
+    audit = JSON.parse(File.binread(File.join(root, EXPLICIT_RETIREMENTS)))
+    rows = audit['retired'].to_h { |r| [r['file'], r] }
+    # These six CLI filenames are exact route identities. Their display
+    # names overlap with still-active v3/v5/v6 and historical profile IDs.
+    # Check exact filenames and separately pin the isolated archive loader.
+    terms = names + expected['workflows'].select { |e| names.include?(e['file']) &&
+      rows[e['file']]['disposition'] != 'historical-cli-frozen-chain' }.map { |e| e['name'] }
+    allowed_names = expected['workflows'].select { |e| names.include?(e['file']) }.to_h do |e|
+      [e['name'], rows[e['file']].fetch('non_route_name_references', {})]
+    end
+    replacements = rows.values.select { |r| %w[historical-product-offline-consolidated historical-mcp-adoption-offline-consolidated historical-realworld-frozen-replay historical-cli-frozen-chain].include?(r['disposition']) }.map { |r| r.fetch('replacement') }.uniq
+    need(replacements.size == 4, 'offline consolidation scope')
+    replacements.each do |replacement|
+      need(Digest::SHA256.hexdigest(File.binread(File.join(root, replacement['script']))) == replacement['sha256'],
+           'consolidated product gate script changed')
+    end
+    rows.each do |file, row|
+      next unless row['disposition'] == 'historical-cli-frozen-chain'
+      path = ".github/workflows/#{file}"
+      need(git(root, 'show', "#{row['trigger_commit']}:#{path}") == git(root, 'show', "#{BASE}:#{path}"),
+           "historical CLI chain changed: #{file}")
+    end
+    rows.each do |file, row|
+      next unless %w[historical-fixed-checkout-replay historical-realworld-frozen-replay].include?(row['disposition'])
+      path = ".github/workflows/#{file}"
+      frozen = git(root, 'show', "#{row['trigger_commit']}:#{path}")
+      need(Digest::SHA256.hexdigest(frozen) == row['trigger_workflow_sha256'],
+           'historical replay trigger bytes changed')
+      original = git(root, 'show', "#{BASE}:#{path}")
+      extra = "          # Historical offline replay only; new candidates have their own check.\n" +
+              "          ref: ${{ github.event_name == 'pull_request' && '#{row['trigger_commit']}' || github.sha }}\n"
+      if row['disposition'] == 'historical-realworld-frozen-replay'
+        need(original == frozen, 'historical realworld workflow changed')
+      else
+        need(original.scan(extra).length == 1 && original.sub(extra, '') == frozen,
+             'historical replay checkout delta changed')
+      end
+      row['immutable_paths'].each do |scope|
+        need(git(root, 'diff', '--name-only', BASE, '--', scope).empty?,
+             "historical replay input changed: #{scope}")
+      end
+    end
+    rows.each do |file, row|
+      row.fetch('frozen_file_references', {}).each do |path, proof|
+        need(path.start_with?('fixtures/') && path.end_with?('.sha256'),
+             'invalid historical route ledger path')
+        bytes = File.binread(File.join(root, path))
+        workflow = ".github/workflows/#{file}"
+        hash = proof.fetch('workflow_sha256')
+        original = git(root, 'show', "#{proof.fetch('workflow_commit')}:#{workflow}")
+        need(bytes == git(root, 'show', "#{BASE}:#{path}") &&
+             Digest::SHA256.hexdigest(bytes) == proof['ledger_sha256'] &&
+             Digest::SHA256.hexdigest(original) == hash &&
+             bytes.lines.map(&:chomp).count("#{hash}  #{workflow}") == 1,
+             "historical route ledger changed: #{path}")
+      end
+    end
+    terms.uniq.each do |term|
+      out, err, status = Open3.capture3('git', '-C', root, 'grep', '-l', '-F',
+                                      '-e', term, '--',
+                                      '.github', 'scripts', 'crates', 'evaluation', 'fixtures', 'config')
+      need([0, 1].include?(status.exitstatus), "explicit dependency scan failed: #{err.strip}")
+      references = out.lines.map(&:strip)
+      # The exact consolidation policy must name the retired file. This
+      # is not an executable consumer of that workflow.
+      if %w[engine07-realworld-results.yml mcp-identity-context-adoption.yml mcp-identity-context-adoption].include?(term)
+        references -= ['scripts/workflow_governance.rb']
+      end
+      if LEGACY_BRANCH.keys.any? { |file| term == file || term == file.delete_suffix('.yml') }
+        references -= ['scripts/workflow_governance.rb']
+      end
+      references -= rows.fetch(term, {}).fetch('frozen_file_references', {}).keys
+      reviewed = allowed_names.fetch(term, {}).merge(rows.fetch(term, {}).fetch('non_route_file_references', {}))
+      need((references - reviewed.keys).empty?, "retained explicit-route consumer: #{term}: #{references.join(', ')}")
+      references.each do |path|
+        bytes = File.binread(File.join(root, path))
+        lines = bytes.lines.map { |line| line.chomp }.select { |line| line.include?(term) }
+        need(Digest::SHA256.hexdigest(lines.join("\n") + "\n") == reviewed[path],
+             "reviewed non-route name reference changed: #{path}")
+      end
+    end
+    true
+  end
+  # One specifically reviewed equivalence: identical adjacent deterministic
+  # source-gate unittest commands in the original active CI floor.
+  # No other command or step may be removed by this normalization.
+  def self.reviewed_gate_step(file, job, step)
+    return step unless file == 'ci.yml' && job == 'rust' &&
+      step['name'] == 'Test practical evaluation provider controls and runner offline'
+    line = "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine073-source-gate-v1 -p 'test_*.py' -v\n"
+    body = step.fetch('run')
+    need(body.lines.count(line) == 2 && body.include?(line + line), 'original duplicate gate identity changed')
+    step.merge('run' => body.sub(line + line, line))
+  end
+  def self.verify(root, expected, retirements:)
     need(expected == snapshot(root), 'inventory does not match immutable baseline')
+    retired = retired_files(expected, retirements) + explicit_retired_files(root, expected)
+    need(retired.uniq == retired, 'overlapping retirements')
+    retained = expected['workflows'].reject { |e| retired.include?(e['file']) }
     paths = Dir[File.join(root, '.github/workflows/*.{yml,yaml}')].sort
-    need(paths.map { |p| File.basename(p) } == expected['workflows'].map { |e| e['file'] }, 'workflow set changed; explicit governance review required')
-    expected['workflows'].zip(paths).each do |old, path|
+    need(paths.map { |p| File.basename(p) } == retained.map { |e| e['file'] }, 'workflow set changed; explicit governance review required')
+    retained.zip(paths).each do |old, path|
       current = entry(File.basename(path), File.binread(path))
       if MUTABLE.include?(old['file'])
         # CI code may evolve; event/credential surface cannot silently change.
@@ -177,7 +574,7 @@ module WorkflowGovernance
                "active job configuration changed: #{old['file']}/#{id}")
           remaining = job.fetch('steps', []).dup
           original.fetch('steps', []).each do |step|
-            index = remaining.index(step)
+            index = remaining.index(step) || remaining.index(reviewed_gate_step(old['file'], id, step))
             need(!index.nil?, "baseline gate removed or altered: #{old['file']}/#{id}")
             remaining = remaining.drop(index + 1)
           end
@@ -186,7 +583,37 @@ module WorkflowGovernance
         need(current == old, "frozen workflow changed: #{old['file']}")
       end
     end
-    expected['workflows'].group_by { |e| e['lane'] }.transform_values(&:size)
+    ci, = parse(File.binread(File.join(root, '.github/workflows/ci.yml')))
+    steps = ci['jobs']['rust']['steps']
+    need(steps.count { |step| step == {
+      'name' => 'Verify immutable practical first-observation archives (provider-free)',
+      'run' => 'python3 scripts/verify_engine07_realworld_results.py'
+    } } == 1, 'consolidated archive verification missing or changed')
+    need(steps.count { |step| step == {
+      'name' => 'Verify historical semantic and sufficiency fixture checksums (provider-free)',
+      'run' => "sha256sum --check fixtures/evidence-sufficiency-holdout-v1.sha256\nsha256sum --check fixtures/semantic-decidability-holdout-v5.sha256\n"
+    } } == 1, 'consolidated historical fixture verification missing or changed')
+    need(steps.count { |step| step == {
+      'name' => 'Verify consolidated historical product external information gates (provider-free)',
+      'run' => "set -euo pipefail\ngit fetch --no-tags --depth=1 origin aa0a8325ea4c3b53b38c8fe83cf3aae691a38599 a365a46d5fa948063e9ac745ad14646c23456ede 103b898cc6fe6f41b4fd30c8debdef08f9d5ec7c ddaedd491941189a4d409de9bfe149b5d79abefd\nbash scripts/verify_product_external_archive.sh\n"
+    } } == 1, 'consolidated product gate missing or changed')
+    need(steps.count { |step| step == {
+      'name' => 'Verify historical reference runner contracts (provider-free)',
+      'run' => "set -euo pipefail\nfor suite in v1 v2 resume-v1; do\n  PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s \"evaluation/engine074-reference-$suite\" -p 'test_*.py' -v\ndone\n"
+    } } == 1, 'historical reference runner gate missing or changed')
+    need(steps.count { |step| step == {
+      'name' => 'Verify historical MCP identity adoption contracts (provider-free)',
+      'run' => "set -euo pipefail\ngit fetch --no-tags --depth=1 origin 49656e83316bdfc1dfe4cc4b84b75eab264924f9\nbash scripts/verify_mcp_identity_adoption.sh\n"
+    } } == 1, 'MCP adoption gate missing or changed')
+    need(steps.count { |step| step == {
+      'name' => 'Verify frozen practical evaluation scoring (provider-free)',
+      'run' => "set -euo pipefail\ngit fetch --no-tags --depth=1 origin 107c05dc3f2ffe20ea2116db84a69e57e85a1389 7432710f61d747595cb8498aa2dea9e44d2ff7fb\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_realworld.py\n"
+    } } == 1, 'historical practical scoring gate missing or changed')
+    need(steps.count { |step| step == {
+      'name' => 'Verify frozen CLI admission chain (provider-free)',
+      'run' => "set -euo pipefail\ngit fetch --no-tags --depth=1 origin 7073471d7490c64841200ae9ddaf252317c34721 dcf95657c6d61c40ab21f921ced441085236c50c 76dde2887d5110d8606cfd449ededabe6258ed36 6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_cli_routes.py\n"
+    } } == 1, 'historical CLI admission gate missing or changed')
+    retained.group_by { |e| e['lane'] }.transform_values(&:size)
   end
 end
 
@@ -194,11 +621,22 @@ if __FILE__ == $0
   begin
     if ARGV == ['--snapshot']
       puts JSON.pretty_generate(WorkflowGovernance.snapshot(WorkflowGovernance::ROOT))
+    elsif ARGV == ['--verify-frozen-ledgers']
+      expected = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::MANIFEST)))
+      retirements = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::RETIREMENTS)))
+      WorkflowGovernance.verify_frozen_ledgers(WorkflowGovernance::ROOT, expected, retirements)
+      WorkflowGovernance.verify_group_dependencies(WorkflowGovernance::ROOT, expected, retirements)
+      WorkflowGovernance.verify_explicit_dependencies(WorkflowGovernance::ROOT, expected)
+      puts 'Frozen retirement ledgers verified'
+    elsif ARGV == ['--verify-group-trigger-objects']
+      WorkflowGovernance.verify_group_trigger_objects(WorkflowGovernance::ROOT, WorkflowGovernance.snapshot(WorkflowGovernance::ROOT))
+      puts 'Frozen group trigger objects verified'
     elsif ARGV.empty?
       expected = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::MANIFEST)))
-      puts JSON.generate(WorkflowGovernance.verify(WorkflowGovernance::ROOT, expected))
+      retirements = JSON.parse(File.read(File.join(WorkflowGovernance::ROOT, WorkflowGovernance::RETIREMENTS)))
+      puts JSON.generate(WorkflowGovernance.verify(WorkflowGovernance::ROOT, expected, retirements: retirements))
     else
-      abort 'usage: workflow_governance.rb [--snapshot]'
+      abort 'usage: workflow_governance.rb [--snapshot|--verify-frozen-ledgers|--verify-group-trigger-objects]'
     end
   rescue WorkflowGovernance::Invalid, JSON::ParserError => e
     abort e.message

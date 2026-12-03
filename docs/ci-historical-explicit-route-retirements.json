@@ -1,0 +1,1771 @@
+{
+  "baseline_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+  "baseline_tag": "engine-v0.7.4",
+  "retired": [
+    {
+      "disposition": "historical-cli-frozen-chain",
+      "file": "cli-normal-real24-development-v2.yml",
+      "latest_run": {
+        "conclusion": "failure",
+        "createdAt": "2026-10-30T13:17:07Z",
+        "databaseId": 41061954114,
+        "event": "push",
+        "headSha": "dcf95657c6d61c40ab21f921ced441085236c50c",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "non_route_file_references": {
+        "evaluation/cli-normal-real24-development-v2/admission-control/genuine-receipt.json": "20c6c33745e6be833632a71e26166d4e50155023e30dcb97cb1ba23125cbce7d",
+        "evaluation/cli-normal-real24-development-v2/development-review/actual-image-inventory.json": "8cb741a7a49675e2e8af0b3dd731015c224655bc6b337b5c4908772b3737f350",
+        "evaluation/cli-normal-real24-development-v2/development-review/artifact-manifest.json": "4d986c42fb033da6fa6bd1dddd997469e840d95353f31264a0360704624d7387",
+        "evaluation/cli-normal-real24-development-v2/development-review/host-boundary-execution.json": "8c7c2af9507fe7f6bd32d8563da07a622bb5617d3a981ca656ce8eb7f4b38e01",
+        "evaluation/cli-normal-real24-development-v2/development-review/preload-integrity.json": "20c6c33745e6be833632a71e26166d4e50155023e30dcb97cb1ba23125cbce7d",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/actual-v1-chain-refusals.json": "aba47f3e996c999bec389fea4d2cec3f0337748368d878bce1d8d55eff80db9d",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/artifact-manifest.json": "db02041f724fa408bb88663c1ba768a1fc0a9677e139303697320c6739c485f8",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/independent-derivation.json": "670cbe879b18245d2a6ea32d4a29699352c4f8823d759fa66c60d5d31c286574",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/review.json": "20c6c33745e6be833632a71e26166d4e50155023e30dcb97cb1ba23125cbce7d",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/source-intake.json": "20c6c33745e6be833632a71e26166d4e50155023e30dcb97cb1ba23125cbce7d",
+        "evaluation/cli-normal-real24-development-v2/receipt.json": "20c6c33745e6be833632a71e26166d4e50155023e30dcb97cb1ba23125cbce7d",
+        "evaluation/cli-normal-real24-development-v2/runtime-proof.json": "20c6c33745e6be833632a71e26166d4e50155023e30dcb97cb1ba23125cbce7d",
+        "evaluation/cli-normal-v2/prepare_runtime.py": "174b992ad276a1ff6e4bfacd4fd5dd427c7b68a328c26589519ee930b7570065",
+        "evaluation/cli-normal-v2/runtime/tag_admission.py": "e762587c2e09633d3723a3988f71a9564ac81fbfef60a1ffbc7667fcd46d99f0",
+        "evaluation/cli-normal-v2/test_prepare_runtime.py": "635904e9048c5270e0494ad3b125007046399b4ceb9ac15b35f7881fd5d901af",
+        "evaluation/cli-normal-v2/test_runtime_archive.py": "782005afb6da034cbf533028da8775d6280127f58998e89cce8ea99e7b6985bd",
+        "scripts/verify_historical_cli_routes.py": "826f50d92c656422ca603fbdacc06fb656b6cf63c0c7cf81974be3825ad3e2b5"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_historical_cli_routes.py",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
+        "step": "Verify frozen CLI admission chain (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "bf6e8cd66bee15dd31a33086bc353093d1a6e46f4b2dc908039e302cf29655b1",
+      "trigger_commit": "dcf95657c6d61c40ab21f921ced441085236c50c",
+      "trigger_kind": "legacy_exact_tag_or_runtime",
+      "trigger_tag": "cli-normal-real24-development-v2",
+      "trigger_workflow_sha256": "bf6e8cd66bee15dd31a33086bc353093d1a6e46f4b2dc908039e302cf29655b1",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
+    },
+    {
+      "disposition": "historical-cli-frozen-chain",
+      "file": "cli-normal-real24-development.yml",
+      "latest_run": {
+        "conclusion": "failure",
+        "createdAt": "2026-10-29T12:28:42Z",
+        "databaseId": 40873570944,
+        "event": "push",
+        "headSha": "7073471d7490c64841200ae9ddaf252317c34721",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "non_route_file_references": {
+        "evaluation/cli-normal-real24-development-v1/admission-control/genuine-receipt.json": "8569395cec001a18b75f288476fa97ca042e1a4cf33d18211d3b0773eb1d2be7",
+        "evaluation/cli-normal-real24-development-v1/development-review/actual-image-inventory.json": "594e26c560339edf6dc45f0bc4a1d03afd197c9231278f9c92977ec18ed4a4b9",
+        "evaluation/cli-normal-real24-development-v1/development-review/artifact-manifest.json": "27d0ac53a2327150f72441a8c86f71ad6e01664cfd4a1bf616daece9f924fbf4",
+        "evaluation/cli-normal-real24-development-v1/development-review/pre-runtime-integrity.json": "8569395cec001a18b75f288476fa97ca042e1a4cf33d18211d3b0773eb1d2be7",
+        "evaluation/cli-normal-real24-development-v1/receipt.json": "8569395cec001a18b75f288476fa97ca042e1a4cf33d18211d3b0773eb1d2be7",
+        "evaluation/cli-normal-real24-development-v1/runtime-proof.json": "8569395cec001a18b75f288476fa97ca042e1a4cf33d18211d3b0773eb1d2be7",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/independent-derivation.json": "433e7cf581feffc1607e628c9af52e12be08082bf324d096fc5380bff8f1969a",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/review.json": "9245beb424e3e09bf1553eab5e01afe1e409bb5cfa641cfe63810248e8dc6ee2",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/artifact-manifest.json": "da2c56696b3ac56b63a17b7a73e34a4aef4074e638e3137b6938f701b3d6bfda",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/hostgate-unit-execution.json": "8569395cec001a18b75f288476fa97ca042e1a4cf33d18211d3b0773eb1d2be7",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/prepared-unit-execution.json": "8569395cec001a18b75f288476fa97ca042e1a4cf33d18211d3b0773eb1d2be7",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/review.json": "8569395cec001a18b75f288476fa97ca042e1a4cf33d18211d3b0773eb1d2be7",
+        "evaluation/cli-normal-v1/independent-operational-review-bf39d97/source-blocking-finding.json": "453215a2ddeb55648cb9e0cf3a673a4c2f05467ce734499324b7a7739586d2e8",
+        "evaluation/cli-normal-v1/independent-operational-review-e1b2309/hostgate-unit-execution.json": "492a6893beca01935970ec0c83275ed1fb21f69651303d2ffe006101a311759f",
+        "evaluation/cli-normal-v1/prepare_runtime.py": "ca530405a25b03a2b1b35d2ea912dacdf2eaaafba0c2a518244274b0b35b5c0f",
+        "evaluation/cli-normal-v1/runtime-review-3086778/review.json": "1694bd05ece6d0dfbcba56e9ce33ff8b28bebe400da9018d84818c831a9c0443",
+        "evaluation/cli-normal-v1/runtime-review-7f0508e/review.json": "1694bd05ece6d0dfbcba56e9ce33ff8b28bebe400da9018d84818c831a9c0443",
+        "evaluation/cli-normal-v1/runtime/provenance.py": "4bc82d22ec1cddfc1d6d608b9499743c65cec532bde4d4743b8264b20b8eb14d",
+        "evaluation/cli-normal-v1/runtime/tag_admission.py": "55c90bd0baf21417cefafd36ef9d4016e8c3803b7c85679cce03eb60b88a7723",
+        "evaluation/cli-normal-v1/test_runtime_archive.py": "405910e75d0c48d4c7265efd177b6052d7fd4cd60eeb01e27b6a8aa2d9a1fd86",
+        "evaluation/cli-normal-v2/prepare_runtime.py": "f722d7ac41970a20b86052cffedfba643b09cf9de1be2de4c5dadf8b9402f3d0",
+        "evaluation/cli-normal-v2/replacement-counts.json": "87754fa487dbd2e9101ad9ea10413ef1e0297e82709df8ebb3a24d821cc69de4",
+        "scripts/verify_historical_cli_routes.py": "f462e85afad1c34b11fb1c1e124b8473c2ab7df28248bafbaad6f0824ba3c1aa"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_historical_cli_routes.py",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
+        "step": "Verify frozen CLI admission chain (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "6cf2172c4692c0f5cbc7c9342243526e1fb01614f5b9a6056a206e187627e865",
+      "trigger_commit": "7073471d7490c64841200ae9ddaf252317c34721",
+      "trigger_kind": "legacy_exact_tag_or_runtime",
+      "trigger_tag": "cli-normal-real24-development-v1",
+      "trigger_workflow_sha256": "6cf2172c4692c0f5cbc7c9342243526e1fb01614f5b9a6056a206e187627e865",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
+    },
+    {
+      "disposition": "historical-cli-frozen-chain",
+      "file": "cli-normal-runtime-v2.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-11-04T23:30:45Z",
+        "databaseId": 41934286189,
+        "event": "workflow_dispatch",
+        "headSha": "79e4a837e1b61fe878ba439db33bae85843397ba",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-11-04T23:30:45Z",
+        "databaseId": 41934286189,
+        "event": "workflow_dispatch",
+        "headSha": "79e4a837e1b61fe878ba439db33bae85843397ba",
+        "status": "completed"
+      },
+      "non_route_file_references": {
+        "evaluation/cli-normal-real24-development-v2/admission-control/genuine-receipt.json": "700261a37b3aae66aa0ba1ca6d36b4dca119cf7361cccd11b384cd1e48d69cbe",
+        "evaluation/cli-normal-real24-development-v2/development-review/actual-image-inventory.json": "8cb741a7a49675e2e8af0b3dd731015c224655bc6b337b5c4908772b3737f350",
+        "evaluation/cli-normal-real24-development-v2/development-review/artifact-manifest.json": "d3916c99b577e552011523a2f66ff62e316f0ce23181c2096cbe1bc9125d5ae1",
+        "evaluation/cli-normal-real24-development-v2/development-review/host-boundary-execution.json": "700261a37b3aae66aa0ba1ca6d36b4dca119cf7361cccd11b384cd1e48d69cbe",
+        "evaluation/cli-normal-real24-development-v2/development-review/preload-integrity.json": "700261a37b3aae66aa0ba1ca6d36b4dca119cf7361cccd11b384cd1e48d69cbe",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/artifact-manifest.json": "41ee10aece5059114f07bb877c54362d845b2f46f47a830691d167eb8ab7f500",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/independent-derivation.json": "7f04764977a0259d6db1b4cad5366272c1b1de6fed875c08481eb13bd4339a82",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/review.json": "f1a87ec60717ff9549a9514f3d642a2dafd7b99c70e01441777ef0c7899aca9a",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/source-intake.json": "f1a87ec60717ff9549a9514f3d642a2dafd7b99c70e01441777ef0c7899aca9a",
+        "evaluation/cli-normal-real24-development-v2/receipt.json": "700261a37b3aae66aa0ba1ca6d36b4dca119cf7361cccd11b384cd1e48d69cbe",
+        "evaluation/cli-normal-real24-development-v2/runtime-proof.json": "700261a37b3aae66aa0ba1ca6d36b4dca119cf7361cccd11b384cd1e48d69cbe",
+        "evaluation/cli-normal-v2/prepare_runtime.py": "6f08d882702700f9ad83636ee600c63027d111c2d68586bf9ceaaf9cc8b323a2",
+        "evaluation/cli-normal-v2/test_prepare_runtime.py": "6e20aefe7f0ed4db81d50a48e6d6cf3a06b440fa60be736209df72da2e31dcca",
+        "evaluation/cli-normal-v2/test_runtime_archive.py": "e6813874f2361c1410272f8a1bc88d1de92d361a8bef5e3967da19c26565d26b",
+        "scripts/verify_historical_cli_routes.py": "d8e6fecffc479abe5b2183c358f58d726d5e0b39121c42516e2b4314769b9342"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_historical_cli_routes.py",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
+        "step": "Verify frozen CLI admission chain (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "5d1734ffa242536fe36a16272b492b3c002499938cbd0f8caeb19dd2263f0a46",
+      "trigger_commit": "dcf95657c6d61c40ab21f921ced441085236c50c",
+      "trigger_kind": "legacy_exact_tag_or_runtime",
+      "trigger_tag": "cli-normal-real24-development-v2",
+      "trigger_workflow_sha256": "5d1734ffa242536fe36a16272b492b3c002499938cbd0f8caeb19dd2263f0a46",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
+    },
+    {
+      "disposition": "historical-cli-frozen-chain",
+      "file": "cli-normal-runtime.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-29T00:22:59Z",
+        "databaseId": 40793686209,
+        "event": "workflow_dispatch",
+        "headSha": "42101b392ca0a5d4da8d04a8497ffec7f0df4865",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-29T00:22:59Z",
+        "databaseId": 40793686209,
+        "event": "workflow_dispatch",
+        "headSha": "42101b392ca0a5d4da8d04a8497ffec7f0df4865",
+        "status": "completed"
+      },
+      "non_route_file_references": {
+        "evaluation/cli-normal-real24-development-v1/admission-control/genuine-receipt.json": "7be6f2ad723bad6b51227100d4355e12c680c245d4be3d9860628d80d5a60fe4",
+        "evaluation/cli-normal-real24-development-v1/development-review/actual-image-inventory.json": "594e26c560339edf6dc45f0bc4a1d03afd197c9231278f9c92977ec18ed4a4b9",
+        "evaluation/cli-normal-real24-development-v1/development-review/artifact-manifest.json": "9c72faf8b1aa1a62c1f118cc4b6d7af0349bc6f86aa31eec5c898aea677adc1b",
+        "evaluation/cli-normal-real24-development-v1/development-review/authenticated-provenance-check.json": "8b83c3e93db957a3f11086cbe2095b24566471e346b963562940febdbf1dc1f1",
+        "evaluation/cli-normal-real24-development-v1/development-review/final-source-delta.diff": "25539627d6fd29921c6cf73d64d1fd7b7f56bf53d2a8e45703d44de0d28bbe50",
+        "evaluation/cli-normal-real24-development-v1/development-review/github-run.json": "74d09141efd22ccb300af70501977b80474968741d733aa87943641696a51254",
+        "evaluation/cli-normal-real24-development-v1/development-review/pre-runtime-integrity.json": "7be6f2ad723bad6b51227100d4355e12c680c245d4be3d9860628d80d5a60fe4",
+        "evaluation/cli-normal-real24-development-v1/receipt.json": "7be6f2ad723bad6b51227100d4355e12c680c245d4be3d9860628d80d5a60fe4",
+        "evaluation/cli-normal-real24-development-v1/runtime-proof.json": "7be6f2ad723bad6b51227100d4355e12c680c245d4be3d9860628d80d5a60fe4",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/independent-derivation.json": "c57c045770a8aeb4cded5600c1561dd54cb4691fa5f57d37e9673c73257c7b61",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/review.json": "fe5d1b05e654fb73875be35a83d2d4d664e2ebe130211d548a824362b56d5aae",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/artifact-manifest.json": "7123a7e5a52b7cf97b477b31c5b63c4f59662774359ec03a5aed77465742cbfb",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/hostgate-unit-execution.json": "80e4ec75f445825c6d0dc0bc188bbd137401b4c92b06a88a2e5a339b2749d6f4",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/prepared-unit-execution.json": "80e4ec75f445825c6d0dc0bc188bbd137401b4c92b06a88a2e5a339b2749d6f4",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/review.json": "80e4ec75f445825c6d0dc0bc188bbd137401b4c92b06a88a2e5a339b2749d6f4",
+        "evaluation/cli-normal-v1/independent-operational-review-bf39d97/source-blocking-finding.json": "8529aaec97cc94df7095027e86b73f3ff7798f808e4bd766751dd8c500f8d0c3",
+        "evaluation/cli-normal-v1/independent-operational-review-e1b2309/hostgate-unit-execution.json": "970606f5e086fe48dd7a8ebc69a7a516614c59bfaa7fa44169b7fb7c2e62b939",
+        "evaluation/cli-normal-v1/prepare_runtime.py": "ca530405a25b03a2b1b35d2ea912dacdf2eaaafba0c2a518244274b0b35b5c0f",
+        "evaluation/cli-normal-v1/runtime-review-3086778/review.json": "16a0a10a3b2394c93fe2981d0dec552592746ec66b70929bfe54a188ed62441c",
+        "evaluation/cli-normal-v1/test_runtime_archive.py": "db59ccc2e45d33a12dfb883c29d5d3f218710520ff91e41dae0eb6646368ddd6",
+        "evaluation/cli-normal-v2/prepare_runtime.py": "62b8d8309186c5441bd105b2bc9689b37c0afc556856c48375f88b2eceb0b08a",
+        "evaluation/cli-normal-v2/replacement-counts.json": "bff1fd7262d66110a1173eea82fc51ebe8b5b2e4c9bebef34bf5ce3e90b827ad",
+        "evaluation/cli-normal-v2/test_prepare_runtime.py": "93941bcc5a7bc2971762434b9a83c7b39834113685eb253cbc5407a7a59a05f4",
+        "scripts/verify_historical_cli_routes.py": "d9fc142dd7ab382bc46a68aff3e1e572cc81749fd4118a50a76ecb541446e968"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_historical_cli_routes.py",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
+        "step": "Verify frozen CLI admission chain (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "aea7a4620c97fa7824de4944e615afa692dec6fc63b2f76f7a3345a893d3bbe8",
+      "trigger_commit": "7073471d7490c64841200ae9ddaf252317c34721",
+      "trigger_kind": "legacy_exact_tag_or_runtime",
+      "trigger_tag": "cli-normal-real24-development-v1",
+      "trigger_workflow_sha256": "aea7a4620c97fa7824de4944e615afa692dec6fc63b2f76f7a3345a893d3bbe8",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
+    },
+    {
+      "disposition": "historical-cli-frozen-chain",
+      "file": "cli-repair-paired-development.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-26T00:10:25Z",
+        "databaseId": 40248051474,
+        "event": "push",
+        "headSha": "76dde2887d5110d8606cfd449ededabe6258ed36",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-26T00:10:25Z",
+        "databaseId": 40248051474,
+        "event": "push",
+        "headSha": "76dde2887d5110d8606cfd449ededabe6258ed36",
+        "status": "completed"
+      },
+      "non_route_file_references": {
+        "evaluation/cli-normal-real24-development-v1/admission-control/genuine-receipt.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-normal-real24-development-v1/development-review/actual-image-inventory.json": "594e26c560339edf6dc45f0bc4a1d03afd197c9231278f9c92977ec18ed4a4b9",
+        "evaluation/cli-normal-real24-development-v1/development-review/artifact-manifest.json": "835fc02483b130dbac0659b9f5f886bd9ae78a7ddefd5a7db3844a2092488a00",
+        "evaluation/cli-normal-real24-development-v1/development-review/pre-runtime-integrity.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-normal-real24-development-v1/receipt.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-normal-real24-development-v1/runtime-proof.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-normal-real24-development-v2/admission-control/genuine-receipt.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-normal-real24-development-v2/development-review/actual-image-inventory.json": "8cb741a7a49675e2e8af0b3dd731015c224655bc6b337b5c4908772b3737f350",
+        "evaluation/cli-normal-real24-development-v2/development-review/artifact-manifest.json": "42f456c6d7f9457836aaf4269c6aaf7bcdac9edb3391f38f4273020cb47caa41",
+        "evaluation/cli-normal-real24-development-v2/development-review/preload-integrity.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/artifact-manifest.json": "0a259dd66e97ef028836d404941346f602cbc8138a0069af1c2c5a222c12f9ef",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/independent-derivation.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-normal-real24-development-v2/receipt.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-normal-real24-development-v2/runtime-proof.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/artifact-manifest.json": "0a259dd66e97ef028836d404941346f602cbc8138a0069af1c2c5a222c12f9ef",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/prepared-unit-execution.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-repair-paired-real24-development-v1/development-review/artifact-manifest.json": "d9299aab8807c3dccf93f0abe398df80bbea50614b49d23ce0cc69bd40247d70",
+        "evaluation/cli-repair-paired-real24-development-v1/receipt.json": "53707249b9b53b04d7f6446c3797137962e71b9a3b47b6e2f9962b734c0c7da1",
+        "evaluation/cli-repair-paired-real24-development-v1/runtime-proof.json": "53707249b9b53b04d7f6446c3797137962e71b9a3b47b6e2f9962b734c0c7da1",
+        "evaluation/cli-repair-paired-real24-development-v2/development-review/artifact-manifest.json": "9b032f2cdf4c7b924319a81061bd6ed19559d428b8f0916e8dde94ebc990b6ad",
+        "evaluation/cli-repair-paired-real24-development-v2/receipt.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-repair-paired-real24-development-v2/runtime-proof.json": "6142afd37c26f69bc5f4342abc6214920c7aa472c2088b13f35f4a313aa4f16d",
+        "evaluation/cli-repair-paired-v1/prepare.py": "c76568cf4b07417ce70390dece66d7199d569f2291e5fca432db03fc2817625b",
+        "evaluation/cli-repair-paired-v1/tag_admission.py": "b163fbce10e00de01c2b62db3961b7712969246253ab5978eb3e7defdf897320",
+        "evaluation/cli-repair-paired-v1/test_tag_admission.py": "81ce96a65b2f1edbffcb34e673d750f0661f0cf112418116995a2bfa53157759",
+        "scripts/verify_historical_cli_routes.py": "391f833c20a396f7baa6711ed1fa5f23818de222ee5579714dcfa95fc02f7ddf"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_historical_cli_routes.py",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
+        "step": "Verify frozen CLI admission chain (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "49caca76211b6cadffa1fb5d860f0ae3da28e1386e8ba41bf1f8e47dc1bbea28",
+      "trigger_commit": "76dde2887d5110d8606cfd449ededabe6258ed36",
+      "trigger_kind": "legacy_exact_tag_or_runtime",
+      "trigger_tag": "cli-repair-paired-real24-development-v2",
+      "trigger_workflow_sha256": "49caca76211b6cadffa1fb5d860f0ae3da28e1386e8ba41bf1f8e47dc1bbea28",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
+    },
+    {
+      "disposition": "historical-cli-frozen-chain",
+      "file": "cli-repair-paired-runtime.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-25T16:50:46Z",
+        "databaseId": 40213628715,
+        "event": "workflow_dispatch",
+        "headSha": "a60989a2cde2705f56ac75cf57666e413c8be82b",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-25T16:50:46Z",
+        "databaseId": 40213628715,
+        "event": "workflow_dispatch",
+        "headSha": "a60989a2cde2705f56ac75cf57666e413c8be82b",
+        "status": "completed"
+      },
+      "non_route_file_references": {
+        "evaluation/cli-normal-real24-development-v1/admission-control/genuine-receipt.json": "310bcbdc9deef49dbdbd4c509be89e0a10ba1fb68b3bb5aa264b9f928b0eec91",
+        "evaluation/cli-normal-real24-development-v1/development-review/actual-image-inventory.json": "594e26c560339edf6dc45f0bc4a1d03afd197c9231278f9c92977ec18ed4a4b9",
+        "evaluation/cli-normal-real24-development-v1/development-review/artifact-manifest.json": "4ec21f5f99371b76f8ce90434a28e9365cd5eeb6669b6eb28b2f7048bd15795e",
+        "evaluation/cli-normal-real24-development-v1/development-review/pre-runtime-integrity.json": "310bcbdc9deef49dbdbd4c509be89e0a10ba1fb68b3bb5aa264b9f928b0eec91",
+        "evaluation/cli-normal-real24-development-v1/receipt.json": "310bcbdc9deef49dbdbd4c509be89e0a10ba1fb68b3bb5aa264b9f928b0eec91",
+        "evaluation/cli-normal-real24-development-v1/runtime-proof.json": "310bcbdc9deef49dbdbd4c509be89e0a10ba1fb68b3bb5aa264b9f928b0eec91",
+        "evaluation/cli-normal-real24-development-v2/admission-control/genuine-receipt.json": "3990e7a27e5daba77386bf7b208a716a309acc167c9a998e176d343e901a8c65",
+        "evaluation/cli-normal-real24-development-v2/development-review/actual-image-inventory.json": "8cb741a7a49675e2e8af0b3dd731015c224655bc6b337b5c4908772b3737f350",
+        "evaluation/cli-normal-real24-development-v2/development-review/artifact-manifest.json": "e7cb0f6ace9b0f7962cb06e2b294ef5d6b1fb665a1c5a457def6ffdac7ded463",
+        "evaluation/cli-normal-real24-development-v2/development-review/preload-integrity.json": "3990e7a27e5daba77386bf7b208a716a309acc167c9a998e176d343e901a8c65",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/artifact-manifest.json": "893b16605e2181b47f0ed7114fbe3a54b4e452a80ba52b94f9c2db57aa48d90f",
+        "evaluation/cli-normal-real24-development-v2/preparation-source-review/independent-derivation.json": "3990e7a27e5daba77386bf7b208a716a309acc167c9a998e176d343e901a8c65",
+        "evaluation/cli-normal-real24-development-v2/receipt.json": "3990e7a27e5daba77386bf7b208a716a309acc167c9a998e176d343e901a8c65",
+        "evaluation/cli-normal-real24-development-v2/runtime-proof.json": "310bcbdc9deef49dbdbd4c509be89e0a10ba1fb68b3bb5aa264b9f928b0eec91",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/artifact-manifest.json": "893b16605e2181b47f0ed7114fbe3a54b4e452a80ba52b94f9c2db57aa48d90f",
+        "evaluation/cli-normal-v1/independent-operational-review-4bab9cd/prepared-unit-execution.json": "310bcbdc9deef49dbdbd4c509be89e0a10ba1fb68b3bb5aa264b9f928b0eec91",
+        "evaluation/cli-repair-paired-real24-development-v1/development-review/artifact-manifest.json": "4523a0c38e936c48de071bd1fee62d95882fda24b005ca3bfde82438e3b70a85",
+        "evaluation/cli-repair-paired-real24-development-v1/receipt.json": "3f260624034f65bd458e26493671e2cb2e159387e2f48f94dd7b2a72088390de",
+        "evaluation/cli-repair-paired-real24-development-v1/runtime-proof.json": "3f260624034f65bd458e26493671e2cb2e159387e2f48f94dd7b2a72088390de",
+        "evaluation/cli-repair-paired-real24-development-v2/development-review/artifact-manifest.json": "5f9a8bd8225f1434a6876ccc95b252ea24d71f60d8891ac0664283e0e057145f",
+        "evaluation/cli-repair-paired-real24-development-v2/receipt.json": "310bcbdc9deef49dbdbd4c509be89e0a10ba1fb68b3bb5aa264b9f928b0eec91",
+        "evaluation/cli-repair-paired-real24-development-v2/runtime-proof.json": "310bcbdc9deef49dbdbd4c509be89e0a10ba1fb68b3bb5aa264b9f928b0eec91",
+        "evaluation/cli-repair-paired-v1/prepare.py": "c76568cf4b07417ce70390dece66d7199d569f2291e5fca432db03fc2817625b",
+        "evaluation/cli-repair-paired-v1/test_tag_admission.py": "f1694af1b496a42cba9b5de7a9532b456794a135cb927a4372bf16ecaa0fd112",
+        "scripts/verify_historical_cli_routes.py": "f38e917044965743d12599a8b9c672861846e6c4c2bf653416fe7e224335bc6d"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_historical_cli_routes.py",
+        "sha256": "c763824cfea71ae872fa65a17d47ac1b8893ebe82d9f9eec799e7f9a8bb5f596",
+        "step": "Verify frozen CLI admission chain (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "5b97b799d458c6bcd28aa26c8d1a327d2b58b62d0a2bfc2ea252cafc71862942",
+      "trigger_commit": "76dde2887d5110d8606cfd449ededabe6258ed36",
+      "trigger_kind": "legacy_exact_tag_or_runtime",
+      "trigger_tag": "cli-repair-paired-real24-development-v2",
+      "trigger_workflow_sha256": "5b97b799d458c6bcd28aa26c8d1a327d2b58b62d0a2bfc2ea252cafc71862942",
+      "upstream_commit": "6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "engine-0.6-evidence-relevance-successor-v5-development.yml",
+      "frozen_file_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": {
+          "ledger_sha256": "9dc757a90cad4f413e8308a572cda15d04541e102e91af40d21b18a22d740185",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "255223f4848a5f6323d1abe68bb79ea6fee9d404d09666e2ae00ffc0dbda2705"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": {
+          "ledger_sha256": "2d37d752c614623ded9ff75106074d02178b6df96d735ac9aa184724076a6931",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "255223f4848a5f6323d1abe68bb79ea6fee9d404d09666e2ae00ffc0dbda2705"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v5/semantics-v5.sha256": {
+          "ledger_sha256": "d95063534f977ac4f372349b77ff02ab90b3a11f87d2e3628283e4212a5c74f0",
+          "workflow_commit": "c09725116b6b771ed085cb63331709c1c2a1a4ac",
+          "workflow_sha256": "9354908e78af114f7d494f6343951fc9d4923af7f7072f95cef37eb2eb185044"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": {
+          "ledger_sha256": "bab619af7ff6dc9c85a013693432372bb491b37e1d11f4795eb110775481949a",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "255223f4848a5f6323d1abe68bb79ea6fee9d404d09666e2ae00ffc0dbda2705"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": {
+          "ledger_sha256": "d1ec6d6ff76fc5a37e0143a5a9a88825f9ae958d07571ee9bd395d1dac6ea3d5",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "255223f4848a5f6323d1abe68bb79ea6fee9d404d09666e2ae00ffc0dbda2705"
+        }
+      },
+      "latest_run": {
+        "conclusion": "failure",
+        "createdAt": "2026-09-30T14:23:02Z",
+        "databaseId": 36728692685,
+        "event": "push",
+        "headSha": "7a8ee5059079e709d82ccf962528f2e6af034853",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T14:16:59Z",
+        "databaseId": 36727933931,
+        "event": "push",
+        "headSha": "279c495a740ccb16c114844e1cf7e4b92fa9a908",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": "7d56a211fea6ed218927115828dd1ad8fbfc7fe0a7ff2976488d09d444292a8e",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": "7d56a211fea6ed218927115828dd1ad8fbfc7fe0a7ff2976488d09d444292a8e",
+        "fixtures/evidence-relevance-holdout-successor-v5/semantics-v5.sha256": "aaf82a1eec3a1e60e6943133b8c32450a49a213b14444f4870e260bd9eb5a9cb",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": "7d56a211fea6ed218927115828dd1ad8fbfc7fe0a7ff2976488d09d444292a8e",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": "7d56a211fea6ed218927115828dd1ad8fbfc7fe0a7ff2976488d09d444292a8e",
+        "fixtures/evidence-relevance-successor-v5-development/observations-run-36666145098.json": "b7739f5754ff91f1c4ec533f467b4ae9f69f4440b84c80c9f25026b7fac8d17b",
+        "fixtures/evidence-relevance-successor-v5-development/observations-run-36676852262.json": "b7739f5754ff91f1c4ec533f467b4ae9f69f4440b84c80c9f25026b7fac8d17b"
+      },
+      "retired_consumers": [],
+      "sha256": "255223f4848a5f6323d1abe68bb79ea6fee9d404d09666e2ae00ffc0dbda2705",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "engine-0.6-evidence-relevance-successor-v6-development.yml",
+      "frozen_file_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": {
+          "ledger_sha256": "9dc757a90cad4f413e8308a572cda15d04541e102e91af40d21b18a22d740185",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": {
+          "ledger_sha256": "2d37d752c614623ded9ff75106074d02178b6df96d735ac9aa184724076a6931",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v6/semantics-v6.sha256": {
+          "ledger_sha256": "2b5efd8be76209d2cb487e3482c2ef62e0d7856773b98ec43c3c95f1517304bf",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": {
+          "ledger_sha256": "bab619af7ff6dc9c85a013693432372bb491b37e1d11f4795eb110775481949a",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": {
+          "ledger_sha256": "d1ec6d6ff76fc5a37e0143a5a9a88825f9ae958d07571ee9bd395d1dac6ea3d5",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-v6/surface-v6.sha256": {
+          "ledger_sha256": "d638269c029311c3fd824e9c08abdf1242798b5743556e25b41279be1fe06e3d",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        },
+        "fixtures/evidence-relevance-holdout-v7/surface-v7.sha256": {
+          "ledger_sha256": "1b8247ebd85f8e68c03c5c3795c36215cccb0651b6e75f6f48df3420006b1b82",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9"
+        }
+      },
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T14:23:02Z",
+        "databaseId": 36728692499,
+        "event": "push",
+        "headSha": "7a8ee5059079e709d82ccf962528f2e6af034853",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T14:23:02Z",
+        "databaseId": 36728692499,
+        "event": "push",
+        "headSha": "7a8ee5059079e709d82ccf962528f2e6af034853",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-successor-v6/semantics-v6.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-v6/surface-v6.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f",
+        "fixtures/evidence-relevance-holdout-v7/surface-v7.sha256": "35d8f642a82e791e403cd3d95123f3b4c3b8964e7c01c269d6a43673effec38f"
+      },
+      "retired_consumers": [],
+      "sha256": "3b75bb72f1a0909ce5ca19886e4839c26b6cf8416384f8e4904900caccd7f0b9",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "engine-0.6-evidence-relevance-successor-v7-development.yml",
+      "frozen_file_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": {
+          "ledger_sha256": "9dc757a90cad4f413e8308a572cda15d04541e102e91af40d21b18a22d740185",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "154b01eb95275153656b2cfa918e556c56c4c91e97a32f4711deaf99ab6eacf2"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": {
+          "ledger_sha256": "2d37d752c614623ded9ff75106074d02178b6df96d735ac9aa184724076a6931",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "154b01eb95275153656b2cfa918e556c56c4c91e97a32f4711deaf99ab6eacf2"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": {
+          "ledger_sha256": "bab619af7ff6dc9c85a013693432372bb491b37e1d11f4795eb110775481949a",
+          "workflow_commit": "c0778d452a027b20ea8db2841b3fa9dfa892f2fc",
+          "workflow_sha256": "6ebc76f43cc079321d7467e08e96cbec2af62713cd178ea18b80fecdd46ed9f9"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": {
+          "ledger_sha256": "d1ec6d6ff76fc5a37e0143a5a9a88825f9ae958d07571ee9bd395d1dac6ea3d5",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "154b01eb95275153656b2cfa918e556c56c4c91e97a32f4711deaf99ab6eacf2"
+        }
+      },
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-02T13:48:00Z",
+        "databaseId": 37015407859,
+        "event": "workflow_dispatch",
+        "headSha": "78e635e1aea485e3f13fe78e01fa3a7f5ddd5e90",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-02T13:48:00Z",
+        "databaseId": 37015407859,
+        "event": "workflow_dispatch",
+        "headSha": "78e635e1aea485e3f13fe78e01fa3a7f5ddd5e90",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "fixtures/evidence-relevance-successor-v9-development/summary-run-37015407859.json": "b81da98ee72f490d779b3424ccd00710da69658e9e6e870fcd220ff894920f98"
+      },
+      "retired_consumers": [],
+      "sha256": "154b01eb95275153656b2cfa918e556c56c4c91e97a32f4711deaf99ab6eacf2",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-legacy-branch",
+      "file": "engine-0.6-evidence-relevance-v14-groq-readiness.yml",
+      "frozen_file_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": {
+          "ledger_sha256": "9dc757a90cad4f413e8308a572cda15d04541e102e91af40d21b18a22d740185",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "4fe12db6a5f2288a488d8a9a2eba1e7fb956f6f9e3876a72be4596068e38a003"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": {
+          "ledger_sha256": "2d37d752c614623ded9ff75106074d02178b6df96d735ac9aa184724076a6931",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "4fe12db6a5f2288a488d8a9a2eba1e7fb956f6f9e3876a72be4596068e38a003"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": {
+          "ledger_sha256": "bab619af7ff6dc9c85a013693432372bb491b37e1d11f4795eb110775481949a",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "4fe12db6a5f2288a488d8a9a2eba1e7fb956f6f9e3876a72be4596068e38a003"
+        },
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": {
+          "ledger_sha256": "d1ec6d6ff76fc5a37e0143a5a9a88825f9ae958d07571ee9bd395d1dac6ea3d5",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "4fe12db6a5f2288a488d8a9a2eba1e7fb956f6f9e3876a72be4596068e38a003"
+        }
+      },
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T00:20:25Z",
+        "databaseId": 36649840951,
+        "event": "workflow_dispatch",
+        "headSha": "4e60db418175be36f1e910f52be88c4cb3b34830",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T00:20:25Z",
+        "databaseId": 36649840951,
+        "event": "workflow_dispatch",
+        "headSha": "4e60db418175be36f1e910f52be88c4cb3b34830",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": "4c4fe082f5889ec9e9f687c2cf73bb7697ec3075acf620ca47f17b47b9627e24",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": "4c4fe082f5889ec9e9f687c2cf73bb7697ec3075acf620ca47f17b47b9627e24",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": "4c4fe082f5889ec9e9f687c2cf73bb7697ec3075acf620ca47f17b47b9627e24",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": "4c4fe082f5889ec9e9f687c2cf73bb7697ec3075acf620ca47f17b47b9627e24"
+      },
+      "retired_branch": "feat/462-evidence-target-relevance-v14",
+      "retired_consumers": [],
+      "sha256": "4fe12db6a5f2288a488d8a9a2eba1e7fb956f6f9e3876a72be4596068e38a003",
+      "trigger_kind": "legacy_explicit_branch"
+    },
+    {
+      "disposition": "historical-legacy-branch",
+      "file": "engine-0.6.1-launch-live-acceptance.yml",
+      "frozen_file_references": {},
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-09T13:12:51Z",
+        "databaseId": 37935245178,
+        "event": "push",
+        "headSha": "c086721bee4147e82ea5d3a09d4fe5ce8819b8b0",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-09T13:12:51Z",
+        "databaseId": 37935245178,
+        "event": "push",
+        "headSha": "c086721bee4147e82ea5d3a09d4fe5ce8819b8b0",
+        "status": "completed"
+      },
+      "non_route_name_references": {},
+      "retired_branch": "acceptance/engine-061-launch-v2",
+      "retired_consumers": [],
+      "sha256": "2b77146c2edcf70281d537e825cbde34cff86031e7c3f8fed7d1fa290bb66b84",
+      "trigger_kind": "legacy_explicit_branch"
+    },
+    {
+      "disposition": "historical-offline-gate-consolidated",
+      "file": "engine07-realworld-results.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T05:04:05Z",
+        "databaseId": 38684779217,
+        "event": "push",
+        "headSha": "5c033a73ad3ea7acfaee0ca8c5d6f95b2fcb25ee",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T05:04:05Z",
+        "databaseId": 38684779217,
+        "event": "push",
+        "headSha": "5c033a73ad3ea7acfaee0ca8c5d6f95b2fcb25ee",
+        "status": "completed"
+      },
+      "replacement": {
+        "command": "python3 scripts/verify_engine07_realworld_results.py",
+        "job": "rust",
+        "step": "Verify immutable practical first-observation archives (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "93352ffb7b497922cab878ad46cc825d82b4dd1f28b3a6941cf7326fc56b93e4",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
+      "disposition": "historical-realworld-frozen-replay",
+      "file": "engine07-realworld-v2.yml",
+      "immutable_paths": [
+        "evaluation/engine07-realworld-v2"
+      ],
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T04:22:33Z",
+        "databaseId": 38681124437,
+        "event": "pull_request",
+        "headSha": "68f415a8f4cc1efeadefd3afead167c80c5b0827",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T04:22:33Z",
+        "databaseId": 38681124437,
+        "event": "pull_request",
+        "headSha": "68f415a8f4cc1efeadefd3afead167c80c5b0827",
+        "status": "completed"
+      },
+      "non_route_file_references": {
+        "evaluation/engine07-realworld-v2/manifest.sha256": "510451a55efdc05ec281e5d48862dd28add7b52bee1156d76fd8ec75af7ded90"
+      },
+      "non_route_name_references": {
+        "evaluation/engine07-realworld-v2-results/README.md": "855d8884af6454aafd86cc49b562ac1a80270070f6dc65789ff5b54f5f6f5bed",
+        "evaluation/engine07-realworld-v2-results/index.json": "07b0011cb09915a6979035bd0b8bfddfd99659a68925a6dbbaf7b5d26b982d9a",
+        "evaluation/engine07-realworld-v2/corpus.json": "d71b04ac88f217fd95919a83078611b01afcac87960fec224fc2614f9d000146",
+        "evaluation/engine07-realworld-v2/manifest.sha256": "510451a55efdc05ec281e5d48862dd28add7b52bee1156d76fd8ec75af7ded90"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_historical_realworld.py",
+        "sha256": "965072f76a829b79719f15c4fd06b13eec861eaa7fa12a4385098f8f5c119de6",
+        "step": "Verify frozen practical evaluation scoring (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "685208df6dd8b71b83b82ca542b83ee8dc433d96047e04c2623840e17cc767b9",
+      "trigger_commit": "107c05dc3f2ffe20ea2116db84a69e57e85a1389",
+      "trigger_kind": "fixed_historical_pr_and_exact_tag",
+      "trigger_tag": "engine07-realworld-development-v2-freeze",
+      "trigger_workflow_sha256": "685208df6dd8b71b83b82ca542b83ee8dc433d96047e04c2623840e17cc767b9"
+    },
+    {
+      "disposition": "historical-realworld-frozen-replay",
+      "file": "engine07-realworld-v3.yml",
+      "immutable_paths": [
+        "evaluation/engine07-realworld-v3"
+      ],
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T04:22:33Z",
+        "databaseId": 38681124446,
+        "event": "pull_request",
+        "headSha": "68f415a8f4cc1efeadefd3afead167c80c5b0827",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-15T04:22:33Z",
+        "databaseId": 38681124446,
+        "event": "pull_request",
+        "headSha": "68f415a8f4cc1efeadefd3afead167c80c5b0827",
+        "status": "completed"
+      },
+      "non_route_file_references": {
+        "evaluation/engine07-realworld-v3/manifest.sha256": "a4a766c6e07f775fc994216b302d66a642386ff2be07300d7b9f183b2da540d3"
+      },
+      "non_route_name_references": {
+        "evaluation/engine07-cli-path-preparation-v1/baseline-guarded-config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v1/candidate-guarded-config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v1/first-build-and-controlled-run.py": "a62eeb34340ce2adc35bac5799b0a609a8d2bf8f50cd9537b3d3fb0870328d10",
+        "evaluation/engine07-cli-path-preparation-v1/first-guarded-pair.py": "200ee048387f2ec1327e3549ea872a30d4ee9adf8c828b09b8543af8798844a1",
+        "evaluation/engine07-cli-path-preparation-v1/guarded-pair-first/plan.json": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+        "evaluation/engine07-cli-path-preparation-v1/guarded-plan.json": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+        "evaluation/engine07-cli-path-preparation-v1/run-baseline/config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v1/run-candidate/config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v2/baseline-guarded-config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v2/candidate-guarded-config.json": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+        "evaluation/engine07-cli-path-preparation-v2/first-guarded-pair.py": "f9f1366506dbe0096b9d66053414f23b95ac2567ba0e2a9b9e4d1e4f0992b59b",
+        "evaluation/engine07-cli-path-preparation-v2/guarded-pair-first/plan.json": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+        "evaluation/engine07-cli-path-preparation-v2/guarded-plan.json": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+        "evaluation/engine07-realworld-operations-v1/test_bridge.py": "5c582feb1d6a9a4ebb5a0019bccf31dfe8940f050c8d60e53eeab1d1bc14f080",
+        "evaluation/engine07-realworld-v3-results/README.md": "43edeef46c47fcb8ea535069da2cb77b0365ae7cc16efcbba74821475fb563d7",
+        "evaluation/engine07-realworld-v3-results/index.json": "ca5966233d4cb4a6d2caa923ff9bd8db9e6ffeee23790ab12b9b9b10f4e811c2",
+        "evaluation/engine07-realworld-v3/corpus.json": "ab2b42e7e8937e4c129a523aa9cadb0981c304d0f04ae59cbe0702ea3917cae2",
+        "evaluation/engine07-realworld-v3/manifest.sha256": "a4a766c6e07f775fc994216b302d66a642386ff2be07300d7b9f183b2da540d3",
+        "evaluation/engine073-safe-runner-independent-review-v2/saved-cli-evidence-verification.json": "21d21a96ec59c0bf7d65b238afba7e9ab21f0580818f1413e6821affa27a383e"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_historical_realworld.py",
+        "sha256": "965072f76a829b79719f15c4fd06b13eec861eaa7fa12a4385098f8f5c119de6",
+        "step": "Verify frozen practical evaluation scoring (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "7c82394c2d8b026568df53b95c1317c4e11faa722c0864ad9e154aa71b274062",
+      "trigger_commit": "7432710f61d747595cb8498aa2dea9e44d2ff7fb",
+      "trigger_kind": "fixed_historical_pr_and_exact_tag",
+      "trigger_tag": "engine07-realworld-development-v3-freeze",
+      "trigger_workflow_sha256": "7c82394c2d8b026568df53b95c1317c4e11faa722c0864ad9e154aa71b274062"
+    },
+    {
+      "disposition": "historical-fixed-checkout-replay",
+      "file": "engine074-reference-resume-v1.yml",
+      "immutable_paths": [
+        "evaluation/engine074-reference-resume-v1",
+        "crates/reasoning-harness-cli/examples/engine074_reference_resume.rs"
+      ],
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891297,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891297,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "crates/reasoning-harness-cli/examples/engine074_reference_resume.rs": "4c09dfd8459722b633a12509f365ea7b6f4d8596f739cf33b655b8dd5284916c",
+        "evaluation/engine074-reference-resume-v1/policy.json": "1ede44fe1ebb186f4402a6d1e0c4a05de51b2e6c7694e612daf9e7a83f88efa9",
+        "evaluation/engine074-reference-resume-v1/run.py": "f96cb272bc57d1de60cb21c07af621378c83c12ff8427635caca6b27ae4da5ca",
+        "evaluation/engine074-reference-transform-v1/run.py": "562bd6816a94930e8625c1be2353b7f02155ab02910ae2c46bec9800bd7b3ef6",
+        "scripts/abstention_diagnostics.py": "551d239c395917b9c8c9a31be45ba2d3aea35dcdfd548b4e35475884ee77728e"
+      },
+      "retired_consumers": [],
+      "sha256": "700ad341151541e868ecba6e5bca765637c3ed58bf5b76b0299b5c5c0e84a834",
+      "trigger_commit": "07c16e0c93a1cc3e26dfd8e98df5562b3db1c784",
+      "trigger_kind": "fixed_historical_pr_and_exact_tag",
+      "trigger_tag": "eval-engine074-reference-resume-v1",
+      "trigger_workflow_sha256": "f629e9f1781dc69734d071d22f3578d590a753960edf6f99d92e0b79e822a35b"
+    },
+    {
+      "disposition": "historical-fixed-checkout-replay",
+      "file": "engine074-reference-v1.yml",
+      "immutable_paths": [
+        "evaluation/engine074-reference-v1",
+        "crates/reasoning-harness-cli/examples/engine074_reference_client.rs"
+      ],
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891187,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891187,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "crates/reasoning-harness-cli/examples/engine074_reference_client.rs": "2cb4d7ed61d1e4e258a8dd6b624ee693fceb4c23e09c7213381edbbfd3eddbb3",
+        "crates/reasoning-harness-cli/examples/engine074_reference_client_v2.rs": "9d90455efc865767ff6acf9749312f3d4f75c434f2ef11f6c764b9a4923d699b",
+        "crates/reasoning-harness-cli/examples/engine074_reference_resume.rs": "9d90455efc865767ff6acf9749312f3d4f75c434f2ef11f6c764b9a4923d699b",
+        "crates/reasoning-harness-cli/examples/engine074_reference_transform.rs": "9d90455efc865767ff6acf9749312f3d4f75c434f2ef11f6c764b9a4923d699b",
+        "evaluation/engine074-reference-resume-v1/prior-v2/live/L3-01-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-resume-v1/prior-v2/live/L3-01-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-resume-v1/prior-v2/live/L3-02-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-resume-v1/run.py": "22482d6b574af8498bdc94df9618e115b80acf21908a9e9d21550bb2d7dd6334",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-02-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-03-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-03-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-04-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-04-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-05-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-05-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-06-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-06-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-07-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-07-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-08-baseline.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/prior-resume/L3-08-candidate.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v1/run.py": "2c1f1147a457a7f7c440d55141347198a5cddcdf699751636c4a681b4e8d488a",
+        "evaluation/engine074-reference-transform-v2-first-observation/live/L3-06.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/live/L3-07.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-01.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-02.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-03.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-04.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-05.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-06.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-07.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-transform-v2-first-observation/offline/L3-08.json": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4",
+        "evaluation/engine074-reference-v1/policy.json": "d4d91d46bf922fae6284260682da2c66db8d9bf1d134983091d7d972c6eebad9",
+        "evaluation/engine074-reference-v1/run.py": "b6a75fd846c93009074b471ec7e8313dca8848d2a89ebc6c73c4d06639583fd1",
+        "evaluation/engine074-reference-v2/README.md": "bce9ae130d0a78736609fcf336ba6f08945fabfde1e09ed70584d564cd85e1e9",
+        "evaluation/engine074-reference-v2/run.py": "22482d6b574af8498bdc94df9618e115b80acf21908a9e9d21550bb2d7dd6334",
+        "scripts/test_release_readiness.py": "e8ea2f4b6ce8c40a37a3e4d8bdde6cc5aa15f333803c623948c4fa01a567b12a"
+      },
+      "retired_consumers": [],
+      "sha256": "f9fb78aa9da8aa1ea937c4b8d1f309a3db2cb32062d708562c68db86278cb445",
+      "trigger_commit": "00078e6d5a67462c2602ba9ee5d9a4b47ab424d6",
+      "trigger_kind": "fixed_historical_pr_and_exact_tag",
+      "trigger_tag": "eval-engine074-reference-v1",
+      "trigger_workflow_sha256": "578ff6b0eaf82aa5082dbe1e2a1620e032d7ffd0f23e1844be3f0a8759d9583d"
+    },
+    {
+      "disposition": "historical-fixed-checkout-replay",
+      "file": "engine074-reference-v2.yml",
+      "immutable_paths": [
+        "evaluation/engine074-reference-v2",
+        "crates/reasoning-harness-cli/examples/engine074_reference_client_v2.rs"
+      ],
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891320,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891320,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "crates/reasoning-harness-cli/examples/engine074_reference_client_v2.rs": "53ecef25e559ee668f2ec51cd19644c53ba4ed389205b2640ab0e0f2b529f8a6",
+        "evaluation/engine074-reference-resume-v1/run.py": "2ee34c1cc7acdaabae8e91feb56e7f5ae39644e315b39d130632f1c70eaaf25d",
+        "evaluation/engine074-reference-resume-v1/test_run.py": "6e92eb4978c16fd70942bd92b8b44c62b0e7b09b614d7fe2f9e38c569a7b41f9",
+        "evaluation/engine074-reference-v2/README.md": "b663f4e29d169688f92f0d99a5055f03b42a32b21f205cf78157dcfbfcfd41c8",
+        "evaluation/engine074-reference-v2/policy.json": "913b9f61943e8edd42c26c4edc821c5bbd97d15f2861025d5e4fb112e6d2518a",
+        "evaluation/engine074-reference-v2/run.py": "6b3f55a035c99f29fb9e9974354f8bbf8f7f4a88bad11d631f14a484f08762b5"
+      },
+      "retired_consumers": [],
+      "sha256": "6a3a89aabce956801c1272cf00411ce98370d825b410c44e05f222ff9565f7f4",
+      "trigger_commit": "a66e6caf35f0f8a4579a162bc9e390cd786e2149",
+      "trigger_kind": "fixed_historical_pr_and_exact_tag",
+      "trigger_tag": "eval-engine074-reference-v2",
+      "trigger_workflow_sha256": "5af8f4a6e556d0bb0afed8c6f020ad20781d326e125273aecd9f03eec3c099df"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "evidence-sufficiency-holdout-v1.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:48:26Z",
+        "databaseId": 33568061693,
+        "event": "workflow_dispatch",
+        "headSha": "c59790891911f9e75b85ac9cd30eb07994bec707",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:48:26Z",
+        "databaseId": 33568061693,
+        "event": "workflow_dispatch",
+        "headSha": "c59790891911f9e75b85ac9cd30eb07994bec707",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        ".github/workflows/ci.yml": "4232139c24034ce1d4657aa2a992ac0ceddeedcb39bba7c53652fc28b68eedbc",
+        "crates/reasoning-harness-cli/src/bin/sufficiency.rs": "94243a6e6459f8ec5a4293ae8c8ccc6d0957f8838d438a871a99211dc9274250",
+        "fixtures/evidence-sufficiency-holdout-v1.sha256": "d53e0f83f5fc655b093445d052b874ef838fb059630f895056c7d16862a92952",
+        "fixtures/natural-language-e2e-v10/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "fixtures/natural-language-e2e-v11/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "fixtures/natural-language-e2e-v6/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "fixtures/natural-language-e2e-v7/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "fixtures/natural-language-e2e-v8/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "fixtures/natural-language-e2e-v9/manifest.json": "9b9a9b1b3e70d8bc1b4166370bd3837eb5ac7d6836332e8cc9ba6cb85ad18b18",
+        "scripts/test_workflow_governance.rb": "1c3e4c6386b49f1cdb46cfa5a9a74da9f5165324c81c09b7e68c6870ad9366ab",
+        "scripts/workflow_governance.rb": "44e06537fecf93373d1d9b5200b24f4411edead040816a00e7697bec6e5920a4"
+      },
+      "retired_consumers": [],
+      "sha256": "f6c451626f3f40924eb00cb7eea9ac82ff69521787d65248cd90e86a0f4a5e8f",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "evidence-sufficiency-replication.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:25:01Z",
+        "databaseId": 33566181542,
+        "event": "workflow_dispatch",
+        "headSha": "7c53ddd92fb424eff6b231615aecb80281083914",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:25:01Z",
+        "databaseId": 33566181542,
+        "event": "workflow_dispatch",
+        "headSha": "7c53ddd92fb424eff6b231615aecb80281083914",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "d19fd02c382dbd99a9eb7b350e26d4e0842611994bbd1688ca5266c967d65fb1",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "evidence-sufficiency-rsd1.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:08:14Z",
+        "databaseId": 33564744164,
+        "event": "workflow_dispatch",
+        "headSha": "23ab4050daa6935d538d7d6af426ff5c1cca417e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-01T22:08:14Z",
+        "databaseId": 33564744164,
+        "event": "workflow_dispatch",
+        "headSha": "23ab4050daa6935d538d7d6af426ff5c1cca417e",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "73d38d6c4251a6fc153c6329536879d4cf50867454923b90688b89e7cd3893b9",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-mcp-adoption-offline-consolidated",
+      "file": "mcp-identity-context-adoption.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891455,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891455,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_mcp_identity_adoption.sh",
+        "sha256": "a7ef4ee18d7ffd3888003aac9ea16f352fe314a7c402e5b4c4cfed728b593838",
+        "step": "Verify historical MCP identity adoption contracts (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "23600dbd958f9e4cc2494bfb4cc2d85767cb3133e54ead730924d025bce14603",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v1-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160191,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v2-live.yml",
+        ".github/workflows/natural-language-e2e-v3-live.yml",
+        ".github/workflows/natural-language-e2e-v4-live.yml",
+        ".github/workflows/natural-language-e2e-v5-live.yml"
+      ],
+      "sha256": "fd5c83021d52ba26330f3c5c84ebdcb9fe169c997951a9b711023ee47011c951",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v10-live.yml",
+      "frozen_file_references": {
+        "fixtures/natural-language-e2e-v10-surface.sha256": {
+          "ledger_sha256": "21c331cacb4ed2e8ad199d7b7fea6907229977508f1f3f6a02fc90946ba232fe",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "a121eb98d84e18aa9542331aa5939f9cb4dc159e090de5a0bea8543b0cacb453"
+        }
+      },
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160249,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "non_route_file_references": {},
+      "non_route_name_references": {
+        "fixtures/natural-language-e2e-v10-surface.sha256": "1a449028af494549d53de97fe9cc68560b22df1f7c8811c4b893709d5da2183c"
+      },
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v11-live.yml"
+      ],
+      "sha256": "a121eb98d84e18aa9542331aa5939f9cb4dc159e090de5a0bea8543b0cacb453",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v11-cross-model-live.yml",
+      "frozen_file_references": {
+        "fixtures/natural-language-e2e-v11-cross-model-v1-surface.sha256": {
+          "ledger_sha256": "0e5c4186523b0b9985edb65f23006342919f3652a5b796f1b6208e616116892e",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "d9b280b8be6633dc6a0fe7ca12dcf643dd7b4a489276bdfca8e2381fbd711d03"
+        }
+      },
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160248,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "non_route_file_references": {
+        "config/cross-model-concurrency-policy.json": "a12da0ee6f80e1f8a2843127c7cdc084e73093e7e5596fc6e1515211dc5fc4f0"
+      },
+      "non_route_name_references": {
+        "config/cross-model-concurrency-policy.json": "a12da0ee6f80e1f8a2843127c7cdc084e73093e7e5596fc6e1515211dc5fc4f0",
+        "fixtures/natural-language-e2e-v11-cross-model-v1-surface.sha256": "1d9fcbfbba586e582d8f4e313b8b5427f7eb641d8086e37937f2cdd51d3d1f9e"
+      },
+      "retired_consumers": [],
+      "sha256": "d9b280b8be6633dc6a0fe7ca12dcf643dd7b4a489276bdfca8e2381fbd711d03",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v11-live.yml",
+      "frozen_file_references": {
+        "fixtures/natural-language-e2e-v11-surface.sha256": {
+          "ledger_sha256": "e50090a04b98861264eb17bf8b6969c0f89b48b221dffcf68d0413abf424a04b",
+          "workflow_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+          "workflow_sha256": "a71af7092e46cc6a6c6571f6d1b46b10703d69bc5606a335721c47ccf5fa4b8e"
+        }
+      },
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160174,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-07T13:52:09Z",
+        "databaseId": 34129798774,
+        "event": "pull_request",
+        "headSha": "a758af17a998493c1005702365b100e05b05f95d",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {
+        "fixtures/natural-language-e2e-v11-surface.sha256": "dfa4e73a989f64855f7e94119ea6dc15739f7cd9167c27fb39a909fa2c5e5326"
+      },
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v11-cross-model-live.yml"
+      ],
+      "sha256": "a71af7092e46cc6a6c6571f6d1b46b10703d69bc5606a335721c47ccf5fa4b8e",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v2-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160113,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v3-live.yml",
+        ".github/workflows/natural-language-e2e-v4-live.yml",
+        ".github/workflows/natural-language-e2e-v5-live.yml"
+      ],
+      "sha256": "700d33cc829f0420ed28db87c87a9af7f73b9050e797174b5f43fa7874f50d83",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v3-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160067,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v4-live.yml",
+        ".github/workflows/natural-language-e2e-v5-live.yml"
+      ],
+      "sha256": "9c3cbf81af71a1bc0d1ef1fd23d190f6c2236935e6503a82a907df8f48fef653",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v4-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160072,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [
+        ".github/workflows/natural-language-e2e-v5-live.yml"
+      ],
+      "sha256": "7e01965eb7365120b54019899b9603678f2c2cea828af19be21585c093655af0",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v5-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160122,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-06T12:07:43Z",
+        "databaseId": 34032191037,
+        "event": "pull_request",
+        "headSha": "3d3c09cc91d493d01975c1af4421d52a99742a85",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "c8b4a9f868f5b32e5571f1e88be9012cd9699b2d3821d8da026bf1b4db1b3840",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v6-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160146,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [],
+      "sha256": "73298a663925c8575a319f170b9a381d0bbe94076700b4c71716c66cc58fe8e8",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v7-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160173,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-07T02:52:01Z",
+        "databaseId": 34077700963,
+        "event": "pull_request",
+        "headSha": "1fecd47dffa2a7a1135b71a09122ead3ddb59e12",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "d6bfd3c7b1920a86f28e58f87f1728890d75357d058775a4c89caea7650c1a08",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v8-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160226,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-07T03:04:31Z",
+        "databaseId": 34078381222,
+        "event": "pull_request",
+        "headSha": "a262eba0b12bef569a631910c2fa7e80dae94010",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "e53b515059733d78e181eb8c5df45342b6420942d96551a4481bf003b9644542",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "natural-language-e2e-v9-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160186,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [],
+      "sha256": "4919e220f9280ac7a0ae4135bb5f2e0d3dd4f4fa4d5fa1b693eef447e28b700c",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-product-offline-consolidated",
+      "file": "product-external-info-freeze.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-10T13:55:06Z",
+        "databaseId": 38057569587,
+        "event": "pull_request",
+        "headSha": "7f0d206675e9170af6f796271b6b7a34e92b6d36",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-10T13:55:06Z",
+        "databaseId": 38057569587,
+        "event": "pull_request",
+        "headSha": "7f0d206675e9170af6f796271b6b7a34e92b6d36",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {
+        "scripts/validate_product_external_info.py": "f6c6162b85667a0e636e3727573770f766fbdf85c2944a7a4f837f6f4c9b30ea"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_product_external_archive.sh",
+        "sha256": "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180",
+        "step": "Verify consolidated historical product external information gates (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [
+        ".github/workflows/product-external-info-live.yml"
+      ],
+      "sha256": "b4afe3cb5fa6735978e179014078d472078c8ebb4fc9c1df92a4df37e7d1ef6c",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "product-external-info-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160155,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-05T15:12:50Z",
+        "databaseId": 33974104359,
+        "event": "pull_request",
+        "headSha": "146e17a1bed3314d2827957949e6e98665ea9594",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {},
+      "retired_consumers": [
+        ".github/workflows/product-external-info-freeze.yml"
+      ],
+      "sha256": "d7c93b98f9caa3835bed2e124bb0551d17defa00d972fed58293fac17ff0a83e",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-product-offline-consolidated",
+      "file": "product-external-info-successor-freeze.yml",
+      "latest_run": {
+        "conclusion": "failure",
+        "createdAt": "2026-10-10T13:55:06Z",
+        "databaseId": 38057569578,
+        "event": "pull_request",
+        "headSha": "7f0d206675e9170af6f796271b6b7a34e92b6d36",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-09T19:04:16Z",
+        "databaseId": 37977682153,
+        "event": "push",
+        "headSha": "1124e5a7c34e42c088d81908c3cdc75aae2db309",
+        "status": "completed"
+      },
+      "non_route_file_references": {
+        "scripts/verify_product_external_archive.sh": "68c642d6d7d2b6461b5f6ec06860ba06da22abe87e196c9ef00cc100cf3889b0"
+      },
+      "non_route_name_references": {
+        "scripts/validate_product_external_info_v2.py": "dccf18a48f51a94db9580ef79f8d7d800b2ad613ef4549f1593240fb11408548",
+        "scripts/verify_product_external_archive.sh": "68c642d6d7d2b6461b5f6ec06860ba06da22abe87e196c9ef00cc100cf3889b0"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_product_external_archive.sh",
+        "sha256": "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180",
+        "step": "Verify consolidated historical product external information gates (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [
+        ".github/workflows/product-external-info-v3-freeze.yml"
+      ],
+      "sha256": "1eda27167786d96f12bd84dffdf7f9162880659c5e9478e4360f8fe6705a4d9b",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "product-external-info-successor-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160134,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "non_route_file_references": {
+        "scripts/verify_product_external_archive.sh": "41e4e022f742ad2fac2f5b6097d30ff359973625612ca0aac2ecc6de46f9b8bc"
+      },
+      "non_route_name_references": {
+        "scripts/verify_product_external_archive.sh": "41e4e022f742ad2fac2f5b6097d30ff359973625612ca0aac2ecc6de46f9b8bc"
+      },
+      "retired_consumers": [
+        ".github/workflows/product-external-info-successor-freeze.yml",
+        ".github/workflows/product-external-info-v3-freeze.yml"
+      ],
+      "sha256": "e4423755ae0403c4ee9820d95e028f3280cb90d2cd3c88a16e0c8f71450026b3",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-product-offline-consolidated",
+      "file": "product-external-info-v3-freeze.yml",
+      "latest_run": {
+        "conclusion": "failure",
+        "createdAt": "2026-09-30T15:16:51Z",
+        "databaseId": 36735513754,
+        "event": "pull_request",
+        "headSha": "a220b61ea57b15671ad1f30bd11afd575be3ce4f",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-11T11:39:47Z",
+        "databaseId": 34595111868,
+        "event": "pull_request",
+        "headSha": "b628846d017ad341aefe6f9165adbe4407590ec3",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {
+        "scripts/validate_product_external_info_v3.py": "ae11fe3f0845e3ec800bbf4ad56405ac24ddabb0c5bb47f080a4b478111284b4"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_product_external_archive.sh",
+        "sha256": "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180",
+        "step": "Verify consolidated historical product external information gates (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "480cc991e9c34aa0d4b6fea4558c4738edaf422739a9368261ab531312390db2",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "product-external-info-v3-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160198,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "non_route_file_references": {
+        "scripts/verify_product_external_archive.sh": "8f553161b765e5b97e359e90b6c88d3aeee290f7bc869560404b155dc4ce5a42"
+      },
+      "non_route_name_references": {
+        "scripts/verify_product_external_archive.sh": "8f553161b765e5b97e359e90b6c88d3aeee290f7bc869560404b155dc4ce5a42"
+      },
+      "retired_consumers": [
+        ".github/workflows/product-external-info-v3-freeze.yml",
+        ".github/workflows/product-external-info-v4-freeze.yml",
+        ".github/workflows/product-external-info-v4-live.yml"
+      ],
+      "sha256": "cb056fd9602ff57797b7500091426917e6704c147b20bdec8da75c250ec4d96d",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-product-offline-consolidated",
+      "file": "product-external-info-v4-freeze.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T15:16:51Z",
+        "databaseId": 36735513431,
+        "event": "pull_request",
+        "headSha": "a220b61ea57b15671ad1f30bd11afd575be3ce4f",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T15:16:51Z",
+        "databaseId": 36735513431,
+        "event": "pull_request",
+        "headSha": "a220b61ea57b15671ad1f30bd11afd575be3ce4f",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {
+        "scripts/validate_product_external_info_v4.py": "9dcb7818d78f5c6ec91d4852900b4dae8c30b115600a33c368c3b87e1fd476c7"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_product_external_archive.sh",
+        "sha256": "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180",
+        "step": "Verify consolidated historical product external information gates (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "9ec22e1e8a39f8333ad8ef7b82759cba8b9d956945aa53f3ed10f82dff613f1a",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "product-external-info-v4-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160115,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-06T00:02:02Z",
+        "databaseId": 34000216929,
+        "event": "pull_request",
+        "headSha": "e324ccbff6e818d205a734f06ccc8cac4b587588",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {},
+      "retired_consumers": [
+        ".github/workflows/product-external-info-v4-freeze.yml"
+      ],
+      "sha256": "69267367f707d83b48638e14eae4ad166cfe96199f2f1a1bec7584ea489aded9",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-cross-model-study.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-06T01:45:51Z",
+        "databaseId": 34004730602,
+        "event": "workflow_dispatch",
+        "headSha": "f8ee0765a008efdc40f3c487d5d8bf7256a51e0f",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-06T01:45:51Z",
+        "databaseId": 34004730602,
+        "event": "workflow_dispatch",
+        "headSha": "f8ee0765a008efdc40f3c487d5d8bf7256a51e0f",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "da09a78a3f5ff740523ccc3fe1856fb47e3458a9ff03ce40ea5fde01c6879d67",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-d3-capability-preflight.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-07T01:39:03Z",
+        "databaseId": 34073701804,
+        "event": "workflow_dispatch",
+        "headSha": "50c750d976be63b4e489ba5d7d7f3225bdd839b8",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-07T01:39:03Z",
+        "databaseId": 34073701804,
+        "event": "workflow_dispatch",
+        "headSha": "50c750d976be63b4e489ba5d7d7f3225bdd839b8",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "3cb9fea01af7817913c7dde44f7a8dfd788a9217e1157c9bcb59d4d9d23ee219",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-decidability-d2.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T09:25:47Z",
+        "databaseId": 33377619803,
+        "event": "workflow_dispatch",
+        "headSha": "f7d99d80336c7854195dbd0f826dd9bcca3e3457",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T09:25:47Z",
+        "databaseId": 33377619803,
+        "event": "workflow_dispatch",
+        "headSha": "f7d99d80336c7854195dbd0f826dd9bcca3e3457",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        "crates/reasoning-harness-cli/src/bin/decidability.rs": "0d6c75f0d8601b8714aa37841a2ea744501d7b94093783a28dcb94cd7ff334ec",
+        "crates/reasoning-harness-core/tests/semantic_decidability.rs": "b3951c83fdf66a8bf605bbe0c2799b558b1fde8a51e86d33292d7701074dabb8"
+      },
+      "retired_consumers": [],
+      "sha256": "ac2ac1fdbba529ad31be8206dc88ef087d22e766f386a79b30f01ee7386d77ae",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-decidability-holdout-v5.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T10:06:34Z",
+        "databaseId": 33380880478,
+        "event": "workflow_dispatch",
+        "headSha": "7ee407ff340ef94d31ccfd04d876618afc6c9dad",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T10:06:34Z",
+        "databaseId": 33380880478,
+        "event": "workflow_dispatch",
+        "headSha": "7ee407ff340ef94d31ccfd04d876618afc6c9dad",
+        "status": "completed"
+      },
+      "non_route_name_references": {
+        ".github/workflows/ci.yml": "a3dc8b307f9aecf4a73ae15287a5d436dd9a27da330cf350974bb7f2cc8e56b2",
+        "crates/reasoning-harness-cli/src/bin/decidability.rs": "daab17c9a33659d4b14ab481b44390c72acdb37f8fd7bb1200a04608b406e328",
+        "crates/reasoning-harness-cli/src/bin/sufficiency.rs": "9fb6bd5f29d16e1a15252cefb2f2178a9994cc0e59be9453edd124e3ff581810",
+        "crates/reasoning-harness-core/tests/semantic_decidability_holdout_v5.rs": "b3dfe6d2381e0abe49f757ffc39acaaf21da0373629bf4183c5d2c79dac706e4",
+        "fixtures/natural-language-e2e-v10/manifest.json": "f18350a200e13f12535297a2921e2d558bf88713ebecfb755e04aba19fd38649",
+        "fixtures/natural-language-e2e-v11/manifest.json": "87843a5021e3e5f5873f111db76ad177634859a364cbdb70754b9bbfe82ef968",
+        "fixtures/natural-language-e2e-v6/manifest.json": "87843a5021e3e5f5873f111db76ad177634859a364cbdb70754b9bbfe82ef968",
+        "fixtures/natural-language-e2e-v7/manifest.json": "f18350a200e13f12535297a2921e2d558bf88713ebecfb755e04aba19fd38649",
+        "fixtures/natural-language-e2e-v8/manifest.json": "f18350a200e13f12535297a2921e2d558bf88713ebecfb755e04aba19fd38649",
+        "fixtures/natural-language-e2e-v9/manifest.json": "f18350a200e13f12535297a2921e2d558bf88713ebecfb755e04aba19fd38649",
+        "fixtures/semantic-decidability-holdout-v5.sha256": "3e529066ba6292063a974bf9bad87f7b7b57fd5697a67797eb867eba5db4eee1",
+        "scripts/test_workflow_governance.rb": "c04a95dcd0a4bf15ea621b4e45c8a47e78adc9f1d2380c1b8dd68b5f5804f9ac",
+        "scripts/workflow_governance.rb": "44e06537fecf93373d1d9b5200b24f4411edead040816a00e7697bec6e5920a4"
+      },
+      "retired_consumers": [],
+      "sha256": "b83fe34bd2220b71bfbed37934ec2892c8ff9ddc7f8bde91719dd87ca64f5209",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-format-study.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T03:47:59Z",
+        "databaseId": 33354991913,
+        "event": "workflow_dispatch",
+        "headSha": "ec2758e2760b73c610da82010849f20d40c3f0f7",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T03:47:59Z",
+        "databaseId": 33354991913,
+        "event": "workflow_dispatch",
+        "headSha": "ec2758e2760b73c610da82010849f20d40c3f0f7",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "4b5b57a3f8fea6efd3ef1f46ada3c9d0fb699d4a921c4ac805e348cce1554e1e",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-gemma4-replication.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T11:00:31Z",
+        "databaseId": 33384957101,
+        "event": "workflow_dispatch",
+        "headSha": "14871a8375881f07a3813a4d584209859c30ac93",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T11:00:31Z",
+        "databaseId": 33384957101,
+        "event": "workflow_dispatch",
+        "headSha": "14871a8375881f07a3813a4d584209859c30ac93",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "c415b0a081d845b3ef30508a8eb592ddd0562ed470f707ad11256b60db7c7cd7",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-materialization-study.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T06:34:12Z",
+        "databaseId": 33364727827,
+        "event": "workflow_dispatch",
+        "headSha": "4d4ce07c81bf7497d0e348bc2e7f9e7b9cc4c0fd",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T06:34:12Z",
+        "databaseId": 33364727827,
+        "event": "workflow_dispatch",
+        "headSha": "4d4ce07c81bf7497d0e348bc2e7f9e7b9cc4c0fd",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "564acb92e4c590f81478ce8863b2e82dd91b30594ee3c5ce0ac926eadca7a3f9",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-nemotron-d3-probe.yml",
+      "latest_run": {
+        "conclusion": "cancelled",
+        "createdAt": "2026-08-31T12:31:31Z",
+        "databaseId": 33392183569,
+        "event": "workflow_dispatch",
+        "headSha": "ac56908c8da0090e6923897342cc43222a904cea",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "retired_consumers": [],
+      "sha256": "783c61a083703c9f3a4c138c5b7ed9cd11040dce4fa6449bb60cdb652b1de022",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-stability-study.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T07:12:56Z",
+        "databaseId": 33367387279,
+        "event": "workflow_dispatch",
+        "headSha": "713af1405b4747b4e8821d515105b12cd1bc8bdf",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T07:12:56Z",
+        "databaseId": 33367387279,
+        "event": "workflow_dispatch",
+        "headSha": "713af1405b4747b4e8821d515105b12cd1bc8bdf",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "e6cbf9e39af9a073e5b4e8ad1cdac7ad235d751f45e3579272faad452cea4cd9",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "semantic-successor-r4.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T08:08:54Z",
+        "databaseId": 33371523453,
+        "event": "workflow_dispatch",
+        "headSha": "55dbda5e71e83bdec95bf4495f65354ca301ef34",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-08-31T08:08:54Z",
+        "databaseId": 33371523453,
+        "event": "workflow_dispatch",
+        "headSha": "55dbda5e71e83bdec95bf4495f65354ca301ef34",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "73b64b5b15d273a4517a1887841873698c5e5239f53e8483391145b449878bf7",
+      "trigger_kind": "workflow_dispatch"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "v36-raw-baseline-supplement-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160192,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-11T15:00:15Z",
+        "databaseId": 34613504021,
+        "event": "pull_request",
+        "headSha": "f40e2cfb1133262bd0ab3ba1e153ef44ada7a94e",
+        "status": "completed"
+      },
+      "retired_consumers": [],
+      "sha256": "53f01d1ede9b1c3b6f44eec3f744eb8e1113cfd0b2a5345ed77145923e92a46e",
+      "trigger_kind": "pull_request"
+    }
+  ],
+  "reviewed_main": "9df7b3d7d0179b4066db570f769c6e9b5f2ee17a",
+  "schema": "historical-explicit-route-retirements-v1"
+}

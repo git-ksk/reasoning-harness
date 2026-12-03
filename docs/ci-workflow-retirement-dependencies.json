@@ -1,0 +1,883 @@
+{
+  "baseline_commit": "40491cf7c0d24bd64cabf2748d3efee09c7a1c6c",
+  "ledgers": {
+    "fixtures/evidence-relevance-calibration-v10/surface-v10.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "c35a50e71a500212c6a849f68b3e22aaf406b679a22a1cb40c494d86dca38085"
+    },
+    "fixtures/evidence-relevance-calibration-v11/surface-v11.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "79e7fedff74809decb03175d049f9f560bdc251419d05d761cb4ddbe3ffc1f2a"
+    },
+    "fixtures/evidence-relevance-calibration-v12/surface-v12.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "3a5738994e08bef1f9ecaf329e0b4187d238fa03121d3777659a42cdfd855a71"
+    },
+    "fixtures/evidence-relevance-calibration-v13/surface-v13.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "34883f3eff1016cb9ede54c53d050e235fd1b6e4cba55170838c963fbe02b44c"
+    },
+    "fixtures/evidence-relevance-calibration-v14/surface-v14.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "fe59dd77db635ab402445a6b1ba702ae01eb2f2bee3a9360829c85f01d55a915"
+    },
+    "fixtures/evidence-relevance-calibration-v15/surface-v15.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "c4a52e2b81ac7b1d65f4aec4a6314742cec52188a6a8c554667e2be15e95b10c"
+    },
+    "fixtures/evidence-relevance-calibration-v16/surface-v16.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "aa627b4b0dbb8a4660fdf08dbf7bbb07737258463ac4d4f470e6c4d3c433146d"
+    },
+    "fixtures/evidence-relevance-calibration-v17/surface-v17.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "efe197fa8633f5015e6a496cf2a07688b4e9ae19265a501a040d1ed731c5ed36"
+    },
+    "fixtures/evidence-relevance-calibration-v18/surface-v18.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "1e008b33c0f9b0188db7904dbb0f5b590ce98599312d82d093c37865ff9a984c"
+    },
+    "fixtures/evidence-relevance-calibration-v19/surface-v19.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "9309df15e952d1713169a1cd555da3b73638916eaf85a6b8bb69353082ccc325"
+    },
+    "fixtures/evidence-relevance-calibration-v20/surface-v20.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "a2e71013a4178efd256e5d6f45c253ecfefb8ebad181d1f54058483331ca8a27"
+    },
+    "fixtures/evidence-relevance-calibration-v21/surface-v21.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "cf42e9a9cbd75bb66f3b1504d45dc7ca5aa30d731959de54e87cd1cd20852979"
+    },
+    "fixtures/evidence-relevance-calibration-v22/surface-v22.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "51d8a56705e0ccd94a2e6fbec3e1ae5cbffec70af340b27528dbdcd89c35918d"
+    },
+    "fixtures/evidence-relevance-calibration-v23/surface-v23.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "06ad201caf4efd4408df256062b2b75617e6613091f36b1251806951a33ac2d5"
+    },
+    "fixtures/evidence-relevance-calibration-v5/surface-v5.sha256": {
+      "consumers": [
+        "docs/engine-0.6-evidence-relevance-google-recovery-diagnostic-v1.md",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "78bffdc1c3647748ee59b1827e1115ab3137ce942a363ae1045f948dcc9abdc1"
+    },
+    "fixtures/evidence-relevance-calibration-v6/surface-v6.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "62686d34c9f7b0b3dc9ad5ba1d85799c1e9e6e7b6f81d16aa66e3a97a5724a63"
+    },
+    "fixtures/evidence-relevance-calibration-v7/surface-v7.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "60e3cfa0332db610410fd1006d48865251c8abc3d1d6180805dca0185ee8940f"
+    },
+    "fixtures/evidence-relevance-calibration-v8/surface-v8.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "1dad20bcad0667ba31bf9dfe802f50f21a3cf41a393c7a7b6a00ce4a3460d2cc"
+    },
+    "fixtures/evidence-relevance-calibration-v9/surface-v9.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "1164ca71c118e2e74d30631f75fee92f34a29c013d9b86f1060cadae0265c2fb"
+    },
+    "fixtures/evidence-relevance-google-attempt-telemetry-diagnostic-v1/surface.sha256": {
+      "consumers": [
+        ".github/workflows/engine-0.6-google-attempt-telemetry-diagnostic-v1.yml",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "3b772e5ecd4cb6d3ba4d859331d25a37ae37353c5e16e8396fcfc2401984ddc2"
+    },
+    "fixtures/evidence-relevance-google-full-requalification-v1/surface.sha256": {
+      "consumers": [
+        ".github/workflows/engine-0.6-google-full-requalification-v1.yml",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "7b706cb4bf7671e9aed421f6ba8d71dabaddb682294796412580da7697e77e20"
+    },
+    "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256": {
+      "consumers": [
+        ".github/workflows/engine-0.6-evidence-relevance-holdout-v11-live.yml",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-v11/surface-v11.sha256"
+      ],
+      "sha256": "9dc757a90cad4f413e8308a572cda15d04541e102e91af40d21b18a22d740185"
+    },
+    "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256": {
+      "consumers": [
+        ".github/workflows/engine-0.6-evidence-relevance-holdout-v12-live.yml",
+        "fixtures/evidence-relevance-holdout-v12/surface-v12.sha256"
+      ],
+      "sha256": "2d37d752c614623ded9ff75106074d02178b6df96d735ac9aa184724076a6931"
+    },
+    "fixtures/evidence-relevance-holdout-successor-v6/semantics-v6.sha256": {
+      "consumers": [
+        ".github/workflows/engine-0.6-evidence-relevance-holdout-v6-live.yml",
+        ".github/workflows/engine-0.6-evidence-relevance-holdout-v7-live.yml",
+        "docs/engine-0.6-evidence-relevance-holdout-successor-v6.ja.md",
+        "docs/engine-0.6-evidence-relevance-holdout-successor-v6.md",
+        "docs/engine-0.6-evidence-relevance-holdout-v6.ja.md",
+        "docs/engine-0.6-evidence-relevance-holdout-v6.md",
+        "docs/engine-0.6-evidence-relevance-holdout-v7.ja.md",
+        "docs/engine-0.6-evidence-relevance-holdout-v7.md",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v6/surface-v6.sha256",
+        "fixtures/evidence-relevance-holdout-v7/surface-v7.sha256"
+      ],
+      "sha256": "2b5efd8be76209d2cb487e3482c2ef62e0d7856773b98ec43c3c95f1517304bf"
+    },
+    "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256": {
+      "consumers": [
+        ".github/workflows/engine-0.6-evidence-relevance-holdout-v8-live.yml",
+        "docs/engine-0.6-evidence-relevance-holdout-successor-v7.ja.md",
+        "docs/engine-0.6-evidence-relevance-holdout-successor-v7.md",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v8/surface-v8.sha256"
+      ],
+      "sha256": "bab619af7ff6dc9c85a013693432372bb491b37e1d11f4795eb110775481949a"
+    },
+    "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256": {
+      "consumers": [
+        ".github/workflows/engine-0.6-evidence-relevance-holdout-v10-live.yml",
+        ".github/workflows/engine-0.6-evidence-relevance-holdout-v9-live.yml",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-v10/surface-v10.sha256",
+        "fixtures/evidence-relevance-holdout-v9/surface-v9.sha256"
+      ],
+      "sha256": "d1ec6d6ff76fc5a37e0143a5a9a88825f9ae958d07571ee9bd395d1dac6ea3d5"
+    },
+    "fixtures/evidence-relevance-holdout-v1/surface-v1.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v2/surface-v2.sha256"
+      ],
+      "sha256": "b7ed680c6a078d39d557efc45c58a7166df8d2ddfb9a8cf41d2268fd8bf0d6e0"
+    },
+    "fixtures/evidence-relevance-holdout-v10/surface-v10.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256"
+      ],
+      "sha256": "582b7c5ead214c96781121c0e85e25ec45a2ccae0133c42e4841994834a0c9c6"
+    },
+    "fixtures/evidence-relevance-holdout-v11/surface-v11.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256"
+      ],
+      "sha256": "a71321e575d6fdd64e7990fed7b3954dfc48212b923f8bb4c1c31245807b845e"
+    },
+    "fixtures/evidence-relevance-holdout-v12/surface-v12.sha256": {
+      "consumers": [],
+      "sha256": "20ae07d12779c75f352466c9dec347ed3a3ddb212ad0fd6a3a8aed3521e2d900"
+    },
+    "fixtures/evidence-relevance-holdout-v2/surface-v2.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "e2e6494dc3949c059a5c0fce1b3918a6062b756a93b02179a4dc8ff544ff031d"
+    },
+    "fixtures/evidence-relevance-holdout-v3/surface-v3.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "15c2e18698cca8d589d059b82f6017c817328de5ad33f0dd9dad2f49c06e6125"
+    },
+    "fixtures/evidence-relevance-holdout-v4/surface-v4.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "c38dbaaa6067fb55e194455edd645ec69c89670fc165ffb7228f1641a4b33863"
+    },
+    "fixtures/evidence-relevance-holdout-v5/surface-v5.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v6/semantics-v6.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v6/surface-v6.sha256",
+        "fixtures/evidence-relevance-holdout-v7/surface-v7.sha256"
+      ],
+      "sha256": "c39a41655d7dd273631a513c4d5be9165ba3f1c1e7a0cddc2c72cfc38e46c0c1"
+    },
+    "fixtures/evidence-relevance-holdout-v6/surface-v6.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "d638269c029311c3fd824e9c08abdf1242798b5743556e25b41279be1fe06e3d"
+    },
+    "fixtures/evidence-relevance-holdout-v7/surface-v7.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "1b8247ebd85f8e68c03c5c3795c36215cccb0651b6e75f6f48df3420006b1b82"
+    },
+    "fixtures/evidence-relevance-holdout-v8/surface-v8.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "e0abc93055233fa774e14b6e4aec85aff3120514d933660bbbb75c9660167d4a"
+    },
+    "fixtures/evidence-relevance-holdout-v9/surface-v9.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256"
+      ],
+      "sha256": "8d22aeb1c1fba061fcf8b9495f37724e4c9d948f0bdeba11d51b77c18442d335"
+    },
+    "fixtures/evidence-relevance-identity-ambiguity-diagnostic-v1/surface.sha256": {
+      "consumers": [
+        ".github/workflows/engine-0.6-evidence-relevance-identity-ambiguity-diagnostic-v1.yml",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ],
+      "sha256": "a43e646fc8fe67dadf235f91a400af1d9729e95d32a36dc2c8fbddef9db1fdb7"
+    },
+    "fixtures/evidence-relevance-successor-v10-development-v2/surface-v2.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256"
+      ],
+      "sha256": "8f09c14ccc0e4eb62ab58f9c02482649312c0d2bd2881ce6e04fc82e79ed1241"
+    },
+    "fixtures/evidence-relevance-successor-v10-development-v3/surface-v3.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256"
+      ],
+      "sha256": "986be728a96c455dbfd0ef431b5bfa427b017023e46054130bb69e7e8c00711a"
+    },
+    "fixtures/evidence-relevance-successor-v10-development-v4/surface-v4.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256"
+      ],
+      "sha256": "0e9d092a6bb291579c591da9b96640569c391395867ed8bef2a94c0d9f9a45de"
+    },
+    "fixtures/evidence-relevance-successor-v10-development/surface-v10.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256"
+      ],
+      "sha256": "ea2397ddb5331d45a86b27b849af52580e3a50c85cd424e6c6cefdc4be041254"
+    },
+    "fixtures/evidence-relevance-successor-v11-development-v2/surface-v2.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256"
+      ],
+      "sha256": "acd5454645800cdae7e2749e25985533f89792d70ae34f743a11431f4b1f84ff"
+    },
+    "fixtures/evidence-relevance-successor-v11-development/surface-v1.sha256": {
+      "consumers": [
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256"
+      ],
+      "sha256": "dc31de2edab44707b01aa9274267bca47ae262dcf2163dfc25ff4c5f030e031f"
+    },
+    "fixtures/issue-248-finalization-e2e-v2-surface.sha256": {
+      "consumers": [
+        ".github/workflows/issue-248-finalization-e2e-v2-live.yml"
+      ],
+      "sha256": "706aea7720a17ac2c7abc4f75d8ebfd13fd7ba966cd29e1770949ba44d187bde"
+    },
+    "fixtures/planner-reliability-v1-surface.sha256": {
+      "consumers": [
+        ".github/workflows/planner-reliability-v1-live.yml"
+      ],
+      "sha256": "7cf803c20fa108a20adae19c44b5a3f75b6f3e51a6a42993422fa60ef4164a0e"
+    },
+    "fixtures/source-attribution-development-v1/surface-v1.sha256": {
+      "consumers": [],
+      "sha256": "981dc50ed1f44f25512a7410a2c123f5b56a883dc9d4dcb51e0e3280c4110445"
+    },
+    "fixtures/source-attribution-development-v2/surface-v2.sha256": {
+      "consumers": [],
+      "sha256": "b9b0b072890dd6f7b0026bc0af639131f9dfaf7f92440b82960c906552649503"
+    },
+    "fixtures/source-attribution-development-v3/surface-v3.sha256": {
+      "consumers": [],
+      "sha256": "6d350d6de7f471377ef2176a695918ee0357ce9a3346224f87dd988da7b0bce4"
+    },
+    "fixtures/source-attribution-development-v4/surface-v4.sha256": {
+      "consumers": [],
+      "sha256": "55ecbfb818f6343f35b678a9d1d9863f88c61a34feacf98cabec082a975e7f01"
+    },
+    "fixtures/source-attribution-development-v5/surface-v5.sha256": {
+      "consumers": [],
+      "sha256": "5ef3587807381465bb340fc83043f5bdd48f876289344ccaafd8ddaa8d2657b7"
+    },
+    "fixtures/source-attribution-development-v6/surface-v6.sha256": {
+      "consumers": [],
+      "sha256": "fcd699a792e8e4d8186a1d2d9843c2a3bfbdd6efa955af5dd4b8f63d12bee488"
+    },
+    "fixtures/source-attribution-holdout-v1/surface-v1.sha256": {
+      "consumers": [],
+      "sha256": "22aaa8b169963483678df16ec1e07e2f99ef658e1fae60eedaaf497fe5e51113"
+    },
+    "fixtures/source-attribution-holdout-v2/surface-v2.sha256": {
+      "consumers": [],
+      "sha256": "0359eb1ce9ff3bb502fec648ebfe14783a70bc9b491493be0187c9322a76f402"
+    }
+  },
+  "pre_retirement_commit": "1d7eed035ae0aee35ce22e9da2fc5698d510359c",
+  "workflows": {
+    "engine-0.6-evidence-relevance-calibration-v1-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v10-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v10/surface-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v11-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v11/surface-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v12-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v12/surface-v12.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v13-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v13/surface-v13.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v14-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v14/surface-v14.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v15-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v15/surface-v15.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v16-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v16/surface-v16.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v17-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v17/surface-v17.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v18-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v18/surface-v18.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v19-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v19/surface-v19.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v2-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v20-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v20/surface-v20.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v21-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v21/surface-v21.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v22-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v22/surface-v22.sha256",
+        "fixtures/evidence-relevance-calibration-v23/surface-v23.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v23-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v23/surface-v23.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v3-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v4-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v5-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v5/surface-v5.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v6-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v6/surface-v6.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v7-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v7/surface-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v8-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v8/surface-v8.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-calibration-v9-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-calibration-v9/surface-v9.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-google-model-diagnostic-v1.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-google-recovery-diagnostic-v1.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v1-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v1/surface-v1.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v10-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-v10/surface-v10.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v11-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-v11/surface-v11.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v12-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-v12/surface-v12.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v2-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v2/surface-v2.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v3-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v3/surface-v3.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v4-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v4/surface-v4.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v5-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v5/surface-v5.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v6-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v6/surface-v6.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v7-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v7/surface-v7.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v8-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-holdout-v8/surface-v8.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-holdout-v9-live.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-v9/surface-v9.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-identity-ambiguity-diagnostic-v1.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256",
+        "fixtures/evidence-relevance-identity-ambiguity-diagnostic-v1/surface.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-successor-v10-development-v2.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-successor-v10-development-v2/surface-v2.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-successor-v10-development-v3.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-successor-v10-development-v3/surface-v3.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-successor-v10-development-v4.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-successor-v10-development-v4/surface-v4.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-successor-v10-development.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-successor-v10-development/surface-v10.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-successor-v11-development-v2.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-successor-v11-development-v2/surface-v2.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-successor-v11-development.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-successor-v11-development/surface-v1.sha256"
+      ]
+    },
+    "engine-0.6-evidence-relevance-v13-groq-postmortem-v1.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-holdout-successor-v10/semantics-v10.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v11/semantics-v11.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v7/semantics-v7.sha256",
+        "fixtures/evidence-relevance-holdout-successor-v9/semantics-v9.sha256"
+      ]
+    },
+    "engine-0.6-google-attempt-telemetry-diagnostic-v1.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-google-attempt-telemetry-diagnostic-v1/surface.sha256"
+      ]
+    },
+    "engine-0.6-google-full-requalification-v1.yml": {
+      "direct_ledgers": [
+        "fixtures/evidence-relevance-google-full-requalification-v1/surface.sha256"
+      ]
+    },
+    "engine-0.6-source-attribution-development-v1.yml": {
+      "direct_ledgers": [
+        "fixtures/source-attribution-development-v1/surface-v1.sha256"
+      ]
+    },
+    "engine-0.6-source-attribution-development-v2.yml": {
+      "direct_ledgers": [
+        "fixtures/source-attribution-development-v2/surface-v2.sha256"
+      ]
+    },
+    "engine-0.6-source-attribution-development-v3.yml": {
+      "direct_ledgers": [
+        "fixtures/source-attribution-development-v3/surface-v3.sha256"
+      ]
+    },
+    "engine-0.6-source-attribution-development-v4.yml": {
+      "direct_ledgers": [
+        "fixtures/source-attribution-development-v4/surface-v4.sha256"
+      ]
+    },
+    "engine-0.6-source-attribution-development-v5.yml": {
+      "direct_ledgers": [
+        "fixtures/source-attribution-development-v5/surface-v5.sha256"
+      ]
+    },
+    "engine-0.6-source-attribution-development-v6.yml": {
+      "direct_ledgers": [
+        "fixtures/source-attribution-development-v6/surface-v6.sha256"
+      ]
+    },
+    "engine-0.6-source-attribution-holdout-v1.yml": {
+      "direct_ledgers": [
+        "fixtures/source-attribution-holdout-v1/surface-v1.sha256"
+      ]
+    },
+    "engine-0.6-source-attribution-holdout-v2.yml": {
+      "direct_ledgers": [
+        "fixtures/source-attribution-holdout-v2/surface-v2.sha256"
+      ]
+    },
+    "issue-248-finalization-e2e-v2-live.yml": {
+      "direct_ledgers": [
+        "fixtures/issue-248-finalization-e2e-v2-surface.sha256"
+      ]
+    },
+    "planner-reliability-v1-live.yml": {
+      "direct_ledgers": [
+        "fixtures/planner-reliability-v1-surface.sha256"
+      ]
+    }
+  }
+}
