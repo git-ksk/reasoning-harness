@@ -235,6 +235,11 @@ jobs:
         run: |
           sha256sum --check fixtures/evidence-sufficiency-holdout-v1.sha256
           sha256sum --check fixtures/semantic-decidability-holdout-v5.sha256
+      - name: Verify consolidated historical product external information gates (provider-free)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin aa0a8325ea4c3b53b38c8fe83cf3aae691a38599 a365a46d5fa948063e9ac745ad14646c23456ede 103b898cc6fe6f41b4fd30c8debdef08f9d5ec7c ddaedd491941189a4d409de9bfe149b5d79abefd
+          bash scripts/verify_product_external_archive.sh
       - name: Validate cross-model concurrency policy
         run: python3 scripts/validate_cross_model_concurrency_policy.py
       - name: Validate Google canonical pacing policy

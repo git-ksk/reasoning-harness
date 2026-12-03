@@ -13,7 +13,7 @@ module WorkflowGovernance
   MANIFEST = 'docs/ci-workflow-inventory.json'
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
   EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
-  EXPLICIT_RETIREMENTS_SHA256 = 'e0e247f4bb285f77866abf16429698119021e9d6700ae56ce7f82578a34c6267'
+  EXPLICIT_RETIREMENTS_SHA256 = '3af9189ad96979222f51ec048c8a530e42ec3fae7b4218f02613e9d803d9f670'
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
@@ -377,6 +377,18 @@ module WorkflowGovernance
                'step' => 'Verify immutable practical first-observation archives (provider-free)',
                'command' => 'python3 scripts/verify_engine07_realworld_results.py'
              }, 'unapproved offline consolidation')
+      elsif row['disposition'] == 'historical-product-offline-consolidated'
+        need(row['file'].match?(/\Aproduct-external-info(?:-successor|-v3|-v4)?-freeze\.yml\z/) &&
+             old['lane'] == 'historical-offline-or-packaging' &&
+             old['secret_refs'].empty? &&
+             old['triggers'].keys.sort == %w[pull_request push workflow_dispatch] &&
+             row['trigger_kind'] == 'provider_free_pr_main' &&
+             row['replacement'] == {
+               'workflow' => 'ci.yml', 'job' => 'rust',
+               'step' => 'Verify consolidated historical product external information gates (provider-free)',
+               'script' => 'scripts/verify_product_external_archive.sh',
+               'sha256' => "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180"
+             }, 'unapproved product gate consolidation')
       elsif row['disposition'] == 'historical-legacy-branch'
         need(old['lane'] == 'legacy-explicit-branch' &&
              row['trigger_kind'] == 'legacy_explicit_branch' &&
@@ -403,6 +415,12 @@ module WorkflowGovernance
     rows = audit['retired'].to_h { |r| [r['file'], r] }
     allowed_names = expected['workflows'].select { |e| names.include?(e['file']) }.to_h do |e|
       [e['name'], rows[e['file']].fetch('non_route_name_references', {})]
+    end
+    replacements = rows.values.select { |r| r['disposition'] == 'historical-product-offline-consolidated' }.map { |r| r.fetch('replacement') }.uniq
+    need(replacements.size == 1, 'product consolidation scope')
+    replacements.each do |replacement|
+      need(Digest::SHA256.hexdigest(File.binread(File.join(root, replacement['script']))) == replacement['sha256'],
+           'consolidated product gate script changed')
     end
     rows.each do |file, row|
       row.fetch('frozen_file_references', {}).each do |path, proof|
@@ -498,6 +516,10 @@ module WorkflowGovernance
       'name' => 'Verify historical semantic and sufficiency fixture checksums (provider-free)',
       'run' => "sha256sum --check fixtures/evidence-sufficiency-holdout-v1.sha256\nsha256sum --check fixtures/semantic-decidability-holdout-v5.sha256\n"
     } } == 1, 'consolidated historical fixture verification missing or changed')
+    need(steps.count { |step| step == {
+      'name' => 'Verify consolidated historical product external information gates (provider-free)',
+      'run' => "set -euo pipefail\ngit fetch --no-tags --depth=1 origin aa0a8325ea4c3b53b38c8fe83cf3aae691a38599 a365a46d5fa948063e9ac745ad14646c23456ede 103b898cc6fe6f41b4fd30c8debdef08f9d5ec7c ddaedd491941189a4d409de9bfe149b5d79abefd\nbash scripts/verify_product_external_archive.sh\n"
+    } } == 1, 'consolidated product gate missing or changed')
     retained.group_by { |e| e['lane'] }.transform_values(&:size)
   end
 end

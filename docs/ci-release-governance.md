@@ -299,3 +299,37 @@ active dispatch dependency. Current provider-aware policy validation
 passes. Preserve all historical run records, including skipped runs,
 and all frozen inputs and evaluator source. Combined candidate: 38
 definitions. Independent and product-adoption gates are unchanged.
+
+### Product external-information archive consolidation
+
+Retire the four historical v1/v2/v3/v4 first-observation label routes
+and their four separate offline freeze workflows. The released bytes
+and latest run/success identities are pinned separately; failed or
+skipped historical runs are not reclassified. The four offline freeze
+contracts are consolidated into the hash-pinned
+`scripts/verify_product_external_archive.sh` in ordinary CI, keeping
+corpus/checksum checks, original JSON predicates for validate-only
+evaluator wiring, deterministic external-resolution acceptance, and
+distinct safety/compile tests. Identical filtered safety commands are
+deduplicated and provider tests use the existing serialized policy.
+The old v3 freeze check had a known v2 workflow difference: only the
+reviewed serial MCP test flag differs. Compare the historical Git
+objects directly and verify that exact one-line change, rather than
+requiring retired workflow paths in the current tree. Current corpus
+and evaluator integrity comparisons are retained.
+
+Local execution completed successfully after the initial cold-build
+timeout: all four corpus validators and all four validate-only
+evaluators covered 21 cases each, deterministic external-resolution
+acceptance passed, and safety/compile commands completed without live
+credentials or provider calls. The four comparison commits were
+fetched successfully from the remote. Current v4 cross-model
+replication and its acquisition/pacing controls remain available;
+they are not replaced by the archive gate. Documentation-only changes
+now follow ordinary CI's existing path-ignore policy, rather than
+starting the old v3/v4 freeze jobs; code/corpus/CI changes run the
+consolidated gate, and the script is available for explicit offline
+verification. No historical source or result bytes are rewritten.
+
+Combined candidate: 30 definitions. Exact-head and post-merge CI
+remain required; do not infer savings in runner minutes from file count.

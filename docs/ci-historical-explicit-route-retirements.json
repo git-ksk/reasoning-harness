@@ -642,6 +642,254 @@
       "trigger_kind": "pull_request"
     },
     {
+      "disposition": "historical-product-offline-consolidated",
+      "file": "product-external-info-freeze.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-10-10T13:55:06Z",
+        "databaseId": 38057569587,
+        "event": "pull_request",
+        "headSha": "7f0d206675e9170af6f796271b6b7a34e92b6d36",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-10T13:55:06Z",
+        "databaseId": 38057569587,
+        "event": "pull_request",
+        "headSha": "7f0d206675e9170af6f796271b6b7a34e92b6d36",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {
+        "scripts/validate_product_external_info.py": "f6c6162b85667a0e636e3727573770f766fbdf85c2944a7a4f837f6f4c9b30ea"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_product_external_archive.sh",
+        "sha256": "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180",
+        "step": "Verify consolidated historical product external information gates (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [
+        ".github/workflows/product-external-info-live.yml"
+      ],
+      "sha256": "b4afe3cb5fa6735978e179014078d472078c8ebb4fc9c1df92a4df37e7d1ef6c",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "product-external-info-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160155,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-05T15:12:50Z",
+        "databaseId": 33974104359,
+        "event": "pull_request",
+        "headSha": "146e17a1bed3314d2827957949e6e98665ea9594",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {},
+      "retired_consumers": [
+        ".github/workflows/product-external-info-freeze.yml"
+      ],
+      "sha256": "d7c93b98f9caa3835bed2e124bb0551d17defa00d972fed58293fac17ff0a83e",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-product-offline-consolidated",
+      "file": "product-external-info-successor-freeze.yml",
+      "latest_run": {
+        "conclusion": "failure",
+        "createdAt": "2026-10-10T13:55:06Z",
+        "databaseId": 38057569578,
+        "event": "pull_request",
+        "headSha": "7f0d206675e9170af6f796271b6b7a34e92b6d36",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-10-09T19:04:16Z",
+        "databaseId": 37977682153,
+        "event": "push",
+        "headSha": "1124e5a7c34e42c088d81908c3cdc75aae2db309",
+        "status": "completed"
+      },
+      "non_route_file_references": {
+        "scripts/verify_product_external_archive.sh": "68c642d6d7d2b6461b5f6ec06860ba06da22abe87e196c9ef00cc100cf3889b0"
+      },
+      "non_route_name_references": {
+        "scripts/validate_product_external_info_v2.py": "dccf18a48f51a94db9580ef79f8d7d800b2ad613ef4549f1593240fb11408548",
+        "scripts/verify_product_external_archive.sh": "68c642d6d7d2b6461b5f6ec06860ba06da22abe87e196c9ef00cc100cf3889b0"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_product_external_archive.sh",
+        "sha256": "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180",
+        "step": "Verify consolidated historical product external information gates (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [
+        ".github/workflows/product-external-info-v3-freeze.yml"
+      ],
+      "sha256": "1eda27167786d96f12bd84dffdf7f9162880659c5e9478e4360f8fe6705a4d9b",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "product-external-info-successor-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160134,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "non_route_file_references": {
+        "scripts/verify_product_external_archive.sh": "41e4e022f742ad2fac2f5b6097d30ff359973625612ca0aac2ecc6de46f9b8bc"
+      },
+      "non_route_name_references": {
+        "scripts/verify_product_external_archive.sh": "41e4e022f742ad2fac2f5b6097d30ff359973625612ca0aac2ecc6de46f9b8bc"
+      },
+      "retired_consumers": [
+        ".github/workflows/product-external-info-successor-freeze.yml",
+        ".github/workflows/product-external-info-v3-freeze.yml"
+      ],
+      "sha256": "e4423755ae0403c4ee9820d95e028f3280cb90d2cd3c88a16e0c8f71450026b3",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-product-offline-consolidated",
+      "file": "product-external-info-v3-freeze.yml",
+      "latest_run": {
+        "conclusion": "failure",
+        "createdAt": "2026-09-30T15:16:51Z",
+        "databaseId": 36735513754,
+        "event": "pull_request",
+        "headSha": "a220b61ea57b15671ad1f30bd11afd575be3ce4f",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-11T11:39:47Z",
+        "databaseId": 34595111868,
+        "event": "pull_request",
+        "headSha": "b628846d017ad341aefe6f9165adbe4407590ec3",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {
+        "scripts/validate_product_external_info_v3.py": "ae11fe3f0845e3ec800bbf4ad56405ac24ddabb0c5bb47f080a4b478111284b4"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_product_external_archive.sh",
+        "sha256": "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180",
+        "step": "Verify consolidated historical product external information gates (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "480cc991e9c34aa0d4b6fea4558c4738edaf422739a9368261ab531312390db2",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "product-external-info-v3-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160198,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": null,
+      "non_route_file_references": {
+        "scripts/verify_product_external_archive.sh": "8f553161b765e5b97e359e90b6c88d3aeee290f7bc869560404b155dc4ce5a42"
+      },
+      "non_route_name_references": {
+        "scripts/verify_product_external_archive.sh": "8f553161b765e5b97e359e90b6c88d3aeee290f7bc869560404b155dc4ce5a42"
+      },
+      "retired_consumers": [
+        ".github/workflows/product-external-info-v3-freeze.yml",
+        ".github/workflows/product-external-info-v4-freeze.yml",
+        ".github/workflows/product-external-info-v4-live.yml"
+      ],
+      "sha256": "cb056fd9602ff57797b7500091426917e6704c147b20bdec8da75c250ec4d96d",
+      "trigger_kind": "pull_request"
+    },
+    {
+      "disposition": "historical-product-offline-consolidated",
+      "file": "product-external-info-v4-freeze.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T15:16:51Z",
+        "databaseId": 36735513431,
+        "event": "pull_request",
+        "headSha": "a220b61ea57b15671ad1f30bd11afd575be3ce4f",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-30T15:16:51Z",
+        "databaseId": 36735513431,
+        "event": "pull_request",
+        "headSha": "a220b61ea57b15671ad1f30bd11afd575be3ce4f",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {
+        "scripts/validate_product_external_info_v4.py": "9dcb7818d78f5c6ec91d4852900b4dae8c30b115600a33c368c3b87e1fd476c7"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_product_external_archive.sh",
+        "sha256": "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180",
+        "step": "Verify consolidated historical product external information gates (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "9ec22e1e8a39f8333ad8ef7b82759cba8b9d956945aa53f3ed10f82dff613f1a",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
+      "disposition": "historical-explicit-route-no-retained-executable-reference",
+      "file": "product-external-info-v4-live.yml",
+      "latest_run": {
+        "conclusion": "skipped",
+        "createdAt": "2026-10-24T08:12:56Z",
+        "databaseId": 40077160115,
+        "event": "pull_request",
+        "headSha": "752f2b3c0cc5c7d5baebdaf5d33311810dd23c1e",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-09-06T00:02:02Z",
+        "databaseId": 34000216929,
+        "event": "pull_request",
+        "headSha": "e324ccbff6e818d205a734f06ccc8cac4b587588",
+        "status": "completed"
+      },
+      "non_route_file_references": {},
+      "non_route_name_references": {},
+      "retired_consumers": [
+        ".github/workflows/product-external-info-v4-freeze.yml"
+      ],
+      "sha256": "69267367f707d83b48638e14eae4ad166cfe96199f2f1a1bec7584ea489aded9",
+      "trigger_kind": "pull_request"
+    },
+    {
       "disposition": "historical-explicit-route-no-retained-executable-reference",
       "file": "semantic-cross-model-study.yml",
       "latest_run": {
