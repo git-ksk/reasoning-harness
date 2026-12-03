@@ -249,6 +249,11 @@ jobs:
           for suite in v1 v2 resume-v1; do
             PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s "evaluation/engine074-reference-$suite" -p 'test_*.py' -v
           done
+      - name: Verify historical MCP identity adoption contracts (provider-free)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 49656e83316bdfc1dfe4cc4b84b75eab264924f9
+          bash scripts/verify_mcp_identity_adoption.sh
       - name: Validate cross-model concurrency policy
         run: python3 scripts/validate_cross_model_concurrency_policy.py
       - name: Validate Google canonical pacing policy

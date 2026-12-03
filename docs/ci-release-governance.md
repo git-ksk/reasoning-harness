@@ -355,3 +355,15 @@ acceptance routes are unchanged.
 
 Combined candidate: 27 definitions. No provider calls, release actions,
 or modifications to historical inputs/results.
+
+### Historical MCP identity adoption gate consolidation
+
+The old v12 adoption branch no longer exists remotely. Its standalone
+provider-free workflow is replaced by a hash-pinned script in ordinary
+CI; the canonical source and historical lock checksum comparisons,
+absence of observed holdout inputs, Python compilation/unit contracts,
+benchmark unit tests and compile, and post-test frozen-source checks
+are retained. The pinned adoption commit was fetched remotely and the
+replacement completed locally (12 Python and 22 Rust tests, compile and
+checksums PASS). Documentation-only changes follow ordinary CI's
+existing path-ignore rules. Combined candidate: 26 definitions.

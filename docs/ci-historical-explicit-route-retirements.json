@@ -511,6 +511,36 @@
       "trigger_kind": "workflow_dispatch"
     },
     {
+      "disposition": "historical-mcp-adoption-offline-consolidated",
+      "file": "mcp-identity-context-adoption.yml",
+      "latest_run": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891455,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "latest_success": {
+        "conclusion": "success",
+        "createdAt": "2026-12-02T00:12:54Z",
+        "databaseId": 46776891455,
+        "event": "pull_request",
+        "headSha": "253e5e5503effe1f544d606e3455cbf88d8e96b8",
+        "status": "completed"
+      },
+      "replacement": {
+        "job": "rust",
+        "script": "scripts/verify_mcp_identity_adoption.sh",
+        "sha256": "a7ef4ee18d7ffd3888003aac9ea16f352fe314a7c402e5b4c4cfed728b593838",
+        "step": "Verify historical MCP identity adoption contracts (provider-free)",
+        "workflow": "ci.yml"
+      },
+      "retired_consumers": [],
+      "sha256": "23600dbd958f9e4cc2494bfb4cc2d85767cb3133e54ead730924d025bce14603",
+      "trigger_kind": "provider_free_pr_main"
+    },
+    {
       "disposition": "historical-explicit-route-no-retained-executable-reference",
       "file": "natural-language-e2e-v1-live.yml",
       "latest_run": {

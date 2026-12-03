@@ -13,7 +13,7 @@ module WorkflowGovernance
   MANIFEST = 'docs/ci-workflow-inventory.json'
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
   EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
-  EXPLICIT_RETIREMENTS_SHA256 = '8ffeec3f34a85915400f47ce973cdf2e0fd66cb442a5c8340b44e682afcbbe93'
+  EXPLICIT_RETIREMENTS_SHA256 = 'fb07d709690d4a96db098aacfa82f69ed5e4e0196dc6c72e923f19a30f2495dc'
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
@@ -389,6 +389,18 @@ module WorkflowGovernance
                'script' => 'scripts/verify_product_external_archive.sh',
                'sha256' => "81e70dcc8d78571475e5aca1e24718de1982c5d1901cb0865187d3fd77df1180"
              }, 'unapproved product gate consolidation')
+      elsif row['disposition'] == 'historical-mcp-adoption-offline-consolidated'
+        need(row['file'] == 'mcp-identity-context-adoption.yml' &&
+             old['lane'] == 'historical-offline-or-packaging' &&
+             old['secret_refs'].empty? &&
+             old['triggers'].keys.sort == %w[pull_request push] &&
+             row['trigger_kind'] == 'provider_free_pr_main' &&
+             row['replacement'] == {
+               'workflow' => 'ci.yml', 'job' => 'rust',
+               'step' => 'Verify historical MCP identity adoption contracts (provider-free)',
+               'script' => 'scripts/verify_mcp_identity_adoption.sh',
+               'sha256' => "a7ef4ee18d7ffd3888003aac9ea16f352fe314a7c402e5b4c4cfed728b593838"
+             }, 'unapproved MCP adoption consolidation')
       elsif row['disposition'] == 'historical-fixed-checkout-replay'
         need(old['lane'] == 'frozen-mixed-offline-pr-live-tag' &&
              row['file'].match?(/\Aengine074-reference-(?:v1|v2|resume-v1)\.yml\z/) &&
@@ -423,8 +435,8 @@ module WorkflowGovernance
     allowed_names = expected['workflows'].select { |e| names.include?(e['file']) }.to_h do |e|
       [e['name'], rows[e['file']].fetch('non_route_name_references', {})]
     end
-    replacements = rows.values.select { |r| r['disposition'] == 'historical-product-offline-consolidated' }.map { |r| r.fetch('replacement') }.uniq
-    need(replacements.size == 1, 'product consolidation scope')
+    replacements = rows.values.select { |r| %w[historical-product-offline-consolidated historical-mcp-adoption-offline-consolidated].include?(r['disposition']) }.map { |r| r.fetch('replacement') }.uniq
+    need(replacements.size == 2, 'offline consolidation scope')
     replacements.each do |replacement|
       need(Digest::SHA256.hexdigest(File.binread(File.join(root, replacement['script']))) == replacement['sha256'],
            'consolidated product gate script changed')
@@ -468,7 +480,7 @@ module WorkflowGovernance
       references = out.lines.map(&:strip)
       # The exact consolidation policy must name the retired file. This
       # is not an executable consumer of that workflow.
-      if term == 'engine07-realworld-results.yml'
+      if %w[engine07-realworld-results.yml mcp-identity-context-adoption.yml mcp-identity-context-adoption].include?(term)
         references -= ['scripts/workflow_governance.rb']
       end
       if LEGACY_BRANCH.keys.any? { |file| term == file || term == file.delete_suffix('.yml') }
@@ -547,6 +559,10 @@ module WorkflowGovernance
       'name' => 'Verify historical reference runner contracts (provider-free)',
       'run' => "set -euo pipefail\nfor suite in v1 v2 resume-v1; do\n  PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s \"evaluation/engine074-reference-$suite\" -p 'test_*.py' -v\ndone\n"
     } } == 1, 'historical reference runner gate missing or changed')
+    need(steps.count { |step| step == {
+      'name' => 'Verify historical MCP identity adoption contracts (provider-free)',
+      'run' => "set -euo pipefail\ngit fetch --no-tags --depth=1 origin 49656e83316bdfc1dfe4cc4b84b75eab264924f9\nbash scripts/verify_mcp_identity_adoption.sh\n"
+    } } == 1, 'MCP adoption gate missing or changed')
     retained.group_by { |e| e['lane'] }.transform_values(&:size)
   end
 end
