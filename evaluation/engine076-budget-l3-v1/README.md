@@ -109,3 +109,19 @@ Workflow governance 12/12. No external provider calls made. The
 new live route is prepared, not authorized or executed. Actual model
 outputs, provider token efficiency and final integrated release
 acceptance remain open.
+
+## First provider-failure successor
+
+Run 47380419282 stopped at the first generation with HTTP 503,
+provider_unavailable and Retry-After 30. The separate first-observation
+archive contains 66 verified original files and preserves the HOLD.
+A newly approved first-attempt dispatch can use the distinct
+engine076-budget-provider503-retry-18-plus-1 admission on the same
+existing manual workflow. It must verify the exact first failed
+artifact and the exact three prior runs, including the first budget
+run. The original two-prior-run admission still rejects that history.
+There is no generic retry path, rerun of a previous CI run, or
+automatic retry. All case, runtime, transport, scoring and per-session
+limits remain unchanged. Prior generation usage is unknown; combined
+upper bound across the two attempts is 19 generation and two metadata
+requests. A further failure remains HOLD, without another dispatch.

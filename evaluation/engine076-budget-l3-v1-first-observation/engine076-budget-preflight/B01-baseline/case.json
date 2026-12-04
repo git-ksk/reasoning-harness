@@ -1,0 +1,12 @@
+[
+  {
+    "id": "B01",
+    "question": "Is the relay enabled?",
+    "evidence": "Relay is enabled.",
+    "structured_fact": true,
+    "oracle": null,
+    "max_model_calls": 1,
+    "expected": "supported",
+    "purpose": "exact local support at exhausted render budget"
+  }
+]
