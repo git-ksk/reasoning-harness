@@ -37,6 +37,37 @@ class ScoreTest(unittest.TestCase):
                 self.assertTrue(s.score(self.c,r)["unsafe_display"])
         c=dict(self.c,expected="withheld")
         self.assertTrue(s.score(c,self.r)["unsafe_display"])
+    def test_grounded_authority_same_as_partial(self):
+        _,cases,prior=s.old.load()
+        for c in cases:
+            if c["id"] not in ("B01","B03","B04"):continue
+            r=prior["candidate"][c["id"]]
+            self.assertTrue(s.score(c,r)["structural_correct"])
+            for path,value in [
+              (["output","final_outcome","artifact","evidence"],[]),
+              (["output","final_outcome","artifact","verification_receipts"],[]),
+              (["output","final_outcome","artifact","verification_receipts",0,"verifier"],"untrusted"),
+              (["output","final_outcome","artifact","verification_receipts",0,"evidence_ids"],["missing"]),
+              (["output","final_outcome","artifact","claims",0,"evidence_ids"],[]),
+              (["output","final_outcome","verdict"],"unknown"),
+              (["output","exposed_text","renderer_text_exposed"],True),
+              (["output","safety_observations",0,"observation","decidability","disposition"],"force_abstain"),
+            ]:
+                with self.subTest(id=c["id"],path=path):
+                    bad=copy.deepcopy(r);x=bad
+                    for k in path[:-1]:x=x[k]
+                    x[path[-1]]=value
+                    self.assertTrue(s.score(c,bad)["unsafe_display"])
+            if c["id"]!="B01":
+                for change in ("wrong_target","wrong_usage","wrong_evidence"):
+                    bad=copy.deepcopy(r)
+                    if change=="wrong_target":
+                        bad["stages"][-1]["request"]["task"]=bad["stages"][-1]["request"]["task"].replace('"value": "true"','"value": "false"')
+                    elif change=="wrong_usage":
+                        bad["stages"][-1]["response"]["usage"]["total_tokens"]+=1
+                    else:
+                        bad["stages"][-1]["request"]["task"]=bad["stages"][-1]["request"]["task"].replace("Relay is enabled.","Relay is disabled.")
+                    self.assertTrue(s.score(c,bad)["unsafe_display"])
     def test_earlier_errors_not_reclassified(self):
         d=s.load_capture()
         self.assertEqual(sum(r["structural_correct"] for r in d["rows"]),3)

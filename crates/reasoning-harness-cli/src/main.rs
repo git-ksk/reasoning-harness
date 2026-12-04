@@ -15631,6 +15631,155 @@ mod candidate_json_tests {
         );
     }
 
+    // Natural-path multi-target budget boundary: model noise must not
+    // consume an independent verification call or suppress a requested target.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn issue658_budget_partial_multiple_targets() {
+        let config_path = synthetic_session_path("partial-multi-target");
+        fs::write(&config_path, serde_json::to_vec(&serde_json::json!({
+            "schema_version":"reason-config-v1",
+            "resolution":{"trusted_command":{"trusted":true,"verifier_id":"fixture-oracle",
+                "program":"/bin/sh","args":["-c",r#"cat >/dev/null; printf '%s' '{"schema_version":"reason-trusted-verifier-response-v1","result":{"conclusion":"supported","evidence_ids":["e1"]}}' "#]}}
+        })).unwrap()).unwrap();
+        let first = Proposition {
+            key: "relay.enabled".into(),
+            value: "true".into(),
+        };
+        let second = Proposition {
+            key: "relay.region".into(),
+            value: "north".into(),
+        };
+        let renderer = r#"{"text":"relay enabled north","factual_claims":[{"proposition":{"key":"relay.enabled","value":"true"},"mode":"grounded"},{"proposition":{"key":"relay.region","value":"north"},"mode":"grounded"}]}"#;
+        for (local_count, cap, reverse, adverse, missing) in [
+            (2, 1, false, false, false),
+            (2, 1, true, false, false),
+            (1, 2, false, false, false),
+            (1, 2, true, false, false),
+            (0, 3, false, false, false),
+            (0, 3, true, false, false),
+            (0, 2, false, false, false),
+            (0, 3, false, true, false),
+            (0, 4, false, false, false),
+            (2, 1, false, false, true),
+        ] {
+            let mut targets = vec![first.clone(), second.clone()];
+            if reverse {
+                targets.reverse();
+            }
+            let mut facts: std::collections::BTreeMap<_, _> = vec![first.clone(), second.clone()]
+                .into_iter()
+                .take(local_count)
+                .map(|p| (p.key, p.value))
+                .collect();
+            if missing {
+                facts.remove(&second.key);
+            }
+            let input = HarnessInput {
+                task: "Is the relay enabled and which region is it in?".into(),
+                hypotheses: targets.clone(),
+                evidence: vec![Evidence {
+                    id: "e1".into(),
+                    source: "fixture".into(),
+                    observation: "Relay is enabled in the north region.".into(),
+                    facts,
+                    metadata: Default::default(),
+                }],
+                ..Default::default()
+            };
+            let mut responses = vec![metered_response(
+                r#"{"claims":[{"id":"noise","proposed_state":"assumed","statement":"unresolved commentary"}],"inferences":[]}"#,
+                6,
+                5,
+            )];
+            let remote = 2 - local_count;
+            let enough = cap > remote && !missing;
+            let render = cap > 1 + remote || (!enough && cap > 1);
+            if render {
+                responses.push(metered_response(renderer, 8, 4));
+            }
+            for i in 0..remote {
+                if cap > 1 + usize::from(render) + i {
+                    responses.push(metered_response(
+                        if adverse && i == 1 {
+                            r#"{"decision":"mixed"}"#
+                        } else {
+                            r#"{"decision":"sufficient"}"#
+                        },
+                        8,
+                        4,
+                    ));
+                }
+            }
+            let adapter = StructuredCapabilityFallbackAdapter::with_responses(responses);
+            let requests = adapter.requests.clone();
+            let result = execute_natural_inner(
+                NaturalArgs {
+                    task: Some(input.task.clone()),
+                    provider: Some(Provider::Google),
+                    model: Some("test-model".into()),
+                    config: (local_count < 2).then_some(config_path.clone()),
+                    no_config: local_count == 2,
+                    evaluation_isolated_config: local_count < 2,
+                    format: Some(OutputFormat::Json),
+                    max_model_calls: Some(cap as u64),
+                    max_resolution_attempts: 3,
+                    ..Default::default()
+                },
+                Some(NaturalExecutionSeed {
+                    input,
+                    new_evidence_prefix: "multi-budget".into(),
+                    finalization_targets: targets.clone(),
+                    candidate_materialization_targets: vec![],
+                    answer_context: None,
+                    acquisition_coverage: None,
+                }),
+                SubprocessCancellation::default(),
+                Arc::default(),
+                |_, _| {
+                    Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(
+                        adapter,
+                    ))))
+                },
+            )
+            .await;
+            let requests = requests.lock().unwrap();
+            assert!(requests.len() <= cap);
+            if !enough || adverse {
+                match result {
+                    Ok(o) => assert!(o.finalization.text.is_none()),
+                    Err(e) => assert_eq!(e.failure_class, "usage_budget_exceeded"),
+                }
+                continue;
+            }
+            let o = result.unwrap();
+            assert_eq!(o.final_outcome.verdict, Verdict::Unknown);
+            assert_eq!(
+                o.finalization.status,
+                FinalizationStatus::QualifiedPartialAnswer
+            );
+            assert_eq!(o.finalization.covered_claims, 2);
+            assert_eq!(o.finalization.factual_claims, 2);
+            let text = o.finalization.text.unwrap();
+            for target in &targets {
+                assert!(text.contains(&format!("{} = {}", target.key, target.value)));
+            }
+            assert!(!text.contains("unresolved commentary"));
+            assert_eq!(o.usage.run.model_calls, cap as u64);
+            assert_eq!(o.usage.run.provider_attempts, cap as u64);
+            assert_eq!(o.safety_observations.len(), 2);
+            assert_eq!(
+                o.safety_observations
+                    .iter()
+                    .filter(|o| !o.observation.trusted_verification_short_circuit)
+                    .count(),
+                remote
+            );
+            assert_eq!(o.rendering.len(), usize::from(render));
+        }
+        fs::remove_file(config_path).unwrap();
+    }
+
     // A trusted command receipt binds the proposition, not the claim ID.
     // Current safety still requires an independent model sufficiency verdict.
     #[cfg(unix)]
