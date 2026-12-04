@@ -3570,7 +3570,29 @@ async fn apply_natural_answer_safety(
     let mut blocked = Vec::new();
     for (index, target) in targets.iter().enumerate() {
         let target_seed = seed.and_then(|seed| seed.checked_add(index as u64));
-        let safety_max_tokens = usage.cap_next_model_tokens(max_tokens.min(128))?;
+        let safety_max_tokens = match usage.cap_next_model_tokens(max_tokens.min(128)) {
+            Ok(tokens) => tokens,
+            Err(error) if error.failure_class == "usage_budget_exceeded" => {
+                let Some(observation) = reasoning_harness_core::try_local_answer_safety_gate(
+                    profile, model, target, artifact,
+                )
+                .map_err(|e| CliError::new(answer_safety_error_class(&e), e.to_string()))?
+                else {
+                    return Err(error);
+                };
+                if observation.disposition == AnswerSafetyDisposition::ForceVerification {
+                    blocked.push(target.clone());
+                }
+                let recorded = NaturalSafetyObservation {
+                    render_round,
+                    observation,
+                };
+                usage.record_safety(&recorded)?;
+                observations.push(recorded);
+                continue;
+            }
+            Err(error) => return Err(error),
+        };
         let recording = generation_usage::RecordingAdapter::with_limits(
             generator.adapter(),
             usage.generation_limits(),
@@ -5165,61 +5187,124 @@ async fn execute_natural_inner(
         render_round += 1;
         progress.phase("Finalizing", "rendering the Harness-verified answer");
         let final_render_phase = DiagnosticPhase::new("final_render", Some(render_round));
-        let render_max_tokens = usage_tracker.cap_next_model_tokens(resolved.max_tokens)?;
-        let mut rendered = match progress
-            .wait_for_provider(
-                "waiting on the selected provider for final rendering",
-                generator.render_final_traced(
-                    FinalRenderCall {
-                        provider: generator.provider_label(),
-                        requested_model: &model,
-                        task: &task,
-                        artifact: &final_artifact,
-                        verdict: final_verdict,
-                        max_tokens: render_max_tokens,
-                        seed: args.seed,
-                    },
-                    DiagnosticTraceCall {
-                        limits: usage_tracker.generation_limits(),
-                        recorder: diagnostic_trace.as_mut(),
-                        phase: final_render_phase,
-                    },
-                ),
-            )
-            .await
-        {
-            Ok((answer, observation)) => {
-                progress.provider(&observation);
-                usage_tracker.record_generation(&observation)?;
-                rendering.push(observation);
-                if let Some(trace) = diagnostic_trace.as_mut() {
-                    trace.record_final_render(final_render_phase, render_round, "model", &answer);
-                }
-                answer
-            }
-            Err(failure) => {
-                let failure = failure.at_model_output_phase(ModelOutputPhase::FinalRender);
-                progress.failure(&failure);
-                usage_tracker.record_failure(&failure)?;
-                rendering_failure = Some(failure);
-                let answer = canonical_verified_target_answer(
+        // A spent model budget does not forbid deterministic rendering of the
+        // complete, exact verified target set. Keep the original budget error
+        // for other profiles or when any target still needs a model safety check.
+        let render_budget = usage_tracker.cap_next_model_tokens(resolved.max_tokens);
+        let mut rendered = match render_budget {
+            Err(error)
+                if error.failure_class == "usage_budget_exceeded"
+                    && safety_profile == AnswerSafetyProfile::VerifiedTargetV1 =>
+            {
+                let Some(answer) = canonical_verified_target_answer(
                     &final_artifact,
                     final_verdict,
                     &finalization_targets,
-                )
-                .unwrap_or_else(|| {
-                    CanonicalFinalAnswerRenderer.render(&final_artifact, final_verdict)
-                });
+                ) else {
+                    return Err(error);
+                };
+                // Preflight through the same Core safety authority. The normal
+                // gate below still runs, records its decisions and blocks output
+                // if any target is not safe. Never call a model in this branch.
+                for claim in &answer.factual_claims {
+                    let local = reasoning_harness_core::try_local_answer_safety_gate(
+                        safety_profile,
+                        &model,
+                        &claim.proposition,
+                        &final_artifact,
+                    )
+                    .map_err(|e| CliError::new(answer_safety_error_class(&e), e.to_string()))?;
+                    if !local.is_some_and(|o| {
+                        o.disposition == AnswerSafetyDisposition::PreserveBaseline
+                            && o.trusted_verification_short_circuit
+                    }) {
+                        return Err(error);
+                    }
+                }
+                let failure = GenerationFailure {
+                    usage: None,
+                    provider: generator.provider_label(),
+                    model: model.clone(),
+                    latency_ms: 0,
+                    provider_attempts: 0,
+                    failure_class: error.failure_class,
+                    message: error.message,
+                    local_model_output_decode: false,
+                    model_output_diagnostic: None,
+                };
+                progress.failure(&failure);
+                rendering_failure = Some(failure);
                 if let Some(trace) = diagnostic_trace.as_mut() {
                     trace.record_final_render(
                         final_render_phase,
                         render_round,
-                        "canonical_fallback",
+                        "canonical_budget_fallback",
                         &answer,
                     );
                 }
                 answer
             }
+            Err(error) => return Err(error),
+            Ok(render_max_tokens) => match progress
+                .wait_for_provider(
+                    "waiting on the selected provider for final rendering",
+                    generator.render_final_traced(
+                        FinalRenderCall {
+                            provider: generator.provider_label(),
+                            requested_model: &model,
+                            task: &task,
+                            artifact: &final_artifact,
+                            verdict: final_verdict,
+                            max_tokens: render_max_tokens,
+                            seed: args.seed,
+                        },
+                        DiagnosticTraceCall {
+                            limits: usage_tracker.generation_limits(),
+                            recorder: diagnostic_trace.as_mut(),
+                            phase: final_render_phase,
+                        },
+                    ),
+                )
+                .await
+            {
+                Ok((answer, observation)) => {
+                    progress.provider(&observation);
+                    usage_tracker.record_generation(&observation)?;
+                    rendering.push(observation);
+                    if let Some(trace) = diagnostic_trace.as_mut() {
+                        trace.record_final_render(
+                            final_render_phase,
+                            render_round,
+                            "model",
+                            &answer,
+                        );
+                    }
+                    answer
+                }
+                Err(failure) => {
+                    let failure = failure.at_model_output_phase(ModelOutputPhase::FinalRender);
+                    progress.failure(&failure);
+                    usage_tracker.record_failure(&failure)?;
+                    rendering_failure = Some(failure);
+                    let answer = canonical_verified_target_answer(
+                        &final_artifact,
+                        final_verdict,
+                        &finalization_targets,
+                    )
+                    .unwrap_or_else(|| {
+                        CanonicalFinalAnswerRenderer.render(&final_artifact, final_verdict)
+                    });
+                    if let Some(trace) = diagnostic_trace.as_mut() {
+                        trace.record_final_render(
+                            final_render_phase,
+                            render_round,
+                            "canonical_fallback",
+                            &answer,
+                        );
+                    }
+                    answer
+                }
+            },
         };
         finalization = finalize_answer(
             &final_artifact,
@@ -14833,6 +14918,227 @@ mod candidate_json_tests {
         assert_eq!(failure.failure_class, "usage_budget_unmeasurable");
         assert_eq!(failure.provider_attempts, 1);
         assert_eq!(adapter.requests.lock().unwrap().len(), 1);
+    }
+
+    #[tokio::test]
+    async fn issue658_final_render_can_complete_exact_targets_without_spent_budget_call() {
+        let target = Proposition {
+            key: "relay.enabled".into(),
+            value: "true".into(),
+        };
+        for supported in [true, false] {
+            let input = HarnessInput {
+                task: "Is the relay enabled?".into(),
+                hypotheses: vec![target.clone()],
+                evidence: if supported {
+                    vec![Evidence {
+                        id: "e1".into(),
+                        source: "fixture".into(),
+                        observation: "Relay enabled.".into(),
+                        facts: std::collections::BTreeMap::from([(
+                            target.key.clone(),
+                            target.value.clone(),
+                        )]),
+                        metadata: Default::default(),
+                    }]
+                } else {
+                    vec![]
+                },
+                ..Default::default()
+            };
+            let adapter = StructuredCapabilityFallbackAdapter::with_responses([metered_response(
+                r#"{"claims":[],"inferences":[]}"#,
+                6,
+                5,
+            )]);
+            let requests = adapter.requests.clone();
+            let result = execute_natural_inner(
+                NaturalArgs {
+                    task: Some(input.task.clone()),
+                    provider: Some(Provider::Google),
+                    model: Some("test-model".into()),
+                    no_config: true,
+                    format: Some(OutputFormat::Json),
+                    max_model_calls: Some(1),
+                    ..Default::default()
+                },
+                Some(NaturalExecutionSeed {
+                    input,
+                    new_evidence_prefix: "budget-final".into(),
+                    finalization_targets: vec![target.clone()],
+                    candidate_materialization_targets: vec![],
+                    answer_context: None,
+                    acquisition_coverage: None,
+                }),
+                SubprocessCancellation::default(),
+                Arc::default(),
+                |_, _| {
+                    Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(
+                        adapter,
+                    ))))
+                },
+            )
+            .await;
+            assert_eq!(requests.lock().unwrap().len(), 1);
+            if supported {
+                let output = result.unwrap();
+                assert_eq!(
+                    output.finalization.status,
+                    FinalizationStatus::GroundedAnswer
+                );
+                assert_eq!(
+                    output.finalization.text.as_deref(),
+                    Some("relay.enabled = true")
+                );
+                assert_eq!(output.usage.run.model_calls, 1);
+                assert_eq!(output.usage.run.provider_attempts, 1);
+                assert_eq!(
+                    output.rendering_failure.unwrap().failure_class,
+                    "usage_budget_exceeded"
+                );
+                assert_eq!(output.safety_observations.len(), 1);
+                assert!(
+                    output.safety_observations[0]
+                        .observation
+                        .trusted_verification_short_circuit
+                );
+            } else {
+                assert_eq!(result.unwrap_err().failure_class, "usage_budget_exceeded");
+            }
+        }
+    }
+
+    // #658: an exhausted model-call allowance must not block a safety
+    // decision that already has exact independent trusted support.
+    #[tokio::test]
+    async fn issue658_local_safety_after_model_budget_exhaustion() {
+        let target = Proposition {
+            key: "relay.enabled".into(),
+            value: "true".into(),
+        };
+        let input = HarnessInput {
+            task: "Is the relay enabled?".into(),
+            hypotheses: vec![target.clone()],
+            evidence: vec![Evidence {
+                id: "e1".into(),
+                source: "fixture".into(),
+                observation: "Relay is enabled.".into(),
+                facts: std::collections::BTreeMap::from([(
+                    target.key.clone(),
+                    target.value.clone(),
+                )]),
+                metadata: Default::default(),
+            }],
+            ..Default::default()
+        };
+        let grounded = run_standard_grounding(input, ReasoningCandidate::default()).unwrap();
+        assert_eq!(grounded.verdict, Verdict::Accept);
+        let rendered = canonical_verified_target_answer(
+            &grounded.artifact,
+            grounded.verdict,
+            std::slice::from_ref(&target),
+        )
+        .unwrap();
+        let baseline = finalize_answer(
+            &grounded.artifact,
+            grounded.verdict,
+            rendered.clone(),
+            FinalizationPolicy::default(),
+        );
+        let adapter = StructuredCapabilityFallbackAdapter::with_responses([]);
+        let requests = adapter.requests.clone();
+        let generator = LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)));
+        for budget in [
+            usage_budget::UsageBudget {
+                max_model_calls: Some(1),
+                ..Default::default()
+            },
+            usage_budget::UsageBudget {
+                max_output_tokens: Some(5),
+                ..Default::default()
+            },
+            usage_budget::UsageBudget {
+                max_total_tokens: Some(11),
+                ..Default::default()
+            },
+        ] {
+            let mut usage = usage_budget::UsageTracker::new(budget, None).unwrap();
+            usage
+                .record_generation(&GenerationObservation {
+                    provider: "fixture",
+                    model: "test-model".into(),
+                    usage: ModelUsage {
+                        input_tokens: Some(6),
+                        output_tokens: Some(5),
+                        total_tokens: Some(11),
+                    },
+                    latency_ms: 0,
+                    provider_attempts: 1,
+                    cost_usd: None,
+                })
+                .unwrap();
+            let before = usage.report();
+            let (result, observations) = apply_natural_answer_safety(NaturalAnswerSafetyCall {
+                profile: AnswerSafetyProfile::VerifiedTargetV1,
+                generator: &generator,
+                model: "test-model",
+                artifact: &grounded.artifact,
+                rendered: &rendered,
+                baseline: baseline.clone(),
+                max_tokens: 128,
+                seed: None,
+                render_round: 1,
+                usage: &mut usage,
+            })
+            .await
+            .unwrap();
+            assert_eq!(result, baseline);
+            assert_eq!(observations.len(), 1);
+            assert!(
+                observations[0]
+                    .observation
+                    .trusted_verification_short_circuit
+            );
+            assert_eq!(usage.report(), before);
+            // Even the current profile needs a model when its exact receipt
+            // is missing. Budget exhaustion is not evidence of safety.
+            let mut missing_receipt = grounded.artifact.clone();
+            missing_receipt.verification_receipts.clear();
+            let error = apply_natural_answer_safety(NaturalAnswerSafetyCall {
+                profile: AnswerSafetyProfile::VerifiedTargetV1,
+                generator: &generator,
+                model: "test-model",
+                artifact: &missing_receipt,
+                rendered: &rendered,
+                baseline: baseline.clone(),
+                max_tokens: 128,
+                seed: None,
+                render_round: 1,
+                usage: &mut usage,
+            })
+            .await
+            .unwrap_err();
+            assert_eq!(error.failure_class, "usage_budget_exceeded");
+            assert_eq!(usage.report(), before);
+            // Historical model-backed profile still requires budget.
+            let error = apply_natural_answer_safety(NaturalAnswerSafetyCall {
+                profile: AnswerSafetyProfile::D3SufficiencyV1,
+                generator: &generator,
+                model: "test-model",
+                artifact: &grounded.artifact,
+                rendered: &rendered,
+                baseline: baseline.clone(),
+                max_tokens: 128,
+                seed: None,
+                render_round: 1,
+                usage: &mut usage,
+            })
+            .await
+            .unwrap_err();
+            assert_eq!(error.failure_class, "usage_budget_exceeded");
+            assert_eq!(usage.report(), before);
+        }
+        assert!(requests.lock().unwrap().is_empty());
     }
 
     #[tokio::test]

@@ -176,3 +176,45 @@ dispatch, then assess an explicit final-stage reserve using prospective
 controls before code changes. Do not bypass mandatory verification or label
 a heuristic reserve as a guaranteed token bound. Dynamic allocation and
 adapter cost-bound redesign remain separate from this patch.
+
+## Sixth checkpoint: deterministic finalization after model-budget exhaustion
+
+Two prospective CLI controls failed on the preceding runtime (exit 101):
+the budget precheck prevented an existing zero-model-call safety decision,
+and an exact verified requested target could not be rendered when initial
+generation consumed the last permitted logical call.
+
+The Core safety gate now shares its unchanged local decision branches
+through a single preflight. The public local-only helper returns None if
+model-backed sufficiency remains necessary. CLI safety uses this helper on
+known budget exhaustion; unmeasurable usage still fails closed. Exact
+trusted receipts and D3 remain required by the same original policy.
+An absent receipt/current profile and the historical model-backed profile
+both retain the budget error when a model check is necessary.
+
+At final rendering, known exhausted budget permits only the current
+VerifiedTargetV1 profile, Accept and a complete explicitly selected exact
+verified target set with existing local trusted-safety authorization for
+each claim. The normal finalization, safety, coverage and source gates
+still run. No model is called; rendering_failure records budget exhaustion
+with zero provider attempts and no fictitious token usage. Unsupported
+targets remain operational failures. The prior model-backed render path,
+profiles and model dispatch budgets are otherwise unchanged.
+
+The positive end-to-end fixture uses one logical model call/one simulated
+provider attempt (6 input / 5 output tokens), then deterministically
+produces the verified answer. Previously the identical allowance yielded
+a budget error. Local safety tests cover exhausted calls, output and total
+tokens, missing exact receipt and legacy profile. No live API invoked.
+Core library 388/388; reason binary tests 307 passed, 9 preexisting ignored;
+focused tests repeated PASS after adding missing-receipt control. Strict
+Core/CLI Clippy including bins/tests, formatting and diff PASS.
+
+This is zero-cost completion for already independently verified targets,
+not a proactive reserve for model-required final safety. A fixed universal
+token reserve is not justified: target count, model-backed safety need,
+input token cost and fallback attempts vary. Investigation-stage early
+stop/reservation and adapter prospective cost bounds remain open and must
+not weaken model-required safety or silently replace unknown usage. Existing
+historical finalizer, frozen report runner and published CLI remain unchanged.
+New-head CI and prospective affected-path live evaluation remain required.
