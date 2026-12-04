@@ -218,3 +218,37 @@ stop/reservation and adapter prospective cost bounds remain open and must
 not weaken model-required safety or silently replace unknown usage. Existing
 historical finalizer, frozen report runner and published CLI remain unchanged.
 New-head CI and prospective affected-path live evaluation remain required.
+
+## Seventh checkpoint: preserve the final render slot for complete captured facts
+
+A prospective captured-evidence investigation with one already verified facet
+and one newly admitted facet reproduced unnecessary consumption of the last
+logical model operation (3/3 instead of 2/3 before final render, exit 101).
+The narrow current-profile correction considers a local re-ground only when
+a known cumulative logical-call ceiling has exactly one slot left, the normal
+budget precheck succeeds, and the acquisition is captured and read-only.
+It retains the previous candidate, materializes only exact ledger-bound
+facts using the existing mechanism, reruns full independent grounding,
+requires Accept, actual coverage progress, complete admitted plan, canonical
+target authorization and existing local trusted safety on every plan facet.
+Otherwise the original regeneration path remains. No new stop reason,
+serialized policy or workflow; the diagnostic trace records the local
+reground phase. The final render and safety still execute normally.
+
+The positive fixture now performs two actual simulated model operations in
+investigation, then dispatches the actual final renderer with the third slot
+and passes both independent local safety observations with no further calls.
+The candidate regeneration call is eliminated, not counted as a fictitious
+request. Controls retain the original regeneration with ample or unlimited
+calls, a different adapter, and the historical model-backed profile.
+CLI binary tests 308 pass / 9 existing ignored; strict CLI Clippy bins/tests,
+format and diff PASS. No live model calls.
+
+Scope limit: this reserves one logical render operation, not provider
+attempts, input/output token reservations, or model-required safety for
+additional explicit/rendered targets. Incomplete plans, exhausted-before-
+regeneration cases, and broader investigation-stage allocation are not
+silently treated as successful; existing behavior is retained. General
+model-backed final-stage reserve and progress preservation remain open.
+Previous head CI observed 21/22 success, one pending, zero failure.
+New-head CI and prospective affected-path model evaluation remain required.

@@ -212,6 +212,18 @@ impl UsageTracker {
             .unwrap_or_else(|| self.run.clone())
     }
 
+    // Logical calls, not HTTP attempts. Unknown or unlimited history
+    // cannot be used as evidence of a known last call.
+    pub(super) fn remaining_model_calls(&self) -> Option<u64> {
+        let combined = self.combined();
+        if !combined.tracked_from_session_start {
+            return None;
+        }
+        self.budget
+            .max_model_calls
+            .map(|limit| limit.saturating_sub(combined.model_calls))
+    }
+
     pub(super) fn generation_limits(&self) -> GenerationLimits {
         let combined = self.combined();
         GenerationLimits {

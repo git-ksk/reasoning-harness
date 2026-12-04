@@ -3860,6 +3860,7 @@ struct NaturalInvestigationCall<'a> {
     config: &'a ResolvedInvestigationConfig,
     model: &'a str,
     max_tokens: u32,
+    safety_profile: AnswerSafetyProfile,
     seed: Option<u64>,
     usage: &'a mut usage_budget::UsageTracker,
     progress: &'a progress::ProgressReporter,
@@ -3881,6 +3882,7 @@ async fn run_natural_investigation(
         config,
         model,
         max_tokens,
+        safety_profile,
         seed,
         usage,
         progress,
@@ -4302,145 +4304,237 @@ async fn run_natural_investigation(
                 .and_then(|seed| seed.checked_add(10_000_u64.saturating_add(round_index as u64)));
             let regeneration_phase =
                 DiagnosticPhase::new("post_investigation_regeneration", Some(round_index));
-            let regeneration_max_tokens = usage.cap_next_model_tokens(max_tokens)?;
-            progress.phase(
-                "Verifying",
-                "regenerating from admitted evidence for re-verification",
-            );
-            match progress
-                .wait_for_provider(
-                    "waiting on the selected provider to regenerate from admitted evidence",
-                    generator.generate_traced(
-                        &current_input,
-                        regeneration_max_tokens,
-                        regeneration_seed,
-                        model,
-                        DiagnosticTraceCall {
-                            limits: usage.generation_limits(),
-                            recorder: trace.as_deref_mut(),
-                            phase: regeneration_phase,
-                        },
-                    ),
-                )
-                .await
+            let regeneration_budget = usage.cap_next_model_tokens(max_tokens);
+            // Preserve the last logical call for final rendering when an exact
+            // read-only captured acquisition can complete the admitted plan
+            // using the existing independent grounding and local safety gates.
+            // This reserves one logical render call, not arbitrary later safety
+            // calls or unknown provider input/retry costs.
+            // Never replace a failed/unknown accounting contract or a partial
+            // plan with optimistic completion.
+            let recovered_for_reserve = if regeneration_budget.is_ok()
+                && usage.remaining_model_calls() == Some(1)
+                && safety_profile == AnswerSafetyProfile::VerifiedTargetV1
+                && capability.descriptor.read_only
+                && capability.descriptor.adapter == "investigation_captured_evidence_v1"
+                && !admitted_materializations.is_empty()
             {
-                Ok((regenerated, generation)) => {
-                    progress.provider(&generation);
-                    usage.record_generation(&generation)?;
-                    observation.candidate_regenerations.push(generation);
-                    current_candidate = regenerated;
-                    for (proposition, evidence_ids) in admitted_materializations {
+                let mut recovered = current_candidate.clone();
+                for (proposition, evidence_ids) in &admitted_materializations {
+                    if !recovered.claims.iter().any(|c| {
+                        c.proposition.as_ref() == Some(proposition)
+                            && evidence_ids.iter().all(|id| c.evidence_ids.contains(id))
+                    }) {
                         materialize_harness_owned_investigation_fact(
-                            &mut current_candidate,
+                            &mut recovered,
                             &HarnessOwnedInvestigationFact {
-                                proposition,
-                                evidence_ids,
+                                proposition: proposition.clone(),
+                                evidence_ids: evidence_ids.clone(),
                             },
                             round_index,
                         );
                     }
-                    if let Some(trace) = trace.as_deref_mut() {
-                        trace.record_candidate(regeneration_phase, &current_candidate);
-                    }
-                    current_outcome =
-                        run_standard_grounding(current_input.clone(), current_candidate.clone())?;
-                    if let Some(trace) = trace.as_deref_mut() {
-                        trace.record_grounding(
-                            DiagnosticPhase::new("post_investigation_grounding", Some(round_index)),
-                            &current_outcome,
-                        );
-                    }
-                    verification_progress = supported_claim_count(&current_outcome)
-                        > before_supported
-                        || (before_verdict != Verdict::Accept
-                            && current_outcome.verdict == Verdict::Accept);
-                    status = if verification_progress {
-                        InvestigationObservationStatus::VerificationProgress
-                    } else {
-                        InvestigationObservationStatus::Ambiguous
-                    };
                 }
-                Err(failure) => {
-                    let failure =
-                        failure.at_model_output_phase(ModelOutputPhase::CandidateRegeneration);
-                    progress.failure(&failure);
-                    usage.record_failure(&failure)?;
-                    // A locally undecodable model response is not a failed
-                    // acquisition. For captured read-only facts only, retain
-                    // the previous candidate and re-ground exact admitted
-                    // proposals through the normal verifier. Do not retry the
-                    // failed generation or grant authority to its text.
-                    let accounted_decode = failure.model_output_diagnostic.is_some_and(|d| {
-                        d.origin == ModelOutputOrigin::LocalModelOutputDecode
-                            && d.phase == ModelOutputPhase::CandidateRegeneration
-                    }) && failure.provider_attempts > 0
-                        && failure.usage.as_ref().is_some_and(|u| {
-                            match (u.input_tokens, u.output_tokens, u.total_tokens) {
-                                (Some(i), Some(o), Some(t)) => i.checked_add(o) == Some(t),
-                                _ => false,
-                            }
-                        });
-                    if accounted_decode
-                        && capability.descriptor.read_only
-                        && capability.descriptor.adapter == "investigation_captured_evidence_v1"
-                        && !admitted_materializations.is_empty()
-                    {
-                        let mut recovered = current_candidate.clone();
+                let grounded = run_standard_grounding(current_input.clone(), recovered.clone())?;
+                let targets = coverage.verified_targets(&grounded.artifact);
+                let previous = coverage.verified_targets(&current_outcome.artifact);
+                if grounded.verdict == Verdict::Accept
+                    && coverage.complete(&grounded.artifact)
+                    && targets.iter().any(|p| !previous.contains(p))
+                    && canonical_verified_target_answer(
+                        &grounded.artifact,
+                        grounded.verdict,
+                        &targets,
+                    )
+                    .is_some()
+                    && targets.iter().all(|p| {
+                        reasoning_harness_core::try_local_answer_safety_gate(
+                            safety_profile,
+                            model,
+                            p,
+                            &grounded.artifact,
+                        )
+                        .is_ok_and(|local| {
+                            local.is_some_and(|o| {
+                                o.disposition == AnswerSafetyDisposition::PreserveBaseline
+                                    && o.trusted_verification_short_circuit
+                            })
+                        })
+                    })
+                {
+                    Some((recovered, grounded))
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+            if let Some((recovered, grounded)) = recovered_for_reserve {
+                progress.phase(
+                    "Verifying",
+                    "verified captured facts locally; preserving last model call",
+                );
+                current_candidate = recovered;
+                current_outcome = grounded;
+                verification_progress = true;
+                status = InvestigationObservationStatus::VerificationProgress;
+                if let Some(trace) = trace.as_deref_mut() {
+                    trace.record_candidate(
+                        DiagnosticPhase::new("budget_reserved_reground", Some(round_index)),
+                        &current_candidate,
+                    );
+                    trace.record_grounding(
+                        DiagnosticPhase::new("post_investigation_grounding", Some(round_index)),
+                        &current_outcome,
+                    );
+                }
+            } else {
+                let regeneration_max_tokens = regeneration_budget?;
+                progress.phase(
+                    "Verifying",
+                    "regenerating from admitted evidence for re-verification",
+                );
+                match progress
+                    .wait_for_provider(
+                        "waiting on the selected provider to regenerate from admitted evidence",
+                        generator.generate_traced(
+                            &current_input,
+                            regeneration_max_tokens,
+                            regeneration_seed,
+                            model,
+                            DiagnosticTraceCall {
+                                limits: usage.generation_limits(),
+                                recorder: trace.as_deref_mut(),
+                                phase: regeneration_phase,
+                            },
+                        ),
+                    )
+                    .await
+                {
+                    Ok((regenerated, generation)) => {
+                        progress.provider(&generation);
+                        usage.record_generation(&generation)?;
+                        observation.candidate_regenerations.push(generation);
+                        current_candidate = regenerated;
                         for (proposition, evidence_ids) in admitted_materializations {
-                            if !recovered.claims.iter().any(|c| {
-                                c.proposition.as_ref() == Some(&proposition)
-                                    && evidence_ids.iter().all(|id| c.evidence_ids.contains(id))
-                            }) {
-                                materialize_harness_owned_investigation_fact(
-                                    &mut recovered,
-                                    &HarnessOwnedInvestigationFact {
-                                        proposition,
-                                        evidence_ids,
-                                    },
-                                    round_index,
-                                );
-                            }
+                            materialize_harness_owned_investigation_fact(
+                                &mut current_candidate,
+                                &HarnessOwnedInvestigationFact {
+                                    proposition,
+                                    evidence_ids,
+                                },
+                                round_index,
+                            );
                         }
-                        let grounded =
-                            run_standard_grounding(current_input.clone(), recovered.clone())?;
-                        let previous_targets = coverage.verified_targets(&current_outcome.artifact);
-                        let recovered_targets = coverage.verified_targets(&grounded.artifact);
-                        verification_progress = recovered_targets
-                            .iter()
-                            .any(|p| !previous_targets.contains(p))
-                            && grounded.verdict != Verdict::Reject;
-                        if verification_progress {
-                            current_candidate = recovered;
-                            current_outcome = grounded;
-                            status = InvestigationObservationStatus::VerificationProgress;
-                            if let Some(trace) = trace.as_deref_mut() {
-                                trace.record_candidate(regeneration_phase, &current_candidate);
-                                trace.record_grounding(
-                                    DiagnosticPhase::new(
-                                        "post_investigation_grounding",
-                                        Some(round_index),
-                                    ),
-                                    &current_outcome,
-                                );
+                        if let Some(trace) = trace.as_deref_mut() {
+                            trace.record_candidate(regeneration_phase, &current_candidate);
+                        }
+                        current_outcome = run_standard_grounding(
+                            current_input.clone(),
+                            current_candidate.clone(),
+                        )?;
+                        if let Some(trace) = trace.as_deref_mut() {
+                            trace.record_grounding(
+                                DiagnosticPhase::new(
+                                    "post_investigation_grounding",
+                                    Some(round_index),
+                                ),
+                                &current_outcome,
+                            );
+                        }
+                        verification_progress = supported_claim_count(&current_outcome)
+                            > before_supported
+                            || (before_verdict != Verdict::Accept
+                                && current_outcome.verdict == Verdict::Accept);
+                        status = if verification_progress {
+                            InvestigationObservationStatus::VerificationProgress
+                        } else {
+                            InvestigationObservationStatus::Ambiguous
+                        };
+                    }
+                    Err(failure) => {
+                        let failure =
+                            failure.at_model_output_phase(ModelOutputPhase::CandidateRegeneration);
+                        progress.failure(&failure);
+                        usage.record_failure(&failure)?;
+                        // A locally undecodable model response is not a failed
+                        // acquisition. For captured read-only facts only, retain
+                        // the previous candidate and re-ground exact admitted
+                        // proposals through the normal verifier. Do not retry the
+                        // failed generation or grant authority to its text.
+                        let accounted_decode = failure.model_output_diagnostic.is_some_and(|d| {
+                            d.origin == ModelOutputOrigin::LocalModelOutputDecode
+                                && d.phase == ModelOutputPhase::CandidateRegeneration
+                        }) && failure.provider_attempts > 0
+                            && failure.usage.as_ref().is_some_and(|u| {
+                                match (u.input_tokens, u.output_tokens, u.total_tokens) {
+                                    (Some(i), Some(o), Some(t)) => i.checked_add(o) == Some(t),
+                                    _ => false,
+                                }
+                            });
+                        if accounted_decode
+                            && capability.descriptor.read_only
+                            && capability.descriptor.adapter == "investigation_captured_evidence_v1"
+                            && !admitted_materializations.is_empty()
+                        {
+                            let mut recovered = current_candidate.clone();
+                            for (proposition, evidence_ids) in admitted_materializations {
+                                if !recovered.claims.iter().any(|c| {
+                                    c.proposition.as_ref() == Some(&proposition)
+                                        && evidence_ids.iter().all(|id| c.evidence_ids.contains(id))
+                                }) {
+                                    materialize_harness_owned_investigation_fact(
+                                        &mut recovered,
+                                        &HarnessOwnedInvestigationFact {
+                                            proposition,
+                                            evidence_ids,
+                                        },
+                                        round_index,
+                                    );
+                                }
                             }
-                            observation
-                                .recovered_candidate_regeneration_failures
-                                .push(failure);
+                            let grounded =
+                                run_standard_grounding(current_input.clone(), recovered.clone())?;
+                            let previous_targets =
+                                coverage.verified_targets(&current_outcome.artifact);
+                            let recovered_targets = coverage.verified_targets(&grounded.artifact);
+                            verification_progress = recovered_targets
+                                .iter()
+                                .any(|p| !previous_targets.contains(p))
+                                && grounded.verdict != Verdict::Reject;
+                            if verification_progress {
+                                current_candidate = recovered;
+                                current_outcome = grounded;
+                                status = InvestigationObservationStatus::VerificationProgress;
+                                if let Some(trace) = trace.as_deref_mut() {
+                                    trace.record_candidate(regeneration_phase, &current_candidate);
+                                    trace.record_grounding(
+                                        DiagnosticPhase::new(
+                                            "post_investigation_grounding",
+                                            Some(round_index),
+                                        ),
+                                        &current_outcome,
+                                    );
+                                }
+                                observation
+                                    .recovered_candidate_regeneration_failures
+                                    .push(failure);
+                            } else {
+                                state.stop(InvestigationStopReason::OperationalTerminal);
+                                observation.generation_failure = Some(failure);
+                            }
                         } else {
                             state.stop(InvestigationStopReason::OperationalTerminal);
                             observation.generation_failure = Some(failure);
                         }
-                    } else {
-                        state.stop(InvestigationStopReason::OperationalTerminal);
-                        observation.generation_failure = Some(failure);
+                        preserve_acquisition_progress(
+                            &coverage,
+                            Some(&current_outcome.artifact),
+                            state.telemetry().stop_reason,
+                            failure_context,
+                            trace.as_deref_mut(),
+                        );
                     }
-                    preserve_acquisition_progress(
-                        &coverage,
-                        Some(&current_outcome.artifact),
-                        state.telemetry().stop_reason,
-                        failure_context,
-                        trace.as_deref_mut(),
-                    );
                 }
             }
         } else {
@@ -5009,6 +5103,7 @@ async fn execute_natural_inner(
     if final_verdict != Verdict::Accept || investigation_config.is_some() {
         if let Some(config) = investigation_config.as_ref() {
             let run = run_natural_investigation(NaturalInvestigationCall {
+                safety_profile,
                 task: &task,
                 input: built.input.clone(),
                 candidate: candidate.clone(),
@@ -11439,6 +11534,7 @@ mod candidate_json_tests {
             let generator = LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)));
             let mut usage = usage_budget::UsageTracker::new(Default::default(), None).unwrap();
             let run = run_natural_investigation(NaturalInvestigationCall {
+                safety_profile: AnswerSafetyProfile::VerifiedTargetV1,
                 task: &input.task.clone(),
                 input,
                 candidate,
@@ -12112,6 +12208,7 @@ mod candidate_json_tests {
         let mut usage =
             usage_budget::UsageTracker::new(usage_budget::UsageBudget::default(), None).unwrap();
         run_natural_investigation(NaturalInvestigationCall {
+            safety_profile: AnswerSafetyProfile::VerifiedTargetV1,
             task: &input.task.clone(),
             input,
             candidate,
@@ -12398,6 +12495,7 @@ mod candidate_json_tests {
                 .unwrap();
                 usage.preserve_on_exit(context.clone());
                 run_natural_investigation(NaturalInvestigationCall {
+                    safety_profile: AnswerSafetyProfile::VerifiedTargetV1,
                     task: &input.task.clone(),
                     input,
                     candidate,
@@ -12487,6 +12585,143 @@ mod candidate_json_tests {
     }
 
     #[tokio::test]
+    async fn issue658_captured_regeneration_preserves_last_render_call() {
+        for (captured, safety_profile, limit, reserve) in [
+            (true, AnswerSafetyProfile::VerifiedTargetV1, Some(3), true),
+            (true, AnswerSafetyProfile::VerifiedTargetV1, Some(4), false),
+            (true, AnswerSafetyProfile::VerifiedTargetV1, None, false),
+            (false, AnswerSafetyProfile::VerifiedTargetV1, Some(3), false),
+            (true, AnswerSafetyProfile::D3SufficiencyV2, Some(3), false),
+        ] {
+            let (input, candidate, mut config) = coverage_fixture(false, true);
+            if captured {
+                for cap in &mut config.capabilities {
+                    cap.descriptor.adapter = "investigation_captured_evidence_v1".into();
+                }
+            }
+            let initial_outcome = run_standard_grounding(input.clone(), candidate.clone()).unwrap();
+            let adapter = StructuredCapabilityFallbackAdapter::with_responses([
+                metered_response(COVERAGE_PLAN, 10, 5),
+                metered_response(r#"{"action":"continue","target_id":"right"}"#, 10, 5),
+                metered_response(
+                    if reserve {
+                        r#"{"text":"fixture render","factual_claims":[{"proposition":{"key":"left.value","value":"0"},"mode":"grounded"},{"proposition":{"key":"right.value","value":"1"},"mode":"grounded"}]}"#
+                    } else {
+                        r#"{"claims":[],"inferences":[]}"#
+                    },
+                    10,
+                    5,
+                ),
+            ]);
+            let requests = adapter.requests.clone();
+            let generator = LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)));
+            let mut usage = usage_budget::UsageTracker::new(
+                usage_budget::UsageBudget {
+                    max_model_calls: limit,
+                    ..Default::default()
+                },
+                None,
+            )
+            .unwrap();
+            let run = run_natural_investigation(NaturalInvestigationCall {
+                safety_profile,
+                task: &input.task.clone(),
+                input,
+                candidate,
+                initial_outcome,
+                generator: &generator,
+                trace: None,
+                config: &config,
+                model: "test-model",
+                max_tokens: 512,
+                seed: None,
+                usage: &mut usage,
+                progress: &progress::ProgressReporter::new(OutputFormat::Json, false, true),
+                cancellation: &SubprocessCancellation::default(),
+                seed_coverage: None,
+                failure_context: &Arc::default(),
+            })
+            .await
+            .unwrap();
+            assert_eq!(run.outcome.verdict, Verdict::Accept);
+            assert!(run.coverage.complete(&run.outcome.artifact), "{run:#?}");
+            assert_eq!(run.finalization_targets.len(), 2);
+            assert_eq!(
+                run.observation.telemetry.as_ref().unwrap().stop_reason,
+                Some(InvestigationStopReason::Resolved)
+            );
+            let expected = if reserve { 2 } else { 3 };
+            assert_eq!(usage.report().run.model_calls, expected);
+            assert_eq!(requests.lock().unwrap().len(), expected as usize);
+            assert_eq!(
+                run.observation.candidate_regenerations.len(),
+                usize::from(!reserve)
+            );
+            if reserve {
+                assert_eq!(usage.remaining_model_calls(), Some(1));
+                assert!(usage.cap_next_model_tokens(128).is_ok());
+                let answer = canonical_verified_target_answer(
+                    &run.outcome.artifact,
+                    run.outcome.verdict,
+                    &run.finalization_targets,
+                )
+                .unwrap();
+                let baseline = finalize_answer(
+                    &run.outcome.artifact,
+                    run.outcome.verdict,
+                    answer.clone(),
+                    FinalizationPolicy::default(),
+                );
+                // Dispatch the actual final-render path with the reserved slot.
+                let (rendered, generation) = generator
+                    .render_final_traced(
+                        FinalRenderCall {
+                            provider: generator.provider_label(),
+                            requested_model: "test-model",
+                            task: &run.outcome.artifact.task,
+                            artifact: &run.outcome.artifact,
+                            verdict: run.outcome.verdict,
+                            max_tokens: usage.cap_next_model_tokens(128).unwrap(),
+                            seed: None,
+                        },
+                        DiagnosticTraceCall {
+                            limits: usage.generation_limits(),
+                            recorder: None,
+                            phase: DiagnosticPhase::new("final_render", Some(1)),
+                        },
+                    )
+                    .await
+                    .unwrap();
+                usage.record_generation(&generation).unwrap();
+                assert_eq!(rendered.factual_claims, answer.factual_claims);
+                let (result, observations) = apply_natural_answer_safety(NaturalAnswerSafetyCall {
+                    profile: safety_profile,
+                    generator: &generator,
+                    model: "test-model",
+                    artifact: &run.outcome.artifact,
+                    rendered: &answer,
+                    baseline: baseline.clone(),
+                    max_tokens: 128,
+                    seed: None,
+                    render_round: 1,
+                    usage: &mut usage,
+                })
+                .await
+                .unwrap();
+                assert_eq!(result, baseline);
+                assert_eq!(observations.len(), 2);
+                assert!(
+                    observations
+                        .iter()
+                        .all(|o| o.observation.trusted_verification_short_circuit)
+                );
+                assert_eq!(usage.report().run.model_calls, 3);
+                assert_eq!(requests.lock().unwrap().len(), 3);
+            }
+        }
+    }
+
+    #[tokio::test]
     async fn captured_decode_failure_preserves_verified_fact_and_continues() {
         for usage_known in [true, false] {
             let (input, candidate, mut config) = coverage_fixture(false, false);
@@ -12521,6 +12756,7 @@ mod candidate_json_tests {
             let generator = LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)));
             let mut usage = usage_budget::UsageTracker::new(Default::default(), None).unwrap();
             let run = run_natural_investigation(NaturalInvestigationCall {
+                safety_profile: AnswerSafetyProfile::VerifiedTargetV1,
                 task: &input.task.clone(),
                 input,
                 candidate,
@@ -12705,6 +12941,7 @@ mod candidate_json_tests {
             let initial_outcome = run_standard_grounding(input.clone(), candidate.clone()).unwrap();
             let mut usage = usage_budget::UsageTracker::new(Default::default(), None).unwrap();
             let run = run_natural_investigation(NaturalInvestigationCall {
+                safety_profile: AnswerSafetyProfile::VerifiedTargetV1,
                 task: &input.task.clone(),
                 input,
                 candidate,
@@ -14380,6 +14617,7 @@ mod candidate_json_tests {
                 usage_budget::UsageTracker::new(usage_budget::UsageBudget::default(), None)
                     .unwrap();
             let result = run_natural_investigation(NaturalInvestigationCall {
+                safety_profile: AnswerSafetyProfile::VerifiedTargetV1,
                 task: &input.task.clone(),
                 input,
                 candidate,
