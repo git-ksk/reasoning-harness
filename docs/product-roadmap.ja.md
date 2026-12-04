@@ -51,7 +51,7 @@
   Harness Engine 0.6.1
 
 最新の独立Engine source release:
-  Harness Engine 0.7.4 (`engine-v0.7.4`)
+  Harness Engine 0.7.5 (`engine-v0.7.5`)
 
 直近完了した統合:
   Reason CLI 0.5.4 -> Harness Engine 0.6.1 (#484)
@@ -63,18 +63,14 @@
 
 `v0.4.2`が最後のunified historical releaseです。split CLI lineは`reason-v0.5.5`（Harness Engine 0.6.1）まで進み、CLI / Engine / machine-contract identityは独立して進みます。`reason-v0.5.2`はEngine 0.4.2のままimmutableで、`reason-v0.5.3`が独立release済みEngine 0.5.0をadoptしました。[バージョニング](versioning.ja.md)を参照してください。
 
-## 次の開発 — 診断・評価基盤と製品化
+## 次の開発 — 意味判定・推論効率と製品化
 
-- [Milestone #14](https://github.com/git-ksk/reasoning-harness/milestone/14) — Engine 0.7.5成熟化候補。Engineの挙動変更は#642（独立数値の符号反転防止）のみに限定し、公開には該当受入条件を満たすこと。#632診断、#633安全な評価再開、#636凍結CI管理は受入済み。
-  - [#641](https://github.com/git-ksk/reasoning-harness/issues/641) — 歴史的ワークフローをmainから退役、既存checkpoint/admissionを再利用する後続評価共通入口、品質ゲートを維持したCI効率の実測・改善。
-  - [#644](https://github.com/git-ksk/reasoning-harness/issues/644) — 保存評価の品質差分集計。既存採点を再利用し、比較不能・不完全な分母を区別。
-  - [#465](https://github.com/git-ksk/reasoning-harness/issues/465) — 旧MCP transport fixtureの不安定性を調査・修正。runtime意味処理変更・一括再試行は不可。
-  - [#645](https://github.com/git-ksk/reasoning-harness/issues/645) — 読み取り専用リリース受入証跡チェック。公開は明示承認を維持。
-  - #642受入（実モデルは別途承認）、#641退役・共通基盤・CI計測、#644、#465、#645、統合受入・公開判断の順に独立PRで進める。独立した基盤作業は並行可。効果または同等の検証範囲を確認できなければno-op/deferを記録する。
-- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15) — 暫定Engine 0.8.0、#634 段階的責務分離と#635 実測に基づく消費量削減。#488/#489/#491は必要性が確認された場合のみ。
+- [Milestone #17](https://github.com/git-ksk/reasoning-harness/milestone/17) — 暫定Engine 0.7.6、[#658](https://github.com/git-ksk/reasoning-harness/issues/658)。不変のengine-v0.7.5を基準に、出典に即した意味判定・限られた推論予算内での回答完結性の不足を再現し、実証された限定修正のみ実装する。根拠の権限・条件・引用・適合率・安全性・固定予算を維持。統合側だけの問題はCoreから分離し、正当な修正がなければno-op/deferとして無理に公開しない。
+- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15) — 0.7.6調査後のEngine 0.8.0。まず[#634](https://github.com/git-ksk/reasoning-harness/issues/634)の挙動を保持した段階的責務分離、その後[#635](https://github.com/git-ksk/reasoning-harness/issues/635)の実測に基づく消費量削減。#658で判明した広範な変更は別途範囲をレビューし、自動追加しない。#488/#489/#491は必要性が確認された場合のみ。
+- [#656](https://github.com/git-ksk/reasoning-harness/issues/656) — CI共通入口の追加整理は独立した任意の基盤改善。
 - [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16) — Reason CLI 0.6.0 (#637)。正式認定された不変のEngineを採用し互換性・配布を検証する。0.7.xで条件を満たせば0.8.0を待たない。#531/#620の独立・provider受入条件は変更しない。
 
-[L1–L4検証方針](engine-validation-policy.ja.md)を維持。基盤は原則L1/L2、#642は該当L1–L4公開ゲートに従い、未承認の実モデル評価・凍結評価の再実行・有料fallbackは不可。公開は自動ではない。
+[L1–L4検証方針](engine-validation-policy.ja.md)を維持。#658はL1/L2再現と観測前の受入条件固定から始め、必要に応じL3/L4を実施する。実モデルは別途明示承認・最新の無料枠確認が必要。未承認実測・凍結評価の再実行・有料fallbackは禁止。公開は自動ではない。
 
 ### 旧計画の記録（2026-10、現行方針ではない）
 
