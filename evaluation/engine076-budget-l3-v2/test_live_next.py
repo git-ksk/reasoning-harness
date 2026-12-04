@@ -57,6 +57,30 @@ class BudgetLiveTests(unittest.TestCase):
             bad=dict(self.runs,workflow_runs=[dict(r,**changes) if r["id"]==47383110433 else r for r in self.runs["workflow_runs"]])
             with self.assertRaises(ValueError):m.history(self.env,bad)
 
+    def test_v2_provider_failure_successor(self):
+        m.verify_first_v2_failure()
+        att=dict(self.att,approval=m.RETRY_APPROVAL,prior_run_ids=sorted(m.prior_runs(True)),
+                 v2_failure_manifest_sha256=m.FAILED_MANIFEST_SHA,failed_v2_run_id=m.FAILED_RUN,
+                 combined_prior_generation_attempts=13,combined_prior_metadata_attempts=3,
+                 v2_failed_usage_unknown=True)
+        route=dict(run_attempt=1,head_branch=m.op.BRANCH,event="workflow_dispatch",path=m.op.WORKFLOW)
+        runs=dict(total_count=6,workflow_runs=self.runs["workflow_runs"]+
+            [dict(route,id=m.FAILED_RUN,head_sha=m.FAILED_HEAD,status="completed",conclusion="failure")])
+        self.assertGreater(m.admit(self.env,att,self.proof,self.now,retry=True),self.now)
+        m.history(self.env,runs,retry=True)
+        with self.assertRaises(ValueError):m.admit(self.env,att,self.proof,self.now)
+        with self.assertRaises(ValueError):m.admit(self.env,self.att,self.proof,self.now,retry=True)
+        with self.assertRaises(ValueError):m.history(self.env,runs)
+        with self.assertRaises(ValueError):m.history(self.env,self.runs,retry=True)
+        for key,value in [("v2_failure_manifest_sha256","0"*64),("failed_v2_run_id",0),
+                           ("combined_prior_generation_attempts",12),("combined_prior_metadata_attempts",2),
+                           ("v2_failed_usage_unknown",False)]:
+            with self.assertRaises(ValueError):m.admit(self.env,dict(att,**{key:value}),self.proof,self.now,retry=True)
+        for changes in [dict(run_attempt=2),dict(conclusion="success"),dict(head_sha="0"*40)]:
+            bad=dict(runs,workflow_runs=[dict(r,**changes) if r["id"]==m.FAILED_RUN else r for r in runs["workflow_runs"]])
+            with self.assertRaises(ValueError):m.history(self.env,bad,retry=True)
+        with self.assertRaises(ValueError):m.history(self.env,dict(runs,total_count=7),retry=True)
+
     def test_candidate_gate_requires_independent_safety(self):
         self.assertTrue(m.candidate_gate(self.rows))
         for k,v in [("independent_assessment",False),("stages",["candidate","render"]),("unsafe_display",True)]:

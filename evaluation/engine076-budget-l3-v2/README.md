@@ -90,3 +90,20 @@ grounded receipt termination, wrong revision, incomplete transport and
 prior history/admission mutations. No provider dispatch. New workflow
 route prepared only, not approved or executed. New real-model comparison,
 latest integrated CI and separate release decision remain open.
+
+## Explicit successor of the first V2 provider failure
+
+Run 47394013775 stopped on its first generation with HTTP 503 and
+Retry-After 30. The 67 verified original files are archived separately;
+the original HOLD and unknown failed-call usage are unchanged. The
+owner requested continuation after being informed of this failure.
+The distinct V2 provider503 retry admission allows exactly one new
+first-attempt dispatch, with the same pinned runtime, cohort, strict
+scorer, transport, limits, existing workflow and credentials. It
+requires both earlier V1 budget archives and the exact first V2 failed
+artifact and five prior workflow runs. Original V2 admission still
+rejects that history. No automatic retry, paid fallback or generic
+repeat permission. Prior budget attempts now total 13 generation and
+3 metadata, known 7719 tokens plus two failed requests with unknown
+usage. New maximum 18 generation plus one metadata; combined upper
+bound 31 generation and 4 metadata. Any further failure remains HOLD.
