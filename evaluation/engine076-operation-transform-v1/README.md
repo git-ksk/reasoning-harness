@@ -31,3 +31,25 @@ request are proposed, without retry. Existing total generation ceiling
 is unchanged; the additional metadata request needs authorization.
 No fresh model run, no automatic publication. Budget/integration-path
 evaluation remains a separate scope.
+
+## Continuation execution preparation
+
+The reviewed existing Google manual workflow now also supports
+`operation-076-assessment`, a separate first-attempt branch-specific job
+using the same CI-only Gemini credential and temporary admission secret.
+The preceding route is byte-for-byte reconstructible and its original
+governance checks remain in force. No new workflow file or automatic
+provider trigger is introduced. Runtime is pinned to 52bfa597; an
+isolated offline build reconstructs all four candidate observations,
+including the one scripted assessment. The live client can dispatch only
+the previously undispatched assessment after replaying and validating
+the three captured stages. Admission requires the exact head and request
+pin, explicit continuation approval, unchanged credential binding,
+fresh quota and billing-disabled evidence, and exact two-run history.
+One metadata request and one generation attempt only; no retries.
+
+Local preflight: 4/4 structural replay; 6/6 runner tests including inert
+full-driver success, model-revision mismatch, invalid journal and partial
+transport failure; 12/12 workflow governance tests. No provider traffic.
+The original HOLD result is unchanged. No live execution authorized by
+these checks, and no new independent paired quality or efficiency claim.
