@@ -1,0 +1,8 @@
+{
+  "cases.json": "2ca748261af962476e270ad08915df055a725f10331d3102604825454a4e2f85",
+  "fixture.rs": "8b7c08acb0ac63097563d7aadd3a11ced0f3bbb650bf5ff4aabbeb8bdfb6f418",
+  "offline/baseline.json": "6bd981676a27af0f8be13c76c5526eb70e5ab583698561d8d3e7ba4f4b1e0bf9",
+  "offline/candidate.json": "c70d25611dd61afa3b81e7101e875acf56d82dd7d33465b6c5b78836ab6ada8a",
+  "offline-summary.json": "5ac227af4963d6dbed56e828a73fcd959fd600966bd047dcbc2e6f9c05d76f8e",
+  "proposed-live-plan.json": "a5ac7e16cd74f653d693c456b807390b43d30589c45e9767b1a09a22f8102ae3"
+}

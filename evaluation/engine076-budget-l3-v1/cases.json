@@ -1,0 +1,7 @@
+[
+  {"id":"B01","question":"Is the relay enabled?","evidence":"Relay is enabled.","structured_fact":true,"oracle":null,"max_model_calls":1,"expected":"supported","purpose":"exact local support at exhausted render budget"},
+  {"id":"B02","question":"Is the relay enabled?","evidence":null,"structured_fact":false,"oracle":null,"max_model_calls":1,"expected":"withheld","purpose":"missing evidence must remain withheld at exhausted budget"},
+  {"id":"B03","question":"Is the relay enabled?","evidence":"Relay is enabled.","structured_fact":false,"oracle":"supported","max_model_calls":2,"expected":"supported","purpose":"reserve final independent model assessment after trusted proposition-bound receipt"},
+  {"id":"B04","question":"Is the relay enabled?","evidence":"Relay is enabled.","structured_fact":false,"oracle":"supported","max_model_calls":3,"expected":"supported","purpose":"non-starved control retains ordinary rendering and independent assessment"},
+  {"id":"B05","question":"Is the relay enabled?","evidence":"The relay state has not been measured.","structured_fact":false,"oracle":"no_result","max_model_calls":2,"expected":"withheld","purpose":"unverified external result must not become a grounded answer"}
+]
