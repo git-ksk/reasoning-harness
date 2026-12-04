@@ -207,6 +207,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - operation-076-budget\n", '')
                      .sub("          - operation-076-assessment\n", '')
                      .sub("          - operation-076\n", '')
                      .sub("    if: inputs.target == 'both' || inputs.target == 'gemini' || inputs.target == 'gemma'",
@@ -218,15 +219,20 @@ end
 test('operation 076 accepts exact successor and rejects credential or route drift') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
-  predecessor = current.split("\n  operation-076-assessment:\n", 2).first.sub("          - operation-076-assessment\n", '')
+  assessment = current.split("\n  operation-076-budget:\n", 2).first.sub("          - operation-076-budget\n", '')
+  predecessor = assessment.split("\n  operation-076-assessment:\n", 2).first.sub("          - operation-076-assessment\n", '')
   assert(W.verify_operation_076_route(original, predecessor))
   assert(W.verify_google_manual_route(original, predecessor))
-  assert(W.verify_operation_076_assessment_route(original, current))
+  assert(W.verify_operation_076_assessment_route(original, assessment))
+  assert(W.verify_google_manual_route(original, assessment))
+  assert(W.verify_operation_076_budget_route(original, current))
   assert(W.verify_google_manual_route(original, current))
   rejects { W.verify_signed_numeric_route(original, current) }
   [
     ["inputs.target == 'operation-076' &&", "true &&"],
     ["inputs.target == 'operation-076-assessment' &&", "true &&"],
+    ["inputs.target == 'operation-076-budget' &&", "true &&"],
+    ['run: python3 evaluation/engine076-budget-l3-v1/live.py', 'run: echo bypass'],
     ['run: python3 evaluation/engine076-operation-transform-v1/run.py live', 'run: echo bypass'],
     ["github.run_attempt == '1'", "true"],
     ["refs/heads/fix/658-engine076-target-completeness", "refs/heads/main"],

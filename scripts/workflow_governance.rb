@@ -647,13 +647,29 @@ module WorkflowGovernance
     need(!appended.nil?, 'assessment job missing')
     verify_operation_076_route(original, predecessor.sub("          - operation-076-assessment\n", ''))
   end
+  # Exact additive budget-path job. All previously reviewed manual routes
+  # must remain byte-identical after removing its input and job.
+  def self.verify_operation_076_budget_route(original, successor)
+    need(Digest::SHA256.hexdigest(successor) == "db64d8d36afb7bdb34959456ccd275c2b4c8ee8393f2836cb808ce4e67d66751",
+         'unreviewed operation-076 budget route bytes')
+    latest, triggers = parse(successor)
+    need(triggers.keys == ['workflow_dispatch'] &&
+         latest.fetch('jobs').fetch('operation-076-budget').fetch('if') ==
+           "inputs.target == 'operation-076-budget' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'",
+         'budget route admission changed')
+    predecessor, appended = successor.split("\n  operation-076-budget:\n", 2)
+    need(!appended.nil?, 'budget job missing')
+    verify_operation_076_assessment_route(original, predecessor.sub("          - operation-076-budget\n", ''))
+  end
   def self.verify_google_manual_route(original, successor)
     if Digest::SHA256.hexdigest(successor) == '5cbb0e2d43af619405541f1236b390eb0c26e5645f0fb9b524132984b50536c1'
       verify_signed_numeric_route(original, successor)
     elsif Digest::SHA256.hexdigest(successor) == '5b731a7e110ae959108b2b44d08eed8586c04c832d96db4beca7a4b0762ad9db'
       verify_operation_076_route(original, successor)
-    else
+    elsif Digest::SHA256.hexdigest(successor) == '9e6d1c9e8cc4a060c759d7c8ccaa10b6a06b188648f07cd73c522a7515a822f5'
       verify_operation_076_assessment_route(original, successor)
+    else
+      verify_operation_076_budget_route(original, successor)
     end
   end
   def self.verify(root, expected, retirements:)

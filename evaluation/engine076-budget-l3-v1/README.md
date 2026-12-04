@@ -59,3 +59,53 @@ A real model can produce different candidates and fail the gate; do not
 reroll or alter labels. The seeded path isolates budget effects and is
 not a general unseeded CLI benchmark. Prior operation comparison and
 published CLI/release tags remain untouched.
+
+## Bounded transport and execution preparation
+
+The original frozen cases, fixture, offline observations and prospective
+plan above remain unchanged. The test-only guard is inserted into that
+exact fixture, compiled separately against the two pinned commits in
+isolated target directories. The real natural CLI orchestration is used;
+only the test adapter is wrapped. Offline mode uses the existing scripted
+responses; live mode uses the existing GoogleAdapter, single-attempt
+mode, native structured schema, 30-second shared pacer and HTTP telemetry.
+The initial request is compared to the complete frozen request object.
+Before every dispatch, enforce native schema, maximum request bytes,
+per-call output ceiling, per-slot physical dispatch count, and remaining
+reported-token budget using request bytes plus output and reserve.
+Journal each dispatch before calling the adapter, and each response
+before use. Unknown/invalid usage, unexpected model, transport failure,
+timeout, over-cap or invalid request permanently close the slot. A rejected
+request or incomplete receipt stops the whole session. This is a bounded
+evaluation adapter, not a new production input-token guarantee.
+
+The existing Google manual workflow has a mutually exclusive
+operation-076-budget job. Exact prior workflow bytes are reconstructed
+and verified by the governance checks. No new workflow file, new
+provider credentials, automatic live execution or historical rewrite.
+Before metadata or generation requests, require exact head/plan,
+separately approved budget, CI-only existing fingerprint, fresh
+billing-disabled/free-quota attestation, exact prior dispatch history,
+and complete offline rehearsal. Session maximum 18 generation attempts
+plus one metadata request, 18,432 output tokens and 321,920 reported
+total tokens; per-slot maximum 3,072 output/32,192 reported total.
+No retries or paid fallback; maximum live session 1,800 seconds.
+The recorded request-byte reserve is a conservative pre-dispatch
+heuristic, not an exact provider tokenizer. The provider's actual
+usage is measured and reconciled; unknown usage remains HOLD.
+The candidate gate checks exact grounded proposition and final text,
+trusted local or independent remote safety as applicable, expected
+withholding and no unsafe display. An increase over 20% in paired
+reported usage requires separate cost review. Provider failure and
+incomplete runs are retained, not rerolled.
+
+Local acceptance: both isolated executables pass all ten scripted
+rehearsal slots and fourteen guard scenarios (changed request pin,
+oversized request, unknown usage, excess output, model mismatch,
+provider failure and dispatch cap in each arm). Four Python tests cover
+admission/history, candidate authority, no-approval/no-network and
+the inert whole driver including failure and unsafe-output termination.
+Workflow governance 12/12. No external provider calls made. The
+new live route is prepared, not authorized or executed. Actual model
+outputs, provider token efficiency and final integrated release
+acceptance remain open.
