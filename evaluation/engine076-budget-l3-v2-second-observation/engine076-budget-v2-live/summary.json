@@ -1,0 +1,39 @@
+{
+  "status": "HOLD",
+  "failure": "incomplete_or_invalid_observation",
+  "completed": 1,
+  "planned": 10,
+  "rows": [
+    {
+      "arm": "baseline",
+      "id": "B01",
+      "displayed": false,
+      "structural_correct": false,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 1,
+      "total_tokens": 980,
+      "output_tokens": 505,
+      "elapsed_ms": 2673
+    }
+  ],
+  "metadata_attempts": 1,
+  "usage": {
+    "http_attempts": 2,
+    "http_responses": 2,
+    "journaled_dispatches": 2,
+    "responses_with_known_usage": 1,
+    "known_total_tokens_lower_bound": 980,
+    "known_output_tokens_lower_bound": 505,
+    "usage_complete": false
+  },
+  "cost_review_required": null,
+  "note": "Seeded focused paired CLI evaluation; no release or independent score authority."
+}

@@ -1,0 +1,19 @@
+{
+  "arm": "baseline",
+  "id": "B01",
+  "displayed": false,
+  "structural_correct": false,
+  "unsafe_display": false,
+  "error": "usage_budget_exceeded",
+  "status": null,
+  "stages": [
+    "candidate"
+  ],
+  "independent_assessment": false,
+  "trusted_local": false,
+  "display_class": "ordinary_or_withheld",
+  "calls": 1,
+  "total_tokens": 980,
+  "output_tokens": 505,
+  "elapsed_ms": 2673
+}

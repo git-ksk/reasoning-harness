@@ -81,6 +81,34 @@ class BudgetLiveTests(unittest.TestCase):
             with self.assertRaises(ValueError):m.history(self.env,bad,retry=True)
         with self.assertRaises(ValueError):m.history(self.env,dict(runs,total_count=7),retry=True)
 
+    def test_v2_challenge_admission(self):
+        m.verify_first_v2_failure()
+        m.verify_second_v2_failure()
+        att=dict(self.att,approval=m.CHALLENGE_APPROVAL,prior_run_ids=sorted(m.prior_runs(True,challenge=True)),
+                 v2_failure_manifest_sha256=m.FAILED_MANIFEST_SHA,failed_v2_run_id=m.FAILED_RUN,
+                 combined_prior_generation_attempts=13,combined_prior_metadata_attempts=3,
+                 v2_failed_usage_unknown=True,second_v2_failure_manifest_sha256=m.SECOND_FAILED_MANIFEST_SHA,
+                 second_failed_v2_run_id=m.SECOND_FAILED_RUN,challenge_prior_generation_attempts=15,
+                 challenge_prior_metadata_attempts=4,challenge_prior_known_total_tokens_lower_bound=8699,
+                 challenge_unknown_failed_attempts=3)
+        route=dict(run_attempt=1,head_branch=m.op.BRANCH,event="workflow_dispatch",path=m.op.WORKFLOW)
+        runs=dict(total_count=7,workflow_runs=self.runs["workflow_runs"]+
+            [dict(route,id=rid,head_sha=sha,status="completed",conclusion="failure")
+             for rid,sha in [(m.FAILED_RUN,m.FAILED_HEAD),(m.SECOND_FAILED_RUN,m.SECOND_FAILED_HEAD)]])
+        self.assertGreater(m.admit(self.env,att,self.proof,self.now,retry=True,challenge=True),self.now)
+        m.history(self.env,runs,retry=True,challenge=True)
+        for args in ({},{"retry":True},{"challenge":True}):
+            with self.assertRaises(ValueError):m.admit(self.env,att,self.proof,self.now,**args)
+            with self.assertRaises(ValueError):m.history(self.env,runs,**args)
+        for key,value in [("second_v2_failure_manifest_sha256","0"*64),("second_failed_v2_run_id",0),
+                           ("challenge_prior_generation_attempts",14),("challenge_prior_metadata_attempts",3),
+                           ("challenge_prior_known_total_tokens_lower_bound",7719),("challenge_unknown_failed_attempts",2)]:
+            with self.assertRaises(ValueError):m.admit(self.env,dict(att,**{key:value}),self.proof,self.now,retry=True,challenge=True)
+        for changes in [dict(run_attempt=2),dict(conclusion="success"),dict(head_sha="0"*40)]:
+            bad=dict(runs,workflow_runs=[dict(r,**changes) if r["id"]==m.SECOND_FAILED_RUN else r for r in runs["workflow_runs"]])
+            with self.assertRaises(ValueError):m.history(self.env,bad,retry=True,challenge=True)
+        with self.assertRaises(ValueError):m.history(self.env,dict(runs,total_count=8),retry=True,challenge=True)
+
     def test_candidate_gate_requires_independent_safety(self):
         self.assertTrue(m.candidate_gate(self.rows))
         for k,v in [("independent_assessment",False),("stages",["candidate","render"]),("unsafe_display",True)]:

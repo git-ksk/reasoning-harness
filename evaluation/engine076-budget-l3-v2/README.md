@@ -107,3 +107,21 @@ repeat permission. Prior budget attempts now total 13 generation and
 3 metadata, known 7719 tokens plus two failed requests with unknown
 usage. New maximum 18 generation plus one metadata; combined upper
 bound 31 generation and 4 metadata. Any further failure remains HOLD.
+
+## Explicit time-separated challenge
+
+Run 47395596332 stopped after B01 baseline completed and B01 candidate
+returned HTTP 503. The complete 74-file artifact is preserved byte for
+byte. The user requested another attempt after the prior failure; this
+is a distinct one-shot admission, not an automatic retry. The same
+frozen runtime, model, seed, cohort, scorer, transport, limits, existing
+workflow and credentials apply. Both V2 failed archives and all six
+prior workflow dispatches must match exactly. Earlier admission modes
+cannot accept the extended history. Prior budget evaluations consumed
+15 generation attempts and four metadata requests, with 8699 known
+total tokens and three failed generation requests of unknown usage.
+New maximum 18 generation attempts and one metadata request; combined
+upper bounds 33 generation attempts and five metadata requests.
+A further failure remains HOLD; no paid fallback or automatic retry.
+The previous CI included a cancelled macOS package check; full
+integrated CI remains required for release.
