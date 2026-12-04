@@ -298,3 +298,81 @@ fn frozen_target_local_presentation_scenarios() {
           "external_acquisition":0,"truth_promotions":0})
     );
 }
+
+// #658 successor contrast; the frozen 14-case report remains unchanged.
+#[test]
+fn issue658_complementary_source_facets_preserve_coverage_and_authority() {
+    let data = [
+        (
+            "alpha",
+            "fiction",
+            "Nimbus Relay retains earlier object versions.",
+        ),
+        (
+            "beta",
+            "fiction",
+            "Nimbus Relay creates a marker as the current version.",
+        ),
+    ];
+    let targets = vec!["alpha".to_string(), "beta".to_string()];
+    for count in [1, 2] {
+        let artifact = build(&data[..count]);
+        let bytes = serde_json::to_vec(&artifact).unwrap();
+        for selection in [targets.clone(), targets.iter().rev().cloned().collect()] {
+            let view =
+                reconcile_source_attributed_targets(&artifact, &selection, None, &[]).unwrap();
+            assert_eq!(view.target_answers.len(), 2);
+            assert_eq!(view.original.citations.len(), count);
+            assert_eq!(
+                view.original,
+                finalize_source_attributed_answer(&artifact, &selection).unwrap()
+            );
+            for answer in &view.target_answers {
+                let index = usize::from(answer.target_id == "beta");
+                if index >= count {
+                    assert_eq!(answer.status, SourceReconciliationStatus::Unresolved);
+                    assert!(answer.original.citations.is_empty());
+                    assert!(answer.original.text.is_none());
+                } else {
+                    assert_eq!(answer.status, SourceReconciliationStatus::Qualified);
+                    assert_eq!(answer.original.citations.len(), 1);
+                    assert_eq!(answer.original.citations[0].source_id, format!("s-{index}"));
+                    assert_eq!(
+                        answer.original.citations[0].evidence_id,
+                        format!("e-{index}")
+                    );
+                    assert!(
+                        answer
+                            .original
+                            .text
+                            .as_ref()
+                            .unwrap()
+                            .contains(data[index].2)
+                    );
+                }
+            }
+            assert_eq!(bytes, serde_json::to_vec(&artifact).unwrap());
+            assert!(artifact.claims.is_empty());
+            assert!(artifact.verification_receipts.is_empty());
+        }
+    }
+    for (statement, expected) in [
+        (data[1].2, SourceReconciliationStatus::Conflict),
+        (
+            "Harbor Relay creates a marker as the current version.",
+            SourceReconciliationStatus::Conflict,
+        ),
+        (data[0].2, SourceReconciliationStatus::Qualified),
+    ] {
+        let artifact = build(&[data[0], ("alpha", "fiction", statement)]);
+        let view = reconcile_source_attributed_targets(&artifact, &targets, None, &[]).unwrap();
+        assert_eq!(view.target_answers[0].status, expected);
+        assert_eq!(view.target_answers[0].original.citations.len(), 2);
+        assert_eq!(
+            view.target_answers[1].status,
+            SourceReconciliationStatus::Unresolved
+        );
+        assert!(view.target_answers[1].original.citations.is_empty());
+        assert!(artifact.verification_receipts.is_empty());
+    }
+}

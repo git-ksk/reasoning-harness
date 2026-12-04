@@ -10219,11 +10219,12 @@ fn local_operation_source_v17(
                 if sentences[1..]
                     .iter()
                     .all(|sentence| local_operation_retention_supplement_v17(sentence))
-                    && marker.iter().any(|marker| {
-                        result
-                            .strip_prefix(marker)
-                            .and_then(|tail| tail.strip_prefix(" and "))
-                            .is_some_and(|tail| retention.contains(&tail))
+                    // Both complete affirmative predicates share the already
+                    // bound subject and condition. Conjunction order is not
+                    // semantic; every other token remains constrained.
+                    && result.split_once(" and ").is_some_and(|(left, right)| {
+                        (marker.contains(&left) && retention.contains(&right))
+                            || (retention.contains(&left) && marker.contains(&right))
                     })
                 {
                     return true;
@@ -10267,6 +10268,58 @@ fn local_operation_source_v17(
 // generic documentation headings may coexist with an exact factual proof.
 fn local_operation_context_blocks_v17(policy: &EvidenceRelevanceTargetPolicy, text: &str) -> bool {
     if lambda_preparation_context_blocks_v17(text) {
+        return true;
+    }
+    // Japanese governing labels can negate the exact same enabled condition.
+    // Only recognize complete state labels, not a substring such as 無効 in
+    // an unrelated operation or an explanation that quotes a disabled state.
+    let compact = text
+        .to_lowercase()
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect::<String>();
+    let compact = compact.trim_end_matches(['。', '.', '：', ':']);
+    let state_suffixes = [
+        "無効",
+        "停止中",
+        "は無効",
+        "は停止中",
+        "が無効な場合",
+        "が停止している場合",
+        "が停止中の場合",
+        "が無効の場合",
+    ];
+    let incompatible_label = |feature: &str| {
+        compact
+            .strip_prefix(feature)
+            .is_some_and(|suffix| state_suffixes.contains(&suffix))
+    };
+    if incompatible_label("バージョニング")
+        || incompatible_label("versioning")
+        || policy.entity.as_ref().is_some_and(|entity| {
+            std::iter::once(&entity.canonical_name)
+                .chain(entity.aliases.iter())
+                .any(|name| {
+                    let name = name.to_lowercase();
+                    let Some(owner) = name.strip_suffix(" versioning") else {
+                        return false;
+                    };
+                    let owner = owner
+                        .chars()
+                        .filter(|c| !c.is_whitespace())
+                        .collect::<String>();
+                    !owner.is_empty()
+                        && [
+                            format!("{owner}バージョニング"),
+                            format!("{owner}のバージョニング"),
+                            format!("{owner}versioning"),
+                            format!("{owner}のversioning"),
+                        ]
+                        .iter()
+                        .any(|feature| incompatible_label(feature))
+                })
+        })
+    {
         return true;
     }
     let folded = normalized(text);

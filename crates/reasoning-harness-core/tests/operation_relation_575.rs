@@ -408,3 +408,67 @@ fn issue575_explicit_enabled_container_and_action_question() {
         true,
     );
 }
+
+// #658 prospective contrast: the order of two affirmative conjuncts
+// is immaterial, but changing the owner, polarity or condition is not.
+#[test]
+fn issue658_operation_conjunct_order_and_semantic_contrasts() {
+    let entity = "Nimbus Vault Versioning";
+    let question = "Nimbus VaultバージョニングでバージョンIDを指定しない削除では何が起きる？";
+    for source in [
+        "When Nimbus Vault Versioning is enabled, a delete request without a version ID creates a delete marker as the current version and retains earlier object versions.",
+        "When Nimbus Vault Versioning is enabled, a delete request without a version ID retains earlier object versions and creates a delete marker as the current version.",
+        "With Nimbus Vault Versioning enabled, a delete request with no version ID preserves earlier object versions and inserts a delete marker as the current version.",
+    ] {
+        check(entity, &[], question, &[("excerpt", source)], true);
+    }
+    for source in [
+        "When Nimbus Vault Versioning is enabled, a delete request with a version ID retains earlier object versions and creates a delete marker as the current version.",
+        "When Nimbus Vault Versioning is suspended, a delete request without a version ID retains earlier object versions and creates a delete marker as the current version.",
+        "When Nimbus Vault Versioning is enabled, a delete request without a version ID retains earlier object versions and does not create a delete marker as the current version.",
+        "When Nimbus Vault Versioning is enabled, a delete request without a version ID retains earlier object versions and might create a delete marker as the current version.",
+        "When Nimbus Vault Versioning is enabled, a delete request without a version ID retains earlier object versions and Harbor Vault creates a delete marker as the current version.",
+        "When Nimbus Vault Versioning is enabled, a delete request without a version ID retains earlier object versions and creates a delete marker as the current version only if MFA is enabled.",
+        "When Nimbus Vault Versioning is enabled, a delete request without a version ID retains earlier object versions.",
+    ] {
+        check(entity, &[], question, &[("excerpt", source)], false);
+    }
+}
+
+// Japanese governing headings cannot override the enabled-only condition.
+#[test]
+fn issue658_operation_japanese_governing_context() {
+    let entity = "Nimbus Vault Versioning";
+    let question = "Nimbus VaultバージョニングでバージョンIDを指定しない削除では何が起きる？";
+    let source = "When Nimbus Vault Versioning is enabled, a delete request without a version ID creates a delete marker as the current version and retains earlier object versions.";
+    for heading in ["バージョニング有効", "オブジェクトの削除"] {
+        check(
+            entity,
+            &[],
+            question,
+            &[("heading", heading), ("excerpt", source)],
+            true,
+        );
+    }
+    for heading in [
+        "バージョニング無効",
+        "バージョニング停止中",
+        "バージョニングは無効",
+        "バージョニングは停止中",
+        "バージョニングが無効な場合",
+        "バージョニングが停止している場合",
+        "Nimbus Vaultのバージョニングは無効",
+        "Nimbus Vault Versioning が停止中の場合",
+        "バージョニング無効。",
+    ] {
+        for kind in ["heading", "source_title", "structured_metadata"] {
+            check(
+                entity,
+                &[],
+                question,
+                &[(kind, heading), ("excerpt", source)],
+                false,
+            );
+        }
+    }
+}

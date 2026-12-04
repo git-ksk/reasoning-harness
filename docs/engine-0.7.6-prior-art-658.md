@@ -94,3 +94,41 @@ finalization.rs. Prior-art A/B contrasts and hard pre-dispatch remaining
 token/time accounting are still open; the latter must distinguish unknown
 cost and valid zero-cost contributions. Affected-path paired evaluation
 and new-head CI remain necessary before acceptance.
+
+## Fourth bounded correction: bilingual operation contrast controls
+
+Prior candidate 180bf561 passed all 18 ordinary PR CI checks. Prospective
+developer-authored contrast tests at the existing v17/v30 operation path
+reproduced two failures (exit 101 each): reversing two complete affirmative
+result conjuncts under the same bound subject and condition was rejected;
+a Japanese governing heading explicitly stating versioning disabled was
+admitted against an enabled-only English factual excerpt.
+
+The successor recognizes both orders of the same two exact affirmative
+predicates and complete Japanese incompatible state labels (including
+known owner-bound labels) in the existing governing context gate.
+The exact entity, action, version-ID omission, affirmative predicates,
+supplement checks, advisory and qualification constraints remain required.
+No general translation, fuzzy synonym, arbitrary Japanese context or
+new authority mechanism is introduced. Negative controls retain rejection
+for wrong condition, wrong owner, negation, modal uncertainty, extra
+condition and missing consequence; governing heading/title/metadata
+variants also tested. This is a narrow operation grammar improvement,
+not evidence of general multilingual accuracy.
+
+New complementary-facet controls exercise distinct admitted targets in
+both orders, missing facet, same-target different assertions, different
+subject and duplicate source text. Existing target-local source presentation
+preserves per-target exact citations and unresolved status, and does not
+promote source-local claims to hard verification. No production changes
+to source attribution/reconciliation are justified by these tests; they
+do not validate arbitrary same-target multi-hop joins. Frozen 14-case
+report remains unchanged.
+
+Core 386/386, saved v30 materialization 3/3, launch context 84/84,
+operation 7/7, source reconciliation 5/5, target presentation 2/2;
+strict Core Clippy, formatting and diff checks PASS. All tests offline.
+No model calls, workflow changes or release. Historical finalization and
+source attribution/reconciliation modules unchanged. New-head CI and
+prospective affected-path evaluation remain required; token/time
+pre-dispatch behavior and broader semantic contrast coverage remain open.
