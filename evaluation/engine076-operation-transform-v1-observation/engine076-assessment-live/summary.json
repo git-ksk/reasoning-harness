@@ -1,0 +1,24 @@
+{
+  "status": "REVIEW_REQUIRED",
+  "failure": null,
+  "row": {
+    "expected": "supported",
+    "admitted": true,
+    "displayed": true,
+    "structural_pass": true,
+    "citation_integrity": true,
+    "semantic_review_required": true
+  },
+  "metadata_attempts": 1,
+  "new_usage": {
+    "journaled_dispatches": 1,
+    "http_attempts_observed": 1,
+    "http_responses_observed": 1,
+    "responses_with_known_usage": 1,
+    "known_total_tokens_lower_bound": 540,
+    "usage_complete": true
+  },
+  "combined_generation_attempts": 23,
+  "combined_known_total_tokens": 17839,
+  "note": "Fixed prefix continuation, not a fresh paired cohort or release authority."
+}

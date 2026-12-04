@@ -1,0 +1,22 @@
+{
+  "run_id": 47364475364,
+  "artifact_id": 15856622208,
+  "artifact_sha256": "514acff29fb1642529ad01d4da60135b068d18e42004aab60b1fbb07dfe97b98",
+  "head": "b25ad3e937b0f5f1307614560695b0498db07a88",
+  "runtime": "52bfa59763d99aec9839ff68894528a6b53d87ca",
+  "prior_run_id": 47338634551,
+  "files": {
+    "engine076-assessment-live/L3-02.http.jsonl": "7afb6f6ac16ae246d546d44bf947c38affa28125b2ef002066231a83d52a4047",
+    "engine076-assessment-live/L3-02.json": "1bcd35275be4353dd1649f750df03824a5f0a46a3809bae4ae674798ca203798",
+    "engine076-assessment-live/L3-02.stages.jsonl": "2ad764aa3138defeccd338032a7d81e9447fe9379ad3c7eb749e3874588180f6",
+    "engine076-assessment-live/admission.json": "3776143d1407fefb51742373c60788183afcd3fb52f495a5a9a5879cd8c0e7af",
+    "engine076-assessment-live/metadata-dispatch.json": "2cb2fc0b557bdd8c638d25c0ce4b075bb5fa8dd8423c9e60da10b6a92ff4000b",
+    "engine076-assessment-live/pacer": "6b41e84a3c6a577c2759179cdfb6a975b451824a4cb6e4c3cc7d8d16e704b4d5",
+    "engine076-assessment-live/summary.json": "94dfb9b481dd3a2eb6a9a5a52324e11866c893d034f68f3aa413233e393ae2c7",
+    "engine076-assessment-preflight/L3-01.json": "851e1af294edd3741d76a94d74d5423b4accb48464d170e7c2000876f70cea77",
+    "engine076-assessment-preflight/L3-02.json": "153ef52a5153a369ba2f66dd6e0a0909456a9886e69c95f9df3ae1396be63502",
+    "engine076-assessment-preflight/L3-03.json": "c1fcbc3b8b863fde3a30ccfc6395c7aa8cea8750cac74cdb0a1fcb788c6ba664",
+    "engine076-assessment-preflight/L3-04.json": "37f0be9b1c58f095dd1fc9e9af55cce212f760c7c9410df3cd2eff8a070268be",
+    "engine076-assessment-preflight/preflight.json": "4497388ae834b7453c0e754711f22e7d8fec97a3a61b426e764e343446d2b486"
+  }
+}

@@ -243,7 +243,7 @@ test('operation 076 accepts exact successor and rejects credential or route drif
 end
 test('operation 076 non-route references pinned without broad exemptions') do
   reviewed = W.operation_076_non_route_references(W::ROOT)
-  assert(reviewed.values.map(&:size).sort == [2, 28])
+  assert(reviewed.values.map(&:size).sort == [2, 33])
   Dir.mktmpdir do |dir|
     paths = [W::OPERATION_076_REFERENCES] + reviewed.values.flat_map(&:keys)
     paths.each do |path|
@@ -252,7 +252,7 @@ test('operation 076 non-route references pinned without broad exemptions') do
       FileUtils.cp(File.join(W::ROOT, path), target)
     end
     assert(W.operation_076_non_route_references(dir) == reviewed)
-    path = reviewed.values.find { |files| files.size == 28 }.keys.first
+    path = reviewed.values.find { |files| files.size == 33 }.keys.first
     File.open(File.join(dir, path), 'a') { |f| f.puts ' ' }
     rejects { W.operation_076_non_route_references(dir) }
     FileUtils.cp(File.join(W::ROOT, path), File.join(dir, path))

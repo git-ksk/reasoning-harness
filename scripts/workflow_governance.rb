@@ -457,8 +457,8 @@ module WorkflowGovernance
   # Separate reviewed successor references: exact immutable observation
   # bytes and the new runner's reuse of historical pure helpers. A name
   # embedded in source-attribution data is not a workflow dispatch.
-  OPERATION_076_REFERENCES = 'docs/ci-operation-076-non-route-references.json'
-  OPERATION_076_REFERENCES_SHA256 = "9d4a212dfe31941686e9af40ce08c2a2d013081cb6bc47d9c3043caf1d82b30b"
+  OPERATION_076_REFERENCES = 'docs/ci-operation-076-non-route-references-v2.json'
+  OPERATION_076_REFERENCES_SHA256 = "16b6ba967108b97109801b7abb0e146d528e71d26030a7d6b31eee91d69027da"
   def self.operation_076_non_route_references(root)
     raw = File.binread(File.join(root, OPERATION_076_REFERENCES))
     need(Digest::SHA256.hexdigest(raw) == OPERATION_076_REFERENCES_SHA256,
@@ -467,7 +467,7 @@ module WorkflowGovernance
     need(audit.keys.sort == %w[references schema] &&
          audit['schema'] == 'engine076-reviewed-non-route-references-v1' &&
          audit['references'].size == 2 &&
-         audit['references'].values.map(&:size).sort == [2, 28],
+         audit['references'].values.map(&:size).sort == [2, 33],
          'operation-076 reviewed reference scope changed')
     audit['references'].to_h do |term, files|
       reviewed = files.to_h do |path, record|
