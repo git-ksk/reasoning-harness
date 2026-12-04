@@ -976,7 +976,13 @@ impl<'a> GroundedResolutionRuntime<'a> {
         attempts: &mut Vec<ResolutionAttempt>,
         usage: &mut ResolutionUsage,
     ) -> Result<Option<ResolutionTerminalStatus>, ResolutionError> {
-        if usage.attempts >= policy.budget.max_attempts {
+        if usage.attempts >= policy.budget.max_attempts
+            || cost_allowance_spent(
+                policy.budget.max_added_tokens,
+                policy.budget.max_elapsed_ms,
+                usage,
+            )
+        {
             return Ok(Some(ResolutionTerminalStatus::Exhausted));
         }
 
@@ -985,7 +991,7 @@ impl<'a> GroundedResolutionRuntime<'a> {
                 .budget
                 .allowed_resolver_classes
                 .contains(&request.resolver_class)
-                && request_has_attempt_budget(request, attempts)
+                && request_has_dispatch_budget(request, attempts)
         }) else {
             let any_allowed = requests.iter().any(|request| {
                 policy
@@ -1514,14 +1520,36 @@ fn prefer_untried_peer<'a>(
         .unwrap_or(first)
 }
 
-fn request_has_attempt_budget(request: &ResolutionRequest, attempts: &[ResolutionAttempt]) -> bool {
-    request.budget.max_attempts.is_none_or(|limit| {
-        attempts
-            .iter()
-            .filter(|attempt| attempt.request.id == request.id)
-            .count()
-            < limit
-    })
+// An opaque adapter cannot promise that its next invocation is free.
+// Once a configured dimension is spent, do not dispatch it, even if
+// a particular contribution might have reported zero cost afterward.
+// A positive remaining allowance is not a reservation of unknown future cost.
+fn cost_allowance_spent(
+    tokens: Option<u64>,
+    elapsed: Option<u64>,
+    usage: &ResolutionUsage,
+) -> bool {
+    tokens.is_some_and(|limit| usage.added_tokens >= limit)
+        || elapsed.is_some_and(|limit| usage.elapsed_ms >= limit)
+}
+
+fn request_has_dispatch_budget(
+    request: &ResolutionRequest,
+    attempts: &[ResolutionAttempt],
+) -> bool {
+    if request.budget == ResolutionRequestBudget::default() {
+        return true;
+    }
+    let usage = request_usage_for(attempts, &request.id);
+    request
+        .budget
+        .max_attempts
+        .is_none_or(|limit| usage.attempts < limit)
+        && !cost_allowance_spent(
+            request.budget.max_added_tokens,
+            request.budget.max_elapsed_ms,
+            &usage,
+        )
 }
 
 fn can_consume_request(
@@ -1532,12 +1560,20 @@ fn can_consume_request(
 ) -> bool {
     let usage = request_usage_for(attempts, &request.id);
     if let Some(limit) = budget.max_added_tokens {
-        if usage.added_tokens.saturating_add(cost.added_tokens) > limit {
+        if usage
+            .added_tokens
+            .checked_add(cost.added_tokens)
+            .is_none_or(|total| total > limit)
+        {
             return false;
         }
     }
     if let Some(limit) = budget.max_elapsed_ms {
-        if usage.elapsed_ms.saturating_add(cost.elapsed_ms) > limit {
+        if usage
+            .elapsed_ms
+            .checked_add(cost.elapsed_ms)
+            .is_none_or(|total| total > limit)
+        {
             return false;
         }
     }
@@ -1571,20 +1607,31 @@ fn request_usage_for(attempts: &[ResolutionAttempt], request_id: &str) -> Resolu
         added_tokens: relevant
             .iter()
             .map(|attempt| attempt.cost.added_tokens)
-            .sum(),
-        elapsed_ms: relevant.iter().map(|attempt| attempt.cost.elapsed_ms).sum(),
+            .fold(0u64, u64::saturating_add),
+        elapsed_ms: relevant
+            .iter()
+            .map(|attempt| attempt.cost.elapsed_ms)
+            .fold(0u64, u64::saturating_add),
         cost_microusd: sum_optional_cost_microusd(relevant.iter().copied()),
     }
 }
 
 fn can_consume(budget: &ResolutionBudget, usage: &ResolutionUsage, cost: ResolutionCost) -> bool {
     if let Some(limit) = budget.max_added_tokens {
-        if usage.added_tokens.saturating_add(cost.added_tokens) > limit {
+        if usage
+            .added_tokens
+            .checked_add(cost.added_tokens)
+            .is_none_or(|total| total > limit)
+        {
             return false;
         }
     }
     if let Some(limit) = budget.max_elapsed_ms {
-        if usage.elapsed_ms.saturating_add(cost.elapsed_ms) > limit {
+        if usage
+            .elapsed_ms
+            .checked_add(cost.elapsed_ms)
+            .is_none_or(|total| total > limit)
+        {
             return false;
         }
     }
@@ -2466,6 +2513,164 @@ mod tests {
             ResolutionAttemptStatus::AppliedVerification
         );
         assert_eq!(result.attempts[0].verification_receipts, 1);
+    }
+
+    // #658: a spent configured budget must stop before another adapter call,
+    // not after the next result has already consumed more resources.
+    #[test]
+    fn issue658_spent_resolution_budget_stops_before_dispatch() {
+        struct CountedNoResult(std::sync::atomic::AtomicUsize);
+        impl ResolutionResolver for CountedNoResult {
+            fn name(&self) -> &'static str {
+                "counted_no_result"
+            }
+            fn class(&self) -> ResolverClass {
+                ResolverClass::EvidenceAcquisition
+            }
+            fn resolve(
+                &self,
+                _: &ResolutionRequest,
+                _: usize,
+            ) -> Result<ResolutionResolverOutput, ResolutionAdapterError> {
+                self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                Ok(ResolutionResolverOutput {
+                    contribution: ResolutionResolverContribution::NoResult,
+                    cost: ResolutionCost {
+                        added_tokens: 10,
+                        elapsed_ms: 5,
+                        ..Default::default()
+                    },
+                })
+            }
+        }
+        for (tokens, elapsed, expected) in [
+            (Some(10), None, 1),
+            (None, Some(5), 1),
+            (Some(0), None, 0),
+            (None, Some(0), 0),
+            (Some(11), None, 2),
+            (None, None, 3),
+        ] {
+            let resolver = CountedNoResult(std::sync::atomic::AtomicUsize::new(0));
+            let resolvers: [&dyn ResolutionResolver; 1] = [&resolver];
+            let runtime = default_grounded_resolution_runtime(&PrimaryAdmission, &resolvers, &[]);
+            let policy = GroundedResolutionPolicy {
+                budget: ResolutionBudget {
+                    max_added_tokens: tokens,
+                    max_elapsed_ms: elapsed,
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            let result = runtime
+                .run(missing_support_input(), candidate(), &policy)
+                .unwrap();
+            assert_eq!(
+                resolver.0.load(std::sync::atomic::Ordering::SeqCst),
+                expected
+            );
+            assert_eq!(result.usage.calls, expected as u64);
+            assert_eq!(result.terminal_status, ResolutionTerminalStatus::Exhausted);
+            assert_eq!(result.final_verdict, Verdict::Unknown);
+            assert!(result.final_artifact.evidence.is_empty());
+        }
+    }
+
+    #[test]
+    fn issue658_request_cost_boundary_and_overflow() {
+        let proposition = missing_support_input().hypotheses[0].clone();
+        let make = |id: &str, tokens, elapsed| ResolutionRequest {
+            id: id.into(),
+            reason: ResolutionReason::MissingSupport,
+            target: ResolutionTarget::Proposition {
+                proposition: proposition.clone(),
+            },
+            resolver_class: ResolverClass::EvidenceAcquisition,
+            budget: ResolutionRequestBudget {
+                max_added_tokens: tokens,
+                max_elapsed_ms: elapsed,
+                ..Default::default()
+            },
+        };
+        let token_limit = make("tokens", Some(10), None);
+        let time_limit = make("time", None, Some(5));
+        let peer = make("peer", None, None);
+        let mut history = vec![];
+        for request in [&token_limit, &time_limit] {
+            assert!(request_has_dispatch_budget(request, &history));
+            history.push(ResolutionAttempt {
+                attempt_index: history.len(),
+                request: request.clone(),
+                adapter_name: "fixture".into(),
+                adapter_config_id: None,
+                admission_policy_id: None,
+                status: ResolutionAttemptStatus::NoResult,
+                cost: ResolutionCost {
+                    added_tokens: 10,
+                    elapsed_ms: 5,
+                    calls: 1,
+                    ..Default::default()
+                },
+                admitted_evidence_ids: vec![],
+                verification_receipts: 0,
+                admission_rejection: None,
+            });
+            assert!(!request_has_dispatch_budget(request, &history));
+            assert!(request_has_dispatch_budget(&peer, &history));
+        }
+        assert!(!request_has_dispatch_budget(
+            &make("zero", Some(0), None),
+            &[]
+        ));
+        assert!(!request_has_dispatch_budget(
+            &make("zero", None, Some(0)),
+            &[]
+        ));
+
+        let run_limit = ResolutionBudget {
+            max_added_tokens: Some(u64::MAX),
+            max_elapsed_ms: Some(u64::MAX),
+            ..Default::default()
+        };
+        let usage = ResolutionUsage {
+            added_tokens: u64::MAX - 1,
+            elapsed_ms: u64::MAX - 1,
+            ..Default::default()
+        };
+        let fits = ResolutionCost {
+            added_tokens: 1,
+            elapsed_ms: 1,
+            ..Default::default()
+        };
+        let exceeds = ResolutionCost {
+            added_tokens: 2,
+            elapsed_ms: 2,
+            ..Default::default()
+        };
+        assert!(can_consume(&run_limit, &usage, fits));
+        assert!(!can_consume(&run_limit, &usage, exceeds));
+        let request = make("overflow", Some(u64::MAX), Some(u64::MAX));
+        let mut recorded = history[0].clone();
+        recorded.request = request.clone();
+        recorded.cost.added_tokens = u64::MAX - 1;
+        recorded.cost.elapsed_ms = u64::MAX - 1;
+        assert!(can_consume_request(
+            &request.budget,
+            &[recorded.clone()],
+            &request,
+            fits
+        ));
+        assert!(!can_consume_request(
+            &request.budget,
+            &[recorded.clone()],
+            &request,
+            exceeds
+        ));
+        let mut second = recorded.clone();
+        second.cost = exceeds;
+        let total = request_usage_for(&[recorded, second], &request.id);
+        assert_eq!(total.added_tokens, u64::MAX);
+        assert_eq!(total.elapsed_ms, u64::MAX);
     }
 
     #[test]

@@ -132,3 +132,47 @@ No model calls, workflow changes or release. Historical finalization and
 source attribution/reconciliation modules unchanged. New-head CI and
 prospective affected-path evaluation remain required; token/time
 pre-dispatch behavior and broader semantic contrast coverage remain open.
+
+## Fifth checkpoint: exhausted-budget dispatch and frozen runner isolation
+
+The c3ce9ffc CI rust job failed in the immutable target-presentation report
+parser, which requires exactly one successful Rust test. The new complementary
+facet control has been moved to a standalone integration test. The historical
+test file is restored byte-for-byte to engine-v0.7.5, and the original report
+generator produces byte-identical committed evaluation JSON (14/14). No
+historical scorer, workflow, observation, or manifest changed.
+
+A prospective counted-resolver test reproduced an extra invocation when
+reported usage exactly exhausted a configured run token budget (2 actual
+fixture invocations instead of 1, exit 101). The runtime now checks consumed
+token/time allowances before any further dispatch, at both run and request
+scope. Zero explicitly configured allowance means no opaque adapter dispatch;
+this intentionally also stops adapters that might have returned zero cost,
+because the existing contract cannot promise that before invocation. A spent
+individual request does not consume another peer's allowance. Deterministic
+local finalization and all verification/admission gates remain intact.
+Arithmetic checks use checked addition rather than saturation when deciding
+whether usage fits a configured limit, and per-request telemetry sums
+saturate rather than panic on overflow.
+
+With cost 10 tokens/5 ms and a run ceiling of 10 tokens, observed fixture calls
+decrease 2 to 1 and recorded tokens 20 to 10; the Unknown verdict remains.
+Zero ceilings stop before the first call, unbounded retries remain unchanged,
+and a positive but insufficient remaining allowance can still be exceeded by
+one opaque adapter invocation (post-dispatch contribution remains blocked).
+The patch does not claim a hard prospective cost reservation. Request-local
+exhaustion and u64 overflow controls also pass.
+
+Core 388/388, selected saved replay and regression controls 101/101,
+historical report byte-exact, strict Core Clippy, formatting and diff check PASS.
+No live calls. New-head CI required.
+
+Remaining budget work: the CLI currently checks cap_next_model_tokens before
+the independent safety gate even when that gate could complete locally
+(D3 forced abstention / exact trusted support). Also, the final render and
+model-backed per-target safety calls share the same cumulative allowance as
+investigation. Distinguish zero-cost deterministic safety from actual model
+dispatch, then assess an explicit final-stage reserve using prospective
+controls before code changes. Do not bypass mandatory verification or label
+a heuristic reserve as a guaranteed token bound. Dynamic allocation and
+adapter cost-bound redesign remain separate from this patch.
