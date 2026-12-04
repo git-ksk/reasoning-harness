@@ -550,6 +550,8 @@ impl ResolutionPlanner for DefaultResolutionPlanner {
 /// authorization gate. The legacy finalizer and its frozen consumers stay
 /// unchanged. Preserve already selected claims; never repair a failed or
 /// qualified rendering, change the verdict, or infer targets from prose.
+/// An empty selection with an otherwise accepted artifact is an omission,
+/// not a claim requiring new verification.
 fn recover_grounded_target_omissions(
     artifact: &crate::ReasoningArtifact,
     verdict: Verdict,
@@ -558,8 +560,11 @@ fn recover_grounded_target_omissions(
     baseline: &FinalizationResult,
     policy: FinalizationPolicy,
 ) -> Option<FinalizationResult> {
+    let recoverable_selection = baseline.status == FinalizationStatus::GroundedAnswer
+        || (baseline.status == FinalizationStatus::Unresolved
+            && rendered.factual_claims.is_empty());
     if verdict != Verdict::Accept
-        || baseline.status != FinalizationStatus::GroundedAnswer
+        || !recoverable_selection
         || targets.iter().all(|target| {
             rendered
                 .factual_claims
@@ -2584,6 +2589,71 @@ mod tests {
             result.finalization.text.as_deref(),
             Some("relay.enabled = true; relay.owner = team-blue")
         );
+    }
+
+    // CheckList-inspired boundary variant: removing all selected claims
+    // must not erase independently supported original typed targets.
+    #[test]
+    fn issue658_empty_renderer_recovers_only_original_verified_targets() {
+        struct EmptyRenderer;
+        impl FinalAnswerRenderer for EmptyRenderer {
+            fn render(&self, _: &crate::ReasoningArtifact, _: Verdict) -> FinalAnswerCandidate {
+                FinalAnswerCandidate {
+                    text: "not a fact".into(),
+                    factual_claims: vec![],
+                }
+            }
+        }
+        let mut input = missing_support_input();
+        input.evidence.push(Evidence {
+            id: "e1".into(),
+            source: "fictional-register".into(),
+            observation: "enabled".into(),
+            facts: BTreeMap::from([("feature.enabled".into(), "true".into())]),
+            metadata: EvidenceMetadata::default(),
+        });
+        let runtime = GroundedResolutionRuntime {
+            renderer: &EmptyRenderer,
+            ..default_grounded_resolution_runtime(&PrimaryAdmission, &[], &[])
+        };
+        let result = runtime
+            .run(
+                input.clone(),
+                candidate(),
+                &GroundedResolutionPolicy::default(),
+            )
+            .unwrap();
+        assert_eq!(result.final_verdict, Verdict::Accept);
+        assert_eq!(result.usage.calls, 0);
+        assert_eq!(
+            result.terminal_status,
+            ResolutionTerminalStatus::ResolvedSupported
+        );
+        assert_eq!(
+            result.finalization.text.as_deref(),
+            Some("feature.enabled = true")
+        );
+        let mut unsupported = input.clone();
+        unsupported.evidence.clear();
+        let result = runtime
+            .run(
+                unsupported,
+                candidate(),
+                &GroundedResolutionPolicy::default(),
+            )
+            .unwrap();
+        assert_eq!(result.final_verdict, Verdict::Unknown);
+        assert!(result.finalization.text.is_none());
+        // Without an explicit target, an empty selection remains unresolved.
+        input.hypotheses.clear();
+        let result = runtime
+            .run(input, candidate(), &GroundedResolutionPolicy::default())
+            .unwrap();
+        assert_ne!(
+            result.finalization.status,
+            FinalizationStatus::GroundedAnswer
+        );
+        assert!(result.finalization.text.is_none());
     }
 
     #[test]

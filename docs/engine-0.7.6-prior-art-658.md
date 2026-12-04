@@ -1,0 +1,63 @@
+# Engine 0.7.6 — targeted prior-art review (#658)
+
+2026-12-04. Literature reconnaissance using publisher abstracts and public
+research summaries; not a systematic review or reproduction of paper results.
+Existing prior-art.md already covers FActScore, process supervision, and
+metamorphic evaluation. No new runtime dependencies or correctness oracle.
+
+## Evidence and design implications
+
+| Research | Relevant pattern | Local decision |
+| --- | --- | --- |
+| [CheckList, ACL 2020](https://aclanthology.org/2020.acl-main.442/) | Minimum-functionality, invariance and directional tests | Reuse existing Rust tests; paired positive/negative controls before code changes. |
+| [JSICK, TACL 2022](https://aclanthology.org/2022.tacl-1.73/) and [multilingual negation minimal pairs, CoNLL 2021](https://aclanthology.org/2021.conll-1.19/) | Test word order separately from case-marker or polarity changes | Add manually labeled Japanese/English contrast cases at active qualification boundary; no blanket text normalization. |
+| [Cross-lingual attribution, EMNLP 2023](https://aclanthology.org/2023.emnlp-main.10/) | Cross-language factual attribution | Bind translated claims to original source spans; retain independent semantic check. |
+| [HoVer, Findings EMNLP 2020](https://aclanthology.org/2020.findings-emnlp.309/) | Multi-hop necessary evidence | Test complementary facts and missing joins; never infer corroboration from source count. |
+| [ALCE, EMNLP 2023](https://aclanthology.org/2023.emnlp-main.398/) | Citation support/coverage separate from answer correctness | Compare requested-target coverage, factual correctness and citation completeness independently. |
+| [Selective QA under domain shift, ACL 2020](https://aclanthology.org/2020.acl-main.503/) | Coverage versus risk | Measure avoidable abstention separately; never use confidence as hard authority. |
+| [Adaptive Retrieval Without Self-Knowledge?, ACL 2025](https://aclanthology.org/2025.acl-long.319/) | Compare complex retrieval against simpler baselines | Prefer missing typed targets and existing budget controls; no extra model stage by default. |
+| [Plan and Budget, ICLR 2026](https://arxiv.org/abs/2505.16122) | Decomposition and budget allocation | Investigate pre-dispatch exhaustion and finalization reserves; defer adaptive scheduling redesign to #635. |
+| [How You Ask Matters!, EMNLP 2026](https://aclanthology.org/2026.emnlp-main.2156/) | Query variation changes retrieval decisions, quality and cost | Evaluate paired paraphrases across those three dimensions, rather than accuracy alone. |
+
+These papers motivate hypotheses/test design, not proof that any technique
+improves this Engine. No trained classifier, NLI model, confidence threshold,
+unbounded retrieval, or new required evaluator is adopted.
+
+## Second bounded correction: empty renderer
+
+Prior checkpoint 6e1f3e94 only restored missing targets when at least one
+grounded claim was selected. A new boundary control with an empty renderer
+and a verified explicit hypothesis failed on that exact runtime (exit 101,
+Unavailable instead of ResolvedSupported). The candidate extends the same
+exact-target authorization path only to Accept + Unresolved + empty
+selection. No text is taken from the renderer. No provider calls are added.
+The control also requires genuine lack of evidence and absence of explicit
+targets to stay unresolved/no text. Existing partial/uncertain/failed
+rendering gates are unchanged.
+
+Local Core library 384/384 PASS. The prior first observation remains
+unchanged; this is a successor development observation, not an L3 score.
+
+## Ordered remaining experiments (before any corresponding code change)
+
+1. C: mixed supported/unsupported targets, dependency/contradiction and
+   original-versus-acquisition targets. Preserve existing rejection/partial
+   authority boundaries; do not promote unknown values.
+2. A: prospective bilingual minimal pairs (same meaning vs owner, condition,
+   polarity, temporal/scope changes) at v17/v30 and source transformation
+   boundaries; compare accepted/rejected evidence and exact spans. Use
+   independently authored synthetic text, not keyword expansions by default.
+3. B: individually admitted complementary evidence for distinct required
+   facets vs missing join, inconsistent owner/scope and duplicate origin.
+   Use existing source-local APIs; no source-count authority uplift.
+4. D: exact exhausted attempt/token/time boundary, unknown future adapter
+   cost and terminal reason. The current adapter reports actual cost after
+   invocation; a hard pre-dispatch guarantee may require a separate adapter
+   contract. Do not claim that simple post-call accounting is a reservation.
+   #634/#635 remain 0.8.0; #656 separate.
+
+Freeze prospective cases and expected outcomes before candidate changes.
+L1/L2 reuse existing controls, compare on the same cohort. New affected-path
+live evidence requires prospective plan and explicit authorization; do not
+rerun a historical live workflow or infer benefit from unrelated CLI runs.
+No release or independent certification claim.
