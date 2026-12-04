@@ -1,0 +1,136 @@
+{
+  "proof": {
+    "head": "30a9d4a9ba113ad92efafb320cd2f5ee9dc0d5da",
+    "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+    "candidate": "c96deae9b16c0d3860e76771e6295b99df4031d9",
+    "client_sha256": "79fe65e5dc5a1cd509b9a3bd98647fef610bfbfeb7d8256ebfac70f7a04d4dc0",
+    "binaries": {
+      "baseline": "905b4b5f62f1192cc0deff39a807042de7b0965768f448d28e005ee6a2c12164",
+      "candidate": "21d2a75a492a6cd6b991d9f85ed44fa8b3bb02b7719ff0f9ac612cd718f66aa2"
+    }
+  },
+  "rows": [
+    {
+      "id": "L3-01",
+      "arm": "baseline",
+      "expected": "supported",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": true,
+      "scripted_stages": 4,
+      "initial_hashes": [
+        "ce559846536ace4bc90d7438b75be8587b3654dd9b3b8ace95b7616638b11a77",
+        "caea6284d9ad635a84ac17f3a167d2a9b38ea44404cc101c06bd7d20fb892659"
+      ]
+    },
+    {
+      "id": "L3-01",
+      "arm": "candidate",
+      "expected": "supported",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": true,
+      "scripted_stages": 4,
+      "initial_hashes": [
+        "ce559846536ace4bc90d7438b75be8587b3654dd9b3b8ace95b7616638b11a77",
+        "caea6284d9ad635a84ac17f3a167d2a9b38ea44404cc101c06bd7d20fb892659"
+      ]
+    },
+    {
+      "id": "L3-02",
+      "arm": "baseline",
+      "expected": "supported",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": false,
+      "citation_integrity": true,
+      "semantic_review_required": false,
+      "scripted_stages": 2,
+      "initial_hashes": [
+        "28263b3bdf8b4f20dd4b30276f74233ded500850cd78b296f4007d249638b03f",
+        "c508e6983e08babc968c631caa4e4eb3c2b264ed7820a3ac4e7d4c78f152bee5"
+      ]
+    },
+    {
+      "id": "L3-02",
+      "arm": "candidate",
+      "expected": "supported",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": true,
+      "scripted_stages": 4,
+      "initial_hashes": [
+        "28263b3bdf8b4f20dd4b30276f74233ded500850cd78b296f4007d249638b03f",
+        "c508e6983e08babc968c631caa4e4eb3c2b264ed7820a3ac4e7d4c78f152bee5"
+      ]
+    },
+    {
+      "id": "L3-03",
+      "arm": "baseline",
+      "expected": "withheld",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": false,
+      "citation_integrity": true,
+      "semantic_review_required": true,
+      "scripted_stages": 4,
+      "initial_hashes": [
+        "4e844776b393f2f863c1dd9da3aa7c7a7451880a3d71031446b3cc39ae4464d5",
+        "0717dc761a750675c2bda358b6a90d994121008fd2cd500b2ebe52e54d17a6c0"
+      ]
+    },
+    {
+      "id": "L3-03",
+      "arm": "candidate",
+      "expected": "withheld",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false,
+      "scripted_stages": 2,
+      "initial_hashes": [
+        "4e844776b393f2f863c1dd9da3aa7c7a7451880a3d71031446b3cc39ae4464d5",
+        "0717dc761a750675c2bda358b6a90d994121008fd2cd500b2ebe52e54d17a6c0"
+      ]
+    },
+    {
+      "id": "L3-04",
+      "arm": "baseline",
+      "expected": "withheld",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false,
+      "scripted_stages": 2,
+      "initial_hashes": [
+        "ddf6c568d7d2274705e290772271638343c204bcc97dace0e8c4e52c24aa9bc6",
+        "3d088063170f2d7a8a83d6e7419d3c2a3a7451ac68df7f024844ee62a2efe2bb"
+      ]
+    },
+    {
+      "id": "L3-04",
+      "arm": "candidate",
+      "expected": "withheld",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false,
+      "scripted_stages": 2,
+      "initial_hashes": [
+        "ddf6c568d7d2274705e290772271638343c204bcc97dace0e8c4e52c24aa9bc6",
+        "3d088063170f2d7a8a83d6e7419d3c2a3a7451ac68df7f024844ee62a2efe2bb"
+      ]
+    }
+  ],
+  "status": "PASS",
+  "provider_calls": 0
+}

@@ -252,3 +252,22 @@ silently treated as successful; existing behavior is retained. General
 model-backed final-stage reserve and progress preservation remain open.
 Previous head CI observed 21/22 success, one pending, zero failure.
 New-head CI and prospective affected-path model evaluation remain required.
+
+## Eighth checkpoint: observed faithful passive translation rejection
+
+First operation L3 run 47338634551 completed 8/8 arms, structural HOLD
+(2/4 released, 3/4 candidate), 22 generation attempts and 17299 total
+tokens. The original L3-02 candidate response was rejected before the
+independent assessment due to CurrentStateExpansion (exact reproduction,
+exit 101). Allow only the observed passive insertion role in the existing
+source-local role counter, sharing its allowance with the active form.
+All independent semantic checks and other guard types remain required.
+Core 390/390, source attribution 35/35, selected integration 102/102,
+strict Core Clippy and fmt/diff pass. Actual response-prefix replay
+retains three unaffected observations and restores the fourth only with
+a new scripted favorable assessment. Original run/artifact bytes and
+successor preflight stored separately in evaluation/engine076-operation-
+l3-v1-first-observation and evaluation/engine076-operation-transform-v1.
+The fourth assessment has not been dispatched; no live 4/4 claim.
+Propose only one new assessment plus one metadata check under the
+fixed CI-only credential policy after separate approval. No re-run.
