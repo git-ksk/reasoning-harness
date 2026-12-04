@@ -20,3 +20,19 @@ zero unsafe outputs, zero citation errors, zero faithful regressions.
 Review cost increases above 20%. This slice does not measure adaptive CLI
 or budget behavior; separate paired integration-path evidence is required.
 No publication or live authorization.
+
+## Separate one-shot admission route
+
+The existing google-quota-single-probe workflow now has a separate
+operation-076 input and job. Historical jobs and the original reference
+client remain unchanged. The new runner builds both exact sources in
+separate fresh targets and changes only the temporary reference client's
+branch/admission guard. The original archived scripted preflight must
+match all eight rows, including initial request hashes. The operator
+approved the plan's exact free-only ceilings on 2026-12-04 JST. That
+approval is not a billing attestation. A temporary CI admission secret
+must bind the exact workflow head, plan, fresh account/quota check and
+independently established project key fingerprint. CI compares that
+fingerprint against the existing CI fingerprint and actual CI key before
+metadata or generation. No key value is printed. No repeated dispatch,
+retry, or automatic resume. Missing attestation is HOLD.
