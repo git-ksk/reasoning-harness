@@ -2,8 +2,8 @@
 
 [English](engine-0.7.5-release.md)
 
-**バージョン更新済み候補・未公開。** Engine単独の通常ソースリリース。
-予定タグは `engine-v0.7.5`（latest=false）。配布済みReason CLI
+**2026-12-04 正式公開済み。** Engine単独の通常ソースリリース。
+[タグ `engine-v0.7.5`](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.5)、公開コミット `d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9`（latest=false）。配布済みReason CLI
 0.5.5 / Engine 0.6.1は変更しない。
 
 - #642: 曖昧性のない単独数値の符号反転を、意味評価・回答確定の前に遮断。
@@ -22,4 +22,5 @@
 [初回観測の保存証跡](../evaluation/engine075-signed-numeric-live-v1-results/README.md)。
 
 #531/#620とCLI採用は別途HOLD。#634/#635は0.8.0予定。
-追加実測の許可なし。最終候補CI・マージ後の同一ソース受入・個別公開承認が必要。
+追加実測の許可なし。最終候補CI 23/23、main CI 22/22、対象8イシュー完了、
+個別公開承認を確認し同一ソースを正式公開。過去のタグと既存CLIアセットは不変。

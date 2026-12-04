@@ -2,8 +2,8 @@
 
 [日本語](engine-0.7.5-release.ja.md)
 
-**Versioned candidate; not yet published.** Engine-only source release,
-proposed tag `engine-v0.7.5`, normal source release with latest=false.
+**Published 2026-12-04.** Engine-only normal source release,
+[tag `engine-v0.7.5`](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.5) at `d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9` (latest=false).
 Published Reason CLI 0.5.5 / Engine 0.6.1 remains unchanged.
 
 - #642: block unambiguous standalone numeric sign reversals before semantic
@@ -28,5 +28,6 @@ a general accuracy or independent certification result. See the
 [first-observation archive](../evaluation/engine075-signed-numeric-live-v1-results/README.md).
 
 #531/#620 and CLI adoption remain separate HOLD; #634/#635 remain planned
-for 0.8.0. No additional live runs authorized. Exact versioned-head CI,
-merged-tree acceptance and separate publication approval are still required.
+for 0.8.0. No additional live runs authorized. Final PR CI 23/23,
+merged main CI 22/22, all eight milestone issues closed and owner publication
+approved; exact reviewed tree published. Historical tags and existing CLI assets verified unchanged.

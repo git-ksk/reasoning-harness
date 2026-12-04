@@ -1,6 +1,6 @@
 # Product roadmap: Reason CLI and Harness Engine
 
-**2026-12-04 — Engine 0.7.5 candidate:** [0.7.5 release preparation](engine-0.7.5-release.md) / milestone #14. Focused L3 first observation passed (4/4 faithful, zero unsafe, two pre-dispatch blocks; 6→4 generations). Versioned candidate; final integration and explicit publication approval pending. CLI 0.5.5 / Engine 0.6.1 unchanged.
+**2026-12-04 — Engine 0.7.5 source release complete:** [engine-v0.7.5](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.5) at `d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9`. [Release notes](engine-0.7.5-release.md); milestone #14 closed (8/8). Focused L3 first observation passed (4/4 faithful, zero unsafe, two pre-dispatch blocks; 6→4 generations). PR CI 23/23 and main CI 22/22 PASS. CLI 0.5.5 / Engine 0.6.1 unchanged; independent certification and CLI adoption remain separate.
 
 **2026-12-02 — Engine 0.7.4 source release complete:** [engine-v0.7.4](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.4) at `40491cf7c0d24bd64cabf2748d3efee09c7a1c6c`. Scoped development result: 2/8 on 0.7.3 to 8/8 (six exact replays and two new observations, not independent certification), zero false admissions. Next: milestone #14 diagnostic and evaluation maturity. Published CLI 0.5.5 / Engine 0.6.1 unchanged.
 
