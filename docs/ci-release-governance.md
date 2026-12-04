@@ -423,3 +423,21 @@ had masked the shallow-checkout dependency. Explicitly fetch and check
 that object before executing the frozen chain. Reproduced missing-object
 failure in a new depth-one local Git repository and verified all 26
 contracts after fetching the missing object. No historical code changed.
+
+## Reviewed operation-076 manual-route successor (#658)
+
+The first operation comparison (run 47338634551) used the existing
+google-quota-single-probe workflow with an additive manual-only,
+branch-specific first-attempt job. Pin that exact successor definition.
+Removing its exact additions reconstructs the byte-identical signed-numeric
+predecessor, which must still pass its original verifier. No new workflow
+file, relaxed trigger, credential change, historical edit, or rerun.
+
+The [separate reference review](ci-operation-076-non-route-references.json)
+pins 28 immutable observation files carrying the inherited source-attribution
+policy ID and two new runner/test files reusing existing reference helpers.
+Both full file bytes and matching reference lines are checked. These are
+not executable consumers of the retired workflow. The historical retirement
+manifest is unchanged; unreviewed references remain prohibited. New tests
+reject changed route conditions, secret names, reviewed observation bytes
+and manifest bytes. This review grants no new live execution authority.

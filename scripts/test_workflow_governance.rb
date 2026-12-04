@@ -205,10 +205,54 @@ test('targeted retry only for exact provider-free pre-step cancellation') do
 end
 test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
-  successor = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
+  current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
+  successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - operation-076\n", '')
+                     .sub("    if: inputs.target == 'both' || inputs.target == 'gemini' || inputs.target == 'gemma'",
+                          "    if: inputs.target != 'signed-numeric-075'")
   assert(W.verify_signed_numeric_route(original, successor))
   rejects { W.verify_signed_numeric_route(original, successor.sub("inputs.target != 'signed-numeric-075'", 'true')) }
   rejects { W.verify_signed_numeric_route(original, successor.sub("github.run_attempt == '1'", 'true')) }
+end
+test('operation 076 accepts exact successor and rejects credential or route drift') do
+  original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
+  current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
+  assert(W.verify_operation_076_route(original, current))
+  assert(W.verify_google_manual_route(original, current))
+  rejects { W.verify_signed_numeric_route(original, current) }
+  [
+    ["inputs.target == 'operation-076' &&", "true &&"],
+    ["github.run_attempt == '1'", "true"],
+    ["refs/heads/fix/658-engine076-target-completeness", "refs/heads/main"],
+    ["inputs.target == 'both' || inputs.target == 'gemini' || inputs.target == 'gemma'", "true"],
+    ['ENGINE076_OPERATION_L3_ADMISSION_JSON', 'UNREVIEWED_KEY'],
+    ['timeout-minutes: 80', 'timeout-minutes: 100'],
+    ['run: python3 evaluation/engine076-operation-l3-v1/run.py live', 'run: echo bypass'],
+    ['workflow_dispatch:', 'push:']
+  ].each do |before, after|
+    changed = current.sub(before, after)
+    assert(changed != current)
+    rejects { W.verify_google_manual_route(original, changed) }
+  end
+end
+test('operation 076 non-route references pinned without broad exemptions') do
+  reviewed = W.operation_076_non_route_references(W::ROOT)
+  assert(reviewed.values.map(&:size).sort == [2, 28])
+  Dir.mktmpdir do |dir|
+    paths = [W::OPERATION_076_REFERENCES] + reviewed.values.flat_map(&:keys)
+    paths.each do |path|
+      target = File.join(dir, path)
+      FileUtils.mkdir_p(File.dirname(target))
+      FileUtils.cp(File.join(W::ROOT, path), target)
+    end
+    assert(W.operation_076_non_route_references(dir) == reviewed)
+    path = reviewed.values.find { |files| files.size == 28 }.keys.first
+    File.open(File.join(dir, path), 'a') { |f| f.puts ' ' }
+    rejects { W.operation_076_non_route_references(dir) }
+    FileUtils.cp(File.join(W::ROOT, path), File.join(dir, path))
+    File.open(File.join(dir, W::OPERATION_076_REFERENCES), 'a') { |f| f.puts ' ' }
+    rejects { W.operation_076_non_route_references(dir) }
+  end
 end
 test('active Engine 0.7.5 coordinate retains strict package gate') do
   original, = W.parse(W.git(W::ROOT, 'show', "#{W::ACTIVE_FLOOR}:.github/workflows/fresh-install-acceptance.yml"))
@@ -222,4 +266,4 @@ test('active Engine 0.7.5 coordinate retains strict package gate') do
   assert(W.reviewed_gate_step('fresh-install-acceptance.yml', 'other-job', a) == a)
   rejects { W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a.merge('run' => a['run'].sub('test "$ENGINE_VERSION" = "0.7.4"', 'true'))) }
 end
-puts '10 workflow governance tests passed'
+puts '12 workflow governance tests passed'
