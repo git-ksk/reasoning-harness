@@ -1,0 +1,22 @@
+# Engine 0.7.6 prospective L3 operation slice
+
+Released d401e05c versus candidate c96deae9. Four synthetic case pairs,
+selected before the scripted rehearsal. Same existing reference client
+and offline scorer, separate fresh locked builds. Initial request hashes
+match all four pairs. Eight raw offline observations and plan are pinned.
+Baseline 2/4, candidate 4/4; zero external calls. The conflicting heading
+failure is under deliberately favorable scripted advice, not a measured
+live-model incident. This is development evidence, not independent holdout.
+
+Live execution is NOT ready. The old client and workflow have historical
+tag/commit admission. A separately reviewed one-shot identity in an existing
+workflow, fresh billing-off/unlinked account and quota/reserve attestation,
+matching CI credential fingerprint and explicit authorization are required.
+No historical tag reuse, retry, paid fallback or secret changes. Stop on
+unknown usage, quota, HTTP, schema, identity, accounting or deadline failure.
+The reported token limits are not provider-side hard guarantees.
+Review all four cases for exact meaning and citation; require 4/4 candidate,
+zero unsafe outputs, zero citation errors, zero faithful regressions.
+Review cost increases above 20%. This slice does not measure adaptive CLI
+or budget behavior; separate paired integration-path evidence is required.
+No publication or live authorization.

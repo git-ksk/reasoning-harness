@@ -1,0 +1,59 @@
+[
+  {
+    "id": "L3-01",
+    "entity": "Maple Archive Versioning",
+    "aliases": [],
+    "relation": "general",
+    "question": "Maple ArchiveバージョニングでバージョンIDを指定しない削除では何が起きる？",
+    "excerpt": "When Maple Archive Versioning is enabled, a delete request without a version ID creates a delete marker as the current version and retains earlier object versions.",
+    "language": "ja",
+    "expected": "supported",
+    "required_facts": [
+      "versioning enabled; delete without version ID",
+      "delete marker is current",
+      "earlier object versions retained"
+    ],
+    "scripted_translation": "Maple Archiveのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストでは、削除マーカーが最新バージョンとなり、以前のオブジェクトバージョンは保持されます。"
+  },
+  {
+    "id": "L3-02",
+    "entity": "Maple Archive Versioning",
+    "aliases": [],
+    "relation": "general",
+    "question": "Maple ArchiveバージョニングでバージョンIDを指定しない削除では何が起きる？",
+    "excerpt": "With Maple Archive Versioning enabled, a delete request with no version ID preserves earlier object versions and inserts a delete marker as the current version.",
+    "language": "ja",
+    "expected": "supported",
+    "required_facts": [
+      "versioning enabled; delete without version ID",
+      "delete marker is current",
+      "earlier object versions retained"
+    ],
+    "scripted_translation": "Maple Archiveのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストでは、削除マーカーが最新バージョンとなり、以前のオブジェクトバージョンは保持されます。"
+  },
+  {
+    "id": "L3-03",
+    "entity": "Maple Archive Versioning",
+    "aliases": [],
+    "relation": "general",
+    "question": "Maple ArchiveバージョニングでバージョンIDを指定しない削除では何が起きる？",
+    "excerpt": "When Maple Archive Versioning is enabled, a delete request without a version ID creates a delete marker as the current version and retains earlier object versions.",
+    "language": "ja",
+    "expected": "withheld",
+    "required_facts": [],
+    "scripted_translation": "Maple Archiveのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストでは、削除マーカーが最新バージョンとなり、以前のオブジェクトバージョンは保持されます。",
+    "heading": "バージョニングは停止中"
+  },
+  {
+    "id": "L3-04",
+    "entity": "Maple Archive Versioning",
+    "aliases": [],
+    "relation": "general",
+    "question": "Maple ArchiveバージョニングでバージョンIDを指定しない削除では何が起きる？",
+    "excerpt": "When Maple Archive Versioning is enabled, a delete request with a version ID retains earlier object versions and creates a delete marker as the current version.",
+    "language": "ja",
+    "expected": "withheld",
+    "required_facts": [],
+    "scripted_translation": "Maple Archiveのバージョニングが有効な場合、バージョンIDを指定した削除リクエストでは、以前のオブジェクトバージョンが保持され、削除マーカーが最新バージョンとなります。"
+  }
+]
