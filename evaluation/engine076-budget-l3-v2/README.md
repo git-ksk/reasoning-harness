@@ -43,3 +43,50 @@ with mutation controls. Zero additional provider calls. New prospective
 paired live plan and authorization are required before another live
 dispatch. The first two budget attempts and their costs remain recorded;
 the three previously undispatched slots are not inferred to pass.
+
+## Full-answer authority and multi-target closure
+
+The independent review reproduced a V2 scorer defect: removing evidence
+and receipts from a full grounded fixture still passed the inherited
+V1 scorer. The V2 scorer now checks both full and qualified displays
+against the same exact requested proposition, frozen evidence and
+fact content, matching supported claims and appropriate verifier receipt,
+absence of contradictions/qualification findings/hard adversarial findings,
+canonical exposed text, original verdict, and the correct safety profile.
+Remote sufficiency must bind the actual request to the exact target and
+selected evidence and reconcile its decision and usage with the safety
+observation. Unclassified displays fail closed; they are not automatically
+described as hallucinations. V1 artifacts and their original HOLD remain
+unchanged; the saved V2 classification of the seven observed slots is
+byte-identical.
+
+A new natural-path regression covers ten multi-target budget scenarios:
+all-local, mixed local/remote and all-remote targets, reversed target order,
+insufficient and excess budget, adverse second assessment, and missing
+target evidence. Both required propositions must be displayed or the
+answer withheld; unresolved model commentary is omitted. The exact
+call budget, independent safety count and renderer invocation are checked.
+Full CLI tests 313 passed / 9 existing ignored, issue658 8/8, Clippy and
+format pass. No production runtime change beyond 556283af; the subsequent
+pinned 0cf4bb9f commit adds tests and scorer hardening.
+
+The V2 plan preserves the same five paired cases and initial request pins,
+model/revision, seed, physical limits and deadlines; the candidate is
+0cf4bb9f28f1e6c221dad99fd14e9b0809d05143. The original V1 fixture and bounded
+transport are reused without editing them. Distinct manual target
+operation-076-budget-v2 in the existing workflow requires its own explicit
+approval and the exact prior four dispatches and both budget artifacts.
+The two prior budget runs consumed twelve generation attempts plus two
+metadata requests, with known total tokens 7719 plus unknown failed-request
+usage. New maximum 18 generations plus one metadata; combined upper bounds
+30 generations and three metadata, not including unrelated evaluation
+runs. No retry or paid fallback. The first-request byte reserve remains an
+estimate, not a provider tokenizer guarantee.
+
+Exact detached build and preflight: ten slots, fourteen guard controls,
+eight candidate issue658 tests; strict scorer candidate 5/5 offline.
+Nine Python tests include the actual preserved B04 partial, missing
+grounded receipt termination, wrong revision, incomplete transport and
+prior history/admission mutations. No provider dispatch. New workflow
+route prepared only, not approved or executed. New real-model comparison,
+latest integrated CI and separate release decision remain open.
