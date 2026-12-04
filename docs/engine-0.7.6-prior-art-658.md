@@ -291,3 +291,28 @@ PASS; no provider calls. This is diagnostic progress preservation, not
 partial-answer recovery, model-backed safety reservation, or general
 resume support. Existing historical data and workflow definitions remain
 unchanged.
+
+## Tenth checkpoint: reserve required model-backed final safety
+
+An ordinary natural-execution path using an explicitly configured trusted
+command oracle with a proposition-bound receipt (no claim ID) reproduced
+usage_budget_exceeded (2/2) at 8dda1890: initial candidate and renderer
+consumed both logical calls before the mandatory model safety gate.
+The oracle is a local fixture, and both model stages use schema-valid
+metered mock responses. Current profile only: when the verdict is Accept,
+all artifact claims are covered by the exact canonical requested targets,
+no source-context/acquisition-coverage composition can expand the set,
+known remaining logical calls exactly equal the count of required model
+safety decisions, and every other target has a trusted local PreserveBaseline,
+render the exact canonical targets and reserve the remaining logical calls.
+The ordinary independent gate, finalization and accounting remain unchanged.
+No fake renderer failure or call is recorded; trace identifies the reserve.
+Controls: 2-call sufficient now completes (23 fixture tokens); 3-call and
+unlimited sufficient retain renderer (35 fixture tokens); insufficient and
+mixed do not expose answers; 1-call still fails closed. CLI 310/310 active,
+9 existing ignored, strict Clippy and fmt/diff PASS. Previous head CI
+23/23 PASS. No new provider calls or workflow edits. This is not a general
+token/input/HTTP reservation guarantee, and excludes unresolved/partial
+artifacts and acquisition/context expansion. Real-model integration-path
+comparison and the separately proposed single translation assessment are
+still pending authorization.

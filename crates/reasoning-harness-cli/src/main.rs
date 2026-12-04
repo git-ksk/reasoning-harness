@@ -5302,7 +5302,67 @@ async fn execute_natural_inner(
         // complete, exact verified target set. Keep the original budget error
         // for other profiles or when any target still needs a model safety check.
         let render_budget = usage_tracker.cap_next_model_tokens(resolved.max_tokens);
+        // With an exact complete target set, reserve the known remaining
+        // logical calls for required independent safety, not model wording.
+        // No acquisition/context expansion may introduce extra targets here.
+        // Token and provider-attempt limits still apply at each real dispatch.
+        let safety_reserve_answer = if render_budget.is_ok()
+            && safety_profile == AnswerSafetyProfile::VerifiedTargetV1
+            && acquisition_ledger.is_none()
+            && answer_context_config.is_none()
+            && let Some(remaining) = usage_tracker.remaining_model_calls()
+            && remaining > 0
+            && let Some(answer) = canonical_verified_target_answer(
+                &final_artifact,
+                final_verdict,
+                &finalization_targets,
+            )
+            && final_artifact.claims.iter().all(|claim| {
+                claim
+                    .proposition
+                    .as_ref()
+                    .is_some_and(|p| answer.factual_claims.iter().any(|c| &c.proposition == p))
+            }) {
+            let mut required = 0u64;
+            let mut eligible = true;
+            for claim in &answer.factual_claims {
+                match reasoning_harness_core::try_local_answer_safety_gate(
+                    safety_profile,
+                    &model,
+                    &claim.proposition,
+                    &final_artifact,
+                ) {
+                    Ok(None) => required += 1,
+                    Ok(Some(o))
+                        if o.disposition == AnswerSafetyDisposition::PreserveBaseline
+                            && o.trusted_verification_short_circuit => {}
+                    _ => {
+                        eligible = false;
+                        break;
+                    }
+                }
+            }
+            (eligible && required == remaining).then_some(answer)
+        } else {
+            None
+        };
         let mut rendered = match render_budget {
+            Ok(_) if safety_reserve_answer.is_some() => {
+                let answer = safety_reserve_answer.expect("checked reserve candidate");
+                progress.phase(
+                    "Finalizing",
+                    "using verified targets; preserving calls for independent safety",
+                );
+                if let Some(trace) = diagnostic_trace.as_mut() {
+                    trace.record_final_render(
+                        final_render_phase,
+                        render_round,
+                        "canonical_safety_budget_reserve",
+                        &answer,
+                    );
+                }
+                answer
+            }
             Err(error)
                 if error.failure_class == "usage_budget_exceeded"
                     && safety_profile == AnswerSafetyProfile::VerifiedTargetV1 =>
@@ -15255,6 +15315,192 @@ mod candidate_json_tests {
                 assert_eq!(result.unwrap_err().failure_class, "usage_budget_exceeded");
             }
         }
+    }
+
+    // A trusted command receipt binds the proposition, not the claim ID.
+    // Current safety still requires an independent model sufficiency verdict.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn issue658_reserve_last_call_for_model_backed_safety() {
+        let target = Proposition {
+            key: "relay.enabled".into(),
+            value: "true".into(),
+        };
+        let input = HarnessInput {
+            task: "Is the relay enabled?".into(),
+            hypotheses: vec![target.clone()],
+            evidence: vec![Evidence {
+                id: "e1".into(),
+                source: "fixture".into(),
+                observation: "Relay is enabled.".into(),
+                facts: Default::default(),
+                metadata: Default::default(),
+            }],
+            ..Default::default()
+        };
+        let config_path = synthetic_session_path("trusted-safety-reserve");
+        let config = serde_json::json!({
+            "schema_version": "reason-config-v1",
+            "resolution": {"trusted_command": {
+                "trusted": true,
+                "verifier_id": "fixture-oracle",
+                "program": "/bin/sh",
+                "args": ["-c", r#"cat >/dev/null; printf '%s' '{"schema_version":"reason-trusted-verifier-response-v1","result":{"conclusion":"supported","evidence_ids":["e1"]}}'"#]
+            }}
+        });
+        fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
+        struct ReserveAdapter {
+            requests: Arc<std::sync::Mutex<Vec<ModelRequest>>>,
+            decision: &'static str,
+        }
+        impl ModelAdapter for ReserveAdapter {
+            fn generate<'a>(
+                &'a self,
+                request: ModelRequest,
+            ) -> std::pin::Pin<
+                Box<
+                    dyn std::future::Future<
+                            Output = Result<reasoning_harness_core::ModelResponse, ModelError>,
+                        > + Send
+                        + 'a,
+                >,
+            > {
+                self.requests.lock().unwrap().push(request.clone());
+                let schema = match &request.output_format {
+                    ModelOutputFormat::JsonSchema { schema, .. } => schema,
+                    _ => panic!("unexpected fallback request"),
+                };
+                let properties = schema["properties"].as_object().unwrap();
+                let response = if properties.contains_key("decision") {
+                    metered_response(&format!(r#"{{"decision":"{}"}}"#, self.decision), 8, 4)
+                } else if properties.contains_key("factual_claims") {
+                    metered_response(
+                        r#"{"text":"relay.enabled = true","factual_claims":[{"proposition":{"key":"relay.enabled","value":"true"},"mode":"grounded"}]}"#,
+                        8,
+                        4,
+                    )
+                } else {
+                    assert!(properties.contains_key("claims"));
+                    metered_response(r#"{"claims":[],"inferences":[]}"#, 6, 5)
+                };
+                Box::pin(async move { response })
+            }
+        }
+        for (limit, decision) in [
+            (Some(2), "sufficient"),
+            (Some(3), "sufficient"),
+            (None, "sufficient"),
+            (Some(2), "insufficient"),
+            (Some(2), "mixed"),
+            (Some(1), "sufficient"),
+        ] {
+            let requests = Arc::new(std::sync::Mutex::new(Vec::new()));
+            let adapter = ReserveAdapter {
+                requests: requests.clone(),
+                decision,
+            };
+            let result = execute_natural_inner(
+                NaturalArgs {
+                    task: Some(input.task.clone()),
+                    provider: Some(Provider::Google),
+                    model: Some("test-model".into()),
+                    config: Some(config_path.clone()),
+                    evaluation_isolated_config: true,
+                    format: Some(OutputFormat::Json),
+                    max_model_calls: limit,
+                    max_resolution_attempts: 3,
+                    ..Default::default()
+                },
+                Some(NaturalExecutionSeed {
+                    input: input.clone(),
+                    new_evidence_prefix: "safety-reserve".into(),
+                    finalization_targets: vec![target.clone()],
+                    candidate_materialization_targets: vec![],
+                    answer_context: None,
+                    acquisition_coverage: None,
+                }),
+                SubprocessCancellation::default(),
+                Arc::default(),
+                |_, _| {
+                    Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(
+                        adapter,
+                    ))))
+                },
+            )
+            .await;
+            let reserved = limit == Some(2);
+            let requests = requests.lock().unwrap();
+            if limit == Some(1) {
+                assert_eq!(result.unwrap_err().failure_class, "usage_budget_exceeded");
+                assert_eq!(requests.len(), 1);
+                continue;
+            }
+            assert_eq!(requests.len(), if reserved { 2 } else { 3 });
+            let schemas = requests
+                .iter()
+                .map(|r| match &r.output_format {
+                    ModelOutputFormat::JsonSchema { schema, .. } => {
+                        schema["properties"].as_object().unwrap()
+                    }
+                    _ => panic!("unexpected request format"),
+                })
+                .collect::<Vec<_>>();
+            assert!(schemas[0].contains_key("claims"));
+            assert!(schemas.last().unwrap().contains_key("decision"));
+            if !reserved {
+                assert!(schemas[1].contains_key("factual_claims"));
+            }
+            if decision != "sufficient" {
+                // An adverse independent assessment must never expose the
+                // canonical answer. An unchanged resolution retry may stop.
+                match result {
+                    Ok(output) => {
+                        assert_eq!(
+                            output.finalization.status,
+                            FinalizationStatus::RequiresVerification
+                        );
+                        assert!(output.finalization.text.is_none());
+                        assert_eq!(output.safety_observations.len(), 1);
+                    }
+                    Err(error) => assert_eq!(error.failure_class, "usage_budget_exceeded"),
+                }
+                continue;
+            }
+            let output = result.unwrap();
+            assert_eq!(output.final_outcome.verdict, Verdict::Accept);
+            assert_eq!(
+                output.finalization.status,
+                FinalizationStatus::GroundedAnswer
+            );
+            assert_eq!(
+                output.finalization.text.as_deref(),
+                Some("relay.enabled = true")
+            );
+            assert!(
+                output
+                    .final_outcome
+                    .artifact
+                    .verification_receipts
+                    .iter()
+                    .any(|r| r.proposition.as_ref() == Some(&target) && r.claim_id.is_none())
+            );
+            assert_eq!(output.safety_observations.len(), 1);
+            let observation = &output.safety_observations[0].observation;
+            assert!(!observation.trusted_verification_short_circuit);
+            assert!(observation.sufficiency.is_some());
+            assert_eq!(output.usage.run.model_calls, if reserved { 2 } else { 3 });
+            assert_eq!(
+                output.usage.run.provider_attempts,
+                if reserved { 2 } else { 3 }
+            );
+            assert_eq!(
+                output.usage.run.total_tokens,
+                Some(if reserved { 23 } else { 35 })
+            );
+            assert_eq!(output.rendering.len(), if reserved { 0 } else { 1 });
+            assert!(output.rendering_failure.is_none());
+        }
+        fs::remove_file(config_path).unwrap();
     }
 
     // #658: an exhausted model-call allowance must not block a safety
