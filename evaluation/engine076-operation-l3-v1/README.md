@@ -32,7 +32,12 @@ match all eight rows, including initial request hashes. The operator
 approved the plan's exact free-only ceilings on 2026-12-04 JST. That
 approval is not a billing attestation. A temporary CI admission secret
 must bind the exact workflow head, plan, fresh account/quota check and
-independently established project key fingerprint. CI compares that
-fingerprint against the existing CI fingerprint and actual CI key before
-metadata or generation. No key value is printed. No repeated dispatch,
+unchanged existing CI credential identity. Following the operator's
+instruction to use the same CI-only credential as the previous accepted
+run 47157903109, the operator checks both secret update timestamps against
+that run and the current billing project. CI checks the actual key against
+the existing ENGINE620_GEMINI_KEY_SHA256 secret before metadata or
+generation, as in the previous run. This relies on the previously established
+project binding; it is not a fresh independent cryptographic proof of the
+cloud project. No local API-key retrieval or key value printing. No repeated dispatch,
 retry, or automatic resume. Missing attestation is HOLD.

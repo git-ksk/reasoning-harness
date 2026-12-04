@@ -133,7 +133,10 @@ def admission(env, att, proof, now):
          and env.get("GITHUB_SHA") == proof["head"], "not_one_shot_ci")
     need(att.get("approval") == "engine076-operation-32-plus-1"
          and att.get("head") == proof["head"] and att.get("plan_sha256") == digest(HERE / "plan.json")
-         and att.get("model") == MODEL and SHA.fullmatch(att.get("project_key_sha256", "")), "approval_identity")
+         and att.get("model") == MODEL
+         and att.get("credential_binding") == "unchanged_ci_fingerprint_47157903109"
+         and att.get("prior_run_id") == 47157903109
+         and att.get("credential_metadata_unchanged") is True, "approval_identity")
     checked, expires = (dt.datetime.fromisoformat(att[k]) for k in ("checked_utc", "expires_utc"))
     need(checked.tzinfo is not None and expires.tzinfo is not None and checked <= now < expires
          and (expires - checked).total_seconds() <= 3600, "attestation_expired")
@@ -155,10 +158,12 @@ def history(env, data):
          and r["event"] == "workflow_dispatch" and r["path"].split("@", 1)[0] == WORKFLOW, "run_identity")
 
 
-def key_bound(key, expected, project):
-    return bool(key and SHA.fullmatch(expected) and SHA.fullmatch(project)
-                and hmac.compare_digest(hashlib.sha256(key.encode()).hexdigest(), expected)
-                and hmac.compare_digest(expected, project))
+def key_bound(key, expected):
+    # Same CI-only fingerprint contract as the accepted #642 first observation.
+    # The management-side attestation relies on unchanged credential metadata
+    # and the previously established billing project, not a new key retrieval.
+    return bool(key and SHA.fullmatch(expected)
+                and hmac.compare_digest(hashlib.sha256(key.encode()).hexdigest(), expected))
 
 
 def live(pair, out, pre):
@@ -180,7 +185,7 @@ def live(pair, out, pre):
     history(os.environ, data)
     key = os.environ.pop("GEMINI_API_KEY", "")
     fingerprint = os.environ.pop("ENGINE620_GEMINI_KEY_SHA256", "")
-    need(key_bound(key, fingerprint, att["project_key_sha256"]), "project_key_binding")
+    need(key_bound(key, fingerprint), "project_key_binding")
     out.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()
     rows, failure = [], None
@@ -200,7 +205,7 @@ def live(pair, out, pre):
         need(len(raw) <= 1000000 and metadata.get("name") == "models/" + MODEL
              and metadata.get("version") == p["required_model_revision"], "model_revision")
         old.write_new(out / "admission.json", {"model": MODEL, "revision": metadata["version"], "metadata_attempts": 1,
-                     "head": proof["head"], "project_key_bound": True, "billing_disabled": True,
+                     "head": proof["head"], "existing_ci_fingerprint_matched": True, "credential_binding": att["credential_binding"], "billing_disabled_attested": True,
                      "observed_requests": att["observed_all_api_requests"], "expires_utc": expires.isoformat()})
         for c in cases:
             for arm in ARMS:

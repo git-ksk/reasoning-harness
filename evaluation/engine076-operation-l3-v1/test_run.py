@@ -24,7 +24,9 @@ class AdmissionTests(unittest.TestCase):
         self.fp = hashlib.sha256(b"fixture-not-real").hexdigest()
         self.att = {"approval": "engine076-operation-32-plus-1", "head": self.head,
                     "plan_sha256": run.digest(run.HERE / "plan.json"), "model": run.MODEL,
-                    "project_key_sha256": self.fp, "checked_utc": self.now.isoformat(),
+                    "credential_binding": "unchanged_ci_fingerprint_47157903109",
+                    "prior_run_id": 47157903109, "credential_metadata_unchanged": True,
+                    "checked_utc": self.now.isoformat(),
                     "expires_utc": (self.now + dt.timedelta(minutes=55)).isoformat(),
                     "billing_enabled": False, "billing_account_linked": False, "pages_complete": True,
                     "monitoring_window_hours": 25, "free_requests_per_day": 500,
@@ -44,7 +46,8 @@ class AdmissionTests(unittest.TestCase):
         run.admission(self.env, self.att, self.proof, self.now)
         for k, v in [("billing_enabled", True), ("billing_account_linked", True),
                      ("pages_complete", False), ("monitoring_window_hours", 24),
-                     ("observed_all_api_requests", 368), ("project_key_sha256", ""),
+                     ("observed_all_api_requests", 368), ("credential_binding", ""),
+                     ("prior_run_id", 0), ("credential_metadata_unchanged", False),
                      ("plan_sha256", "0" * 64), ("head", "b" * 40), ("approval", "")]:
             with self.subTest(k=k), self.assertRaises(run.Hold):
                 run.admission(self.env, dict(self.att, **{k: v}), self.proof, self.now)
@@ -56,10 +59,10 @@ class AdmissionTests(unittest.TestCase):
             run.admission(self.env, self.att, self.proof, self.now + dt.timedelta(hours=1))
 
     def test_key_binding(self):
-        self.assertTrue(run.key_bound("fixture-not-real", self.fp, self.fp))
-        self.assertFalse(run.key_bound("wrong", self.fp, self.fp))
-        self.assertFalse(run.key_bound("fixture-not-real", self.fp, "0" * 64))
-        self.assertFalse(run.key_bound("", self.fp, self.fp))
+        self.assertTrue(run.key_bound("fixture-not-real", self.fp))
+        self.assertFalse(run.key_bound("wrong", self.fp))
+        self.assertFalse(run.key_bound("fixture-not-real", "0" * 64))
+        self.assertFalse(run.key_bound("", self.fp))
 
     def test_history(self):
         row = {"id": 123, "run_attempt": 1, "head_sha": self.head, "head_branch": run.BRANCH,
