@@ -881,6 +881,7 @@ impl<'a> GroundedResolutionRuntime<'a> {
                         .collect::<Vec<_>>();
                     if let Some(terminal) = self.execute_next(
                         &requests,
+                        &requested_targets,
                         policy,
                         &mut current_input,
                         &mut current_candidate,
@@ -940,6 +941,7 @@ impl<'a> GroundedResolutionRuntime<'a> {
 
             if let Some(terminal) = self.execute_next(
                 &requests,
+                &requested_targets,
                 policy,
                 &mut current_input,
                 &mut current_candidate,
@@ -965,6 +967,7 @@ impl<'a> GroundedResolutionRuntime<'a> {
     fn execute_next(
         &self,
         requests: &[ResolutionRequest],
+        requested_targets: &[Proposition],
         policy: &GroundedResolutionPolicy,
         current_input: &mut HarnessInput,
         current_candidate: &mut ReasoningCandidate,
@@ -996,6 +999,7 @@ impl<'a> GroundedResolutionRuntime<'a> {
                 ResolutionTerminalStatus::Unavailable
             }));
         };
+        let request = prefer_untried_peer(request, requests, requested_targets, attempts);
         let attempt_index = usage.attempts;
         ensure_resolution_hypothesis(current_input, request);
 
@@ -1458,6 +1462,56 @@ fn ensure_requirement(
             minimum_authority_class: policy.budget.required_authority_class.clone(),
         });
     }
+}
+
+// A failed read of one original target must not consume all attempts ahead of
+// another untried peer. Keep initial order, explicit per-request policies,
+// different resolver classes/reasons, revisions and single-target retries intact.
+fn prefer_untried_peer<'a>(
+    first: &'a ResolutionRequest,
+    requests: &'a [ResolutionRequest],
+    requested_targets: &[Proposition],
+    attempts: &[ResolutionAttempt],
+) -> &'a ResolutionRequest {
+    let is_peer = |request: &ResolutionRequest| {
+        let (prefix, proposition) = match (&request.reason, &request.target) {
+            (ResolutionReason::MissingSupport, ResolutionTarget::Proposition { proposition }) => {
+                ("support", proposition)
+            }
+            (
+                ResolutionReason::EvidenceQualification,
+                ResolutionTarget::EvidenceQualification { requirement },
+            ) => ("qualify", &requirement.proposition),
+            _ => return false,
+        };
+        request.resolver_class == ResolverClass::EvidenceAcquisition
+            && request.reason == first.reason
+            && request.budget == ResolutionRequestBudget::default()
+            && requested_targets.contains(proposition)
+            && request.id == request_id(prefix, proposition)
+    };
+    if !is_peer(first)
+        || !attempts
+            .iter()
+            .rev()
+            .find(|a| a.request == *first)
+            .is_some_and(|a| a.status == ResolutionAttemptStatus::NoResult)
+    {
+        return first;
+    }
+    requests
+        .iter()
+        .skip_while(|request| *request != first)
+        .skip(1)
+        .take_while(|request| is_peer(request))
+        .find(|request| {
+            request.target.proposition() != first.target.proposition()
+                && !attempts.iter().any(|a| {
+                    a.request.id == request.id
+                        || a.request.target.proposition() == request.target.proposition()
+                })
+        })
+        .unwrap_or(first)
 }
 
 fn request_has_attempt_budget(request: &ResolutionRequest, attempts: &[ResolutionAttempt]) -> bool {
@@ -1925,6 +1979,172 @@ mod tests {
             }],
             inferences: vec![],
         }
+    }
+
+    // Prospective #658 compound target control: one NoResult must not
+    // monopolize a two-attempt budget before the other explicit target is tried.
+    #[test]
+    fn issue658_no_result_does_not_starve_other_explicit_target() {
+        let unavailable = Proposition {
+            key: "relay.owner".into(),
+            value: "team-blue".into(),
+        };
+        let available = Proposition {
+            key: "relay.region".into(),
+            value: "north".into(),
+        };
+        let resolver = ExactHarnessTargetResolver {
+            target: available.clone(),
+        };
+        let resolvers: [&dyn ResolutionResolver; 1] = [&resolver];
+        let runtime = default_grounded_resolution_runtime(&PrimaryAdmission, &resolvers, &[]);
+        let policy = GroundedResolutionPolicy {
+            budget: ResolutionBudget {
+                max_attempts: 2,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        for hypotheses in [
+            vec![unavailable.clone(), available.clone()],
+            vec![available.clone(), unavailable.clone()],
+        ] {
+            let input = HarnessInput {
+                task: "Which team owns the relay and what is its region?".into(),
+                hypotheses,
+                ..Default::default()
+            };
+            let result = runtime
+                .run(input, ReasoningCandidate::default(), &policy)
+                .unwrap();
+            assert_eq!(result.usage.calls, 2);
+            assert_eq!(result.final_verdict, Verdict::Unknown);
+            assert_eq!(result.terminal_status, ResolutionTerminalStatus::Exhausted);
+            assert!(
+                result
+                    .final_artifact
+                    .claims
+                    .iter()
+                    .any(|c| c.proposition.as_ref() == Some(&available)
+                        && c.state == EpistemicState::Supported)
+            );
+            assert!(
+                !result
+                    .final_artifact
+                    .claims
+                    .iter()
+                    .any(|c| c.proposition.as_ref() == Some(&unavailable)
+                        && matches!(c.state, EpistemicState::Known | EpistemicState::Supported))
+            );
+            assert_eq!(
+                result.finalization.status,
+                FinalizationStatus::QualifiedPartialAnswer
+            );
+            assert!(
+                result
+                    .attempts
+                    .iter()
+                    .any(|a| a.request.target.proposition() == Some(&available))
+            );
+            assert!(
+                result
+                    .attempts
+                    .iter()
+                    .any(|a| a.request.target.proposition() == Some(&unavailable))
+            );
+        }
+        // Single target retries remain possible; neither retry nor budget is removed.
+        let input = HarnessInput {
+            task: "Who owns the relay?".into(),
+            hypotheses: vec![unavailable.clone()],
+            ..Default::default()
+        };
+        let result = runtime
+            .run(input, ReasoningCandidate::default(), &policy)
+            .unwrap();
+        assert_eq!(result.usage.calls, 2);
+        assert!(
+            result
+                .attempts
+                .iter()
+                .all(|a| a.status == ResolutionAttemptStatus::NoResult)
+        );
+    }
+
+    #[test]
+    fn issue658_peer_retry_respects_order_and_explicit_policies() {
+        let a = Proposition {
+            key: "relay.a".into(),
+            value: "yes".into(),
+        };
+        let b = Proposition {
+            key: "relay.b".into(),
+            value: "yes".into(),
+        };
+        let targets = [a.clone(), b.clone()];
+        let make = |p: &Proposition| ResolutionRequest {
+            id: request_id("support", p),
+            reason: ResolutionReason::MissingSupport,
+            target: ResolutionTarget::Proposition {
+                proposition: p.clone(),
+            },
+            resolver_class: ResolverClass::EvidenceAcquisition,
+            budget: ResolutionRequestBudget::default(),
+        };
+        let first = make(&a);
+        let peer = make(&b);
+        let mut history = vec![ResolutionAttempt {
+            attempt_index: 0,
+            request: first.clone(),
+            adapter_name: "fixture".into(),
+            adapter_config_id: None,
+            admission_policy_id: None,
+            status: ResolutionAttemptStatus::NoResult,
+            cost: ResolutionCost::default(),
+            admitted_evidence_ids: vec![],
+            verification_receipts: 0,
+            admission_rejection: None,
+        }];
+        let requests = [first.clone(), peer.clone()];
+        assert_eq!(
+            prefer_untried_peer(&first, &requests, &targets, &[]),
+            &first
+        );
+        assert_eq!(
+            prefer_untried_peer(&first, &requests, &targets, &history),
+            &peer
+        );
+        assert_eq!(
+            prefer_untried_peer(&first, &requests, &[a.clone()], &history),
+            &first
+        );
+        let mut explicit = peer.clone();
+        explicit.budget.max_attempts = Some(1);
+        let requests_with_policy = [first.clone(), explicit, peer.clone()];
+        assert_eq!(
+            prefer_untried_peer(&first, &requests_with_policy, &targets, &history),
+            &first
+        );
+        let mut unrelated = peer.clone();
+        unrelated.reason = ResolutionReason::ExplicitRequest;
+        let requests_with_barrier = [first.clone(), unrelated, peer.clone()];
+        assert_eq!(
+            prefer_untried_peer(&first, &requests_with_barrier, &targets, &history),
+            &first
+        );
+        history[0].status = ResolutionAttemptStatus::MalformedOutput;
+        assert_eq!(
+            prefer_untried_peer(&first, &requests, &targets, &history),
+            &first
+        );
+        history[0].status = ResolutionAttemptStatus::NoResult;
+        let mut tried_peer = history[0].clone();
+        tried_peer.request = peer;
+        history.push(tried_peer);
+        assert_eq!(
+            prefer_untried_peer(&first, &requests, &targets, &history),
+            &first
+        );
     }
 
     #[test]

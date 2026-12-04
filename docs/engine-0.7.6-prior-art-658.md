@@ -61,3 +61,36 @@ L1/L2 reuse existing controls, compare on the same cohort. New affected-path
 live evidence requires prospective plan and explicit authorization; do not
 rerun a historical live workflow or infer benefit from unrelated CLI runs.
 No release or independent certification claim.
+
+## Third bounded correction: compound-target acquisition starvation
+
+Prior candidate 3a251661 passed all 18 ordinary PR CI checks. A prospective
+two-target/two-attempt deterministic control failed on that runtime (exit
+101): when the first explicit target returns NoResult, both attempts go
+to it and the second independently obtainable target remains unsupported.
+The converse ordering and the single-target retry are controls.
+
+The correction defers retry of a default-shaped original typed evidence
+acquisition request whose most recent matching attempt was NoResult, only
+in favor of a contiguous, same-reason, previously untried original peer
+with no explicit per-request budget. The first request, retry fallback,
+other classes/reasons, explicit request budgets, and non-NoResult failure
+handling remain unchanged. This is a limited scheduling rule, not a cost
+reservation or adaptive budget allocator. A custom planner emitting the
+same default-shaped contiguous request group also receives this behavior;
+explicit request budgets or other request identities bypass it.
+
+Both orders now acquire the available fact in two attempts; the unavailable
+fact remains unsupported, overall verdict Unknown, terminal Exhausted, and
+existing qualified-partial finalization. The local fixture resolver is not
+a live API. Single-target retries remain two attempts. Additional controls
+cover original-vs-other targets, explicit request policy and priority
+barriers, already attempted peers, and malformed response handling.
+
+Core 386/386, selected saved/materialization and regression controls 98/98,
+strict Core library Clippy, formatting and diff checks PASS. No additional
+provider requests, new workflow, historical modifications or changes to
+finalization.rs. Prior-art A/B contrasts and hard pre-dispatch remaining
+token/time accounting are still open; the latter must distinguish unknown
+cost and valid zero-cost contributions. Affected-path paired evaluation
+and new-head CI remain necessary before acceptance.
