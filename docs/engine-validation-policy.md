@@ -24,6 +24,13 @@ L1/L2 are mandatory where relevant; never silently skip a required test. A small
 - L3 starts with the smallest useful cohort (planning target 4–8 paired cases per combined affected slice, not a fixed acceptance denominator), including supported and safety-negative cases. Expand only for uncovered risks or an inconclusive result, under a newly recorded prospective scope; never discard failed slots, reroll until passing or adapt labels to answers. Record denominators and distinguish incomplete/provider failure from factual uncertainty. No full F1 claim on an inadequate sample.
 - Gemini free-tier via CI only when current no-overage/budget status and explicit authorization are verified. Freeze model/call/token/time bounds before execution. No paid fallback, unapproved replay of old live runs, or new mandatory model stage. If free quota is unavailable, record HOLD for required live work. Efficiency comparison is paired, not inferred from cached outputs.
 
+## Fixed Gemini credential workflow
+
+- Reuse the existing GitHub Actions workflow and repository secret `GEMINI_API_KEY` for every authorized Gemini evaluation. The key is consumed only inside CI. Do not retrieve, print, copy, export, or store the API key on a local machine; do not create or rotate keys or replace the existing secret for routine evaluation.
+- Preserve the established CI-only fingerprint check using `ENGINE620_GEMINI_KEY_SHA256` where applicable. Confirm the existing secret metadata is unchanged since the accepted credential binding; check current billing-disabled/unlinked status and quota through cloud management metadata without fetching any API-key value. This is continuity of the established binding, not a new independent project-key proof.
+- Reuse the existing admission mechanism with the approved cohort, call/token/time limits and fresh quota evidence. A temporary scoped admission record may be created and removed under the existing procedure; it is not a new provider credential. Never introduce a new workflow, credential scheme or local key verification merely for a new Engine version.
+- If the established path actually fails, identify and record the precise blocker; do not silently replace the authentication path, bypass free-only safeguards, or dispatch another run. Any material credential/workflow redesign requires a separately reviewed justification and explicit owner approval. Preserve first observations and never rerun an authorized one-shot execution automatically.
+
 ## Existing offline starting point
 
 Run from the repository root:
