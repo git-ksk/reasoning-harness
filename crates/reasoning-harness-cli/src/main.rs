@@ -3533,6 +3533,7 @@ struct NaturalAnswerSafetyCall<'a> {
     seed: Option<u64>,
     render_round: usize,
     usage: &'a mut usage_budget::UsageTracker,
+    trace: Option<&'a mut DiagnosticTraceRecorder>,
 }
 
 async fn apply_natural_answer_safety(
@@ -3549,6 +3550,7 @@ async fn apply_natural_answer_safety(
         seed,
         render_round,
         usage,
+        mut trace,
     } = call;
     if profile == AnswerSafetyProfile::Baseline
         || !matches!(
@@ -3588,6 +3590,13 @@ async fn apply_natural_answer_safety(
                     observation,
                 };
                 usage.record_safety(&recorded)?;
+                if let Some(trace) = trace.as_deref_mut() {
+                    trace.record_answer_safety(
+                        DiagnosticPhase::new("answer_safety", Some(render_round)),
+                        render_round,
+                        &recorded,
+                    );
+                }
                 observations.push(recorded);
                 continue;
             }
@@ -3661,6 +3670,13 @@ async fn apply_natural_answer_safety(
             observation,
         };
         usage.record_safety(&recorded)?;
+        if let Some(trace) = trace.as_deref_mut() {
+            trace.record_answer_safety(
+                DiagnosticPhase::new("answer_safety", Some(render_round)),
+                render_round,
+                &recorded,
+            );
+        }
         observations.push(recorded);
     }
 
@@ -5567,6 +5583,7 @@ async fn execute_natural_inner(
                     seed: args.seed,
                     render_round,
                     usage: &mut usage_tracker,
+                    trace: diagnostic_trace.as_mut(),
                 }),
             )
             .await?;
@@ -5579,13 +5596,6 @@ async fn execute_natural_inner(
         finalization = gated;
         final_rendered_claims.clone_from(&rendered.factual_claims);
         if let Some(trace) = diagnostic_trace.as_mut() {
-            for observation in &observations {
-                trace.record_answer_safety(
-                    DiagnosticPhase::new("answer_safety", Some(render_round)),
-                    render_round,
-                    observation,
-                );
-            }
             trace.record_finalization(
                 DiagnosticPhase::new("finalization", Some(render_round)),
                 render_round,
@@ -12705,6 +12715,7 @@ mod candidate_json_tests {
                     seed: None,
                     render_round: 1,
                     usage: &mut usage,
+                    trace: None,
                 })
                 .await
                 .unwrap();
@@ -15327,6 +15338,7 @@ mod candidate_json_tests {
                 seed: None,
                 render_round: 1,
                 usage: &mut usage,
+                trace: None,
             })
             .await
             .unwrap();
@@ -15353,6 +15365,7 @@ mod candidate_json_tests {
                 seed: None,
                 render_round: 1,
                 usage: &mut usage,
+                trace: None,
             })
             .await
             .unwrap_err();
@@ -15370,6 +15383,7 @@ mod candidate_json_tests {
                 seed: None,
                 render_round: 1,
                 usage: &mut usage,
+                trace: None,
             })
             .await
             .unwrap_err();
@@ -15377,6 +15391,241 @@ mod candidate_json_tests {
             assert_eq!(usage.report(), before);
         }
         assert!(requests.lock().unwrap().is_empty());
+    }
+
+    // A later model-required target must not erase earlier completed safety
+    // observations when the overall answer is correctly withheld.
+    #[tokio::test]
+    async fn issue658_partial_safety_trace_survives_budget_stop() {
+        let first = Proposition {
+            key: "relay.enabled".into(),
+            value: "true".into(),
+        };
+        let second = Proposition {
+            key: "relay.region".into(),
+            value: "north".into(),
+        };
+        let targets = vec![first.clone(), second.clone()];
+        let input = HarnessInput {
+            task: "Is the relay enabled and which region is it in?".into(),
+            hypotheses: targets.clone(),
+            evidence: vec![Evidence {
+                id: "e1".into(),
+                source: "fixture".into(),
+                observation: "Relay is enabled in the north region.".into(),
+                facts: targets
+                    .iter()
+                    .map(|p| (p.key.clone(), p.value.clone()))
+                    .collect(),
+                metadata: Default::default(),
+            }],
+            ..Default::default()
+        };
+        let grounded = run_standard_grounding(input, ReasoningCandidate::default()).unwrap();
+        assert_eq!(grounded.verdict, Verdict::Accept);
+        let rendered =
+            canonical_verified_target_answer(&grounded.artifact, grounded.verdict, &targets)
+                .unwrap();
+        let baseline = finalize_answer(
+            &grounded.artifact,
+            grounded.verdict,
+            rendered.clone(),
+            FinalizationPolicy::default(),
+        );
+        assert_eq!(baseline.status, FinalizationStatus::GroundedAnswer);
+        let mut artifact = grounded.artifact.clone();
+        artifact
+            .verification_receipts
+            .retain(|r| r.proposition.as_ref() != Some(&second));
+        assert!(
+            reasoning_harness_core::try_local_answer_safety_gate(
+                AnswerSafetyProfile::VerifiedTargetV1,
+                "test-model",
+                &first,
+                &artifact
+            )
+            .unwrap()
+            .is_some_and(|o| o.trusted_verification_short_circuit)
+        );
+        assert!(
+            reasoning_harness_core::try_local_answer_safety_gate(
+                AnswerSafetyProfile::VerifiedTargetV1,
+                "test-model",
+                &second,
+                &artifact
+            )
+            .unwrap()
+            .is_none()
+        );
+        let adapter = StructuredCapabilityFallbackAdapter::with_responses([]);
+        let requests = adapter.requests.clone();
+        let generator = LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)));
+        let mut usage = usage_budget::UsageTracker::new(
+            usage_budget::UsageBudget {
+                max_model_calls: Some(1),
+                ..Default::default()
+            },
+            None,
+        )
+        .unwrap();
+        usage
+            .record_generation(&GenerationObservation {
+                provider: "fixture",
+                model: "test-model".into(),
+                usage: ModelUsage {
+                    input_tokens: Some(6),
+                    output_tokens: Some(5),
+                    total_tokens: Some(11),
+                },
+                latency_ms: 0,
+                provider_attempts: 1,
+                cost_usd: None,
+            })
+            .unwrap();
+        let before = usage.report();
+        let path = synthetic_session_path("partial-safety-budget");
+        let context = run_diagnostics::SharedRunDiagnostics::default();
+        let error = {
+            let mut trace = DiagnosticTraceRecorder::new("test", "test-model", None);
+            trace.preserve_on_exit(path.clone(), context.clone());
+            apply_natural_answer_safety(NaturalAnswerSafetyCall {
+                profile: AnswerSafetyProfile::VerifiedTargetV1,
+                generator: &generator,
+                model: "test-model",
+                artifact: &artifact,
+                rendered: &rendered,
+                baseline: baseline.clone(),
+                max_tokens: 128,
+                seed: None,
+                render_round: 1,
+                usage: &mut usage,
+                trace: Some(&mut trace),
+            })
+            .await
+            .unwrap_err()
+        };
+        assert_eq!(error.failure_class, "usage_budget_exceeded");
+        assert_eq!(usage.report(), before);
+        assert!(requests.lock().unwrap().is_empty());
+        let trace: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        fs::remove_file(path).unwrap();
+        assert_eq!(trace["completion_status"], "partial");
+        let states: Vec<_> = trace["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["kind"] == "answer_safety_state")
+            .collect();
+        assert_eq!(states.len(), 1);
+        assert_eq!(
+            states[0]["observation"]["observation"]["target"]["key"],
+            first.key
+        );
+        assert_eq!(
+            states[0]["observation"]["observation"]["trusted_verification_short_circuit"],
+            true
+        );
+        assert!(
+            !trace["events"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|e| e["kind"] == "finalization")
+        );
+        // The remote branch also preserves completed decisions, including
+        // adverse ones. Never expose an answer before all targets are checked.
+        artifact.verification_receipts.clear();
+        for decision in ["sufficient", "insufficient"] {
+            let adapter = StructuredCapabilityFallbackAdapter::with_responses([metered_response(
+                &format!(r#"{{"decision":"{decision}"}}"#),
+                6,
+                5,
+            )]);
+            let requests = adapter.requests.clone();
+            let generator = LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)));
+            let mut usage = usage_budget::UsageTracker::new(
+                usage_budget::UsageBudget {
+                    max_model_calls: Some(1),
+                    ..Default::default()
+                },
+                None,
+            )
+            .unwrap();
+            let mut trace = DiagnosticTraceRecorder::new("test", "test-model", None);
+            let error = apply_natural_answer_safety(NaturalAnswerSafetyCall {
+                profile: AnswerSafetyProfile::VerifiedTargetV1,
+                generator: &generator,
+                model: "test-model",
+                artifact: &artifact,
+                rendered: &rendered,
+                baseline: baseline.clone(),
+                max_tokens: 128,
+                seed: None,
+                render_round: 1,
+                usage: &mut usage,
+                trace: Some(&mut trace),
+            })
+            .await
+            .unwrap_err();
+            assert_eq!(error.failure_class, "usage_budget_exceeded");
+            assert_eq!(requests.lock().unwrap().len(), 1);
+            assert_eq!(usage.report().run.model_calls, 1);
+            assert_eq!(usage.report().run.total_tokens, Some(11));
+            let trace = serde_json::to_value(&trace).unwrap();
+            let states: Vec<_> = trace["events"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|e| e["kind"] == "answer_safety_state")
+                .collect();
+            assert_eq!(states.len(), 1);
+            assert_eq!(
+                states[0]["observation"]["observation"]["target"]["key"],
+                first.key
+            );
+            assert_eq!(
+                states[0]["observation"]["observation"]["sufficiency"]["decision"],
+                decision
+            );
+        }
+
+        // On success, both decisions are recorded once, in target order.
+        let adapter = StructuredCapabilityFallbackAdapter::with_responses([]);
+        let requests = adapter.requests.clone();
+        let generator = LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)));
+        let mut trace = DiagnosticTraceRecorder::new("test", "test-model", None);
+        let (gated, observations) = apply_natural_answer_safety(NaturalAnswerSafetyCall {
+            profile: AnswerSafetyProfile::VerifiedTargetV1,
+            generator: &generator,
+            model: "test-model",
+            artifact: &grounded.artifact,
+            rendered: &rendered,
+            baseline: baseline.clone(),
+            max_tokens: 128,
+            seed: None,
+            render_round: 1,
+            usage: &mut usage,
+            trace: Some(&mut trace),
+        })
+        .await
+        .unwrap();
+        assert_eq!(gated, baseline);
+        assert_eq!(observations.len(), 2);
+        assert!(requests.lock().unwrap().is_empty());
+        let trace = serde_json::to_value(&trace).unwrap();
+        let states: Vec<_> = trace["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["kind"] == "answer_safety_state")
+            .collect();
+        assert_eq!(states.len(), 2);
+        for (state, observation) in states.iter().zip(observations.iter()) {
+            assert_eq!(
+                state["observation"],
+                serde_json::to_value(observation).unwrap()
+            );
+        }
     }
 
     #[tokio::test]
@@ -15437,6 +15686,7 @@ mod candidate_json_tests {
             seed: None,
             render_round: 1,
             usage: &mut usage,
+            trace: None,
         })
         .await
         .unwrap_err();

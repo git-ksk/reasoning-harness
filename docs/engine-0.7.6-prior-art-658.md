@@ -271,3 +271,23 @@ l3-v1-first-observation and evaluation/engine076-operation-transform-v1.
 The fourth assessment has not been dispatched; no live 4/4 claim.
 Propose only one new assessment plus one metadata check under the
 fixed CI-only credential policy after separate approval. No re-run.
+
+## Ninth checkpoint: preserve completed per-target safety diagnostics
+
+A two-target fixture on f8e3a4b2, with an exhausted logical-call
+budget, one independently verified target and a second still requiring
+a model, reproduced loss of the first completed safety observation in
+the persisted partial diagnostic trace (0 instead of 1, exit 101).
+The overall operational error and usage accounting were already correct.
+Move existing trace recording from the successful whole-gate return
+to each accounted target completion, including the local short circuit.
+Remove the duplicate caller recording. Neither finalization authority
+nor verification policy changes; a failed whole gate still returns the
+same error and does not expose an incomplete answer. Tests also cover
+model-backed sufficient/insufficient observations followed by budget
+stop, exact metered usage and successful two-target order/cardinality.
+CLI 309/309 active tests, 9 existing ignored, strict Clippy, fmt/diff
+PASS; no provider calls. This is diagnostic progress preservation, not
+partial-answer recovery, model-backed safety reservation, or general
+resume support. Existing historical data and workflow definitions remain
+unchanged.
