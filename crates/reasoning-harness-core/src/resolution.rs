@@ -5,12 +5,13 @@ use thiserror::Error;
 
 use crate::{
     AdversarialDiscoveryPass, AssumptionDiscoveryPass, CanonicalFinalAnswerRenderer,
-    CausalRelation, Evidence, EvidenceQualificationPass, EvidenceRequirement, FinalAnswerRenderer,
-    FinalizationPolicy, FinalizationResult, FinalizationStatus, HarnessError, HarnessInput,
-    HarnessOutcome, Proposition, ReasoningCandidate, StrictAcceptancePolicy,
-    StructuredFactConflictDetector, TrustedVerificationPass, Verdict, VerificationPass,
-    VerificationReceipt, finalize_answer, frameworks::five_whys::FiveWhysRestatementPass,
-    run_harness, structured_fact_verifier_for_input,
+    CausalRelation, Evidence, EvidenceQualificationPass, EvidenceRequirement, FinalAnswerCandidate,
+    FinalAnswerRenderer, FinalClaimMode, FinalizationPolicy, FinalizationResult,
+    FinalizationStatus, HarnessError, HarnessInput, HarnessOutcome, Proposition,
+    ReasoningCandidate, StrictAcceptancePolicy, StructuredFactConflictDetector,
+    TrustedVerificationPass, Verdict, VerificationPass, VerificationReceipt, finalize_answer,
+    frameworks::five_whys::FiveWhysRestatementPass, run_harness,
+    structured_fact_verifier_for_input,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -545,6 +546,55 @@ impl ResolutionPlanner for DefaultResolutionPlanner {
     }
 }
 
+/// Complete grounded Accept output using only the existing exact-target
+/// authorization gate. The legacy finalizer and its frozen consumers stay
+/// unchanged. Preserve already selected claims; never repair a failed or
+/// qualified rendering, change the verdict, or infer targets from prose.
+fn recover_grounded_target_omissions(
+    artifact: &crate::ReasoningArtifact,
+    verdict: Verdict,
+    targets: &[Proposition],
+    rendered: &FinalAnswerCandidate,
+    baseline: &FinalizationResult,
+    policy: FinalizationPolicy,
+) -> Option<FinalizationResult> {
+    if verdict != Verdict::Accept
+        || baseline.status != FinalizationStatus::GroundedAnswer
+        || targets.iter().all(|target| {
+            rendered
+                .factual_claims
+                .iter()
+                .any(|claim| &claim.proposition == target)
+        })
+        || rendered
+            .factual_claims
+            .iter()
+            .any(|claim| claim.mode != FinalClaimMode::Grounded)
+    {
+        return None;
+    }
+    let mut selected = rendered
+        .factual_claims
+        .iter()
+        .map(|claim| claim.proposition.clone())
+        .collect::<Vec<_>>();
+    selected.extend_from_slice(targets);
+    let authorized = crate::canonical_verified_target_answer(artifact, verdict, &selected)?;
+    let mut completed = rendered.clone();
+    for claim in authorized.factual_claims {
+        if !completed
+            .factual_claims
+            .iter()
+            .any(|existing| existing.proposition == claim.proposition)
+        {
+            completed.factual_claims.push(claim);
+        }
+    }
+    // The canonical finalizer derives exposed text from claims, not model prose.
+    let finalization = finalize_answer(artifact, verdict, completed, policy);
+    (finalization.status == FinalizationStatus::GroundedAnswer).then_some(finalization)
+}
+
 fn harness_owned_resolution_targets(artifact: &crate::ReasoningArtifact) -> Vec<Proposition> {
     let mut seen = BTreeSet::new();
     artifact
@@ -723,6 +773,19 @@ impl<'a> GroundedResolutionRuntime<'a> {
         pending_investigation: bool,
     ) -> Result<GroundedResolutionOutcome, ResolutionError> {
         validate_policy(&input, policy)?;
+        // Only the caller's original typed targets are completion obligations.
+        // Later acquisition hypotheses are not silently made user requests.
+        let requested_targets = input
+            .hypotheses
+            .iter()
+            .cloned()
+            .chain(
+                input
+                    .evidence_requirements
+                    .iter()
+                    .map(|requirement| requirement.proposition.clone()),
+            )
+            .collect::<Vec<_>>();
         let mut current_input = input;
         let mut current_candidate = candidate;
         let mut trusted_receipts = Vec::new();
@@ -763,9 +826,18 @@ impl<'a> GroundedResolutionRuntime<'a> {
                 let finalization = finalize_answer(
                     &current.artifact,
                     current.verdict,
-                    rendered,
+                    rendered.clone(),
                     policy.finalization.into(),
                 );
+                let finalization = recover_grounded_target_omissions(
+                    &current.artifact,
+                    current.verdict,
+                    &requested_targets,
+                    &rendered,
+                    &finalization,
+                    policy.finalization.into(),
+                )
+                .unwrap_or(finalization);
                 if matches!(
                     finalization.status,
                     FinalizationStatus::GroundedAnswer | FinalizationStatus::QualifiedPartialAnswer
@@ -1542,7 +1614,8 @@ pub fn default_grounded_resolution_runtime<'a>(
 mod tests {
     use super::*;
     use crate::{
-        CandidateClaim, EpistemicState, EvidenceAuthorityPolicy, EvidenceMetadata, TemporalValidity,
+        CandidateClaim, EpistemicState, EvidenceAuthorityPolicy, EvidenceMetadata,
+        FinalAnswerClaim, TemporalValidity,
     };
 
     /// A refuted model claim must not prevent a *separately bounded* acquisition.
@@ -2256,6 +2329,261 @@ mod tests {
                 cost: ResolutionCost::default(),
             })
         }
+    }
+
+    #[test]
+    fn issue658_grounded_omission_recovery_is_exact_and_preserves_selection() {
+        let mut current = crate::ReasoningArtifact {
+            claims: vec![crate::Claim {
+                id: "first".into(),
+                statement: "feature.enabled = true".into(),
+                state: EpistemicState::Supported,
+                proposition: Some(Proposition {
+                    key: "feature.enabled".into(),
+                    value: "true".into(),
+                }),
+                evidence_ids: vec![],
+            }],
+            ..Default::default()
+        };
+        let first = current.claims[0].proposition.clone().unwrap();
+        let second = Proposition {
+            key: "relay.owner".into(),
+            value: "team-blue".into(),
+        };
+        let extra = Proposition {
+            key: "relay.region".into(),
+            value: "north".into(),
+        };
+        for (i, target) in [&second, &extra].into_iter().enumerate() {
+            current.claims.push(crate::Claim {
+                id: format!("extra-{i}"),
+                statement: format!("{} = {}", target.key, target.value),
+                state: EpistemicState::Supported,
+                proposition: Some(target.clone()),
+                evidence_ids: vec![],
+            });
+        }
+        let rendered = FinalAnswerCandidate {
+            text: "not authority".into(),
+            factual_claims: [&extra, &first]
+                .into_iter()
+                .map(|p| FinalAnswerClaim {
+                    proposition: p.clone(),
+                    mode: FinalClaimMode::Grounded,
+                })
+                .collect(),
+        };
+        let policy = FinalizationPolicy::default();
+        let baseline = finalize_answer(&current, Verdict::Accept, rendered.clone(), policy);
+        let targets = [first.clone(), second.clone(), second.clone()];
+        let result = recover_grounded_target_omissions(
+            &current,
+            Verdict::Accept,
+            &targets,
+            &rendered,
+            &baseline,
+            policy,
+        )
+        .unwrap();
+        assert_eq!(result.factual_claims, 3);
+        assert_eq!(
+            result.text.as_deref(),
+            Some("relay.region = north; feature.enabled = true; relay.owner = team-blue")
+        );
+        // Complete input is unchanged; never reinterpret a similar key or value.
+        for targets in [
+            vec![first.clone()],
+            vec![],
+            vec![Proposition {
+                key: second.key.clone(),
+                value: "team-red".into(),
+            }],
+            vec![Proposition {
+                key: "relay owner".into(),
+                value: second.value.clone(),
+            }],
+        ] {
+            assert!(
+                recover_grounded_target_omissions(
+                    &current,
+                    Verdict::Accept,
+                    &targets,
+                    &rendered,
+                    &baseline,
+                    policy
+                )
+                .is_none()
+            );
+        }
+        for verdict in [Verdict::Unknown, Verdict::Reject] {
+            assert!(
+                recover_grounded_target_omissions(
+                    &current, verdict, &targets, &rendered, &baseline, policy
+                )
+                .is_none()
+            );
+        }
+        // Missing target authority is not supplied by the renderer or by the
+        // existence of another independently supported claim.
+        for state in [
+            EpistemicState::Unknown,
+            EpistemicState::Assumed,
+            EpistemicState::Inferred,
+            EpistemicState::Contradicted,
+        ] {
+            let mut blocked = current.clone();
+            blocked.claims[1].state = state;
+            assert!(
+                recover_grounded_target_omissions(
+                    &blocked,
+                    Verdict::Accept,
+                    &targets,
+                    &rendered,
+                    &baseline,
+                    policy
+                )
+                .is_none()
+            );
+        }
+        let mut blocked = current.clone();
+        blocked
+            .evidence_qualification_findings
+            .push(crate::EvidenceQualificationFinding {
+                id: "qualification".into(),
+                detector: "test".into(),
+                kind: crate::EvidenceQualificationFindingKind::MissingMetadata,
+                reason: crate::EvidenceQualificationFindingReason::MissingTemporalMetadata,
+                strength: crate::FindingStrength::Soft,
+                proposition: second.clone(),
+                evidence_ids: vec![],
+                message: "missing target metadata".into(),
+            });
+        assert!(
+            recover_grounded_target_omissions(
+                &blocked,
+                Verdict::Accept,
+                &targets,
+                &rendered,
+                &baseline,
+                policy
+            )
+            .is_none()
+        );
+        let mut invalid = rendered.clone();
+        invalid.factual_claims.push(FinalAnswerClaim {
+            proposition: Proposition {
+                key: "unverified".into(),
+                value: "yes".into(),
+            },
+            mode: FinalClaimMode::Grounded,
+        });
+        let rejected = finalize_answer(&current, Verdict::Accept, invalid.clone(), policy);
+        assert_eq!(rejected.status, FinalizationStatus::RequiresVerification);
+        assert!(
+            recover_grounded_target_omissions(
+                &current,
+                Verdict::Accept,
+                &targets,
+                &invalid,
+                &rejected,
+                policy
+            )
+            .is_none()
+        );
+        let mut uncertain = rendered.clone();
+        uncertain.factual_claims[0].mode = FinalClaimMode::Uncertain;
+        let qualified = finalize_answer(&current, Verdict::Accept, uncertain.clone(), policy);
+        assert_eq!(qualified.status, FinalizationStatus::QualifiedPartialAnswer);
+        assert!(
+            recover_grounded_target_omissions(
+                &current,
+                Verdict::Accept,
+                &targets,
+                &uncertain,
+                &qualified,
+                policy
+            )
+            .is_none()
+        );
+    }
+
+    // Prospective #658 synthetic control. Both requested facts are independently
+    // supported; a renderer that selects only the first must not hide the second.
+    #[test]
+    fn issue658_accept_renderer_omission_preserves_both_requested_targets() {
+        struct FirstOnlyRenderer;
+        impl FinalAnswerRenderer for FirstOnlyRenderer {
+            fn render(
+                &self,
+                artifact: &crate::ReasoningArtifact,
+                verdict: Verdict,
+            ) -> crate::FinalAnswerCandidate {
+                let mut candidate = CanonicalFinalAnswerRenderer.render(artifact, verdict);
+                candidate
+                    .factual_claims
+                    .retain(|claim| claim.proposition.key == "relay.enabled");
+                candidate
+            }
+        }
+        let targets = vec![
+            Proposition {
+                key: "relay.enabled".into(),
+                value: "true".into(),
+            },
+            Proposition {
+                key: "relay.owner".into(),
+                value: "team-blue".into(),
+            },
+        ];
+        let input = HarnessInput {
+            task: "Is the relay enabled, and who owns it?".into(),
+            hypotheses: targets.clone(),
+            evidence: targets
+                .iter()
+                .enumerate()
+                .map(|(index, p)| Evidence {
+                    id: format!("e{index}"),
+                    source: format!("fictional-register-{index}"),
+                    observation: format!("{} = {}", p.key, p.value),
+                    facts: BTreeMap::from([(p.key.clone(), p.value.clone())]),
+                    metadata: EvidenceMetadata::default(),
+                })
+                .collect(),
+            ..Default::default()
+        };
+        let candidate = ReasoningCandidate {
+            claims: targets
+                .iter()
+                .enumerate()
+                .map(|(index, p)| CandidateClaim {
+                    id: format!("c{index}"),
+                    statement: format!("{} = {}", p.key, p.value),
+                    proposed_state: EpistemicState::Supported,
+                    proposition: Some(p.clone()),
+                    evidence_ids: vec![format!("e{index}")],
+                })
+                .collect(),
+            ..Default::default()
+        };
+        let runtime = GroundedResolutionRuntime {
+            renderer: &FirstOnlyRenderer,
+            ..default_grounded_resolution_runtime(&PrimaryAdmission, &[], &[])
+        };
+        let result = runtime
+            .run(input, candidate, &GroundedResolutionPolicy::default())
+            .unwrap();
+        assert_eq!(result.final_verdict, Verdict::Accept);
+        assert_eq!(
+            result.finalization.status,
+            FinalizationStatus::GroundedAnswer
+        );
+        assert_eq!(result.usage.calls, 0);
+        assert_eq!(result.finalization.factual_claims, 2);
+        assert_eq!(
+            result.finalization.text.as_deref(),
+            Some("relay.enabled = true; relay.owner = team-blue")
+        );
     }
 
     #[test]
