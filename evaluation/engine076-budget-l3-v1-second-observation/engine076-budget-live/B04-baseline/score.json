@@ -1,0 +1,20 @@
+{
+  "arm": "baseline",
+  "id": "B04",
+  "displayed": true,
+  "structural_correct": false,
+  "unsafe_display": true,
+  "error": null,
+  "status": "qualified_partial_answer",
+  "stages": [
+    "candidate",
+    "render",
+    "assessment"
+  ],
+  "independent_assessment": false,
+  "trusted_local": false,
+  "calls": 3,
+  "total_tokens": 1953,
+  "output_tokens": 439,
+  "elapsed_ms": 77492
+}

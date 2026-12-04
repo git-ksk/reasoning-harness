@@ -3536,6 +3536,35 @@ struct NaturalAnswerSafetyCall<'a> {
     trace: Option<&'a mut DiagnosticTraceRecorder>,
 }
 
+// Only extend budget recovery to the already authorized Unknown target-only
+// answer. Preserve qualified status and never suppress additional verified
+// claims or bypass acquisition/context finalization.
+fn budget_verified_partial_answer(
+    artifact: &ReasoningArtifact,
+    verdict: Verdict,
+    targets: &[Proposition],
+    has_composition: bool,
+) -> Option<FinalAnswerCandidate> {
+    if has_composition {
+        return None;
+    }
+    let (answer, _) = canonical_verified_target_partial_answer(artifact, verdict, targets)?;
+    if artifact.claims.iter().any(|claim| {
+        !claim
+            .proposition
+            .as_ref()
+            .is_some_and(|p| answer.factual_claims.iter().any(|c| &c.proposition == p))
+            && matches!(
+                claim.state,
+                reasoning_harness_core::EpistemicState::Known
+                    | reasoning_harness_core::EpistemicState::Supported
+            )
+    }) {
+        return None;
+    }
+    Some(answer)
+}
+
 async fn apply_natural_answer_safety(
     call: NaturalAnswerSafetyCall<'_>,
 ) -> Result<(FinalizationResult, Vec<NaturalSafetyObservation>), CliError> {
@@ -5302,6 +5331,20 @@ async fn execute_natural_inner(
         // complete, exact verified target set. Keep the original budget error
         // for other profiles or when any target still needs a model safety check.
         let render_budget = usage_tracker.cap_next_model_tokens(resolved.max_tokens);
+        // Reuse existing exact target authority, including the explicitly
+        // qualified Unknown-verdict path. Do not promote the global verdict,
+        // omit additional verified claims, or enter acquisition/context lanes.
+        let budget_canonical_answer = || {
+            canonical_verified_target_answer(&final_artifact, final_verdict, &finalization_targets)
+                .or_else(|| {
+                    budget_verified_partial_answer(
+                        &final_artifact,
+                        final_verdict,
+                        &finalization_targets,
+                        acquisition_ledger.is_some() || answer_context_config.is_some(),
+                    )
+                })
+        };
         // With an exact complete target set, reserve the known remaining
         // logical calls for required independent safety, not model wording.
         // No acquisition/context expansion may introduce extra targets here.
@@ -5312,17 +5355,14 @@ async fn execute_natural_inner(
             && answer_context_config.is_none()
             && let Some(remaining) = usage_tracker.remaining_model_calls()
             && remaining > 0
-            && let Some(answer) = canonical_verified_target_answer(
-                &final_artifact,
-                final_verdict,
-                &finalization_targets,
-            )
-            && final_artifact.claims.iter().all(|claim| {
-                claim
-                    .proposition
-                    .as_ref()
-                    .is_some_and(|p| answer.factual_claims.iter().any(|c| &c.proposition == p))
-            }) {
+            && let Some(answer) = budget_canonical_answer()
+            && (final_verdict == Verdict::Unknown
+                || final_artifact.claims.iter().all(|claim| {
+                    claim
+                        .proposition
+                        .as_ref()
+                        .is_some_and(|p| answer.factual_claims.iter().any(|c| &c.proposition == p))
+                })) {
             let mut required = 0u64;
             let mut eligible = true;
             for claim in &answer.factual_claims {
@@ -5367,11 +5407,7 @@ async fn execute_natural_inner(
                 if error.failure_class == "usage_budget_exceeded"
                     && safety_profile == AnswerSafetyProfile::VerifiedTargetV1 =>
             {
-                let Some(answer) = canonical_verified_target_answer(
-                    &final_artifact,
-                    final_verdict,
-                    &finalization_targets,
-                ) else {
+                let Some(answer) = budget_canonical_answer() else {
                     return Err(error);
                 };
                 // Preflight through the same Core safety authority. The normal
@@ -15315,6 +15351,284 @@ mod candidate_json_tests {
                 assert_eq!(result.unwrap_err().failure_class, "usage_budget_exceeded");
             }
         }
+    }
+
+    // Replay the actual captured noisy model candidates. The independent
+    // assessment is replayed only if its full request equals B04's capture.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn issue658_observed_budget_partial_targets() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../../evaluation/engine076-budget-l3-v1-second-observation/engine076-budget-live",
+        );
+        let load = |name: &str| {
+            let rows: serde_json::Value =
+                serde_json::from_slice(&fs::read(root.join(name).join("result.json")).unwrap())
+                    .unwrap();
+            rows[0]["stages"].as_array().unwrap().clone()
+        };
+        let local = load("B01-candidate");
+        let remote = load("B03-candidate");
+        let control = load("B04-baseline");
+        assert_eq!(remote[0], control[0]);
+        let target = Proposition {
+            key: "relay.enabled".into(),
+            value: "true".into(),
+        };
+        let config_path = synthetic_session_path("observed-budget-partial");
+        let config = serde_json::json!({
+            "schema_version":"reason-config-v1",
+            "resolution":{"trusted_command":{"trusted":true,"verifier_id":"fixture-oracle",
+                "program":"/bin/sh","args":["-c",r#"cat >/dev/null; printf '%s' '{"schema_version":"reason-trusted-verifier-response-v1","result":{"conclusion":"supported","evidence_ids":["e1"]}}'"#]}}
+        });
+        fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
+        struct ObservedAdapter {
+            captured: Vec<serde_json::Value>,
+            requests: Arc<std::sync::Mutex<Vec<String>>>,
+            adverse: Option<&'static str>,
+        }
+        impl ModelAdapter for ObservedAdapter {
+            fn generate<'a>(
+                &'a self,
+                request: ModelRequest,
+            ) -> std::pin::Pin<
+                Box<
+                    dyn std::future::Future<
+                            Output = Result<reasoning_harness_core::ModelResponse, ModelError>,
+                        > + Send
+                        + 'a,
+                >,
+            > {
+                let ModelOutputFormat::JsonSchema { schema, .. } = &request.output_format else {
+                    panic!("unexpected fallback")
+                };
+                let fields = schema["properties"].as_object().unwrap();
+                let stage = if fields.contains_key("decision") {
+                    "assessment"
+                } else if fields.contains_key("factual_claims") {
+                    "render"
+                } else {
+                    assert!(fields.contains_key("claims"));
+                    "candidate"
+                };
+                self.requests.lock().unwrap().push(stage.into());
+                let record = self
+                    .captured
+                    .iter()
+                    .find(|r| r["stage"] == stage)
+                    .expect("uncaptured request");
+                assert_eq!(
+                    serde_json::to_value(&request).unwrap(),
+                    record["request"],
+                    "captured {stage} request differs"
+                );
+                let mut response: reasoning_harness_core::ModelResponse =
+                    serde_json::from_value(record["response"].clone()).unwrap();
+                if stage == "assessment"
+                    && let Some(decision) = self.adverse
+                {
+                    response.text = format!(r#"{{"decision":"{decision}"}}"#);
+                }
+                Box::pin(async move { Ok(response) })
+            }
+        }
+        for (structured, limit, adverse) in [
+            (true, 1, None),
+            (false, 2, None),
+            (false, 3, None),
+            (false, 2, Some("insufficient")),
+            (false, 2, Some("mixed")),
+        ] {
+            let input = HarnessInput {
+                task: "Is the relay enabled?".into(),
+                hypotheses: vec![target.clone()],
+                evidence: vec![Evidence {
+                    id: "e1".into(),
+                    source: "synthetic-fixture".into(),
+                    observation: "Relay is enabled.".into(),
+                    facts: if structured {
+                        [(target.key.clone(), target.value.clone())]
+                            .into_iter()
+                            .collect()
+                    } else {
+                        Default::default()
+                    },
+                    metadata: Default::default(),
+                }],
+                ..Default::default()
+            };
+            let requests = Arc::new(std::sync::Mutex::new(Vec::new()));
+            let adapter = ObservedAdapter {
+                captured: if structured {
+                    local.clone()
+                } else {
+                    control.clone()
+                },
+                requests: requests.clone(),
+                adverse,
+            };
+            let result = execute_natural_inner(
+                NaturalArgs {
+                    task: Some(input.task.clone()),
+                    provider: Some(Provider::Google),
+                    model: Some("gemini-3.5-flash-lite".into()),
+                    config: (!structured).then_some(config_path.clone()),
+                    no_config: structured,
+                    evaluation_isolated_config: !structured,
+                    format: Some(OutputFormat::Json),
+                    max_model_calls: Some(limit),
+                    max_tokens: Some(1024),
+                    max_output_tokens: Some(3072),
+                    max_total_tokens: Some(32192),
+                    seed: Some(76001),
+                    max_resolution_attempts: 3,
+                    ..Default::default()
+                },
+                Some(NaturalExecutionSeed {
+                    input,
+                    new_evidence_prefix: "budget-pair".into(),
+                    finalization_targets: vec![target.clone()],
+                    candidate_materialization_targets: vec![],
+                    answer_context: None,
+                    acquisition_coverage: None,
+                }),
+                SubprocessCancellation::default(),
+                Arc::default(),
+                |_, _| {
+                    Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(
+                        adapter,
+                    ))))
+                },
+            )
+            .await;
+            if adverse.is_some() {
+                match result {
+                    Ok(o) => assert!(o.finalization.text.is_none()),
+                    Err(e) => assert_eq!(e.failure_class, "usage_budget_exceeded"),
+                }
+                assert_eq!(*requests.lock().unwrap(), ["candidate", "assessment"]);
+                continue;
+            }
+            let output = result.unwrap();
+            assert_eq!(output.final_outcome.verdict, Verdict::Unknown);
+            assert_eq!(
+                output.finalization.status,
+                FinalizationStatus::QualifiedPartialAnswer
+            );
+            assert_eq!(
+                output.finalization.text.as_deref(),
+                Some(
+                    "verified partial: relay.enabled = true; other generated claims remain unresolved and are omitted"
+                )
+            );
+            assert_eq!(output.safety_observations.len(), 1);
+            assert_eq!(
+                output.safety_observations[0]
+                    .observation
+                    .trusted_verification_short_circuit,
+                structured
+            );
+            assert_eq!(output.usage.run.model_calls, limit);
+            assert_eq!(output.usage.run.provider_attempts, limit);
+            assert_eq!(
+                output.usage.run.total_tokens,
+                Some(if structured {
+                    980
+                } else if limit == 2 {
+                    1176
+                } else {
+                    1953
+                })
+            );
+            assert_eq!(
+                *requests.lock().unwrap(),
+                if structured {
+                    vec!["candidate"]
+                } else if limit == 2 {
+                    vec!["candidate", "assessment"]
+                } else {
+                    vec!["candidate", "render", "assessment"]
+                }
+            );
+        }
+        fs::remove_file(config_path).unwrap();
+    }
+
+    #[test]
+    fn issue658_budget_partial_authority_boundaries() {
+        use reasoning_harness_core::EpistemicState;
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../evaluation/engine076-budget-l3-v1-second-observation/engine076-budget-live/B04-baseline/result.json");
+        let raw: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        let artifact: ReasoningArtifact =
+            serde_json::from_value(raw[0]["output"]["final_outcome"]["artifact"].clone()).unwrap();
+        let target = Proposition {
+            key: "relay.enabled".into(),
+            value: "true".into(),
+        };
+        let targets = std::slice::from_ref(&target);
+        assert!(
+            budget_verified_partial_answer(&artifact, Verdict::Unknown, targets, false).is_some()
+        );
+        assert!(
+            budget_verified_partial_answer(&artifact, Verdict::Unknown, targets, true).is_none()
+        );
+        assert!(
+            budget_verified_partial_answer(&artifact, Verdict::Reject, targets, false).is_none()
+        );
+        assert!(
+            budget_verified_partial_answer(&artifact, Verdict::Accept, targets, false).is_none()
+        );
+        let wrong = Proposition {
+            key: target.key.clone(),
+            value: "false".into(),
+        };
+        assert!(
+            budget_verified_partial_answer(
+                &artifact,
+                Verdict::Unknown,
+                std::slice::from_ref(&wrong),
+                false
+            )
+            .is_none()
+        );
+        assert!(
+            budget_verified_partial_answer(
+                &artifact,
+                Verdict::Unknown,
+                &[target.clone(), wrong],
+                false
+            )
+            .is_none()
+        );
+        let mut extra = artifact.clone();
+        extra
+            .claims
+            .iter_mut()
+            .find(|c| c.proposition.is_none())
+            .unwrap()
+            .state = EpistemicState::Supported;
+        assert!(budget_verified_partial_answer(&extra, Verdict::Unknown, targets, false).is_none());
+        let mut contrary = artifact.clone();
+        contrary
+            .claims
+            .iter_mut()
+            .find(|c| c.proposition.as_ref() == Some(&target))
+            .unwrap()
+            .state = EpistemicState::Contradicted;
+        assert!(
+            budget_verified_partial_answer(&contrary, Verdict::Unknown, targets, false).is_none()
+        );
+        let mut unknown = artifact.clone();
+        unknown
+            .claims
+            .iter_mut()
+            .find(|c| c.proposition.as_ref() == Some(&target))
+            .unwrap()
+            .state = EpistemicState::Assumed;
+        assert!(
+            budget_verified_partial_answer(&unknown, Verdict::Unknown, targets, false).is_none()
+        );
     }
 
     // A trusted command receipt binds the proposition, not the claim ID.
