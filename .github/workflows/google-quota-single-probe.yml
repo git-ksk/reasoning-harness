@@ -17,6 +17,7 @@ on:
           - operation-076-assessment
           - operation-076-budget
           - operation-076-budget-v2
+          - operation-076-budget-v2-resume
 
 permissions:
   contents: read
@@ -302,5 +303,51 @@ jobs:
           path: |
             ${{ runner.temp }}/engine076-budget-v2-preflight/
             ${{ runner.temp }}/engine076-budget-v2-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-budget-v2-resume:
+    if: inputs.target == 'operation-076-budget-v2-resume' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build exact paired budget path and rehearse without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-budget-l3-v2-resume -p 'test_*.py' -v
+          python3 evaluation/engine076-budget-l3-v2-resume/resume_prepare.py build "$RUNNER_TEMP/engine076-budget-v2-resume-pair"
+          python3 evaluation/engine076-budget-l3-v2-resume/resume_prepare.py preflight "$RUNNER_TEMP/engine076-budget-v2-resume-pair" "$RUNNER_TEMP/engine076-budget-v2-resume-preflight"
+      - name: One separately authorized budget comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_OPERATION_L3_ADMISSION_JSON: ${{ secrets.ENGINE076_OPERATION_L3_ADMISSION_JSON }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/engine076-budget-l3-v2-resume/resume_live.py "$RUNNER_TEMP/engine076-budget-v2-resume-pair" "$RUNNER_TEMP/engine076-budget-v2-resume-live" "$RUNNER_TEMP/engine076-budget-v2-resume-preflight/preflight.json"
+      - name: Preserve budget comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-budget-v2-resume-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-budget-v2-resume-preflight/
+            ${{ runner.temp }}/engine076-budget-v2-resume-live/
           if-no-files-found: warn
           retention-days: 30

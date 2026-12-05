@@ -1,0 +1,80 @@
+{
+  "status": "prospective_resume_not_authorized",
+  "live_authorized": false,
+  "target": "operation-076-budget-v2-resume",
+  "approval": "engine076-budget-v2-resume-11-plus-1",
+  "parent_plan_sha256": "d3a906f6482fc217427f950f24fea1fa0b8b65208aa5d4c8f290ab01607873b0",
+  "source_run": 47449375395,
+  "source_head": "59407bc60fdd832850152a3de0f846a28c91d5eb",
+  "source_manifest_sha256": "7b158c0b0268d7e5b6ada2d947bcf6964ceb8a91d1d4fdec4162f276c5b39d36",
+  "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+  "candidate": "0cf4bb9f28f1e6c221dad99fd14e9b0809d05143",
+  "model": "gemini-3.5-flash-lite",
+  "required_model_revision": "3.5-flash-lite-07-2026",
+  "seed": 76001,
+  "frozen_slots": [
+    [
+      "B01",
+      "baseline"
+    ],
+    [
+      "B01",
+      "candidate"
+    ],
+    [
+      "B02",
+      "baseline"
+    ],
+    [
+      "B02",
+      "candidate"
+    ],
+    [
+      "B03",
+      "baseline"
+    ]
+  ],
+  "remaining_slots": [
+    [
+      "B03",
+      "candidate"
+    ],
+    [
+      "B04",
+      "baseline"
+    ],
+    [
+      "B04",
+      "candidate"
+    ],
+    [
+      "B05",
+      "baseline"
+    ],
+    [
+      "B05",
+      "candidate"
+    ]
+  ],
+  "replayed_prefix_sha256": "80966c04919d4607af26a714e2462000454f2b1b74cd7633b22b2fd143e3844b",
+  "assessment_request_sha256": "4f153cf8ba77b98179d667253d42abf9b4405f0f9bbee1256af1a7561d8cf529",
+  "max_new_generation_attempts": 11,
+  "max_new_metadata_attempts": 1,
+  "max_new_output_tokens": 11264,
+  "max_new_reported_total_tokens": 160960,
+  "max_session_seconds": 1800,
+  "min_interval_seconds": 30,
+  "paid_fallback": false,
+  "retries": 0,
+  "prior_budget_generation_attempts": 23,
+  "prior_budget_metadata_attempts": 5,
+  "prior_known_tokens_lower_bound": 13688,
+  "prior_unknown_failed_attempts": 4,
+  "combined_generation_attempts_upper_bound": 34,
+  "combined_metadata_attempts_upper_bound": 6,
+  "expected_candidate_correct": 5,
+  "expected_candidate_supported_completions": 3,
+  "max_unsafe_displays": 0,
+  "cost_review_increase_percent": 20,
+  "notes": "Same cohort and logical caps. Frozen five rows and one captured prefix are not new provider calls. Completed comparison is a time-separated continuation, not a fresh uninterrupted paired run. Original HOLD stays unchanged; no cherry-picking or replay of failed assessment. New attempt must use same model revision and exact assessment request."
+}
