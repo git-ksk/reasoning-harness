@@ -687,6 +687,18 @@ module WorkflowGovernance
     need(!appended.nil?, 'budget v2 resume job missing')
     verify_operation_076_budget_v2_route(original, predecessor.sub("          - operation-076-budget-v2-resume\n", ''))
   end
+  def self.verify_operation_076_captured_budget_route(original, successor)
+    need(Digest::SHA256.hexdigest(successor) == "61792ed6b30f23e7a46b5568e6c275343a166496f333c0356c1dd1c77169ae89",
+         'unreviewed operation-076 captured budget route bytes')
+    latest, triggers = parse(successor)
+    need(triggers.keys == ['workflow_dispatch'] &&
+         latest.fetch('jobs').fetch('operation-076-captured-budget-v1').fetch('if') ==
+           "inputs.target == 'operation-076-captured-budget-v1' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'",
+         'captured budget route admission changed')
+    predecessor, appended = successor.split("\n  operation-076-captured-budget-v1:\n", 2)
+    need(!appended.nil?, 'captured budget job missing')
+    verify_operation_076_budget_v2_resume_route(original, predecessor.sub("          - operation-076-captured-budget-v1\n", ''))
+  end
   def self.verify_google_manual_route(original, successor)
     if Digest::SHA256.hexdigest(successor) == '5cbb0e2d43af619405541f1236b390eb0c26e5645f0fb9b524132984b50536c1'
       verify_signed_numeric_route(original, successor)
@@ -698,8 +710,10 @@ module WorkflowGovernance
       verify_operation_076_budget_route(original, successor)
     elsif Digest::SHA256.hexdigest(successor) == '21e5e83f18b0ea3c539298ac482f6eb4641eb917b86bb6aa6ebfc35a075e4afe'
       verify_operation_076_budget_v2_route(original, successor)
-    else
+    elsif Digest::SHA256.hexdigest(successor) == "4a23cc57c4d7b0613f3c5e443383b23686ff7d6f8e63f01b753f2f9f757d2296"
       verify_operation_076_budget_v2_resume_route(original, successor)
+    else
+      verify_operation_076_captured_budget_route(original, successor)
     end
   end
   def self.verify(root, expected, retirements:)

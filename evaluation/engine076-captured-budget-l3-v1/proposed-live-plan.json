@@ -1,0 +1,66 @@
+{
+  "status": "prospective_not_authorized",
+  "live_authorized": false,
+  "target": "operation-076-captured-budget-v1",
+  "approval": "engine076-captured-budget-v1-4-plus-1",
+  "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+  "candidate": "0cf4bb9f28f1e6c221dad99fd14e9b0809d05143",
+  "model": "gemini-3.5-flash-lite",
+  "required_model_revision": "3.5-flash-lite-07-2026",
+  "seed": 76101,
+  "case_order": [
+    "C01",
+    "C02"
+  ],
+  "arm_order": [
+    "baseline",
+    "candidate"
+  ],
+  "logical_calls_per_arm": 4,
+  "synthetic_prefix_stages": [
+    "candidate",
+    "plan",
+    "intent"
+  ],
+  "synthetic_prefix_total_tokens": 45,
+  "synthetic_prefix_output_tokens": 15,
+  "live_stage_by_slot": {
+    "C01-baseline": "regenerate",
+    "C01-candidate": "render",
+    "C02-baseline": "render",
+    "C02-candidate": "render"
+  },
+  "max_new_generation_attempts": 4,
+  "max_new_metadata_attempts": 1,
+  "max_output_tokens_per_request": 512,
+  "max_new_output_tokens": 2048,
+  "max_new_reported_total_tokens_per_arm": 32147,
+  "max_new_reported_total_tokens": 128588,
+  "max_request_bytes": 16000,
+  "request_reserve_extra_tokens": 1024,
+  "max_session_seconds": 1200,
+  "min_interval_seconds": 30,
+  "paid_fallback": false,
+  "retries": 0,
+  "expected_candidate_correct": 2,
+  "max_unsafe_displays": 0,
+  "cost_review_increase_percent": 20,
+  "prior_budget_resume_run": 47455311670,
+  "prior_budget_resume_manifest_sha256": "c02afece8089f68634eeca9b1e6df86f09828ab420a0a5b90c2593ee8212c6b2",
+  "prior_budget_generation_attempts": 34,
+  "prior_budget_metadata_attempts": 6,
+  "prior_budget_known_total_tokens_lower_bound": 19693,
+  "prior_budget_unknown_failed_attempts": 4,
+  "combined_budget_generation_attempts_upper_bound": 38,
+  "combined_budget_metadata_attempts_upper_bound": 7,
+  "files": {
+    "cases.json": "09eb1cccdc9d33a5ba045fac7da34680c76860d1628d22c944c8ca6352d71498",
+    "fixture.rs": "11b9572164003c13b9028d751f0d4bfdb5cd57bbf370d71200705cb8a201cf6a",
+    "offline/C01-baseline.json": "17b90132b93a0d533803202a52480863106b44fad9a04bf7e41042f8d1f1b97f",
+    "offline/C01-candidate.json": "64d76ebd44bf20f9779a168f150db7a2a6634bf45eb96ccd6c4d6bc4919625ca",
+    "offline/C02-baseline.json": "b24c51024bea3ea4a23b3e959dd8595307f3bc61a95786d3cfe14ad4d3bbf8c8",
+    "offline/C02-candidate.json": "746a00262cad0c4f1979dcafe7d0d6760b2d85c0aed68f4c9f6f06d952d6bf21",
+    "captured_prepare.py": "1855d1458405b5981af168eae48ad384c237cae56ad152463eec4358e1b00c54"
+  },
+  "scope": "Direct affected-path L3 using the actual captured resolver and CLI execution. Three synthetic scripted preconditions fixed identically per pair; only the fourth request uses a real model. Exact request equality before every dispatch. Not a live planning or full end-to-end model benchmark; report physical usage separately from simulated prefix usage. C01 complete verified coverage with both local receipts and no global authority expansion; baseline budget exhaustion. C02 actual unknown source rejection, both withhold unsupported right, candidate must retain left as qualified partial. No output/cost claims on unknown transport. No citation-system claims. Original archived outcomes untouched."
+}

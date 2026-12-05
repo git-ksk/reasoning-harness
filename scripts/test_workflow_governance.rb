@@ -207,6 +207,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - operation-076-captured-budget-v1\n", '')
                      .sub("          - operation-076-budget-v2-resume\n", '')
                      .sub("          - operation-076-budget-v2\n", '')
                      .sub("          - operation-076-budget\n", '')
@@ -221,7 +222,8 @@ end
 test('operation 076 accepts exact successor and rejects credential or route drift') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
-  budget_v2 = current.split("\n  operation-076-budget-v2-resume:\n", 2).first.sub("          - operation-076-budget-v2-resume\n", '')
+  resume = current.split("\n  operation-076-captured-budget-v1:\n", 2).first.sub("          - operation-076-captured-budget-v1\n", '')
+  budget_v2 = resume.split("\n  operation-076-budget-v2-resume:\n", 2).first.sub("          - operation-076-budget-v2-resume\n", '')
   budget = budget_v2.split("\n  operation-076-budget-v2:\n", 2).first.sub("          - operation-076-budget-v2\n", '')
   assessment = budget.split("\n  operation-076-budget:\n", 2).first.sub("          - operation-076-budget\n", '')
   predecessor = assessment.split("\n  operation-076-assessment:\n", 2).first.sub("          - operation-076-assessment\n", '')
@@ -233,7 +235,9 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, budget))
   assert(W.verify_operation_076_budget_v2_route(original, budget_v2))
   assert(W.verify_google_manual_route(original, budget_v2))
-  assert(W.verify_operation_076_budget_v2_resume_route(original, current))
+  assert(W.verify_operation_076_budget_v2_resume_route(original, resume))
+  assert(W.verify_google_manual_route(original, resume))
+  assert(W.verify_operation_076_captured_budget_route(original, current))
   assert(W.verify_google_manual_route(original, current))
   rejects { W.verify_signed_numeric_route(original, current) }
   [
@@ -242,6 +246,8 @@ test('operation 076 accepts exact successor and rejects credential or route drif
     ["inputs.target == 'operation-076-budget' &&", "true &&"],
     ["inputs.target == 'operation-076-budget-v2' &&", "true &&"],
     ["inputs.target == 'operation-076-budget-v2-resume' &&", "true &&"],
+    ["inputs.target == 'operation-076-captured-budget-v1' &&", "true &&"],
+    ['run: python3 evaluation/engine076-captured-budget-l3-v1/captured_live.py', 'run: echo bypass'],
     ['run: python3 evaluation/engine076-budget-l3-v2-resume/resume_live.py', 'run: echo bypass'],
     ['run: python3 evaluation/engine076-budget-l3-v2/live_next.py', 'run: echo bypass'],
     ['run: python3 evaluation/engine076-budget-l3-v1/live.py', 'run: echo bypass'],
