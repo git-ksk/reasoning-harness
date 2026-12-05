@@ -38,3 +38,20 @@ entrypoint now selects the new scoped admission at this head. Existing
 workflow route, Rust fixture, exact baseline and candidate untouched.
 No release or acceptance credit. Any production change requires separate
 design, regression and paired acceptance; no post-hoc seed selection.
+
+## Read-only preparation
+
+From the repository root:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 evaluation/engine076-captured-degeneration-diagnostic/readiness.py
+```
+
+This consolidates repository alignment (actual remote ref), CI, all
+historical run identities, immutable plan/archives and diagnostic scope.
+No live permission is granted: quota verification and the established
+execution admission remain separate. No provider calls, secret writes,
+workflow dispatch or automatic retry. The predecessor plan is verified
+once per schema-plan verification and its verified requests are reused
+instead of rereading the same archives repeatedly. Existing request
+hashes, runtime, safety/scoring rules and live admission remain unchanged.

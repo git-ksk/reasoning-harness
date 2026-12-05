@@ -50,7 +50,7 @@ def schema_for(source,keys,ids):
     return s
 def history_ids():return old.prior_runs()|{LAST_RUN:(LAST_HEAD,"success")}
 def verify_prior():
-    old.plan()
+    previous_requests=old.plan()
     need(p.digest(ARCHIVE/"manifest.json")==LAST_MANIFEST,"diagnostic_manifest")
     m=p.read(ARCHIVE/"manifest.json")
     need(m["run_id"]==LAST_RUN and m["head"]==LAST_HEAD and m["artifact_id"]==15915780463 and len(m["files"])==21,"diagnostic_identity")
@@ -59,12 +59,13 @@ def verify_prior():
     need(s["status"]=="DIAGNOSTIC_REVIEW" and s["failure"] is None and s["attempted"]==["seed-only","prompt-only"] and s["metadata_attempts"]==1 and s["known_total_tokens"]==2430 and s["known_output_tokens"]==1119 and s["unknown_attempts"]==0 and s["release_credit"] is False,"diagnostic_usage")
     for name,row in zip(s["attempted"],s["rows"]):
         r=p.read(root/name/"result.json")
-        need(r["request"]==old.plan()[name] and dict(variant=name,**old.score(r))==row and not row["success"],"diagnostic_score")
+        need(r["request"]==previous_requests[name] and dict(variant=name,**old.score(r))==row and not row["success"],"diagnostic_score")
         h=[json.loads(x) for x in (root/name/"http.jsonl").read_text().splitlines()]
         need([x["event"] for x in h]==["attempt_start","http_headers","http_response"] and h[1]["status_code"]==h[2]["status_code"]==200 and all(x["attempt"]==1 and x["model"]==MODEL for x in h),"diagnostic_http")
+    return previous_requests
 def requests():
-    verify_prior()
-    q=copy.deepcopy(old.requests()["seed-only"]);q["random_seed"]=86102
+    previous_requests=verify_prior()
+    q=copy.deepcopy(previous_requests["seed-only"]);q["random_seed"]=86102
     a=copy.deepcopy(q);a["output_format"]["schema"]=schema_for(q["output_format"]["schema"],["left.value","right.value"],["initial-left","e1"])
     # Independent mixed control; original system and seed, same schema strategy.
     # Only one structured value; text-only observation and unknown typed fact.

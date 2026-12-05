@@ -31,6 +31,27 @@ L1/L2 are mandatory where relevant; never silently skip a required test. A small
 - Reuse the existing admission mechanism with the approved cohort, call/token/time limits and fresh quota evidence. A temporary scoped admission record may be created and removed under the existing procedure; it is not a new provider credential. Never introduce a new workflow, credential scheme or local key verification merely for a new Engine version.
 - If the established path actually fails, identify and record the precise blocker; do not silently replace the authentication path, bypass free-only safeguards, or dispatch another run. Any material credential/workflow redesign requires a separately reviewed justification and explicit owner approval. Preserve first observations and never rerun an authorized one-shot execution automatically.
 
+## Lightweight diagnostic preparation
+
+Request-only development diagnostics are not L3/L4 acceptance. Use the
+smallest justified frozen request set, shared preparation and scoring,
+and a read-only readiness report rather than repeating manual history,
+plan and CI checks. Do not re-build identical runtime artifacts merely
+for a status report. Check each immutable ancestor once per verification
+pass, without skipping its content or provenance checks.
+
+For a future admission redesign, prefer an owner-reviewed native GitHub
+approval boundary and short-lived, run-bound quota evidence over manually
+maintained per-run repository secrets. First verify repository feature
+availability, identity binding, freshness, concurrent-run exclusion,
+one-shot behavior and fail-closed negative tests. This is a design target,
+not an active replacement or permission to bypass a blocked operation.
+Until such a change is independently reviewed and implemented, the
+existing live admission, CI credential binding, free-only policy and
+release gates remain authoritative. Read-only preflight is not permission
+to execute, and never changes credentials, creates admission records or
+dispatches a workflow.
+
 ## Existing offline starting point
 
 Run from the repository root:
