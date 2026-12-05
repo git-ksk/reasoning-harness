@@ -711,6 +711,18 @@ module WorkflowGovernance
     need(!appended.nil?, 'captured budget v2 job missing')
     verify_operation_076_captured_budget_route(original, predecessor.sub("          - operation-076-captured-budget-v2\n", ''))
   end
+  def self.verify_operation_076_degeneration_route(original, successor)
+    need(Digest::SHA256.hexdigest(successor) == "c1180b788a02250eea890192e3597d7b0796e950ddc6d3b8148b256f12fb22d7",
+         'unreviewed operation-076 degeneration diagnostic route bytes')
+    latest, triggers = parse(successor)
+    need(triggers.keys == ['workflow_dispatch'] &&
+         latest.fetch('jobs').fetch('operation-076-captured-degeneration-diagnostic').fetch('if') ==
+           "inputs.target == 'operation-076-captured-degeneration-diagnostic' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'",
+         'degeneration diagnostic route admission changed')
+    predecessor, appended = successor.split("\n  operation-076-captured-degeneration-diagnostic:\n", 2)
+    need(!appended.nil?, 'degeneration diagnostic job missing')
+    verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
+  end
   def self.verify_google_manual_route(original, successor)
     if Digest::SHA256.hexdigest(successor) == '5cbb0e2d43af619405541f1236b390eb0c26e5645f0fb9b524132984b50536c1'
       verify_signed_numeric_route(original, successor)
@@ -726,8 +738,10 @@ module WorkflowGovernance
       verify_operation_076_budget_v2_resume_route(original, successor)
     elsif Digest::SHA256.hexdigest(successor) == "61792ed6b30f23e7a46b5568e6c275343a166496f333c0356c1dd1c77169ae89"
       verify_operation_076_captured_budget_route(original, successor)
-    else
+    elsif Digest::SHA256.hexdigest(successor) == "2757af96271d8ea4879ca2504cd4d9266c0f34361d6e998c3f06182f98768453"
       verify_operation_076_captured_budget_v2_route(original, successor)
+    else
+      verify_operation_076_degeneration_route(original, successor)
     end
   end
   def self.verify(root, expected, retirements:)
