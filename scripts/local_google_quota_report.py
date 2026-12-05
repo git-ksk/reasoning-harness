@@ -1,0 +1,155 @@
+"""Read-only local cloud quota observation. Never authorizes or dispatches evaluations."""
+import argparse
+import datetime as dt
+import json
+import subprocess
+import urllib.parse
+import urllib.request
+
+PROJECT = "gen-lang-client-0780907244"
+SERVICE = "generativelanguage.googleapis.com"
+MODEL = "gemini-3.5-flash-lite"
+WINDOW_HOURS = 25
+RESERVE = 100
+EXPECTED = {"requests_per_day": 500, "requests_per_minute": 15,
+            "input_tokens_per_minute": 250000}
+
+
+class CheckError(ValueError):
+    pass
+
+
+def require(condition, reason):
+    if not condition:
+        raise CheckError(reason)
+
+
+def read(*args):
+    return subprocess.check_output(args, text=True, stderr=subprocess.DEVNULL,
+                                   timeout=30).strip()
+
+
+def nonnegative_int(value):
+    require(type(value) in (str, int) and str(value).isascii()
+            and str(value).isdigit(), "invalid_counter")
+    return int(value)
+
+
+def effective_limits(metrics):
+    names = {
+        ("generate_content_free_tier_requests", "1/d/{project}/{model}"): "requests_per_day",
+        ("generate_content_free_tier_requests", "1/min/{project}/{model}"): "requests_per_minute",
+        ("generate_content_free_tier_input_token_count", "1/min/{project}/{model}"): "input_tokens_per_minute",
+    }
+    found = {}
+    require(isinstance(metrics, list), "quota_response")
+    for metric in metrics:
+        for limit in metric.get("consumerQuotaLimits", []):
+            key = names.get((metric["metric"].removeprefix(SERVICE + "/"), limit["unit"]))
+            if key is None or not metric["metric"].startswith(SERVICE + "/"):
+                continue
+            for bucket in limit.get("quotaBuckets", []):
+                if bucket.get("dimensions") == {"model": MODEL}:
+                    require(key not in found, "duplicate_quota")
+                    found[key] = nonnegative_int(bucket.get("effectiveLimit"))
+    require(found == EXPECTED, "quota_changed_or_missing")
+    return found
+
+
+def request_count(fetch):
+    total = pages = points = 0
+    token = None
+    seen = set()
+    while True:
+        require(pages < 100, "page_limit")
+        page = fetch(token)
+        require(isinstance(page, dict) and not page.get("executionErrors")
+                and not page.get("unreachable"), "incomplete_monitoring")
+        rows = page.get("timeSeries", [])
+        require(isinstance(rows, list), "monitoring_response")
+        pages += 1
+        for row in rows:
+            require(row["metric"]["type"] == "serviceruntime.googleapis.com/api/request_count"
+                    and row["resource"]["labels"]["service"] == SERVICE, "metric_scope")
+            for point in row["points"]:
+                total += nonnegative_int(point["value"]["int64Value"])
+                points += 1
+        token = page.get("nextPageToken")
+        if not token:
+            break
+        require(isinstance(token, str) and token not in seen, "pagination_cycle")
+        seen.add(token)
+    # Empty results do not establish telemetry availability.
+    require(points > 0, "no_monitoring_observation")
+    return total, pages
+
+
+def validate(billing, quotas, count, planned):
+    require(billing.get("projectId") == PROJECT
+            and billing.get("billingEnabled") is False
+            and billing.get("billingAccountName") == "", "billing_not_confirmed_disabled")
+    limits = effective_limits(quotas)
+    require(type(planned) is int and 1 <= planned <= limits["requests_per_day"]
+            and type(count) is int and count >= 0, "invalid_budget")
+    require(count + planned + RESERVE <= limits["requests_per_day"], "insufficient_headroom")
+    return limits
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def inspect(planned):
+    billing = json.loads(read("gcloud", "billing", "projects", "describe", PROJECT, "--format=json"))
+    require(billing.get("projectId") == PROJECT and billing.get("billingEnabled") is False
+            and billing.get("billingAccountName") == "", "billing_not_confirmed_disabled")
+    quotas = json.loads(read("gcloud", "alpha", "services", "quota", "list",
+                             "--consumer=projects/" + PROJECT, "--service=" + SERVICE, "--format=json"))
+    effective_limits(quotas)
+    end = dt.datetime.now(dt.timezone.utc)
+    start = end - dt.timedelta(hours=WINDOW_HOURS)
+    access_token = read("gcloud", "auth", "print-access-token")
+    require(bool(access_token), "missing_management_access")
+    opener = urllib.request.build_opener(NoRedirect())
+    base = "https://monitoring.googleapis.com/v3/projects/" + PROJECT + "/timeSeries"
+
+    def fetch(page_token):
+        params = {"filter": 'metric.type = "serviceruntime.googleapis.com/api/request_count" AND resource.labels.service = "' + SERVICE + '"',
+                  "interval.startTime": start.isoformat().replace("+00:00", "Z"),
+                  "interval.endTime": end.isoformat().replace("+00:00", "Z"),
+                  "view": "FULL", "pageSize": 1000}
+        if page_token:
+            params["pageToken"] = page_token
+        url = base + "?" + urllib.parse.urlencode(params)
+        req = urllib.request.Request(url, headers={"Authorization": "Bearer " + access_token})
+        with opener.open(req, timeout=20) as response:
+            require(response.status == 200 and response.geturl() == url, "monitoring_transport")
+            return json.load(response)
+
+    count, pages = request_count(fetch)
+    limits = validate(billing, quotas, count, planned)
+    return {"status": "OBSERVED", "project": PROJECT, "model": MODEL,
+            "monitoring_end_utc": end.isoformat(), "monitoring_window_hours": WINDOW_HOURS,
+            "pages": pages, "observed_all_api_requests": count, "planned_requests": planned,
+            "reserved_headroom": RESERVE, "effective_limits": limits, "billing_enabled": False,
+            "billing_account_linked": False, "live_authorized": False, "provider_calls": 0,
+            "limitations": ["monitoring_delay", "not_a_quota_reservation", "local_observation_only"]}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--planned-requests", type=int, required=True)
+    args = parser.parse_args()
+    try:
+        report = inspect(args.planned_requests)
+    except (CheckError, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
+        reason = str(exc) if isinstance(exc, CheckError) else "management_observation_unavailable"
+        print(json.dumps({"status": "HOLD", "reason": reason, "live_authorized": False, "provider_calls": 0}))
+        return 1
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
