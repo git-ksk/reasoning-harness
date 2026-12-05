@@ -119,6 +119,45 @@ def validate(billing, quotas, count, planned):
     return limits
 
 
+def assess_observation(report, now):
+    """Provider-free data check for design review; never an admission decision.
+
+    A caller can fabricate any report. Even a fresh, consistent report is
+    neither authenticated cloud evidence nor execution authority.
+    """
+    require(isinstance(report, dict) and report.get("status") == "OBSERVED"
+            and report.get("project") == PROJECT and report.get("model") == MODEL,
+            "observation_scope")
+    require(report.get("billing_enabled") is False
+            and report.get("billing_account_linked") is False
+            and report.get("live_authorized") is False
+            and type(report.get("provider_calls")) is int
+            and report["provider_calls"] == 0, "observation_state")
+    try:
+        end = dt.datetime.fromisoformat(report.get("monitoring_end_utc", ""))
+    except (TypeError, ValueError) as exc:
+        raise CheckError("observation_time") from exc
+    require(isinstance(now, dt.datetime) and now.utcoffset() is not None and end.tzinfo is not None
+            and end.utcoffset() == dt.timedelta(0), "observation_time")
+    age = (now - end).total_seconds()
+    # Conservative data-review window; not an execution authorization TTL.
+    require(0 <= age <= MAX_OBSERVATION_SECONDS, "observation_stale_or_future")
+    require(type(report.get("pages")) is int and 1 <= report["pages"] <= 100
+            and type(report.get("monitoring_window_hours")) is int
+            and report["monitoring_window_hours"] == WINDOW_HOURS
+            and type(report.get("reserved_headroom")) is int
+            and report["reserved_headroom"] == RESERVE
+            and isinstance(report.get("effective_limits"), dict)
+            and all(type(v) is int for v in report["effective_limits"].values())
+            and report["effective_limits"] == EXPECTED, "observation_bounds")
+    used, planned = report.get("observed_all_api_requests"), report.get("planned_requests")
+    require(type(used) is int and used >= 0 and type(planned) is int and planned >= 1
+            and used + planned + RESERVE <= EXPECTED["requests_per_day"], "invalid_budget")
+    return {"status": "DATA_CONSISTENT_ONLY", "age_seconds": age,
+            "authenticity_verified": False, "live_authorized": False,
+            "provider_calls": 0}
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None

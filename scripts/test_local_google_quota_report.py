@@ -1,4 +1,5 @@
 import copy
+import datetime as dt
 import unittest
 from unittest.mock import patch, MagicMock
 import json
@@ -42,6 +43,38 @@ class ReportTest(unittest.TestCase):
             with self.assertRaisesRegex(m.CheckError, "duplicate_json_key"):
                 m.inspect(3)
             self.assertEqual(read.call_count, 1)
+
+    def test_observation_shadow_is_never_authority(self):
+        now = dt.datetime(2026, 12, 5, 12, tzinfo=dt.timezone.utc)
+        report = {"status": "OBSERVED", "project": m.PROJECT, "model": m.MODEL,
+                  "billing_enabled": False, "billing_account_linked": False,
+                  "live_authorized": False, "provider_calls": 0,
+                  "monitoring_end_utc": now.isoformat(), "pages": 1,
+                  "monitoring_window_hours": m.WINDOW_HOURS,
+                  "reserved_headroom": m.RESERVE, "effective_limits": m.EXPECTED,
+                  "observed_all_api_requests": 74, "planned_requests": 3}
+        for delta in (0, 120):
+            result = m.assess_observation(report, now + dt.timedelta(seconds=delta))
+            self.assertEqual(result["status"], "DATA_CONSISTENT_ONLY")
+            self.assertFalse(result["authenticity_verified"])
+            self.assertFalse(result["live_authorized"])
+            self.assertEqual(result["provider_calls"], 0)
+        for delta in (-1, 121):
+            with self.assertRaises(m.CheckError):
+                m.assess_observation(report, now + dt.timedelta(seconds=delta))
+        for change in ({"project": "other"}, {"model": "other"}, {"status": "HOLD"},
+                       {"billing_enabled": True}, {"billing_account_linked": True},
+                       {"live_authorized": True}, {"provider_calls": True}, {"pages": 0},
+                       {"pages": True}, {"monitoring_window_hours": 24},
+                       {"reserved_headroom": 0}, {"effective_limits": {}},
+                       {"planned_requests": True}, {"planned_requests": 0},
+                       {"observed_all_api_requests": 398}, {"observed_all_api_requests": -1},
+                       {"monitoring_end_utc": "2026-12-05T12:00:00"},
+                       {"monitoring_end_utc": None}, {"monitoring_end_utc": "bad"},
+                       {"reserved_headroom": 100.0},
+                       {"effective_limits": dict(m.EXPECTED, requests_per_day=500.0)}):
+            with self.subTest(change=change), self.assertRaises(m.CheckError):
+                m.assess_observation(dict(report, **change), now)
 
     def test_budget(self):
         self.assertEqual(m.validate(self.billing, metrics(), 74, 3), m.EXPECTED)
