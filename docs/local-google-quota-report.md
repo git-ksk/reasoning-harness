@@ -17,7 +17,11 @@ Initial verification (2026-12-05): seven offline tests passed; real management o
 
 The existing CI runs the dedicated offline tests. It receives no cloud management credentials and performs no management or model requests for this test.
 
-## Prospective migration review boundary (2026-12-05)
+## Owner clarification — 2026-12-05 (supersedes prospective replacement proposals below)
+
+The owner chose retirement of the routine per-run approval mechanism, not a replacement authorization mechanism. See the updated [English](engine-validation-policy.md) and [Japanese](engine-validation-policy.ja.md) policy for genuinely new evaluations. The Mac observation and CI monitoring are operational checks, not an attestation. The historical feasibility review below documents why these observations alone are not execution authority. Its proposals to introduce an equivalent replacement are not the selected future policy. The current implementation remains read-only; historical runners and held evaluations remain unchanged. No claim is made that an existing runner's admission dependency has been removed.
+
+## Historical prospective migration review boundary (2026-12-05)
 
 Inventory at #661 base worktree `00f1a3bd` and #659 head `a41cb1bb`: the shared `google-quota-single-probe.yml` has one signed-numeric admission route on both revisions, plus eight operation routes on #659 (operation, transform assessment, budget v1/v2, budget resume, captured budget v1/v2, captured degeneration diagnostic). Their evaluation-specific entrypoints and unit tests remain frozen. The generic Gemini/Gemma quota probe is a separate historical route, not a substitute for these assessments. No old route is eligible for migration-based replay.
 

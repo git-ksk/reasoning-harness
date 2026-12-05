@@ -26,10 +26,10 @@ L1/L2 are mandatory where relevant; never silently skip a required test. A small
 
 ## Simplified evaluation operations — #660 (owner decision, 2026-12-05)
 
-- Routine development must no longer register, update or delete repository Secrets for temporary per-run admission JSON. The target operating policy also removes repetitive conversational approvals for each call.
-- Verify billing-disabled status, free quota and usage through existing Mac gcloud management access using the [read-only procedure](local-google-quota-report.md). Do not add a Workload Identity Pool, new IAM infrastructure or new credentials.
-- Preserve existing CI-only Gemini credentials, frozen evaluation plans, call/token/time limits, concurrency, one-shot execution, stop on errors, no paid fallback, formal quality acceptance and publication conditions.
-- This is an operating-policy decision, not a change to active runner authority. Keep legacy Secret-dependent routes on HOLD until an independently reviewed replacement is accepted; preserve their history and existing gates. A read-only observation alone does not authorize live execution. Local checks are neither independent CI verification nor a quota reservation.
+- For genuinely new bounded development evaluations, retire the routine per-run admission JSON Secret and repeated conversational approval as an operating requirement. Do not introduce a substitute attestation, authorization Secret, Workload Identity Pool, IAM infrastructure, credential or workflow solely for this purpose.
+- Use existing Mac gcloud management access for [read-only billing and free-quota checks](local-google-quota-report.md), and inspect existing CI activity. The owner accepts the observation-to-execution time gap as an operational residual risk, not independent proof of exclusivity, billing continuity or quota reservation.
+- Preserve existing CI-only Gemini credentials, frozen evaluation plans, call/token/time limits, exclusion, one-shot execution, stop on errors, no paid fallback, formal quality acceptance and publication conditions. The preceding general L3/L4 authorization language still applies to applicable release and historical scopes; it does not require a new temporary Secret for genuinely new routine development evaluations.
+- This policy does not change any existing runner or authorize a formerly held operation. Preserve historical Secret-dependent routes, their existing gates and observations without replay or migration-based reactivation. Any genuinely new live route must still pass its applicable implementation review and provider-free deny-path checks before activation; tool-side permissions and safety restrictions remain in force.
 
 ## Existing offline starting point
 
