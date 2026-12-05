@@ -1,0 +1,13 @@
+{
+  "proof": {
+    "head": "4164a85b26b036799decba47699cf33eb8007073",
+    "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+    "candidate": "0cf4bb9f28f1e6c221dad99fd14e9b0809d05143",
+    "fixture_sha256": "1c64c8d6266b10a75024201b70b06e9cfd7315487d47693756a18c3b0a75c6a3",
+    "binaries": {
+      "baseline": "a6d3175822a834bc284fac93b091a54e30580e9521e66716d13dade9ed1f7db9"
+    }
+  },
+  "status": "PASS",
+  "provider_calls": 0
+}
