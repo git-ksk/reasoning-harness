@@ -30,6 +30,30 @@ class ReportTest(unittest.TestCase):
     def setUp(self):
         self.billing = {"projectId": m.PROJECT, "billingEnabled": False, "billingAccountName": ""}
 
+    def test_ci_activity_observation_is_read_only(self):
+        with patch.object(m, "read", return_value="[]") as read:
+            result = m.observe_ci_activity()
+            self.assertEqual(result["status"], "NO_ACTIVITY_OBSERVED")
+            self.assertFalse(result["live_authorized"])
+            self.assertEqual(result["provider_calls"], 0)
+            self.assertEqual(read.call_count, len(m.ACTIVE_CI_STATUSES))
+            for call, status in zip(read.call_args_list, m.ACTIVE_CI_STATUSES):
+                self.assertEqual(call.args, ("gh", "run", "list", "--repo", m.REPOSITORY,
+                    "--status", status, "--limit", "1", "--json", "databaseId,status,workflowName"))
+
+    def test_ci_activity_reports_active_and_rejects_malformed(self):
+        active = json.dumps([{"databaseId": 123, "status": "queued", "workflowName": "ci"}])
+        with patch.object(m, "read", side_effect=[active] + ["[]"] * 4):
+            result = m.observe_ci_activity()
+            self.assertEqual(result["status"], "ACTIVITY_OBSERVED")
+            self.assertEqual(result["sampled_runs"][0]["run_id"], 123)
+            self.assertFalse(result["live_authorized"])
+        for raw in ('{}', '[null]', '[{"databaseId":true,"status":"queued","workflowName":"ci"}]',
+                    '[{"databaseId":123,"status":"completed","workflowName":"ci"}]'):
+            with self.subTest(raw=raw), patch.object(m, "read", return_value=raw):
+                with self.assertRaises(m.CheckError):
+                    m.observe_ci_activity()
+
     def test_management_json_rejects_ambiguous_values(self):
         for raw in ('{"billingEnabled":true,"billingEnabled":false}',
                     '{"nested":{"effectiveLimit":0,"effectiveLimit":500}}',
