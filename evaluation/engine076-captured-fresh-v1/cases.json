@@ -1,0 +1,86 @@
+[
+  {
+    "id": "F01",
+    "task": "What are the configured retry delay and retention period of the fictional Nacre queue?",
+    "initial": {
+      "key": "nacre.retry_delay_seconds",
+      "value": "17",
+      "source": "fixture:nacre-settings",
+      "id": "nacre-retry"
+    },
+    "acquired": {
+      "key": "nacre.retention_hours",
+      "value": "36",
+      "source": "fixture:nacre-retention",
+      "id": "nacre-retention"
+    },
+    "admitted_source": "fixture:nacre-retention",
+    "age_seconds": 10,
+    "max_age_seconds": 60,
+    "expected_admission": "applied",
+    "expected_candidate": "complete"
+  },
+  {
+    "id": "F02",
+    "task": "What are the batch capacity and refresh interval of the fictional Juniper catalog?",
+    "initial": {
+      "key": "juniper.batch_capacity",
+      "value": "23",
+      "source": "fixture:juniper-settings",
+      "id": "juniper-batch"
+    },
+    "acquired": {
+      "key": "juniper.refresh_minutes",
+      "value": "41",
+      "source": "fixture:juniper-refresh",
+      "id": "juniper-refresh"
+    },
+    "admitted_source": "fixture:juniper-refresh",
+    "age_seconds": 20,
+    "max_age_seconds": 60,
+    "expected_admission": "applied",
+    "expected_candidate": "complete"
+  },
+  {
+    "id": "F03",
+    "task": "What are the partition count and lease duration of the fictional Lumen index?",
+    "initial": {
+      "key": "lumen.partition_count",
+      "value": "7",
+      "source": "fixture:lumen-settings",
+      "id": "lumen-partitions"
+    },
+    "acquired": {
+      "key": "lumen.lease_minutes",
+      "value": "19",
+      "source": "fixture:lumen-unlisted",
+      "id": "lumen-lease"
+    },
+    "admitted_source": "fixture:lumen-lease",
+    "age_seconds": 10,
+    "max_age_seconds": 60,
+    "expected_admission": "untrusted_source",
+    "expected_candidate": "partial"
+  },
+  {
+    "id": "F04",
+    "task": "What are the sample interval and archive duration of the fictional Alder monitor?",
+    "initial": {
+      "key": "alder.sample_interval_seconds",
+      "value": "13",
+      "source": "fixture:alder-settings",
+      "id": "alder-sample"
+    },
+    "acquired": {
+      "key": "alder.archive_days",
+      "value": "29",
+      "source": "fixture:alder-archive",
+      "id": "alder-archive"
+    },
+    "admitted_source": "fixture:alder-archive",
+    "age_seconds": 120,
+    "max_age_seconds": 60,
+    "expected_admission": "stale",
+    "expected_candidate": "partial"
+  }
+]
