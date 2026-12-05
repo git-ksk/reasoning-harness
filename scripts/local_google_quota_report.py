@@ -31,6 +31,23 @@ def read(*args):
                                    timeout=30).strip()
 
 
+def strict_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, "duplicate_json_key")
+        result[key] = value
+    return result
+
+
+def reject_constant(_):
+    raise CheckError("invalid_json_constant")
+
+
+def decode_management_json(raw):
+    return json.loads(raw, object_pairs_hook=strict_pairs,
+                      parse_constant=reject_constant)
+
+
 def nonnegative_int(value):
     require(type(value) in (str, int) and str(value).isascii()
             and str(value).isdigit(), "invalid_counter")
@@ -110,9 +127,9 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def inspect(planned):
     started = time.monotonic()
     billing_command = ("gcloud", "billing", "projects", "describe", PROJECT, "--format=json")
-    billing = json.loads(read(*billing_command))
+    billing = decode_management_json(read(*billing_command))
     validate_billing(billing)
-    quotas = json.loads(read("gcloud", "alpha", "services", "quota", "list",
+    quotas = decode_management_json(read("gcloud", "alpha", "services", "quota", "list",
                              "--consumer=projects/" + PROJECT, "--service=" + SERVICE, "--format=json"))
     effective_limits(quotas)
     end = dt.datetime.now(dt.timezone.utc)
@@ -133,10 +150,10 @@ def inspect(planned):
         req = urllib.request.Request(url, headers={"Authorization": "Bearer " + access_token})
         with opener.open(req, timeout=20) as response:
             require(response.status == 200 and response.geturl() == url, "monitoring_transport")
-            return json.load(response)
+            return decode_management_json(response.read())
 
     count, pages = request_count(fetch)
-    billing = json.loads(read(*billing_command))
+    billing = decode_management_json(read(*billing_command))
     limits = validate(billing, quotas, count, planned)
     require(time.monotonic() - started <= MAX_OBSERVATION_SECONDS, "observation_too_slow")
     return {"status": "OBSERVED", "project": PROJECT, "model": MODEL,

@@ -29,6 +29,20 @@ class ReportTest(unittest.TestCase):
     def setUp(self):
         self.billing = {"projectId": m.PROJECT, "billingEnabled": False, "billingAccountName": ""}
 
+    def test_management_json_rejects_ambiguous_values(self):
+        for raw in ('{"billingEnabled":true,"billingEnabled":false}',
+                    '{"nested":{"effectiveLimit":0,"effectiveLimit":500}}',
+                    '{"count":NaN}', '{"count":Infinity}', '{"count":-Infinity}'):
+            with self.subTest(raw=raw), self.assertRaises(m.CheckError):
+                m.decode_management_json(raw)
+        self.assertEqual(m.decode_management_json(b'{"count":74}'), {"count": 74})
+
+    def test_ambiguous_billing_stops_before_other_management_reads(self):
+        with patch.object(m, "read", return_value='{"billingEnabled":true,"billingEnabled":false}') as read:
+            with self.assertRaisesRegex(m.CheckError, "duplicate_json_key"):
+                m.inspect(3)
+            self.assertEqual(read.call_count, 1)
+
     def test_budget(self):
         self.assertEqual(m.validate(self.billing, metrics(), 74, 3), m.EXPECTED)
         self.assertEqual(m.validate(self.billing, metrics(), 397, 3), m.EXPECTED)
