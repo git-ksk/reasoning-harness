@@ -24,6 +24,13 @@ L1/L2 are mandatory where relevant; never silently skip a required test. A small
 - L3 starts with the smallest useful cohort (planning target 4–8 paired cases per combined affected slice, not a fixed acceptance denominator), including supported and safety-negative cases. Expand only for uncovered risks or an inconclusive result, under a newly recorded prospective scope; never discard failed slots, reroll until passing or adapt labels to answers. Record denominators and distinguish incomplete/provider failure from factual uncertainty. No full F1 claim on an inadequate sample.
 - Gemini free-tier via CI only when current no-overage/budget status and explicit authorization are verified. Freeze model/call/token/time bounds before execution. No paid fallback, unapproved replay of old live runs, or new mandatory model stage. If free quota is unavailable, record HOLD for required live work. Efficiency comparison is paired, not inferred from cached outputs.
 
+## Simplified evaluation operations — #660 (owner decision, 2026-12-05)
+
+- Routine development must no longer register, update or delete repository Secrets for temporary per-run admission JSON. The target operating policy also removes repetitive conversational approvals for each call.
+- Verify billing-disabled status, free quota and usage through existing Mac gcloud management access using the [read-only procedure](local-google-quota-report.md). Do not add a Workload Identity Pool, new IAM infrastructure or new credentials.
+- Preserve existing CI-only Gemini credentials, frozen evaluation plans, call/token/time limits, concurrency, one-shot execution, stop on errors, no paid fallback, formal quality acceptance and publication conditions.
+- This is an operating-policy decision, not a change to active runner authority. Keep legacy Secret-dependent routes on HOLD until an independently reviewed replacement is accepted; preserve their history and existing gates. A read-only observation alone does not authorize live execution. Local checks are neither independent CI verification nor a quota reservation.
+
 ## Existing offline starting point
 
 Run from the repository root:
