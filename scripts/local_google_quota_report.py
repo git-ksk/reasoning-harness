@@ -3,6 +3,7 @@ import argparse
 import datetime as dt
 import json
 import subprocess
+import time
 import urllib.parse
 import urllib.request
 
@@ -11,6 +12,7 @@ SERVICE = "generativelanguage.googleapis.com"
 MODEL = "gemini-3.5-flash-lite"
 WINDOW_HOURS = 25
 RESERVE = 100
+MAX_OBSERVATION_SECONDS = 120
 EXPECTED = {"requests_per_day": 500, "requests_per_minute": 15,
             "input_tokens_per_minute": 250000}
 
@@ -74,7 +76,8 @@ def request_count(fetch):
             for point in row["points"]:
                 total += nonnegative_int(point["value"]["int64Value"])
                 points += 1
-        token = page.get("nextPageToken")
+        token = page.get("nextPageToken", "")
+        require(isinstance(token, str), "invalid_page_token")
         if not token:
             break
         require(isinstance(token, str) and token not in seen, "pagination_cycle")
@@ -84,10 +87,14 @@ def request_count(fetch):
     return total, pages
 
 
-def validate(billing, quotas, count, planned):
-    require(billing.get("projectId") == PROJECT
+def validate_billing(billing):
+    require(isinstance(billing, dict) and billing.get("projectId") == PROJECT
             and billing.get("billingEnabled") is False
             and billing.get("billingAccountName") == "", "billing_not_confirmed_disabled")
+
+
+def validate(billing, quotas, count, planned):
+    validate_billing(billing)
     limits = effective_limits(quotas)
     require(type(planned) is int and 1 <= planned <= limits["requests_per_day"]
             and type(count) is int and count >= 0, "invalid_budget")
@@ -101,9 +108,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def inspect(planned):
-    billing = json.loads(read("gcloud", "billing", "projects", "describe", PROJECT, "--format=json"))
-    require(billing.get("projectId") == PROJECT and billing.get("billingEnabled") is False
-            and billing.get("billingAccountName") == "", "billing_not_confirmed_disabled")
+    started = time.monotonic()
+    billing_command = ("gcloud", "billing", "projects", "describe", PROJECT, "--format=json")
+    billing = json.loads(read(*billing_command))
+    validate_billing(billing)
     quotas = json.loads(read("gcloud", "alpha", "services", "quota", "list",
                              "--consumer=projects/" + PROJECT, "--service=" + SERVICE, "--format=json"))
     effective_limits(quotas)
@@ -128,7 +136,9 @@ def inspect(planned):
             return json.load(response)
 
     count, pages = request_count(fetch)
+    billing = json.loads(read(*billing_command))
     limits = validate(billing, quotas, count, planned)
+    require(time.monotonic() - started <= MAX_OBSERVATION_SECONDS, "observation_too_slow")
     return {"status": "OBSERVED", "project": PROJECT, "model": MODEL,
             "monitoring_end_utc": end.isoformat(), "monitoring_window_hours": WINDOW_HOURS,
             "pages": pages, "observed_all_api_requests": count, "planned_requests": planned,
@@ -143,7 +153,7 @@ def main():
     args = parser.parse_args()
     try:
         report = inspect(args.planned_requests)
-    except (CheckError, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as exc:
+    except (CheckError, OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as exc:
         reason = str(exc) if isinstance(exc, CheckError) else "management_observation_unavailable"
         print(json.dumps({"status": "HOLD", "reason": reason, "live_authorized": False, "provider_calls": 0}))
         return 1

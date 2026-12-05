@@ -1,5 +1,7 @@
 import copy
 import unittest
+from unittest.mock import patch, MagicMock
+import json
 import local_google_quota_report as m
 
 
@@ -59,6 +61,32 @@ class ReportTest(unittest.TestCase):
     def test_pagination_cycle(self):
         with self.assertRaises(m.CheckError):
             m.request_count(lambda _: page(1, "same"))
+
+    def test_invalid_page_token(self):
+        for token in (False, 0, [], None):
+            with self.subTest(token=token), self.assertRaises(m.CheckError):
+                m.request_count(lambda _: dict(page(1), nextPageToken=token))
+
+    def test_billing_recheck_and_elapsed_bound(self):
+        for final_billing, elapsed, expected in (
+                (self.billing, 10, None),
+                (dict(self.billing, billingEnabled=True), 10, "billing_not_confirmed_disabled"),
+                (self.billing, 121, "observation_too_slow")):
+            with self.subTest(expected=expected):
+                with patch.object(m, "read", side_effect=[
+                    json.dumps(self.billing), json.dumps(metrics()), "fixture", json.dumps(final_billing)
+                ]) as read, patch.object(m, "request_count", return_value=(74, 1)), patch.object(
+                    m, "time", MagicMock(monotonic=MagicMock(side_effect=[0, elapsed]))
+                ):
+                    if expected:
+                        with self.assertRaisesRegex(m.CheckError, expected):
+                            m.inspect(3)
+                    else:
+                        result = m.inspect(3)
+                        self.assertEqual(result["status"], "OBSERVED")
+                        self.assertFalse(result["live_authorized"])
+                        self.assertEqual(result["provider_calls"], 0)
+                    self.assertEqual(read.call_count, 4)
 
     def test_wrong_metric_and_negative(self):
         wrong = copy.deepcopy(page(1))
