@@ -97,3 +97,29 @@ Engine 0.6.1 pair and all historical tags/assets unchanged.
 The evidence-only review commit itself still needs exact-head CI
 before integration; the 23/23 result cited above is for the runtime-
 identical predecessor, not a claim about future check results.
+
+## 2026-12-05 follow-up: remaining release scope
+
+The captured acquisition comparison still has no scored paired slots.
+Its original 512 ceiling and 1024 continuation returned the same
+repetitive incomplete baseline candidate, and a separate attempt
+returned HTTP 503. A request-only seed/prompt diagnostic completed
+transport but neither variant satisfied exact evidence binding.
+All observations and failures remain archived. The pending schema-only
+diagnostic (structured and mixed controls, maximum two generations)
+has provider-free request roundtrips and negative controls, but has not
+been executed with a live model. It is not a replacement for the
+captured-path paired acceptance.
+
+The owner adopted scope-level authorization for bounded free-tier
+development diagnostics, without redundant conversational approvals.
+This does not waive technical admission, quota, immutable observation,
+or required L3/L4 gates. The live launch remains blocked; no successful
+schema observation, candidate capture-path result, merge, tag or
+publication is claimed. Keep the release scope focused: no new model
+or broad provider/schema runtime redesign is required merely to finish
+this patch. Either complete the declared captured-path evidence, or
+separately review and obtain explicit approval for a narrower release
+that excludes the unverified behavior, then revalidate the actual
+release candidate. Do not label an operational baseline failure as a
+candidate quality improvement.
