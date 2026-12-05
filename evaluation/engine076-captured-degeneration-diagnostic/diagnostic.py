@@ -139,12 +139,9 @@ def run(pair,out,pre):
     prior.write(out/"summary.json",dict(status="HOLD" if failure else "DIAGNOSTIC_REVIEW",failure=failure,rows=rows,attempted=attempted,metadata_attempts=metadata,known_total_tokens=total,known_output_tokens=output,unknown_attempts=len(attempted)-len(rows),release_credit=False))
     return int(bool(failure))
 if __name__=="__main__":
-    mode,*args=sys.argv[1:]
+    import schema_diagnostic
     try:
-        pair,out=map(lambda x:Path(x).resolve(),args[:2])
-        if mode=="build":build(pair,out)
-        elif mode=="live":raise SystemExit(run(pair,out,p.read(Path(args[2]))))
-        else:raise ValueError("mode")
+        schema_diagnostic.main()
     except Exception:
-        print("HOLD: diagnostic precondition failed; no automatic retry",file=sys.stderr)
+        print("HOLD: schema diagnostic precondition failed; no automatic retry",file=sys.stderr)
         raise SystemExit(1)
