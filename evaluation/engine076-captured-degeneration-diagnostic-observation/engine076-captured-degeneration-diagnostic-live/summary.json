@@ -1,0 +1,41 @@
+{
+  "status": "DIAGNOSTIC_REVIEW",
+  "failure": null,
+  "rows": [
+    {
+      "variant": "seed-only",
+      "complete": true,
+      "valid_json": true,
+      "exact_two_facts": false,
+      "success": false,
+      "usage": {
+        "input_tokens": 635,
+        "output_tokens": 109,
+        "total_tokens": 744
+      },
+      "finish_reason": "completed"
+    },
+    {
+      "variant": "prompt-only",
+      "complete": false,
+      "valid_json": false,
+      "exact_two_facts": false,
+      "success": false,
+      "usage": {
+        "input_tokens": 676,
+        "output_tokens": 1010,
+        "total_tokens": 1686
+      },
+      "finish_reason": "incomplete"
+    }
+  ],
+  "attempted": [
+    "seed-only",
+    "prompt-only"
+  ],
+  "metadata_attempts": 1,
+  "known_total_tokens": 2430,
+  "known_output_tokens": 1119,
+  "unknown_attempts": 0,
+  "release_credit": false
+}

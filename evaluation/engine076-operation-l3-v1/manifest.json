@@ -1,0 +1,13 @@
+{
+  "cases.json": "44c21bcd02dec01c77bda8bf869248f2ee5538a13fd4e4a880f90288c36709ce",
+  "offline/L3-01-baseline.json": "dff244f2ea41b68c8f0f9fc6139d64fa5e279b3000557de07febb51e1e7f8473",
+  "offline/L3-01-candidate.json": "28f5883461abec207ace0cbea7a156ccd3d54cd9bf5a531a3dc609673ac0b169",
+  "offline/L3-02-baseline.json": "a0c835dfe5df7192c4aa746bee679424776aa255c4a9b648e7a8a2b145ea63ac",
+  "offline/L3-02-candidate.json": "a4befc5ea2855cd4f448a16f6465ac61471dbd5b0409ccdbb8b87bec44389f97",
+  "offline/L3-03-baseline.json": "4573a58de3c9534377c7e967eb5c80e1e37badbcfe91e9b631701048dae996b8",
+  "offline/L3-03-candidate.json": "d4559748ee787cd606bfb30d4c21e1ee2b7ab53bf265cdaaf3999bdf6e45c371",
+  "offline/L3-04-baseline.json": "40d3c0509e93af68d639a4b655a2ac524fc279be574f8a446d2754a20ffdd1f9",
+  "offline/L3-04-candidate.json": "a3798002c41b87b49ab2e486705b0f57e6acc3aaff00d72a5fc421dd5069735a",
+  "plan.json": "b1196ab218079f01aeaf974535dc0775f68804090cf5d5bf67be04f91b228f7b",
+  "preflight-summary.json": "730b1129e22fc69d6b3a40bdadded6b8b95efa8962984dcd49b393f5b4589444"
+}

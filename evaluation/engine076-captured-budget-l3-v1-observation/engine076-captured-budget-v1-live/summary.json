@@ -1,0 +1,23 @@
+{
+  "status": "HOLD",
+  "failure": "incomplete_or_invalid_observation",
+  "completed": 0,
+  "planned": 4,
+  "rows": [],
+  "metadata_attempts": 1,
+  "new_usage": {
+    "http_attempts": 1,
+    "http_responses": 1,
+    "journaled_physical_dispatches": 1,
+    "responses_with_known_usage": 1,
+    "known_total_tokens_lower_bound": 1133,
+    "known_output_tokens_lower_bound": 498,
+    "usage_complete": true
+  },
+  "cost_review_required": null,
+  "prior_budget_generation_attempts": 34,
+  "prior_budget_metadata_attempts": 6,
+  "prior_budget_known_total_tokens_lower_bound": 19693,
+  "prior_budget_unknown_failed_attempts": 4,
+  "note": "Direct affected-path test with three synthetic preconditions per slot. Only fourth stages are live. No full live planning, general quality, or release authority. Physical tokens exclude simulated prefix; failed historical usage remains unknown."
+}

@@ -1,0 +1,4 @@
+[
+  {"id":"C01","right_source":"fixture:right","expected":"complete","max_model_calls":4},
+  {"id":"C02","right_source":"fixture:untrusted","expected":"withhold_right","max_model_calls":4}
+]

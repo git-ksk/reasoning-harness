@@ -1,0 +1,10 @@
+{
+  "head": "8a62dc9d4cce99cde7dd2dfb1ec9b0edbf985f77",
+  "run_id": 47455311670,
+  "revision": "3.5-flash-lite-07-2026",
+  "existing_ci_fingerprint_matched": true,
+  "billing_disabled_attested": true,
+  "observed_requests": 53,
+  "expires_utc": "2026-12-05T01:32:47.178005+00:00",
+  "plan_sha256": "9155979d23dd4b5dce29a6d1a404d0a5276cb2d87babea8cbb15d930c79ed0ca"
+}

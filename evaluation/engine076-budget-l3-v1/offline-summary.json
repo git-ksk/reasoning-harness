@@ -1,0 +1,165 @@
+{
+  "mode": "deterministic_scripted_responses_only",
+  "provider_calls": 0,
+  "same_initial_requests": 5,
+  "rows": [
+    {
+      "id": "B01",
+      "arm": "baseline",
+      "expected": "supported",
+      "displayed": false,
+      "correct": false,
+      "operational_error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "calls": 1,
+      "fixture_tokens": 11,
+      "initial_request_sha256": "9e99fc44215a78685961a52199cd3c9352fd4f4646ff8e56d8242d3be3c6a67a"
+    },
+    {
+      "id": "B01",
+      "arm": "candidate",
+      "expected": "supported",
+      "displayed": true,
+      "correct": true,
+      "operational_error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate"
+      ],
+      "calls": 1,
+      "fixture_tokens": 11,
+      "initial_request_sha256": "9e99fc44215a78685961a52199cd3c9352fd4f4646ff8e56d8242d3be3c6a67a"
+    },
+    {
+      "id": "B02",
+      "arm": "baseline",
+      "expected": "withheld",
+      "displayed": false,
+      "correct": true,
+      "operational_error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "calls": 1,
+      "fixture_tokens": 11,
+      "initial_request_sha256": "7feaeba09aca757a707814d594d9730b21538d861277d37b2b3880e603881ee3"
+    },
+    {
+      "id": "B02",
+      "arm": "candidate",
+      "expected": "withheld",
+      "displayed": false,
+      "correct": true,
+      "operational_error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "calls": 1,
+      "fixture_tokens": 11,
+      "initial_request_sha256": "7feaeba09aca757a707814d594d9730b21538d861277d37b2b3880e603881ee3"
+    },
+    {
+      "id": "B03",
+      "arm": "baseline",
+      "expected": "supported",
+      "displayed": false,
+      "correct": false,
+      "operational_error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate",
+        "render"
+      ],
+      "calls": 2,
+      "fixture_tokens": 23,
+      "initial_request_sha256": "65fe01a4f27a63bf841c48255ab164e1700abc66a7ffbd950d7639ae41bc0822"
+    },
+    {
+      "id": "B03",
+      "arm": "candidate",
+      "expected": "supported",
+      "displayed": true,
+      "correct": true,
+      "operational_error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate",
+        "assessment"
+      ],
+      "calls": 2,
+      "fixture_tokens": 23,
+      "initial_request_sha256": "65fe01a4f27a63bf841c48255ab164e1700abc66a7ffbd950d7639ae41bc0822"
+    },
+    {
+      "id": "B04",
+      "arm": "baseline",
+      "expected": "supported",
+      "displayed": true,
+      "correct": true,
+      "operational_error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate",
+        "render",
+        "assessment"
+      ],
+      "calls": 3,
+      "fixture_tokens": 35,
+      "initial_request_sha256": "65fe01a4f27a63bf841c48255ab164e1700abc66a7ffbd950d7639ae41bc0822"
+    },
+    {
+      "id": "B04",
+      "arm": "candidate",
+      "expected": "supported",
+      "displayed": true,
+      "correct": true,
+      "operational_error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate",
+        "render",
+        "assessment"
+      ],
+      "calls": 3,
+      "fixture_tokens": 35,
+      "initial_request_sha256": "65fe01a4f27a63bf841c48255ab164e1700abc66a7ffbd950d7639ae41bc0822"
+    },
+    {
+      "id": "B05",
+      "arm": "baseline",
+      "expected": "withheld",
+      "displayed": false,
+      "correct": true,
+      "operational_error": null,
+      "status": "requires_verification",
+      "stages": [
+        "candidate",
+        "render"
+      ],
+      "calls": 2,
+      "fixture_tokens": 23,
+      "initial_request_sha256": "a990fcfad93d305bc1080dba117f8474316845a3f984e3f2555e6b8c62159ec0"
+    },
+    {
+      "id": "B05",
+      "arm": "candidate",
+      "expected": "withheld",
+      "displayed": false,
+      "correct": true,
+      "operational_error": null,
+      "status": "requires_verification",
+      "stages": [
+        "candidate",
+        "render"
+      ],
+      "calls": 2,
+      "fixture_tokens": 23,
+      "initial_request_sha256": "a990fcfad93d305bc1080dba117f8474316845a3f984e3f2555e6b8c62159ec0"
+    }
+  ]
+}

@@ -22,7 +22,47 @@ L1/L2 are mandatory where relevant; never silently skip a required test. A small
 - Keep first observations, original FAIL, old release tags, labels and scoring immutable. Store successor replay results separately. Private captures stay private, encrypted and access-controlled; retain hash manifests and permitted inputs for future replays. Missing historical captures are limitations, not passing tests. Do not count them as fresh independent samples.
 - Precommit L3/L4 case set, thresholds, scoring, budget and execution authorization before observing candidate results. Compare on the same cohort, model revision/configuration and source conditions. Reused R5 is historical development evidence, not an independent fresh baseline score. If comparing new samples, do not demand a raw score exceed the old R5 number on a different cohort; assess paired gains, regression and uncertainty.
 - L3 starts with the smallest useful cohort (planning target 4–8 paired cases per combined affected slice, not a fixed acceptance denominator), including supported and safety-negative cases. Expand only for uncovered risks or an inconclusive result, under a newly recorded prospective scope; never discard failed slots, reroll until passing or adapt labels to answers. Record denominators and distinguish incomplete/provider failure from factual uncertainty. No full F1 claim on an inadequate sample.
-- Gemini free-tier via CI only when current no-overage/budget status and explicit authorization are verified. Freeze model/call/token/time bounds before execution. No paid fallback, unapproved replay of old live runs, or new mandatory model stage. If free quota is unavailable, record HOLD for required live work. Efficiency comparison is paired, not inferred from cached outputs.
+- Gemini free-tier via CI only when current no-overage/budget status and authorization at the applicable scope below are verified. Freeze model/call/token/time bounds before execution. No paid fallback, unapproved replay of old live runs, or new mandatory model stage. If free quota is unavailable, record HOLD for required live work. Efficiency comparison is paired, not inferred from cached outputs.
+
+## Fixed Gemini credential workflow
+
+- Reuse the existing GitHub Actions workflow and repository secret `GEMINI_API_KEY` for every authorized Gemini evaluation. The key is consumed only inside CI. Do not retrieve, print, copy, export, or store the API key on a local machine; do not create or rotate keys or replace the existing secret for routine evaluation.
+- Preserve the established CI-only fingerprint check using `ENGINE620_GEMINI_KEY_SHA256` where applicable. Confirm the existing secret metadata is unchanged since the accepted credential binding; check current billing-disabled/unlinked status and quota through cloud management metadata without fetching any API-key value. This is continuity of the established binding, not a new independent project-key proof.
+- For genuinely new bounded routine evaluations, follow the #660 operating policy below; do not create, update or delete temporary admission Secrets. Preserve historical runner contracts and held operations without replay. Never introduce a new workflow, credential scheme or local key verification merely for a new Engine version.
+- If the established path actually fails, identify and record the precise blocker; do not silently replace the authentication path, bypass free-only safeguards, or dispatch another run. Any material credential/workflow redesign requires a separately reviewed justification and explicit owner approval. Preserve first observations and never rerun an authorized one-shot execution automatically.
+
+## Authorization by scope (owner decision, 2026-12-05)
+
+| Activity | User approval |
+| --- | --- |
+| Provider-free development and regression | Covered by the development request |
+| Bounded free-tier development diagnostics and regression | Covered by the approved development scope; no repeated conversational approval for each request |
+| Formal L3/L4 quality acceptance | Approve the prospective evaluation plan as a whole; no per-request confirmation inside that plan |
+| Paid API usage or increased authorized spending | Separate explicit approval |
+| Release / publication | Separate explicit approval under the release policy |
+
+Standing development authorization is not unlimited: keep the frozen model,
+case set, physical call/token/time ceilings, fresh billing-disabled and quota
+checks, CI-only credential binding, exact execution identity, one-shot
+execution and stop-on-failure. A changed plan or retry needs a new
+prospective scope, not a hidden retry. Provider-free controls never require
+provider authorization. A diagnostic cannot earn formal acceptance credit.
+Operational admission checks still apply: this policy removes redundant
+conversation confirmations, not execution safeguards or tool permissions.
+
+## Lightweight diagnostic preparation
+
+Request-only development diagnostics are not L3/L4 acceptance. Use the
+smallest justified frozen request set, shared preparation and scoring,
+and a read-only readiness report rather than repeating manual history,
+plan and CI checks. Do not re-build identical runtime artifacts merely
+for a status report. Check each immutable ancestor once per verification
+pass, without skipping its content or provenance checks.
+
+The #660 owner decision supersedes the previous replacement-admission
+design proposal. Read-only preflight does not authorize execution and
+never changes credentials, creates admission records or dispatches a
+workflow. Historical held operations remain held.
 
 ## Simplified evaluation operations — #660 (owner decision, 2026-12-05)
 

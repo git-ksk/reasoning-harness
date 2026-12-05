@@ -56,6 +56,7 @@ pub use answer_safety::{
     GENERIC_ANSWER_SUFFICIENCY_REQUIREMENT_POLICY_ID,
     VERIFIED_TARGET_ANSWER_SAFETY_CONFIGURATION_ID, build_answer_sufficiency_request,
     build_answer_sufficiency_request_for_profile, run_answer_safety_gate,
+    try_local_answer_safety_gate,
 };
 pub use assumption::{
     AssumptionAssessment, AssumptionDiscoveryPass, AssumptionFinding, AssumptionFindingKind,

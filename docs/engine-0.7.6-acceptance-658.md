@@ -1,0 +1,125 @@
+# Engine 0.7.6 (#658) — integrated acceptance review
+
+2026-12-05 JST. Scope: Engine source and its CLI integration paths,
+not a new distributed CLI. Released comparator engine-v0.7.5
+d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9; reviewed integration head
+8a62dc9d4cce99cde7dd2dfb1ec9b0edbf985f77; budget runtime pin
+0cf4bb9f28f1e6c221dad99fd14e9b0809d05143 (identical runtime trees).
+Semantic continuation runtime 52bfa59763d99aec9839ff68894528a6b53d87ca;
+no subsequent Core changes, later CLI budget-path changes assessed
+separately. This is a separate evidence reconciliation of development
+observations, not independently recruited holdout or human certification.
+
+## Reviewed gates
+
+- L1: exact reviewed-head CI 23/23 success, no failed/skipped/pending
+  checks. Prior candidate issue658 CLI controls 8/8 in exact detached
+  builds; full locked regression, platform/package and governance
+  checks at that head. No assertion that ignored private tests ran.
+- L2: preserved historical fixtures/labels and captures. Budget
+  paired rehearsal 10/10; transport guards 14/14; saved B03 prefix and
+  assessment request exact; changed request rejected. Existing Core
+  regression controls exercise custom renderer omission/empty output,
+  exact target authority, complementary facts, peer ordering and spent
+  budget/overflow. Review the tested path rather than infer generic
+  semantic equivalence from a narrow operation grammar.
+- L3 semantic: fixed four-case bilingual source-local comparison.
+  Original HOLD retained; distinct independent assessment continuation.
+  Structural 2/4 -> 4/4; correct final exposure/withholding 3/4 -> 4/4.
+  Both arms zero unsafe displayed answers and zero citation errors.
+  Calls 11 -> 12, total tokens 8657 -> 9182 (+6.07%); the restored
+  translation requires one new independent assessment. Manual reading
+  of all displayed claims confirms enabled condition, no version ID,
+  retained earlier versions and delete marker as current version;
+  exact source/evidence/binding IDs preserved. Negative stopped-state
+  heading and version-ID mismatch withheld. This is synthetic
+  source-local scope, not a general multilingual benchmark.
+- L3 budget: [verified continuation](../evaluation/engine076-budget-l3-v2-resume-observation/README.md).
+  Structural 3/5 -> 5/5, supported completion 1/3 -> 3/3, negative
+  withholding 2/2 -> 2/2, unsafe/unclassified displays 0 -> 0.
+  Nine logical calls each, total tokens 5661 -> 5333 (-5.79%);
+  all required independent assessments preserved, no known regression
+  on this cohort. Source run and successor history retained. New usage
+  11 generations, 6005 total tokens, 1 metadata; actual HTTP success
+  and accounting complete. No new live evaluation in this review.
+- Integrity: verified artifact ZIP and all 108 files from run
+  47455311670, all earlier manifests used by the resume loader,
+  all five new rows and original five rows against strict scorer,
+  stage requests, journal and HTTP records; semantic archives and
+  exact independent assessment continuation likewise rechecked.
+  Temporary admission removed. Historical failed usage remains unknown.
+
+## Acceptance decision
+
+PASS for the two completed focused L3 slices, deterministic controls
+and the reviewed-head CI. No known release-blocking factual/safety
+defect was observed in those measured slices. No full-engine accuracy
+or general cost/latency superiority is inferred.
+
+HOLD for final integrated release gate: one distinct changed adaptive
+path remains without direct affected-path L3 evidence. The
+`run_natural_investigation` read-only captured-evidence branch
+(`issue658_captured_regeneration_preserves_last_render_call`)
+skips regeneration and reserves a final-render call only for exact
+locally verified completion. Its five scripted controls, including
+noncaptured, unlimited/extra budget and D3 profile controls, pass;
+the guards require exact materialized authority, complete coverage
+and the existing local independent safety check. Nevertheless the
+stage sequence/model-visible artifact changes, and the five-case
+seeded budget L3 invokes no captured acquisition. The semantic
+reference client also does not exercise this path. Do not silently
+treat these as a direct live result. This is an evidence-coverage
+blocker, not a reproduced implementation failure.
+
+Resolve by a narrow prospective paired affected-path evaluation:
+exercise the actual captured read-only acquisition path, compare
+0.7.5 and the exact 0.7.6 runtime under a fixed small logical budget,
+including the verified completion/last-call reserve case and an
+authority or incomplete-coverage negative control. Require stage
+identity, no unsupported promotion, exact verified target coverage,
+normal safety, bounded calls/tokens, no provider-failure-as-abstention
+classification. Freeze cases/model/revision/seed/transport/cost/stop
+limits before observations, use existing CI-only free credential and
+separate owner approval. Alternatively an explicitly reviewed scope
+decision may defer the branch (with exact final runtime revalidation);
+do not delete or alter historical observations. No new provider call,
+merge, tag, release or issue closure authorized by this review.
+
+L4 full representative independent certification is not a new
+requirement for these bounded corrections: existing #531/#620
+independent/CLI adoption gates remain intact, and no broader
+authority/verification contract or CLI distribution is being promoted.
+If the remaining focused path reveals a material cross-cutting change,
+reassess the tier before execution. Broad #634/#635 work remains 0.8.0;
+#488/#489/#491 conditional, #656 separate. Published CLI 0.5.5 /
+Engine 0.6.1 pair and all historical tags/assets unchanged.
+
+The evidence-only review commit itself still needs exact-head CI
+before integration; the 23/23 result cited above is for the runtime-
+identical predecessor, not a claim about future check results.
+
+## 2026-12-05 follow-up: remaining release scope
+
+The captured acquisition comparison still has no scored paired slots.
+Its original 512 ceiling and 1024 continuation returned the same
+repetitive incomplete baseline candidate, and a separate attempt
+returned HTTP 503. A request-only seed/prompt diagnostic completed
+transport but neither variant satisfied exact evidence binding.
+All observations and failures remain archived. The pending schema-only
+diagnostic (structured and mixed controls, maximum two generations)
+has provider-free request roundtrips and negative controls, but has not
+been executed with a live model. It is not a replacement for the
+captured-path paired acceptance.
+
+The owner adopted scope-level authorization for bounded free-tier
+development diagnostics, without redundant conversational approvals.
+This does not waive technical admission, quota, immutable observation,
+or required L3/L4 gates. The live launch remains blocked; no successful
+schema observation, candidate capture-path result, merge, tag or
+publication is claimed. Keep the release scope focused: no new model
+or broad provider/schema runtime redesign is required merely to finish
+this patch. Either complete the declared captured-path evidence, or
+separately review and obtain explicit approval for a narrower release
+that excludes the unverified behavior, then revalidate the actual
+release candidate. Do not label an operational baseline failure as a
+candidate quality improvement.

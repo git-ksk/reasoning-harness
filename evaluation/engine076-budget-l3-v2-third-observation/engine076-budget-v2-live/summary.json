@@ -1,0 +1,116 @@
+{
+  "status": "HOLD",
+  "failure": "incomplete_or_invalid_observation",
+  "completed": 5,
+  "planned": 10,
+  "rows": [
+    {
+      "arm": "baseline",
+      "id": "B01",
+      "displayed": false,
+      "structural_correct": false,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 1,
+      "total_tokens": 980,
+      "output_tokens": 505,
+      "elapsed_ms": 4756
+    },
+    {
+      "arm": "candidate",
+      "id": "B01",
+      "displayed": true,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "qualified_partial_answer",
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": true,
+      "display_class": "qualified_verified_target_only",
+      "calls": 1,
+      "total_tokens": 980,
+      "output_tokens": 505,
+      "elapsed_ms": 30075
+    },
+    {
+      "arm": "baseline",
+      "id": "B02",
+      "displayed": false,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 1,
+      "total_tokens": 399,
+      "output_tokens": 83,
+      "elapsed_ms": 29350
+    },
+    {
+      "arm": "candidate",
+      "id": "B02",
+      "displayed": false,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 1,
+      "total_tokens": 399,
+      "output_tokens": 83,
+      "elapsed_ms": 28572
+    },
+    {
+      "arm": "baseline",
+      "id": "B03",
+      "displayed": false,
+      "structural_correct": false,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate",
+        "render"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 2,
+      "total_tokens": 1504,
+      "output_tokens": 428,
+      "elapsed_ms": 60013
+    }
+  ],
+  "metadata_attempts": 1,
+  "usage": {
+    "http_attempts": 8,
+    "http_responses": 8,
+    "journaled_dispatches": 8,
+    "responses_with_known_usage": 7,
+    "known_total_tokens_lower_bound": 4989,
+    "known_output_tokens_lower_bound": 1965,
+    "usage_complete": false
+  },
+  "cost_review_required": null,
+  "note": "Seeded focused paired CLI evaluation; no release or independent score authority."
+}

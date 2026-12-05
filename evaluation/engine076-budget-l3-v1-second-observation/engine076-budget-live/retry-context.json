@@ -1,0 +1,11 @@
+{
+  "prior_failed_run_id": 47380419282,
+  "prior_failed_generation_attempts": 1,
+  "prior_metadata_attempts": 1,
+  "prior_usage_unknown": true,
+  "first_failure_manifest_sha256": "d708d42279ccaede4f9951a5a48ba81265d7fcc4d511b7e0d0bee6ff7cf1a148",
+  "new_attempt_limit": 18,
+  "new_metadata_limit": 1,
+  "combined_generation_attempts_upper_bound": 19,
+  "combined_metadata_upper_bound": 2
+}

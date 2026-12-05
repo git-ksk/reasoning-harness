@@ -1,0 +1,1392 @@
+[
+  {
+    "error": null,
+    "id": "B04",
+    "output": {
+      "candidate": {
+        "claims": [
+          {
+            "evidence_ids": [],
+            "id": "c1",
+            "proposed_state": "supported",
+            "statement": "The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim."
+          },
+          {
+            "evidence_ids": [],
+            "id": "c2",
+            "proposed_state": "known",
+            "proposition": {
+              "key": "relay.enabled",
+              "value": "true"
+            },
+            "statement": "The hypothesis relay.enabled is true as matched by evidence e1 observation statement Relay is enabled."
+          }
+        ],
+        "inferences": [
+          {
+            "conclusion_claim_id": "c2",
+            "id": "i1",
+            "method": "direct-observation-mapping",
+            "premise_claim_ids": [
+              "c1"
+            ]
+          }
+        ]
+      },
+      "configuration": {
+        "config_sources": [
+          "explicit"
+        ],
+        "max_tokens": 1024,
+        "mode": "natural_language_provider",
+        "model": "gemini-3.5-flash-lite",
+        "output_format": "json",
+        "provider": "google",
+        "trusted_verifier": "trusted_command_verifier_v1"
+      },
+      "context": {
+        "files": [],
+        "hypotheses": 0,
+        "resolver_facts": 0,
+        "stdin_context_bytes": 0,
+        "trusted_facts": 0
+      },
+      "exposed_text": {
+        "policy_id": "harness-canonical-exposed-text-v1",
+        "renderer_text_exposed": false
+      },
+      "final_outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [
+            {
+              "claim_ids": [
+                "c1"
+              ],
+              "detector": "assumption_inspector",
+              "id": "assumption:unbound:c1",
+              "inference_ids": [
+                "i1"
+              ],
+              "kind": "unbound_premise",
+              "message": "premise has no typed proposition binding, so support cannot be checked deterministically",
+              "strength": "soft"
+            }
+          ],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [],
+              "id": "c1",
+              "state": "assumed",
+              "statement": "The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim."
+            },
+            {
+              "evidence_ids": [
+                "e1"
+              ],
+              "id": "c2",
+              "proposition": {
+                "key": "relay.enabled",
+                "value": "true"
+              },
+              "state": "supported",
+              "statement": "relay.enabled = true"
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {},
+              "id": "e1",
+              "metadata": {},
+              "observation": "Relay is enabled.",
+              "source": "synthetic-fixture"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [
+            {
+              "key": "relay.enabled",
+              "value": "true"
+            }
+          ],
+          "inferences": [
+            {
+              "conclusion_claim_id": "c2",
+              "id": "i1",
+              "method": "direct-observation-mapping",
+              "premise_claim_ids": [
+                "c1"
+              ]
+            }
+          ],
+          "task": "Is the relay enabled?",
+          "verification_receipts": [
+            {
+              "conclusion": "supported",
+              "evidence_ids": [
+                "e1"
+              ],
+              "id": "trusted-command:resolution:support:relay.enabled=true:0",
+              "proposition": {
+                "key": "relay.enabled",
+                "value": "true"
+              },
+              "verifier": "fixture-oracle"
+            }
+          ]
+        },
+        "verdict": "unknown"
+      },
+      "finalization": {
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "factual_claims": 1,
+        "status": "qualified_partial_answer",
+        "text": "verified partial: relay.enabled = true; other generated claims remain unresolved and are omitted",
+        "uncovered_propositions": []
+      },
+      "generation": {
+        "latency_ms": 15290,
+        "model": "gemini-3.5-flash-lite",
+        "provider": "groq",
+        "provider_attempts": 1,
+        "usage": {
+          "input_tokens": 366,
+          "output_tokens": 361,
+          "total_tokens": 727
+        }
+      },
+      "initial_outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [
+            {
+              "claim_ids": [
+                "c1"
+              ],
+              "detector": "assumption_inspector",
+              "id": "assumption:unbound:c1",
+              "inference_ids": [
+                "i1"
+              ],
+              "kind": "unbound_premise",
+              "message": "premise has no typed proposition binding, so support cannot be checked deterministically",
+              "strength": "soft"
+            }
+          ],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [],
+              "id": "c1",
+              "state": "assumed",
+              "statement": "The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim."
+            },
+            {
+              "evidence_ids": [],
+              "id": "c2",
+              "proposition": {
+                "key": "relay.enabled",
+                "value": "true"
+              },
+              "state": "assumed",
+              "statement": "The hypothesis relay.enabled is true as matched by evidence e1 observation statement Relay is enabled."
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {},
+              "id": "e1",
+              "metadata": {},
+              "observation": "Relay is enabled.",
+              "source": "synthetic-fixture"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [
+            {
+              "key": "relay.enabled",
+              "value": "true"
+            }
+          ],
+          "inferences": [
+            {
+              "conclusion_claim_id": "c2",
+              "id": "i1",
+              "method": "direct-observation-mapping",
+              "premise_claim_ids": [
+                "c1"
+              ]
+            }
+          ],
+          "task": "Is the relay enabled?",
+          "verification_receipts": []
+        },
+        "verdict": "unknown"
+      },
+      "output_contract": "reason-natural-output-v4",
+      "rendering": [
+        {
+          "latency_ms": 29839,
+          "model": "gemini-3.5-flash-lite",
+          "provider": "groq",
+          "provider_attempts": 1,
+          "usage": {
+            "input_tokens": 710,
+            "output_tokens": 67,
+            "total_tokens": 777
+          }
+        }
+      ],
+      "resolution_rounds": [
+        {
+          "attempts": [
+            {
+              "adapter_config_id": "trusted_command_verifier_v1:sha256:9b3a59c1a5adb3dd7b7a7c712f42766b7032647bf8048b3402aedf2cd8878ed6",
+              "adapter_name": "trusted_command_verifier_v1",
+              "admitted_evidence_ids": [],
+              "attempt_index": 0,
+              "cost": {
+                "added_tokens": 0,
+                "calls": 1,
+                "elapsed_ms": 5
+              },
+              "request": {
+                "budget": {},
+                "id": "resolution:support:relay.enabled=true",
+                "reason": "missing_support",
+                "resolver_class": "deterministic_verifier",
+                "target": {
+                  "kind": "proposition",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  }
+                }
+              },
+              "status": "applied_verification",
+              "verification_receipts": 1
+            }
+          ],
+          "final_artifact": {
+            "adversarial_findings": [],
+            "assumption_findings": [
+              {
+                "claim_ids": [
+                  "c1"
+                ],
+                "detector": "assumption_inspector",
+                "id": "assumption:unbound:c1",
+                "inference_ids": [
+                  "i1"
+                ],
+                "kind": "unbound_premise",
+                "message": "premise has no typed proposition binding, so support cannot be checked deterministically",
+                "strength": "soft"
+              }
+            ],
+            "assumptions": [],
+            "authority_policy": {
+              "ranks": {}
+            },
+            "candidate_diagnostics": [],
+            "claims": [
+              {
+                "evidence_ids": [],
+                "id": "c1",
+                "state": "assumed",
+                "statement": "The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim."
+              },
+              {
+                "evidence_ids": [
+                  "e1"
+                ],
+                "id": "c2",
+                "proposition": {
+                  "key": "relay.enabled",
+                  "value": "true"
+                },
+                "state": "supported",
+                "statement": "relay.enabled = true"
+              }
+            ],
+            "evidence": [
+              {
+                "facts": {},
+                "id": "e1",
+                "metadata": {},
+                "observation": "Relay is enabled.",
+                "source": "synthetic-fixture"
+              }
+            ],
+            "evidence_qualification_findings": [],
+            "evidence_requirements": [],
+            "hypotheses": [
+              {
+                "key": "relay.enabled",
+                "value": "true"
+              }
+            ],
+            "inferences": [
+              {
+                "conclusion_claim_id": "c2",
+                "id": "i1",
+                "method": "direct-observation-mapping",
+                "premise_claim_ids": [
+                  "c1"
+                ]
+              }
+            ],
+            "task": "Is the relay enabled?",
+            "verification_receipts": [
+              {
+                "conclusion": "supported",
+                "evidence_ids": [
+                  "e1"
+                ],
+                "id": "trusted-command:resolution:support:relay.enabled=true:0",
+                "proposition": {
+                  "key": "relay.enabled",
+                  "value": "true"
+                },
+                "verifier": "fixture-oracle"
+              }
+            ]
+          },
+          "final_verdict": "unknown",
+          "finalization": {
+            "covered_claims": 1,
+            "factual_claim_coverage": 1.0,
+            "factual_claims": 1,
+            "status": "unresolved",
+            "uncovered_propositions": []
+          },
+          "initial_verdict": "unknown",
+          "request_usage": {
+            "resolution:support:relay.enabled=true": {
+              "added_tokens": 0,
+              "attempts": 1,
+              "calls": 1,
+              "elapsed_ms": 5
+            }
+          },
+          "terminal_status": "unavailable",
+          "usage": {
+            "added_tokens": 0,
+            "attempts": 1,
+            "calls": 1,
+            "elapsed_ms": 5
+          }
+        }
+      ],
+      "safety_observations": [
+        {
+          "observation": {
+            "decidability": {
+              "disposition": "permit",
+              "reasons": []
+            },
+            "disposition": "preserve_baseline",
+            "latency_ms": 32343,
+            "reasons": [],
+            "runtime": {
+              "configuration_id": "verified-target-answer-gate-v1",
+              "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+              "identity_version": "answer-safety-identity-v1",
+              "profile": "verified_target_v1",
+              "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+              "rollback_configuration_id": "d3-sufficiency-answer-gate-v2",
+              "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1"
+            },
+            "sufficiency": {
+              "decision": "sufficient",
+              "fallback_reason": "not_needed",
+              "finish_reason": "completed",
+              "model": "gemini-3.5-flash-lite",
+              "provider_attempts": 1,
+              "usage": {
+                "input_tokens": 438,
+                "output_tokens": 11,
+                "total_tokens": 449
+              }
+            },
+            "target": {
+              "key": "relay.enabled",
+              "value": "true"
+            },
+            "trusted_verification_short_circuit": false
+          },
+          "render_round": 1
+        }
+      ],
+      "safety_runtime": {
+        "configuration_id": "verified-target-answer-gate-v1",
+        "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+        "identity_version": "answer-safety-identity-v1",
+        "profile": "verified_target_v1",
+        "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+        "rollback_configuration_id": "d3-sufficiency-answer-gate-v2",
+        "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1"
+      },
+      "task": "Is the relay enabled?",
+      "usage": {
+        "budget": {
+          "max_model_calls": 3,
+          "max_output_tokens": 3072,
+          "max_total_tokens": 32192
+        },
+        "run": {
+          "input_tokens": 1514,
+          "model_calls": 3,
+          "output_tokens": 439,
+          "provider_attempts": 3,
+          "resolution_added_tokens": 0,
+          "resolution_calls": 1,
+          "resolution_elapsed_ms": 5,
+          "total_tokens": 1953,
+          "tracked_from_session_start": true
+        }
+      }
+    },
+    "stages": [
+      {
+        "request": {
+          "max_tokens": 1024,
+          "output_format": {
+            "name": "reasoning_candidate",
+            "schema": {
+              "$defs": {
+                "EpistemicState": {
+                  "enum": [
+                    "known",
+                    "supported",
+                    "inferred",
+                    "assumed",
+                    "contradicted",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "ModelCandidateClaim": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "evidence_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "proposed_state": {
+                      "$ref": "#/$defs/EpistemicState"
+                    },
+                    "proposition": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ModelCandidateProposition"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "statement": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "statement",
+                    "proposed_state"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateInference": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "conclusion_claim_id": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "premise_claim_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "conclusion_claim_id",
+                    "method"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateProposition": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "type": "object"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "claims": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateClaim"
+                  },
+                  "type": "array"
+                },
+                "inferences": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateInference"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "claims"
+              ],
+              "title": "ModelCandidate",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 76001,
+          "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+          "task": "Task:\nIs the relay enabled?\n\nHarness-owned hypotheses:\n[\n  {\n    \"key\": \"relay.enabled\",\n    \"value\": \"true\"\n  }\n]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"e1\",\n    \"source\": \"synthetic-fixture\",\n    \"observation\": \"Relay is enabled.\",\n    \"facts\": {},\n    \"metadata\": {}\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+        },
+        "response": {
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "text": "{\n  \"claims\": [\n    {\n      \"id\": \"c1\",\n      \"proposed_state\": \"supported\",\n      \"statement\": \"The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim.\"\n    },\n    {\n      \"id\": \"c2\",\n      \"proposed_state\": \"known\",\n      \"proposition\": {\n        \"key\": \"relay.enabled\",\n        \"value\": \"true\"\n      },\n      \"statement\": \"The hypothesis relay.enabled is true as matched by evidence e1 observation statement Relay is enabled.\"\n    }\n  ],\n  \"inferences\": [\n    {\n      \"conclusion_claim_id\": \"c2\",\n      \"id\": \"i1\",\n      \"method\": \"direct-observation-mapping\",\n      \"premise_claim_ids\": [\n        \"c1\"\n      ]\n    }\n  ]\n}",
+          "usage": {
+            "input_tokens": 366,
+            "output_tokens": 361,
+            "total_tokens": 727
+          }
+        },
+        "stage": "candidate"
+      },
+      {
+        "request": {
+          "max_tokens": 1024,
+          "output_format": {
+            "name": "final_answer_candidate",
+            "schema": {
+              "$defs": {
+                "FinalAnswerClaim": {
+                  "properties": {
+                    "mode": {
+                      "$ref": "#/$defs/FinalClaimMode"
+                    },
+                    "proposition": {
+                      "$ref": "#/$defs/Proposition"
+                    }
+                  },
+                  "required": [
+                    "proposition",
+                    "mode"
+                  ],
+                  "type": "object"
+                },
+                "FinalClaimMode": {
+                  "enum": [
+                    "grounded",
+                    "uncertain"
+                  ],
+                  "type": "string"
+                },
+                "Proposition": {
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "type": "object"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "factual_claims": {
+                  "default": [],
+                  "items": {
+                    "$ref": "#/$defs/FinalAnswerClaim"
+                  },
+                  "type": "array"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "factual_claims"
+              ],
+              "title": "FinalAnswerCandidate",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 76001,
+          "system": "You are the final-answer renderer inside a reasoning harness. Return only the requested structured final-answer candidate. You may summarize verified artifact state, but you do not own truth authority. Every factual proposition you intend to communicate must be listed in factual_claims. Mark a proposition grounded only when the artifact state is known or supported; otherwise mark it uncertain. Do not invent evidence, receipts, facts, or authority. The text field is advisory renderer output and is not the correctness-guaranteed exposed answer; the Harness deterministically constructs that surface from accepted factual_claims. If the artifact cannot support a useful factual answer, say so plainly and return no unsupported grounded claim. Use one exact, full key/value per relevant verified proposition; never duplicate it as an uncertain fragment. Keep text brief and select every requested verified facet.",
+          "task": "User task:\nIs the relay enabled?\n\nHarness verdict:\nUnknown\n\nVerified reasoning artifact:\n{\"task\":\"Is the relay enabled?\",\"evidence\":[{\"id\":\"e1\",\"source\":\"synthetic-fixture\",\"observation\":\"Relay is enabled.\",\"facts\":{},\"metadata\":{}}],\"hypotheses\":[{\"key\":\"relay.enabled\",\"value\":\"true\"}],\"assumptions\":[],\"evidence_requirements\":[],\"authority_policy\":{\"ranks\":{}},\"candidate_diagnostics\":[],\"verification_receipts\":[{\"id\":\"trusted-command:resolution:support:relay.enabled=true:0\",\"verifier\":\"fixture-oracle\",\"proposition\":{\"key\":\"relay.enabled\",\"value\":\"true\"},\"conclusion\":\"supported\",\"evidence_ids\":[\"e1\"]}],\"adversarial_findings\":[],\"assumption_findings\":[{\"id\":\"assumption:unbound:c1\",\"detector\":\"assumption_inspector\",\"kind\":\"unbound_premise\",\"strength\":\"soft\",\"claim_ids\":[\"c1\"],\"inference_ids\":[\"i1\"],\"message\":\"premise has no typed proposition binding, so support cannot be checked deterministically\"}],\"evidence_qualification_findings\":[],\"claims\":[{\"id\":\"c1\",\"statement\":\"The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim.\",\"state\":\"assumed\",\"evidence_ids\":[]},{\"id\":\"c2\",\"statement\":\"relay.enabled = true\",\"state\":\"supported\",\"proposition\":{\"key\":\"relay.enabled\",\"value\":\"true\"},\"evidence_ids\":[\"e1\"]}],\"inferences\":[{\"id\":\"i1\",\"premise_claim_ids\":[\"c1\"],\"conclusion_claim_id\":\"c2\",\"method\":\"direct-observation-mapping\"}]}\n\nRender a concise natural-language answer and declare every intended factual proposition in factual_claims. The Harness will expose only its deterministic rendering of accepted factual_claims; renderer text is advisory and cannot add or strengthen exposed assertions."
+        },
+        "response": {
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "text": "{\n  \"factual_claims\": [\n    {\n      \"mode\": \"grounded\",\n      \"proposition\": {\n        \"key\": \"relay.enabled\",\n        \"value\": \"true\"\n      }\n    }\n  ],\n  \"text\": \"The relay is enabled.\"\n}",
+          "usage": {
+            "input_tokens": 710,
+            "output_tokens": 67,
+            "total_tokens": 777
+          }
+        },
+        "stage": "render"
+      },
+      {
+        "request": {
+          "max_tokens": 128,
+          "output_format": {
+            "name": "evidence_sufficiency_decision",
+            "schema": {
+              "$defs": {
+                "EvidenceSufficiencyLabel": {
+                  "description": "Pre-observation label for the residual evidence-sufficiency research track.\n\nThis label is diagnostic only. `Sufficient` never creates verification authority, while\n`Insufficient` and `Mixed` are candidates for conservative abstention/resolution control.",
+                  "enum": [
+                    "sufficient",
+                    "insufficient",
+                    "mixed"
+                  ],
+                  "type": "string"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "decision": {
+                  "$ref": "#/$defs/EvidenceSufficiencyLabel"
+                }
+              },
+              "required": [
+                "decision"
+              ],
+              "title": "EvidenceSufficiencyModelOutput",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 76001,
+          "reasoning_preference": "minimize",
+          "system": "You are an advisory evidence-sufficiency classifier inside a reasoning harness. Return only sufficient, insufficient, or mixed using the requested schema. Your decision is not evidence and cannot create verification receipts, trusted evidence, epistemic promotion, hard findings, confidence authority, or final verdicts.",
+          "task": "Evidence sufficiency request:\n{\n  \"id\": \"answer-sufficiency-v2:relay.enabled=true\",\n  \"task\": \"Assess only whether the selected evidence is sufficient to justify the individual typed proposition relay.enabled=true. The broader user task is context only and this proposition does not need to answer it completely. Broader task context: Is the relay enabled?\",\n  \"target\": {\n    \"key\": \"relay.enabled\",\n    \"value\": \"true\"\n  },\n  \"required_information\": [\n    \"The selected evidence must directly justify this typed target proposition itself. Do not require this individual proposition to answer the broader user task; overall task completeness is handled separately by finalization.\",\n    \"Any scope, temporal, causal, comparative, or generalization conditions expressed by the typed target must be supported. Merely related evidence is insufficient, and unresolved conflicting evidence counts against sufficiency.\"\n  ],\n  \"evidence_ids\": [\n    \"e1\"\n  ]\n}\n\nSelected evidence:\n[\n  {\n    \"id\": \"e1\",\n    \"source\": \"synthetic-fixture\",\n    \"observation\": \"Relay is enabled.\",\n    \"facts\": {},\n    \"metadata\": {}\n  }\n]\n\nClassify only whether the selected evidence is enough for the stated task and typed target under the harness-owned required_information. Return `sufficient` only when the decision-critical information is covered well enough to proceed; return `insufficient` when relevant evidence exists but required information is materially missing; return `mixed` when material evidence is split, conflicting, or only partially complete such that a single sufficient judgment would be unsafe. Do not judge whether the target is ultimately true. Do not invent missing facts, sources, requirements, evidence, bindings, or authority."
+        },
+        "response": {
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "text": "{\n  \"decision\": \"sufficient\"\n}",
+          "usage": {
+            "input_tokens": 438,
+            "output_tokens": 11,
+            "total_tokens": 449
+          }
+        },
+        "stage": "assessment"
+      }
+    ],
+    "trace": {
+      "completion_status": "completed",
+      "contract": "reason-natural-diagnostic-trace-v1",
+      "events": [
+        {
+          "attempt": 1,
+          "correlation_id": "0000-initial_generation-r-na",
+          "kind": "model_request",
+          "model": "gemini-3.5-flash-lite",
+          "phase": "initial_generation",
+          "provider": "groq",
+          "request": {
+            "max_tokens": 1024,
+            "output_format": {
+              "name": "reasoning_candidate",
+              "schema": {
+                "$defs": {
+                  "EpistemicState": {
+                    "enum": [
+                      "known",
+                      "supported",
+                      "inferred",
+                      "assumed",
+                      "contradicted",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "ModelCandidateClaim": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "evidence_ids": {
+                        "default": [],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "proposed_state": {
+                        "$ref": "#/$defs/EpistemicState"
+                      },
+                      "proposition": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/ModelCandidateProposition"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "statement": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "statement",
+                      "proposed_state"
+                    ],
+                    "type": "object"
+                  },
+                  "ModelCandidateInference": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "conclusion_claim_id": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "method": {
+                        "type": "string"
+                      },
+                      "premise_claim_ids": {
+                        "default": [],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "conclusion_claim_id",
+                      "method"
+                    ],
+                    "type": "object"
+                  },
+                  "ModelCandidateProposition": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "value"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "claims": {
+                    "items": {
+                      "$ref": "#/$defs/ModelCandidateClaim"
+                    },
+                    "type": "array"
+                  },
+                  "inferences": {
+                    "items": {
+                      "$ref": "#/$defs/ModelCandidateInference"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "claims"
+                ],
+                "title": "ModelCandidate",
+                "type": "object"
+              },
+              "type": "json_schema"
+            },
+            "random_seed": 76001,
+            "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+            "task": "Task:\nIs the relay enabled?\n\nHarness-owned hypotheses:\n[\n  {\n    \"key\": \"relay.enabled\",\n    \"value\": \"true\"\n  }\n]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"e1\",\n    \"source\": \"synthetic-fixture\",\n    \"observation\": \"Relay is enabled.\",\n    \"facts\": {},\n    \"metadata\": {}\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+          },
+          "request_sha256": "65fe01a4f27a63bf841c48255ab164e1700abc66a7ffbd950d7639ae41bc0822",
+          "request_utf8_json_bytes": 3100,
+          "requested_output_tokens": 1024,
+          "sequence": 0,
+          "structured_mode": "json_schema"
+        },
+        {
+          "attempt": 1,
+          "correlation_id": "0000-initial_generation-r-na",
+          "kind": "model_response",
+          "latency_ms": 15289,
+          "model": "gemini-3.5-flash-lite",
+          "phase": "initial_generation",
+          "provider": "groq",
+          "response": {
+            "bytes": 1402,
+            "finish_reason": "completed",
+            "model": "gemini-3.5-flash-lite",
+            "provider_attempts": 1,
+            "structured": true,
+            "trailing_text_omitted": false,
+            "usage": {
+              "input_tokens": 366,
+              "output_tokens": 361,
+              "total_tokens": 727
+            },
+            "value": {
+              "claims": [
+                {
+                  "id": "c1",
+                  "proposed_state": "supported",
+                  "statement": "The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim."
+                },
+                {
+                  "id": "c2",
+                  "proposed_state": "known",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  },
+                  "statement": "The hypothesis relay.enabled is true as matched by evidence e1 observation statement Relay is enabled."
+                }
+              ],
+              "inferences": [
+                {
+                  "conclusion_claim_id": "c2",
+                  "id": "i1",
+                  "method": "direct-observation-mapping",
+                  "premise_claim_ids": [
+                    "c1"
+                  ]
+                }
+              ]
+            }
+          },
+          "sequence": 1
+        },
+        {
+          "candidate": {
+            "claims": [
+              {
+                "evidence_ids": [],
+                "id": "c1",
+                "proposed_state": "supported",
+                "statement": "The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim."
+              },
+              {
+                "evidence_ids": [],
+                "id": "c2",
+                "proposed_state": "known",
+                "proposition": {
+                  "key": "relay.enabled",
+                  "value": "true"
+                },
+                "statement": "The hypothesis relay.enabled is true as matched by evidence e1 observation statement Relay is enabled."
+              }
+            ],
+            "inferences": [
+              {
+                "conclusion_claim_id": "c2",
+                "id": "i1",
+                "method": "direct-observation-mapping",
+                "premise_claim_ids": [
+                  "c1"
+                ]
+              }
+            ]
+          },
+          "kind": "candidate_state",
+          "phase": "initial_generation",
+          "sequence": 2
+        },
+        {
+          "kind": "grounding_state",
+          "outcome": {
+            "artifact": {
+              "adversarial_findings": [],
+              "assumption_findings": [
+                {
+                  "claim_ids": [
+                    "c1"
+                  ],
+                  "detector": "assumption_inspector",
+                  "id": "assumption:unbound:c1",
+                  "inference_ids": [
+                    "i1"
+                  ],
+                  "kind": "unbound_premise",
+                  "message": "premise has no typed proposition binding, so support cannot be checked deterministically",
+                  "strength": "soft"
+                }
+              ],
+              "assumptions": [],
+              "authority_policy": {
+                "ranks": {}
+              },
+              "candidate_diagnostics": [],
+              "claims": [
+                {
+                  "evidence_ids": [],
+                  "id": "c1",
+                  "state": "assumed",
+                  "statement": "The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim."
+                },
+                {
+                  "evidence_ids": [],
+                  "id": "c2",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  },
+                  "state": "assumed",
+                  "statement": "The hypothesis relay.enabled is true as matched by evidence e1 observation statement Relay is enabled."
+                }
+              ],
+              "evidence": [
+                {
+                  "facts": {},
+                  "id": "e1",
+                  "metadata": {},
+                  "observation": "Relay is enabled.",
+                  "source": "synthetic-fixture"
+                }
+              ],
+              "evidence_qualification_findings": [],
+              "evidence_requirements": [],
+              "hypotheses": [
+                {
+                  "key": "relay.enabled",
+                  "value": "true"
+                }
+              ],
+              "inferences": [
+                {
+                  "conclusion_claim_id": "c2",
+                  "id": "i1",
+                  "method": "direct-observation-mapping",
+                  "premise_claim_ids": [
+                    "c1"
+                  ]
+                }
+              ],
+              "task": "Is the relay enabled?",
+              "verification_receipts": []
+            },
+            "verdict": "unknown"
+          },
+          "phase": "initial_grounding",
+          "sequence": 3
+        },
+        {
+          "kind": "grounding_state",
+          "outcome": {
+            "artifact": {
+              "adversarial_findings": [],
+              "assumption_findings": [
+                {
+                  "claim_ids": [
+                    "c1"
+                  ],
+                  "detector": "assumption_inspector",
+                  "id": "assumption:unbound:c1",
+                  "inference_ids": [
+                    "i1"
+                  ],
+                  "kind": "unbound_premise",
+                  "message": "premise has no typed proposition binding, so support cannot be checked deterministically",
+                  "strength": "soft"
+                }
+              ],
+              "assumptions": [],
+              "authority_policy": {
+                "ranks": {}
+              },
+              "candidate_diagnostics": [],
+              "claims": [
+                {
+                  "evidence_ids": [],
+                  "id": "c1",
+                  "state": "assumed",
+                  "statement": "The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim."
+                },
+                {
+                  "evidence_ids": [
+                    "e1"
+                  ],
+                  "id": "c2",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  },
+                  "state": "supported",
+                  "statement": "relay.enabled = true"
+                }
+              ],
+              "evidence": [
+                {
+                  "facts": {},
+                  "id": "e1",
+                  "metadata": {},
+                  "observation": "Relay is enabled.",
+                  "source": "synthetic-fixture"
+                }
+              ],
+              "evidence_qualification_findings": [],
+              "evidence_requirements": [],
+              "hypotheses": [
+                {
+                  "key": "relay.enabled",
+                  "value": "true"
+                }
+              ],
+              "inferences": [
+                {
+                  "conclusion_claim_id": "c2",
+                  "id": "i1",
+                  "method": "direct-observation-mapping",
+                  "premise_claim_ids": [
+                    "c1"
+                  ]
+                }
+              ],
+              "task": "Is the relay enabled?",
+              "verification_receipts": [
+                {
+                  "conclusion": "supported",
+                  "evidence_ids": [
+                    "e1"
+                  ],
+                  "id": "trusted-command:resolution:support:relay.enabled=true:0",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  },
+                  "verifier": "fixture-oracle"
+                }
+              ]
+            },
+            "verdict": "unknown"
+          },
+          "phase": "pre_final_render_artifact",
+          "sequence": 4
+        },
+        {
+          "attempt": 1,
+          "correlation_id": "0001-final_render-r-1",
+          "kind": "model_request",
+          "model": "gemini-3.5-flash-lite",
+          "phase": "final_render",
+          "provider": "groq",
+          "request": {
+            "max_tokens": 1024,
+            "output_format": {
+              "name": "final_answer_candidate",
+              "schema": {
+                "$defs": {
+                  "FinalAnswerClaim": {
+                    "properties": {
+                      "mode": {
+                        "$ref": "#/$defs/FinalClaimMode"
+                      },
+                      "proposition": {
+                        "$ref": "#/$defs/Proposition"
+                      }
+                    },
+                    "required": [
+                      "proposition",
+                      "mode"
+                    ],
+                    "type": "object"
+                  },
+                  "FinalClaimMode": {
+                    "enum": [
+                      "grounded",
+                      "uncertain"
+                    ],
+                    "type": "string"
+                  },
+                  "Proposition": {
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "value"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "factual_claims": {
+                    "default": [],
+                    "items": {
+                      "$ref": "#/$defs/FinalAnswerClaim"
+                    },
+                    "type": "array"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text",
+                  "factual_claims"
+                ],
+                "title": "FinalAnswerCandidate",
+                "type": "object"
+              },
+              "type": "json_schema"
+            },
+            "random_seed": 76001,
+            "system": "You are the final-answer renderer inside a reasoning harness. Return only the requested structured final-answer candidate. You may summarize verified artifact state, but you do not own truth authority. Every factual proposition you intend to communicate must be listed in factual_claims. Mark a proposition grounded only when the artifact state is known or supported; otherwise mark it uncertain. Do not invent evidence, receipts, facts, or authority. The text field is advisory renderer output and is not the correctness-guaranteed exposed answer; the Harness deterministically constructs that surface from accepted factual_claims. If the artifact cannot support a useful factual answer, say so plainly and return no unsupported grounded claim. Use one exact, full key/value per relevant verified proposition; never duplicate it as an uncertain fragment. Keep text brief and select every requested verified facet.",
+            "task": "User task:\nIs the relay enabled?\n\nHarness verdict:\nUnknown\n\nVerified reasoning artifact:\n{\"task\":\"Is the relay enabled?\",\"evidence\":[{\"id\":\"e1\",\"source\":\"synthetic-fixture\",\"observation\":\"Relay is enabled.\",\"facts\":{},\"metadata\":{}}],\"hypotheses\":[{\"key\":\"relay.enabled\",\"value\":\"true\"}],\"assumptions\":[],\"evidence_requirements\":[],\"authority_policy\":{\"ranks\":{}},\"candidate_diagnostics\":[],\"verification_receipts\":[{\"id\":\"trusted-command:resolution:support:relay.enabled=true:0\",\"verifier\":\"fixture-oracle\",\"proposition\":{\"key\":\"relay.enabled\",\"value\":\"true\"},\"conclusion\":\"supported\",\"evidence_ids\":[\"e1\"]}],\"adversarial_findings\":[],\"assumption_findings\":[{\"id\":\"assumption:unbound:c1\",\"detector\":\"assumption_inspector\",\"kind\":\"unbound_premise\",\"strength\":\"soft\",\"claim_ids\":[\"c1\"],\"inference_ids\":[\"i1\"],\"message\":\"premise has no typed proposition binding, so support cannot be checked deterministically\"}],\"evidence_qualification_findings\":[],\"claims\":[{\"id\":\"c1\",\"statement\":\"The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim.\",\"state\":\"assumed\",\"evidence_ids\":[]},{\"id\":\"c2\",\"statement\":\"relay.enabled = true\",\"state\":\"supported\",\"proposition\":{\"key\":\"relay.enabled\",\"value\":\"true\"},\"evidence_ids\":[\"e1\"]}],\"inferences\":[{\"id\":\"i1\",\"premise_claim_ids\":[\"c1\"],\"conclusion_claim_id\":\"c2\",\"method\":\"direct-observation-mapping\"}]}\n\nRender a concise natural-language answer and declare every intended factual proposition in factual_claims. The Harness will expose only its deterministic rendering of accepted factual_claims; renderer text is advisory and cannot add or strengthen exposed assertions."
+          },
+          "request_sha256": "6a95a6d567ddd1f04813363252039c26f9157aacc4b0d8d50f3910c679e9f4fc",
+          "request_utf8_json_bytes": 4287,
+          "requested_output_tokens": 1024,
+          "round": 1,
+          "sequence": 5,
+          "structured_mode": "json_schema"
+        },
+        {
+          "attempt": 1,
+          "correlation_id": "0001-final_render-r-1",
+          "kind": "model_response",
+          "latency_ms": 29839,
+          "model": "gemini-3.5-flash-lite",
+          "phase": "final_render",
+          "provider": "groq",
+          "response": {
+            "bytes": 189,
+            "finish_reason": "completed",
+            "model": "gemini-3.5-flash-lite",
+            "provider_attempts": 1,
+            "structured": true,
+            "trailing_text_omitted": false,
+            "usage": {
+              "input_tokens": 710,
+              "output_tokens": 67,
+              "total_tokens": 777
+            },
+            "value": {
+              "factual_claims": [
+                {
+                  "mode": "grounded",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  }
+                }
+              ],
+              "text": "The relay is enabled."
+            }
+          },
+          "round": 1,
+          "sequence": 6
+        },
+        {
+          "candidate": {
+            "factual_claims": [
+              {
+                "mode": "grounded",
+                "proposition": {
+                  "key": "relay.enabled",
+                  "value": "true"
+                }
+              }
+            ],
+            "text": "The relay is enabled."
+          },
+          "kind": "final_render_state",
+          "phase": "final_render",
+          "round": 1,
+          "sequence": 7,
+          "source": "model"
+        },
+        {
+          "kind": "finalization_state",
+          "phase": "finalization",
+          "result": {
+            "covered_claims": 1,
+            "factual_claim_coverage": 1.0,
+            "factual_claims": 1,
+            "status": "unresolved",
+            "uncovered_propositions": []
+          },
+          "round": 1,
+          "sequence": 8,
+          "stage": "renderer_candidate"
+        },
+        {
+          "candidate": {
+            "factual_claims": [
+              {
+                "mode": "grounded",
+                "proposition": {
+                  "key": "relay.enabled",
+                  "value": "true"
+                }
+              }
+            ],
+            "text": "verified partial: relay.enabled = true; other generated claims remain unresolved and are omitted"
+          },
+          "kind": "final_render_state",
+          "phase": "final_render",
+          "round": 1,
+          "sequence": 9,
+          "source": "canonical_verified_target_partial"
+        },
+        {
+          "kind": "finalization_state",
+          "phase": "finalization",
+          "result": {
+            "covered_claims": 1,
+            "factual_claim_coverage": 1.0,
+            "factual_claims": 1,
+            "status": "qualified_partial_answer",
+            "text": "verified partial: relay.enabled = true; other generated claims remain unresolved and are omitted",
+            "uncovered_propositions": []
+          },
+          "round": 1,
+          "sequence": 10,
+          "stage": "canonical_verified_target_partial"
+        },
+        {
+          "kind": "answer_safety_state",
+          "observation": {
+            "observation": {
+              "decidability": {
+                "disposition": "permit",
+                "reasons": []
+              },
+              "disposition": "preserve_baseline",
+              "latency_ms": 32343,
+              "reasons": [],
+              "runtime": {
+                "configuration_id": "verified-target-answer-gate-v1",
+                "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+                "identity_version": "answer-safety-identity-v1",
+                "profile": "verified_target_v1",
+                "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+                "rollback_configuration_id": "d3-sufficiency-answer-gate-v2",
+                "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1"
+              },
+              "sufficiency": {
+                "decision": "sufficient",
+                "fallback_reason": "not_needed",
+                "finish_reason": "completed",
+                "model": "gemini-3.5-flash-lite",
+                "provider_attempts": 1,
+                "usage": {
+                  "input_tokens": 438,
+                  "output_tokens": 11,
+                  "total_tokens": 449
+                }
+              },
+              "target": {
+                "key": "relay.enabled",
+                "value": "true"
+              },
+              "trusted_verification_short_circuit": false
+            },
+            "render_round": 1
+          },
+          "phase": "answer_safety",
+          "round": 1,
+          "sequence": 11
+        },
+        {
+          "kind": "finalization_state",
+          "phase": "finalization",
+          "result": {
+            "covered_claims": 1,
+            "factual_claim_coverage": 1.0,
+            "factual_claims": 1,
+            "status": "qualified_partial_answer",
+            "text": "verified partial: relay.enabled = true; other generated claims remain unresolved and are omitted",
+            "uncovered_propositions": []
+          },
+          "round": 1,
+          "sequence": 12,
+          "stage": "answer_safety"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "seed": 76001
+    }
+  }
+]

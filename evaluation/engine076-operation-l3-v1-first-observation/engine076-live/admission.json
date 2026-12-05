@@ -1,0 +1,11 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "revision": "3.5-flash-lite-07-2026",
+  "metadata_attempts": 1,
+  "head": "30a9d4a9ba113ad92efafb320cd2f5ee9dc0d5da",
+  "existing_ci_fingerprint_matched": true,
+  "credential_binding": "unchanged_ci_fingerprint_47157903109",
+  "billing_disabled_attested": true,
+  "observed_requests": 11,
+  "expires_utc": "2026-12-04T13:53:31.804442+00:00"
+}

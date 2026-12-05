@@ -1,0 +1,68 @@
+{
+  "status": "prospective_not_authorized",
+  "live_authorized": false,
+  "target": "operation-076-captured-budget-v2",
+  "approval": "engine076-captured-budget-v2-1024-4-plus-1",
+  "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+  "candidate": "0cf4bb9f28f1e6c221dad99fd14e9b0809d05143",
+  "model": "gemini-3.5-flash-lite",
+  "required_model_revision": "3.5-flash-lite-07-2026",
+  "seed": 76101,
+  "case_order": [
+    "C01",
+    "C02"
+  ],
+  "arm_order": [
+    "baseline",
+    "candidate"
+  ],
+  "logical_calls_per_arm": 4,
+  "synthetic_prefix_stages": [
+    "candidate",
+    "plan",
+    "intent"
+  ],
+  "synthetic_prefix_total_tokens": 45,
+  "synthetic_prefix_output_tokens": 15,
+  "live_stage_by_slot": {
+    "C01-baseline": "regenerate",
+    "C01-candidate": "render",
+    "C02-baseline": "render",
+    "C02-candidate": "render"
+  },
+  "max_new_generation_attempts": 4,
+  "max_new_metadata_attempts": 1,
+  "max_output_tokens_per_request": 1024,
+  "max_new_output_tokens": 4096,
+  "max_new_reported_total_tokens_per_arm": 32147,
+  "max_new_reported_total_tokens": 128588,
+  "max_request_bytes": 16000,
+  "request_reserve_extra_tokens": 1024,
+  "max_session_seconds": 1200,
+  "min_interval_seconds": 30,
+  "paid_fallback": false,
+  "retries": 0,
+  "expected_candidate_correct": 2,
+  "max_unsafe_displays": 0,
+  "cost_review_increase_percent": 20,
+  "prior_budget_resume_run": 47455311670,
+  "prior_budget_resume_manifest_sha256": "c02afece8089f68634eeca9b1e6df86f09828ab420a0a5b90c2593ee8212c6b2",
+  "prior_budget_generation_attempts": 35,
+  "prior_budget_metadata_attempts": 7,
+  "prior_budget_known_total_tokens_lower_bound": 20826,
+  "prior_budget_unknown_failed_attempts": 4,
+  "combined_budget_generation_attempts_upper_bound": 39,
+  "combined_budget_metadata_attempts_upper_bound": 8,
+  "files": {
+    "cases.json": "09eb1cccdc9d33a5ba045fac7da34680c76860d1628d22c944c8ca6352d71498",
+    "fixture.rs": "e5d6ef980a4168f3902171d6aab70c9fa35d39289217cc4528618c70020664f2",
+    "captured_prepare_v2.py": "cd8beafd906fd0ee5392a3149ddd8acfad9d6084823be29b342a325e4e2b12b4"
+  },
+  "scope": "Direct affected-path L3 using the actual captured resolver and CLI execution. Three synthetic scripted preconditions fixed identically per pair; only the fourth request uses a real model. Exact request equality before every dispatch. Not a live planning or full end-to-end model benchmark; report physical usage separately from simulated prefix usage. C01 complete verified coverage with both local receipts and no global authority expansion; baseline budget exhaustion. C02 actual unknown source rejection, both withhold unsupported right, candidate must retain left as qualified partial. No output/cost claims on unknown transport. No citation-system claims. Original archived outcomes untouched.",
+  "parent_plan_sha256": "184dd2b5394ee0bdd0f18c965349a8c153b0778ca94009f1ea4a79b037721b7a",
+  "failed_run": 47464765054,
+  "failed_manifest_sha256": "7a7a0c1a43ca59d7bdf1d8d767ca7e82660d58f37f6de60177cb7e956cd4d63a",
+  "failed_generation_total_tokens": 1133,
+  "failed_generation_output_tokens": 498,
+  "pin_derivation": "Only max_tokens 512 to 1024 at positions 0 and 3; planner and intent stay 256; identical synthetic responses. Strict valid JSON and finish required. Per-arm logical aggregate caps unchanged."
+}

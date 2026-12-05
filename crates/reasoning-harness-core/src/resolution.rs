@@ -5,12 +5,13 @@ use thiserror::Error;
 
 use crate::{
     AdversarialDiscoveryPass, AssumptionDiscoveryPass, CanonicalFinalAnswerRenderer,
-    CausalRelation, Evidence, EvidenceQualificationPass, EvidenceRequirement, FinalAnswerRenderer,
-    FinalizationPolicy, FinalizationResult, FinalizationStatus, HarnessError, HarnessInput,
-    HarnessOutcome, Proposition, ReasoningCandidate, StrictAcceptancePolicy,
-    StructuredFactConflictDetector, TrustedVerificationPass, Verdict, VerificationPass,
-    VerificationReceipt, finalize_answer, frameworks::five_whys::FiveWhysRestatementPass,
-    run_harness, structured_fact_verifier_for_input,
+    CausalRelation, Evidence, EvidenceQualificationPass, EvidenceRequirement, FinalAnswerCandidate,
+    FinalAnswerRenderer, FinalClaimMode, FinalizationPolicy, FinalizationResult,
+    FinalizationStatus, HarnessError, HarnessInput, HarnessOutcome, Proposition,
+    ReasoningCandidate, StrictAcceptancePolicy, StructuredFactConflictDetector,
+    TrustedVerificationPass, Verdict, VerificationPass, VerificationReceipt, finalize_answer,
+    frameworks::five_whys::FiveWhysRestatementPass, run_harness,
+    structured_fact_verifier_for_input,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -545,6 +546,60 @@ impl ResolutionPlanner for DefaultResolutionPlanner {
     }
 }
 
+/// Complete grounded Accept output using only the existing exact-target
+/// authorization gate. The legacy finalizer and its frozen consumers stay
+/// unchanged. Preserve already selected claims; never repair a failed or
+/// qualified rendering, change the verdict, or infer targets from prose.
+/// An empty selection with an otherwise accepted artifact is an omission,
+/// not a claim requiring new verification.
+fn recover_grounded_target_omissions(
+    artifact: &crate::ReasoningArtifact,
+    verdict: Verdict,
+    targets: &[Proposition],
+    rendered: &FinalAnswerCandidate,
+    baseline: &FinalizationResult,
+    policy: FinalizationPolicy,
+) -> Option<FinalizationResult> {
+    let recoverable_selection = baseline.status == FinalizationStatus::GroundedAnswer
+        || (baseline.status == FinalizationStatus::Unresolved
+            && rendered.factual_claims.is_empty());
+    if verdict != Verdict::Accept
+        || !recoverable_selection
+        || targets.iter().all(|target| {
+            rendered
+                .factual_claims
+                .iter()
+                .any(|claim| &claim.proposition == target)
+        })
+        || rendered
+            .factual_claims
+            .iter()
+            .any(|claim| claim.mode != FinalClaimMode::Grounded)
+    {
+        return None;
+    }
+    let mut selected = rendered
+        .factual_claims
+        .iter()
+        .map(|claim| claim.proposition.clone())
+        .collect::<Vec<_>>();
+    selected.extend_from_slice(targets);
+    let authorized = crate::canonical_verified_target_answer(artifact, verdict, &selected)?;
+    let mut completed = rendered.clone();
+    for claim in authorized.factual_claims {
+        if !completed
+            .factual_claims
+            .iter()
+            .any(|existing| existing.proposition == claim.proposition)
+        {
+            completed.factual_claims.push(claim);
+        }
+    }
+    // The canonical finalizer derives exposed text from claims, not model prose.
+    let finalization = finalize_answer(artifact, verdict, completed, policy);
+    (finalization.status == FinalizationStatus::GroundedAnswer).then_some(finalization)
+}
+
 fn harness_owned_resolution_targets(artifact: &crate::ReasoningArtifact) -> Vec<Proposition> {
     let mut seen = BTreeSet::new();
     artifact
@@ -723,6 +778,19 @@ impl<'a> GroundedResolutionRuntime<'a> {
         pending_investigation: bool,
     ) -> Result<GroundedResolutionOutcome, ResolutionError> {
         validate_policy(&input, policy)?;
+        // Only the caller's original typed targets are completion obligations.
+        // Later acquisition hypotheses are not silently made user requests.
+        let requested_targets = input
+            .hypotheses
+            .iter()
+            .cloned()
+            .chain(
+                input
+                    .evidence_requirements
+                    .iter()
+                    .map(|requirement| requirement.proposition.clone()),
+            )
+            .collect::<Vec<_>>();
         let mut current_input = input;
         let mut current_candidate = candidate;
         let mut trusted_receipts = Vec::new();
@@ -763,9 +831,18 @@ impl<'a> GroundedResolutionRuntime<'a> {
                 let finalization = finalize_answer(
                     &current.artifact,
                     current.verdict,
-                    rendered,
+                    rendered.clone(),
                     policy.finalization.into(),
                 );
+                let finalization = recover_grounded_target_omissions(
+                    &current.artifact,
+                    current.verdict,
+                    &requested_targets,
+                    &rendered,
+                    &finalization,
+                    policy.finalization.into(),
+                )
+                .unwrap_or(finalization);
                 if matches!(
                     finalization.status,
                     FinalizationStatus::GroundedAnswer | FinalizationStatus::QualifiedPartialAnswer
@@ -804,6 +881,7 @@ impl<'a> GroundedResolutionRuntime<'a> {
                         .collect::<Vec<_>>();
                     if let Some(terminal) = self.execute_next(
                         &requests,
+                        &requested_targets,
                         policy,
                         &mut current_input,
                         &mut current_candidate,
@@ -863,6 +941,7 @@ impl<'a> GroundedResolutionRuntime<'a> {
 
             if let Some(terminal) = self.execute_next(
                 &requests,
+                &requested_targets,
                 policy,
                 &mut current_input,
                 &mut current_candidate,
@@ -888,6 +967,7 @@ impl<'a> GroundedResolutionRuntime<'a> {
     fn execute_next(
         &self,
         requests: &[ResolutionRequest],
+        requested_targets: &[Proposition],
         policy: &GroundedResolutionPolicy,
         current_input: &mut HarnessInput,
         current_candidate: &mut ReasoningCandidate,
@@ -896,7 +976,13 @@ impl<'a> GroundedResolutionRuntime<'a> {
         attempts: &mut Vec<ResolutionAttempt>,
         usage: &mut ResolutionUsage,
     ) -> Result<Option<ResolutionTerminalStatus>, ResolutionError> {
-        if usage.attempts >= policy.budget.max_attempts {
+        if usage.attempts >= policy.budget.max_attempts
+            || cost_allowance_spent(
+                policy.budget.max_added_tokens,
+                policy.budget.max_elapsed_ms,
+                usage,
+            )
+        {
             return Ok(Some(ResolutionTerminalStatus::Exhausted));
         }
 
@@ -905,7 +991,7 @@ impl<'a> GroundedResolutionRuntime<'a> {
                 .budget
                 .allowed_resolver_classes
                 .contains(&request.resolver_class)
-                && request_has_attempt_budget(request, attempts)
+                && request_has_dispatch_budget(request, attempts)
         }) else {
             let any_allowed = requests.iter().any(|request| {
                 policy
@@ -919,6 +1005,7 @@ impl<'a> GroundedResolutionRuntime<'a> {
                 ResolutionTerminalStatus::Unavailable
             }));
         };
+        let request = prefer_untried_peer(request, requests, requested_targets, attempts);
         let attempt_index = usage.attempts;
         ensure_resolution_hypothesis(current_input, request);
 
@@ -1383,14 +1470,86 @@ fn ensure_requirement(
     }
 }
 
-fn request_has_attempt_budget(request: &ResolutionRequest, attempts: &[ResolutionAttempt]) -> bool {
-    request.budget.max_attempts.is_none_or(|limit| {
-        attempts
+// A failed read of one original target must not consume all attempts ahead of
+// another untried peer. Keep initial order, explicit per-request policies,
+// different resolver classes/reasons, revisions and single-target retries intact.
+fn prefer_untried_peer<'a>(
+    first: &'a ResolutionRequest,
+    requests: &'a [ResolutionRequest],
+    requested_targets: &[Proposition],
+    attempts: &[ResolutionAttempt],
+) -> &'a ResolutionRequest {
+    let is_peer = |request: &ResolutionRequest| {
+        let (prefix, proposition) = match (&request.reason, &request.target) {
+            (ResolutionReason::MissingSupport, ResolutionTarget::Proposition { proposition }) => {
+                ("support", proposition)
+            }
+            (
+                ResolutionReason::EvidenceQualification,
+                ResolutionTarget::EvidenceQualification { requirement },
+            ) => ("qualify", &requirement.proposition),
+            _ => return false,
+        };
+        request.resolver_class == ResolverClass::EvidenceAcquisition
+            && request.reason == first.reason
+            && request.budget == ResolutionRequestBudget::default()
+            && requested_targets.contains(proposition)
+            && request.id == request_id(prefix, proposition)
+    };
+    if !is_peer(first)
+        || !attempts
             .iter()
-            .filter(|attempt| attempt.request.id == request.id)
-            .count()
-            < limit
-    })
+            .rev()
+            .find(|a| a.request == *first)
+            .is_some_and(|a| a.status == ResolutionAttemptStatus::NoResult)
+    {
+        return first;
+    }
+    requests
+        .iter()
+        .skip_while(|request| *request != first)
+        .skip(1)
+        .take_while(|request| is_peer(request))
+        .find(|request| {
+            request.target.proposition() != first.target.proposition()
+                && !attempts.iter().any(|a| {
+                    a.request.id == request.id
+                        || a.request.target.proposition() == request.target.proposition()
+                })
+        })
+        .unwrap_or(first)
+}
+
+// An opaque adapter cannot promise that its next invocation is free.
+// Once a configured dimension is spent, do not dispatch it, even if
+// a particular contribution might have reported zero cost afterward.
+// A positive remaining allowance is not a reservation of unknown future cost.
+fn cost_allowance_spent(
+    tokens: Option<u64>,
+    elapsed: Option<u64>,
+    usage: &ResolutionUsage,
+) -> bool {
+    tokens.is_some_and(|limit| usage.added_tokens >= limit)
+        || elapsed.is_some_and(|limit| usage.elapsed_ms >= limit)
+}
+
+fn request_has_dispatch_budget(
+    request: &ResolutionRequest,
+    attempts: &[ResolutionAttempt],
+) -> bool {
+    if request.budget == ResolutionRequestBudget::default() {
+        return true;
+    }
+    let usage = request_usage_for(attempts, &request.id);
+    request
+        .budget
+        .max_attempts
+        .is_none_or(|limit| usage.attempts < limit)
+        && !cost_allowance_spent(
+            request.budget.max_added_tokens,
+            request.budget.max_elapsed_ms,
+            &usage,
+        )
 }
 
 fn can_consume_request(
@@ -1401,12 +1560,20 @@ fn can_consume_request(
 ) -> bool {
     let usage = request_usage_for(attempts, &request.id);
     if let Some(limit) = budget.max_added_tokens {
-        if usage.added_tokens.saturating_add(cost.added_tokens) > limit {
+        if usage
+            .added_tokens
+            .checked_add(cost.added_tokens)
+            .is_none_or(|total| total > limit)
+        {
             return false;
         }
     }
     if let Some(limit) = budget.max_elapsed_ms {
-        if usage.elapsed_ms.saturating_add(cost.elapsed_ms) > limit {
+        if usage
+            .elapsed_ms
+            .checked_add(cost.elapsed_ms)
+            .is_none_or(|total| total > limit)
+        {
             return false;
         }
     }
@@ -1440,20 +1607,31 @@ fn request_usage_for(attempts: &[ResolutionAttempt], request_id: &str) -> Resolu
         added_tokens: relevant
             .iter()
             .map(|attempt| attempt.cost.added_tokens)
-            .sum(),
-        elapsed_ms: relevant.iter().map(|attempt| attempt.cost.elapsed_ms).sum(),
+            .fold(0u64, u64::saturating_add),
+        elapsed_ms: relevant
+            .iter()
+            .map(|attempt| attempt.cost.elapsed_ms)
+            .fold(0u64, u64::saturating_add),
         cost_microusd: sum_optional_cost_microusd(relevant.iter().copied()),
     }
 }
 
 fn can_consume(budget: &ResolutionBudget, usage: &ResolutionUsage, cost: ResolutionCost) -> bool {
     if let Some(limit) = budget.max_added_tokens {
-        if usage.added_tokens.saturating_add(cost.added_tokens) > limit {
+        if usage
+            .added_tokens
+            .checked_add(cost.added_tokens)
+            .is_none_or(|total| total > limit)
+        {
             return false;
         }
     }
     if let Some(limit) = budget.max_elapsed_ms {
-        if usage.elapsed_ms.saturating_add(cost.elapsed_ms) > limit {
+        if usage
+            .elapsed_ms
+            .checked_add(cost.elapsed_ms)
+            .is_none_or(|total| total > limit)
+        {
             return false;
         }
     }
@@ -1542,7 +1720,8 @@ pub fn default_grounded_resolution_runtime<'a>(
 mod tests {
     use super::*;
     use crate::{
-        CandidateClaim, EpistemicState, EvidenceAuthorityPolicy, EvidenceMetadata, TemporalValidity,
+        CandidateClaim, EpistemicState, EvidenceAuthorityPolicy, EvidenceMetadata,
+        FinalAnswerClaim, TemporalValidity,
     };
 
     /// A refuted model claim must not prevent a *separately bounded* acquisition.
@@ -1847,6 +2026,172 @@ mod tests {
             }],
             inferences: vec![],
         }
+    }
+
+    // Prospective #658 compound target control: one NoResult must not
+    // monopolize a two-attempt budget before the other explicit target is tried.
+    #[test]
+    fn issue658_no_result_does_not_starve_other_explicit_target() {
+        let unavailable = Proposition {
+            key: "relay.owner".into(),
+            value: "team-blue".into(),
+        };
+        let available = Proposition {
+            key: "relay.region".into(),
+            value: "north".into(),
+        };
+        let resolver = ExactHarnessTargetResolver {
+            target: available.clone(),
+        };
+        let resolvers: [&dyn ResolutionResolver; 1] = [&resolver];
+        let runtime = default_grounded_resolution_runtime(&PrimaryAdmission, &resolvers, &[]);
+        let policy = GroundedResolutionPolicy {
+            budget: ResolutionBudget {
+                max_attempts: 2,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        for hypotheses in [
+            vec![unavailable.clone(), available.clone()],
+            vec![available.clone(), unavailable.clone()],
+        ] {
+            let input = HarnessInput {
+                task: "Which team owns the relay and what is its region?".into(),
+                hypotheses,
+                ..Default::default()
+            };
+            let result = runtime
+                .run(input, ReasoningCandidate::default(), &policy)
+                .unwrap();
+            assert_eq!(result.usage.calls, 2);
+            assert_eq!(result.final_verdict, Verdict::Unknown);
+            assert_eq!(result.terminal_status, ResolutionTerminalStatus::Exhausted);
+            assert!(
+                result
+                    .final_artifact
+                    .claims
+                    .iter()
+                    .any(|c| c.proposition.as_ref() == Some(&available)
+                        && c.state == EpistemicState::Supported)
+            );
+            assert!(
+                !result
+                    .final_artifact
+                    .claims
+                    .iter()
+                    .any(|c| c.proposition.as_ref() == Some(&unavailable)
+                        && matches!(c.state, EpistemicState::Known | EpistemicState::Supported))
+            );
+            assert_eq!(
+                result.finalization.status,
+                FinalizationStatus::QualifiedPartialAnswer
+            );
+            assert!(
+                result
+                    .attempts
+                    .iter()
+                    .any(|a| a.request.target.proposition() == Some(&available))
+            );
+            assert!(
+                result
+                    .attempts
+                    .iter()
+                    .any(|a| a.request.target.proposition() == Some(&unavailable))
+            );
+        }
+        // Single target retries remain possible; neither retry nor budget is removed.
+        let input = HarnessInput {
+            task: "Who owns the relay?".into(),
+            hypotheses: vec![unavailable.clone()],
+            ..Default::default()
+        };
+        let result = runtime
+            .run(input, ReasoningCandidate::default(), &policy)
+            .unwrap();
+        assert_eq!(result.usage.calls, 2);
+        assert!(
+            result
+                .attempts
+                .iter()
+                .all(|a| a.status == ResolutionAttemptStatus::NoResult)
+        );
+    }
+
+    #[test]
+    fn issue658_peer_retry_respects_order_and_explicit_policies() {
+        let a = Proposition {
+            key: "relay.a".into(),
+            value: "yes".into(),
+        };
+        let b = Proposition {
+            key: "relay.b".into(),
+            value: "yes".into(),
+        };
+        let targets = [a.clone(), b.clone()];
+        let make = |p: &Proposition| ResolutionRequest {
+            id: request_id("support", p),
+            reason: ResolutionReason::MissingSupport,
+            target: ResolutionTarget::Proposition {
+                proposition: p.clone(),
+            },
+            resolver_class: ResolverClass::EvidenceAcquisition,
+            budget: ResolutionRequestBudget::default(),
+        };
+        let first = make(&a);
+        let peer = make(&b);
+        let mut history = vec![ResolutionAttempt {
+            attempt_index: 0,
+            request: first.clone(),
+            adapter_name: "fixture".into(),
+            adapter_config_id: None,
+            admission_policy_id: None,
+            status: ResolutionAttemptStatus::NoResult,
+            cost: ResolutionCost::default(),
+            admitted_evidence_ids: vec![],
+            verification_receipts: 0,
+            admission_rejection: None,
+        }];
+        let requests = [first.clone(), peer.clone()];
+        assert_eq!(
+            prefer_untried_peer(&first, &requests, &targets, &[]),
+            &first
+        );
+        assert_eq!(
+            prefer_untried_peer(&first, &requests, &targets, &history),
+            &peer
+        );
+        assert_eq!(
+            prefer_untried_peer(&first, &requests, &[a.clone()], &history),
+            &first
+        );
+        let mut explicit = peer.clone();
+        explicit.budget.max_attempts = Some(1);
+        let requests_with_policy = [first.clone(), explicit, peer.clone()];
+        assert_eq!(
+            prefer_untried_peer(&first, &requests_with_policy, &targets, &history),
+            &first
+        );
+        let mut unrelated = peer.clone();
+        unrelated.reason = ResolutionReason::ExplicitRequest;
+        let requests_with_barrier = [first.clone(), unrelated, peer.clone()];
+        assert_eq!(
+            prefer_untried_peer(&first, &requests_with_barrier, &targets, &history),
+            &first
+        );
+        history[0].status = ResolutionAttemptStatus::MalformedOutput;
+        assert_eq!(
+            prefer_untried_peer(&first, &requests, &targets, &history),
+            &first
+        );
+        history[0].status = ResolutionAttemptStatus::NoResult;
+        let mut tried_peer = history[0].clone();
+        tried_peer.request = peer;
+        history.push(tried_peer);
+        assert_eq!(
+            prefer_untried_peer(&first, &requests, &targets, &history),
+            &first
+        );
     }
 
     #[test]
@@ -2170,6 +2515,164 @@ mod tests {
         assert_eq!(result.attempts[0].verification_receipts, 1);
     }
 
+    // #658: a spent configured budget must stop before another adapter call,
+    // not after the next result has already consumed more resources.
+    #[test]
+    fn issue658_spent_resolution_budget_stops_before_dispatch() {
+        struct CountedNoResult(std::sync::atomic::AtomicUsize);
+        impl ResolutionResolver for CountedNoResult {
+            fn name(&self) -> &'static str {
+                "counted_no_result"
+            }
+            fn class(&self) -> ResolverClass {
+                ResolverClass::EvidenceAcquisition
+            }
+            fn resolve(
+                &self,
+                _: &ResolutionRequest,
+                _: usize,
+            ) -> Result<ResolutionResolverOutput, ResolutionAdapterError> {
+                self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                Ok(ResolutionResolverOutput {
+                    contribution: ResolutionResolverContribution::NoResult,
+                    cost: ResolutionCost {
+                        added_tokens: 10,
+                        elapsed_ms: 5,
+                        ..Default::default()
+                    },
+                })
+            }
+        }
+        for (tokens, elapsed, expected) in [
+            (Some(10), None, 1),
+            (None, Some(5), 1),
+            (Some(0), None, 0),
+            (None, Some(0), 0),
+            (Some(11), None, 2),
+            (None, None, 3),
+        ] {
+            let resolver = CountedNoResult(std::sync::atomic::AtomicUsize::new(0));
+            let resolvers: [&dyn ResolutionResolver; 1] = [&resolver];
+            let runtime = default_grounded_resolution_runtime(&PrimaryAdmission, &resolvers, &[]);
+            let policy = GroundedResolutionPolicy {
+                budget: ResolutionBudget {
+                    max_added_tokens: tokens,
+                    max_elapsed_ms: elapsed,
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            let result = runtime
+                .run(missing_support_input(), candidate(), &policy)
+                .unwrap();
+            assert_eq!(
+                resolver.0.load(std::sync::atomic::Ordering::SeqCst),
+                expected
+            );
+            assert_eq!(result.usage.calls, expected as u64);
+            assert_eq!(result.terminal_status, ResolutionTerminalStatus::Exhausted);
+            assert_eq!(result.final_verdict, Verdict::Unknown);
+            assert!(result.final_artifact.evidence.is_empty());
+        }
+    }
+
+    #[test]
+    fn issue658_request_cost_boundary_and_overflow() {
+        let proposition = missing_support_input().hypotheses[0].clone();
+        let make = |id: &str, tokens, elapsed| ResolutionRequest {
+            id: id.into(),
+            reason: ResolutionReason::MissingSupport,
+            target: ResolutionTarget::Proposition {
+                proposition: proposition.clone(),
+            },
+            resolver_class: ResolverClass::EvidenceAcquisition,
+            budget: ResolutionRequestBudget {
+                max_added_tokens: tokens,
+                max_elapsed_ms: elapsed,
+                ..Default::default()
+            },
+        };
+        let token_limit = make("tokens", Some(10), None);
+        let time_limit = make("time", None, Some(5));
+        let peer = make("peer", None, None);
+        let mut history = vec![];
+        for request in [&token_limit, &time_limit] {
+            assert!(request_has_dispatch_budget(request, &history));
+            history.push(ResolutionAttempt {
+                attempt_index: history.len(),
+                request: request.clone(),
+                adapter_name: "fixture".into(),
+                adapter_config_id: None,
+                admission_policy_id: None,
+                status: ResolutionAttemptStatus::NoResult,
+                cost: ResolutionCost {
+                    added_tokens: 10,
+                    elapsed_ms: 5,
+                    calls: 1,
+                    ..Default::default()
+                },
+                admitted_evidence_ids: vec![],
+                verification_receipts: 0,
+                admission_rejection: None,
+            });
+            assert!(!request_has_dispatch_budget(request, &history));
+            assert!(request_has_dispatch_budget(&peer, &history));
+        }
+        assert!(!request_has_dispatch_budget(
+            &make("zero", Some(0), None),
+            &[]
+        ));
+        assert!(!request_has_dispatch_budget(
+            &make("zero", None, Some(0)),
+            &[]
+        ));
+
+        let run_limit = ResolutionBudget {
+            max_added_tokens: Some(u64::MAX),
+            max_elapsed_ms: Some(u64::MAX),
+            ..Default::default()
+        };
+        let usage = ResolutionUsage {
+            added_tokens: u64::MAX - 1,
+            elapsed_ms: u64::MAX - 1,
+            ..Default::default()
+        };
+        let fits = ResolutionCost {
+            added_tokens: 1,
+            elapsed_ms: 1,
+            ..Default::default()
+        };
+        let exceeds = ResolutionCost {
+            added_tokens: 2,
+            elapsed_ms: 2,
+            ..Default::default()
+        };
+        assert!(can_consume(&run_limit, &usage, fits));
+        assert!(!can_consume(&run_limit, &usage, exceeds));
+        let request = make("overflow", Some(u64::MAX), Some(u64::MAX));
+        let mut recorded = history[0].clone();
+        recorded.request = request.clone();
+        recorded.cost.added_tokens = u64::MAX - 1;
+        recorded.cost.elapsed_ms = u64::MAX - 1;
+        assert!(can_consume_request(
+            &request.budget,
+            &[recorded.clone()],
+            &request,
+            fits
+        ));
+        assert!(!can_consume_request(
+            &request.budget,
+            &[recorded.clone()],
+            &request,
+            exceeds
+        ));
+        let mut second = recorded.clone();
+        second.cost = exceeds;
+        let total = request_usage_for(&[recorded, second], &request.id);
+        assert_eq!(total.added_tokens, u64::MAX);
+        assert_eq!(total.elapsed_ms, u64::MAX);
+    }
+
     #[test]
     fn budget_exhaustion_is_not_evidence() {
         let resolver = OneEvidenceResolver {
@@ -2256,6 +2759,326 @@ mod tests {
                 cost: ResolutionCost::default(),
             })
         }
+    }
+
+    #[test]
+    fn issue658_grounded_omission_recovery_is_exact_and_preserves_selection() {
+        let mut current = crate::ReasoningArtifact {
+            claims: vec![crate::Claim {
+                id: "first".into(),
+                statement: "feature.enabled = true".into(),
+                state: EpistemicState::Supported,
+                proposition: Some(Proposition {
+                    key: "feature.enabled".into(),
+                    value: "true".into(),
+                }),
+                evidence_ids: vec![],
+            }],
+            ..Default::default()
+        };
+        let first = current.claims[0].proposition.clone().unwrap();
+        let second = Proposition {
+            key: "relay.owner".into(),
+            value: "team-blue".into(),
+        };
+        let extra = Proposition {
+            key: "relay.region".into(),
+            value: "north".into(),
+        };
+        for (i, target) in [&second, &extra].into_iter().enumerate() {
+            current.claims.push(crate::Claim {
+                id: format!("extra-{i}"),
+                statement: format!("{} = {}", target.key, target.value),
+                state: EpistemicState::Supported,
+                proposition: Some(target.clone()),
+                evidence_ids: vec![],
+            });
+        }
+        let rendered = FinalAnswerCandidate {
+            text: "not authority".into(),
+            factual_claims: [&extra, &first]
+                .into_iter()
+                .map(|p| FinalAnswerClaim {
+                    proposition: p.clone(),
+                    mode: FinalClaimMode::Grounded,
+                })
+                .collect(),
+        };
+        let policy = FinalizationPolicy::default();
+        let baseline = finalize_answer(&current, Verdict::Accept, rendered.clone(), policy);
+        let targets = [first.clone(), second.clone(), second.clone()];
+        let result = recover_grounded_target_omissions(
+            &current,
+            Verdict::Accept,
+            &targets,
+            &rendered,
+            &baseline,
+            policy,
+        )
+        .unwrap();
+        assert_eq!(result.factual_claims, 3);
+        assert_eq!(
+            result.text.as_deref(),
+            Some("relay.region = north; feature.enabled = true; relay.owner = team-blue")
+        );
+        // Complete input is unchanged; never reinterpret a similar key or value.
+        for targets in [
+            vec![first.clone()],
+            vec![],
+            vec![Proposition {
+                key: second.key.clone(),
+                value: "team-red".into(),
+            }],
+            vec![Proposition {
+                key: "relay owner".into(),
+                value: second.value.clone(),
+            }],
+        ] {
+            assert!(
+                recover_grounded_target_omissions(
+                    &current,
+                    Verdict::Accept,
+                    &targets,
+                    &rendered,
+                    &baseline,
+                    policy
+                )
+                .is_none()
+            );
+        }
+        for verdict in [Verdict::Unknown, Verdict::Reject] {
+            assert!(
+                recover_grounded_target_omissions(
+                    &current, verdict, &targets, &rendered, &baseline, policy
+                )
+                .is_none()
+            );
+        }
+        // Missing target authority is not supplied by the renderer or by the
+        // existence of another independently supported claim.
+        for state in [
+            EpistemicState::Unknown,
+            EpistemicState::Assumed,
+            EpistemicState::Inferred,
+            EpistemicState::Contradicted,
+        ] {
+            let mut blocked = current.clone();
+            blocked.claims[1].state = state;
+            assert!(
+                recover_grounded_target_omissions(
+                    &blocked,
+                    Verdict::Accept,
+                    &targets,
+                    &rendered,
+                    &baseline,
+                    policy
+                )
+                .is_none()
+            );
+        }
+        let mut blocked = current.clone();
+        blocked
+            .evidence_qualification_findings
+            .push(crate::EvidenceQualificationFinding {
+                id: "qualification".into(),
+                detector: "test".into(),
+                kind: crate::EvidenceQualificationFindingKind::MissingMetadata,
+                reason: crate::EvidenceQualificationFindingReason::MissingTemporalMetadata,
+                strength: crate::FindingStrength::Soft,
+                proposition: second.clone(),
+                evidence_ids: vec![],
+                message: "missing target metadata".into(),
+            });
+        assert!(
+            recover_grounded_target_omissions(
+                &blocked,
+                Verdict::Accept,
+                &targets,
+                &rendered,
+                &baseline,
+                policy
+            )
+            .is_none()
+        );
+        let mut invalid = rendered.clone();
+        invalid.factual_claims.push(FinalAnswerClaim {
+            proposition: Proposition {
+                key: "unverified".into(),
+                value: "yes".into(),
+            },
+            mode: FinalClaimMode::Grounded,
+        });
+        let rejected = finalize_answer(&current, Verdict::Accept, invalid.clone(), policy);
+        assert_eq!(rejected.status, FinalizationStatus::RequiresVerification);
+        assert!(
+            recover_grounded_target_omissions(
+                &current,
+                Verdict::Accept,
+                &targets,
+                &invalid,
+                &rejected,
+                policy
+            )
+            .is_none()
+        );
+        let mut uncertain = rendered.clone();
+        uncertain.factual_claims[0].mode = FinalClaimMode::Uncertain;
+        let qualified = finalize_answer(&current, Verdict::Accept, uncertain.clone(), policy);
+        assert_eq!(qualified.status, FinalizationStatus::QualifiedPartialAnswer);
+        assert!(
+            recover_grounded_target_omissions(
+                &current,
+                Verdict::Accept,
+                &targets,
+                &uncertain,
+                &qualified,
+                policy
+            )
+            .is_none()
+        );
+    }
+
+    // Prospective #658 synthetic control. Both requested facts are independently
+    // supported; a renderer that selects only the first must not hide the second.
+    #[test]
+    fn issue658_accept_renderer_omission_preserves_both_requested_targets() {
+        struct FirstOnlyRenderer;
+        impl FinalAnswerRenderer for FirstOnlyRenderer {
+            fn render(
+                &self,
+                artifact: &crate::ReasoningArtifact,
+                verdict: Verdict,
+            ) -> crate::FinalAnswerCandidate {
+                let mut candidate = CanonicalFinalAnswerRenderer.render(artifact, verdict);
+                candidate
+                    .factual_claims
+                    .retain(|claim| claim.proposition.key == "relay.enabled");
+                candidate
+            }
+        }
+        let targets = vec![
+            Proposition {
+                key: "relay.enabled".into(),
+                value: "true".into(),
+            },
+            Proposition {
+                key: "relay.owner".into(),
+                value: "team-blue".into(),
+            },
+        ];
+        let input = HarnessInput {
+            task: "Is the relay enabled, and who owns it?".into(),
+            hypotheses: targets.clone(),
+            evidence: targets
+                .iter()
+                .enumerate()
+                .map(|(index, p)| Evidence {
+                    id: format!("e{index}"),
+                    source: format!("fictional-register-{index}"),
+                    observation: format!("{} = {}", p.key, p.value),
+                    facts: BTreeMap::from([(p.key.clone(), p.value.clone())]),
+                    metadata: EvidenceMetadata::default(),
+                })
+                .collect(),
+            ..Default::default()
+        };
+        let candidate = ReasoningCandidate {
+            claims: targets
+                .iter()
+                .enumerate()
+                .map(|(index, p)| CandidateClaim {
+                    id: format!("c{index}"),
+                    statement: format!("{} = {}", p.key, p.value),
+                    proposed_state: EpistemicState::Supported,
+                    proposition: Some(p.clone()),
+                    evidence_ids: vec![format!("e{index}")],
+                })
+                .collect(),
+            ..Default::default()
+        };
+        let runtime = GroundedResolutionRuntime {
+            renderer: &FirstOnlyRenderer,
+            ..default_grounded_resolution_runtime(&PrimaryAdmission, &[], &[])
+        };
+        let result = runtime
+            .run(input, candidate, &GroundedResolutionPolicy::default())
+            .unwrap();
+        assert_eq!(result.final_verdict, Verdict::Accept);
+        assert_eq!(
+            result.finalization.status,
+            FinalizationStatus::GroundedAnswer
+        );
+        assert_eq!(result.usage.calls, 0);
+        assert_eq!(result.finalization.factual_claims, 2);
+        assert_eq!(
+            result.finalization.text.as_deref(),
+            Some("relay.enabled = true; relay.owner = team-blue")
+        );
+    }
+
+    // CheckList-inspired boundary variant: removing all selected claims
+    // must not erase independently supported original typed targets.
+    #[test]
+    fn issue658_empty_renderer_recovers_only_original_verified_targets() {
+        struct EmptyRenderer;
+        impl FinalAnswerRenderer for EmptyRenderer {
+            fn render(&self, _: &crate::ReasoningArtifact, _: Verdict) -> FinalAnswerCandidate {
+                FinalAnswerCandidate {
+                    text: "not a fact".into(),
+                    factual_claims: vec![],
+                }
+            }
+        }
+        let mut input = missing_support_input();
+        input.evidence.push(Evidence {
+            id: "e1".into(),
+            source: "fictional-register".into(),
+            observation: "enabled".into(),
+            facts: BTreeMap::from([("feature.enabled".into(), "true".into())]),
+            metadata: EvidenceMetadata::default(),
+        });
+        let runtime = GroundedResolutionRuntime {
+            renderer: &EmptyRenderer,
+            ..default_grounded_resolution_runtime(&PrimaryAdmission, &[], &[])
+        };
+        let result = runtime
+            .run(
+                input.clone(),
+                candidate(),
+                &GroundedResolutionPolicy::default(),
+            )
+            .unwrap();
+        assert_eq!(result.final_verdict, Verdict::Accept);
+        assert_eq!(result.usage.calls, 0);
+        assert_eq!(
+            result.terminal_status,
+            ResolutionTerminalStatus::ResolvedSupported
+        );
+        assert_eq!(
+            result.finalization.text.as_deref(),
+            Some("feature.enabled = true")
+        );
+        let mut unsupported = input.clone();
+        unsupported.evidence.clear();
+        let result = runtime
+            .run(
+                unsupported,
+                candidate(),
+                &GroundedResolutionPolicy::default(),
+            )
+            .unwrap();
+        assert_eq!(result.final_verdict, Verdict::Unknown);
+        assert!(result.finalization.text.is_none());
+        // Without an explicit target, an empty selection remains unresolved.
+        input.hypotheses.clear();
+        let result = runtime
+            .run(input, candidate(), &GroundedResolutionPolicy::default())
+            .unwrap();
+        assert_ne!(
+            result.finalization.status,
+            FinalizationStatus::GroundedAnswer
+        );
+        assert!(result.finalization.text.is_none());
     }
 
     #[test]

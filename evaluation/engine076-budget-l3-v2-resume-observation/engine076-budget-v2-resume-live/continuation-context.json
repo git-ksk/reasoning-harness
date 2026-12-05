@@ -1,0 +1,13 @@
+{
+  "plan_sha256": "9155979d23dd4b5dce29a6d1a404d0a5276cb2d87babea8cbb15d930c79ed0ca",
+  "source_run": 47449375395,
+  "source_manifest_sha256": "7b158c0b0268d7e5b6ada2d947bcf6964ceb8a91d1d4fdec4162f276c5b39d36",
+  "prior_generation_attempts": 23,
+  "prior_metadata_attempts": 5,
+  "prior_known_total_tokens_lower_bound": 13688,
+  "prior_unknown_failed_attempts": 4,
+  "new_generation_limit": 11,
+  "new_metadata_limit": 1,
+  "combined_generation_attempts_upper_bound": 34,
+  "combined_metadata_upper_bound": 6
+}

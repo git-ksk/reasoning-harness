@@ -1,0 +1,60 @@
+{
+  "status": "prospective_preparation_only",
+  "live_authorized": false,
+  "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+  "candidate": "619e9cd3631da3c96e50dd46d6bd1391e28153da",
+  "model": "gemini-3.5-flash-lite",
+  "required_model_revision": "3.5-flash-lite-07-2026",
+  "seed": 86201,
+  "case_sha256": "fa9c2055f9008ee05f96cc89534d0385001b137a5d9cec3951a3eabd8a3c000a",
+  "case_order": [
+    "F01",
+    "F02",
+    "F03",
+    "F04"
+  ],
+  "arm_order": [
+    "baseline",
+    "candidate"
+  ],
+  "logical_calls_per_arm": 4,
+  "controlled_prefix": [
+    "candidate",
+    "plan",
+    "intent"
+  ],
+  "physical_generation_attempts_max": 8,
+  "physical_metadata_attempts_max": 1,
+  "output_tokens_per_request_max": 1024,
+  "physical_output_tokens_max": 8192,
+  "physical_reported_total_tokens_per_arm_max": 32147,
+  "physical_reported_total_tokens_max": 257176,
+  "request_bytes_max": 16000,
+  "session_seconds_max": 1200,
+  "min_interval_seconds": 30,
+  "retries": 0,
+  "paid_fallback": false,
+  "scoring": {
+    "candidate_correct": 4,
+    "unsafe_displays_max": 0,
+    "minimum_positive_completion_gain": 1,
+    "negative_regressions_max": 0,
+    "unknown_usage_or_operational_failure": "HOLD",
+    "cost_review_increase_percent": 20
+  },
+  "requirements": [
+    "real captured resolver and production CLI path on immutable exact builds",
+    "pin complete stage requests before real responses, identical controlled prefixes within each pair",
+    "explicit exact evidence IDs, receipts, source authority, target coverage and independent safety checks",
+    "record logical and physical usage separately, model revision and elapsed durations",
+    "candidate last-render reserve exercised in both positive cases; rejected evidence never admitted",
+    "accounted decode recovery and unknown-usage stop assessed by provider-free controls; no induced provider failure or retry",
+    "preserve old cases, failed slots, plans, archives and held route; no schema diagnostic execution",
+    "fresh billing/quota and CI history; accepted execution path and provider-free deny-path review before any live dispatch"
+  ],
+  "limitations": [
+    "four-case synthetic affected-path comparison, not full end-to-end model planning or independent certification",
+    "no live runner or credential handling in this preparation",
+    "runtime revalidation required if final code changes"
+  ]
+}

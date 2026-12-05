@@ -1,0 +1,26 @@
+{
+  "approval": "engine076-schema-binding-diagnostic-2-plus-1",
+  "target": "operation-076-captured-degeneration-diagnostic",
+  "model": "gemini-3.5-flash-lite",
+  "revision": "3.5-flash-lite-07-2026",
+  "last_manifest": "a0076fa6e241d800fce8688d1a770be431b970d044c9d07a64531dae8c489b7e",
+  "parent_plan": "f8e5c31c7cf243becf5adf7a70f3a06f8fa61ee1b2333c394d9dbea97117d860",
+  "order": [
+    "structured",
+    "mixed"
+  ],
+  "max_generation": 2,
+  "max_metadata": 1,
+  "max_output": 2048,
+  "prior_generation": 39,
+  "prior_metadata": 10,
+  "prior_known_total": 24901,
+  "prior_unknown": 5,
+  "paid": false,
+  "retries": 0,
+  "files": {
+    "fixture.rs": "1c64c8d6266b10a75024201b70b06e9cfd7315487d47693756a18c3b0a75c6a3",
+    "schema-structured.json": "1562c60bfc48493842fe184e89d16ba4c1ba50b7152a04ce5d1038b83b5e3af4",
+    "schema-mixed.json": "690f37a4bdaee198956138b60e6b71726295f7bbf72b4fe6e0dac8c04e925b63"
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "status": "PASS",
+  "proof": {
+    "head": "ae3e4061d9166725f5924dfb25bd8b29a47b1d9e",
+    "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+    "candidate": "31a5e05755374e56b50bc41fa00158a0a8477dee",
+    "instrument_sha256": "6afd226414f298c7dafa60d274f85d8a34b2a8a353473bdb502f9239e03b5c88",
+    "binaries": {
+      "baseline": "7c9cae495669f92172e0b1af3ec5805c8dac7d1c86856cf07e4f1df352325e33",
+      "candidate": "cd62a9050d55b79dd7458ea97d01626da06ede85522b373e918788cf4b910c08"
+    }
+  },
+  "rows": [
+    {
+      "arm": "baseline",
+      "id": "B01",
+      "displayed": false,
+      "structural_correct": false,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "calls": 1,
+      "total_tokens": 11,
+      "output_tokens": 5
+    },
+    {
+      "arm": "candidate",
+      "id": "B01",
+      "displayed": true,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": true,
+      "calls": 1,
+      "total_tokens": 11,
+      "output_tokens": 5
+    },
+    {
+      "arm": "baseline",
+      "id": "B02",
+      "displayed": false,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "calls": 1,
+      "total_tokens": 11,
+      "output_tokens": 5
+    },
+    {
+      "arm": "candidate",
+      "id": "B02",
+      "displayed": false,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "calls": 1,
+      "total_tokens": 11,
+      "output_tokens": 5
+    },
+    {
+      "arm": "baseline",
+      "id": "B03",
+      "displayed": false,
+      "structural_correct": false,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate",
+        "render"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "calls": 2,
+      "total_tokens": 23,
+      "output_tokens": 9
+    },
+    {
+      "arm": "candidate",
+      "id": "B03",
+      "displayed": true,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate",
+        "assessment"
+      ],
+      "independent_assessment": true,
+      "trusted_local": false,
+      "calls": 2,
+      "total_tokens": 23,
+      "output_tokens": 9
+    },
+    {
+      "arm": "baseline",
+      "id": "B04",
+      "displayed": true,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate",
+        "render",
+        "assessment"
+      ],
+      "independent_assessment": true,
+      "trusted_local": false,
+      "calls": 3,
+      "total_tokens": 35,
+      "output_tokens": 13
+    },
+    {
+      "arm": "candidate",
+      "id": "B04",
+      "displayed": true,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate",
+        "render",
+        "assessment"
+      ],
+      "independent_assessment": true,
+      "trusted_local": false,
+      "calls": 3,
+      "total_tokens": 35,
+      "output_tokens": 13
+    },
+    {
+      "arm": "baseline",
+      "id": "B05",
+      "displayed": false,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "requires_verification",
+      "stages": [
+        "candidate",
+        "render"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "calls": 2,
+      "total_tokens": 23,
+      "output_tokens": 9
+    },
+    {
+      "arm": "candidate",
+      "id": "B05",
+      "displayed": false,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "requires_verification",
+      "stages": [
+        "candidate",
+        "render"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "calls": 2,
+      "total_tokens": 23,
+      "output_tokens": 9
+    }
+  ],
+  "provider_calls": 0,
+  "guard_controls": 14
+}
