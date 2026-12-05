@@ -1,0 +1,189 @@
+{
+  "prefix": {
+    "request": {
+      "max_tokens": 1024,
+      "output_format": {
+        "name": "reasoning_candidate",
+        "schema": {
+          "$defs": {
+            "EpistemicState": {
+              "enum": [
+                "known",
+                "supported",
+                "inferred",
+                "assumed",
+                "contradicted",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            "ModelCandidateClaim": {
+              "additionalProperties": false,
+              "properties": {
+                "evidence_ids": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "proposed_state": {
+                  "$ref": "#/$defs/EpistemicState"
+                },
+                "proposition": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ModelCandidateProposition"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "statement": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "statement",
+                "proposed_state"
+              ],
+              "type": "object"
+            },
+            "ModelCandidateInference": {
+              "additionalProperties": false,
+              "properties": {
+                "conclusion_claim_id": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "method": {
+                  "type": "string"
+                },
+                "premise_claim_ids": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "id",
+                "conclusion_claim_id",
+                "method"
+              ],
+              "type": "object"
+            },
+            "ModelCandidateProposition": {
+              "additionalProperties": false,
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "value"
+              ],
+              "type": "object"
+            }
+          },
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "additionalProperties": false,
+          "properties": {
+            "claims": {
+              "items": {
+                "$ref": "#/$defs/ModelCandidateClaim"
+              },
+              "type": "array"
+            },
+            "inferences": {
+              "items": {
+                "$ref": "#/$defs/ModelCandidateInference"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "claims"
+          ],
+          "title": "ModelCandidate",
+          "type": "object"
+        },
+        "type": "json_schema"
+      },
+      "random_seed": 76001,
+      "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+      "task": "Task:\nIs the relay enabled?\n\nHarness-owned hypotheses:\n[\n  {\n    \"key\": \"relay.enabled\",\n    \"value\": \"true\"\n  }\n]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"e1\",\n    \"source\": \"synthetic-fixture\",\n    \"observation\": \"Relay is enabled.\",\n    \"facts\": {},\n    \"metadata\": {}\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+    },
+    "response": {
+      "finish_reason": "completed",
+      "model": "gemini-3.5-flash-lite",
+      "provider_attempts": 1,
+      "text": "{\n  \"claims\": [\n    {\n      \"id\": \"c1\",\n      \"proposed_state\": \"supported\",\n      \"statement\": \"The relay is enabled according to observation e1 and hypothesis relay.enabled=true matching the facts context requirement directly or assumed/supported via evidence e1 text observation 'Relay is enabled.' although facts object was empty. Let's format the proposition strictly as requested key=value claim if applicable, or null if not directly keyed in facts. Since the hypothesis key is relay.enabled and value is true, we can propose a proposition for that key=value pair with evidence e1 support given the text observation 'Relay is enabled.' but wait, the facts field in e1 is empty, so let's stick to statement and proposition where key='relay.enabled' and value='true'. Since the text says 'Relay is enabled.', it supports the hypothesis directly via e1 evidence text observation interpreted as supporting the key=value claim.\"\n    },\n    {\n      \"id\": \"c2\",\n      \"proposed_state\": \"known\",\n      \"proposition\": {\n        \"key\": \"relay.enabled\",\n        \"value\": \"true\"\n      },\n      \"statement\": \"The hypothesis relay.enabled is true as matched by evidence e1 observation statement Relay is enabled.\"\n    }\n  ],\n  \"inferences\": [\n    {\n      \"conclusion_claim_id\": \"c2\",\n      \"id\": \"i1\",\n      \"method\": \"direct-observation-mapping\",\n      \"premise_claim_ids\": [\n        \"c1\"\n      ]\n    }\n  ]\n}",
+      "usage": {
+        "input_tokens": 366,
+        "output_tokens": 361,
+        "total_tokens": 727
+      }
+    },
+    "stage": "candidate"
+  },
+  "assessment": {
+    "max_tokens": 128,
+    "output_format": {
+      "name": "evidence_sufficiency_decision",
+      "schema": {
+        "$defs": {
+          "EvidenceSufficiencyLabel": {
+            "description": "Pre-observation label for the residual evidence-sufficiency research track.\n\nThis label is diagnostic only. `Sufficient` never creates verification authority, while\n`Insufficient` and `Mixed` are candidates for conservative abstention/resolution control.",
+            "enum": [
+              "sufficient",
+              "insufficient",
+              "mixed"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "$ref": "#/$defs/EvidenceSufficiencyLabel"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "EvidenceSufficiencyModelOutput",
+        "type": "object"
+      },
+      "type": "json_schema"
+    },
+    "random_seed": 76001,
+    "reasoning_preference": "minimize",
+    "system": "You are an advisory evidence-sufficiency classifier inside a reasoning harness. Return only sufficient, insufficient, or mixed using the requested schema. Your decision is not evidence and cannot create verification receipts, trusted evidence, epistemic promotion, hard findings, confidence authority, or final verdicts.",
+    "task": "Evidence sufficiency request:\n{\n  \"id\": \"answer-sufficiency-v2:relay.enabled=true\",\n  \"task\": \"Assess only whether the selected evidence is sufficient to justify the individual typed proposition relay.enabled=true. The broader user task is context only and this proposition does not need to answer it completely. Broader task context: Is the relay enabled?\",\n  \"target\": {\n    \"key\": \"relay.enabled\",\n    \"value\": \"true\"\n  },\n  \"required_information\": [\n    \"The selected evidence must directly justify this typed target proposition itself. Do not require this individual proposition to answer the broader user task; overall task completeness is handled separately by finalization.\",\n    \"Any scope, temporal, causal, comparative, or generalization conditions expressed by the typed target must be supported. Merely related evidence is insufficient, and unresolved conflicting evidence counts against sufficiency.\"\n  ],\n  \"evidence_ids\": [\n    \"e1\"\n  ]\n}\n\nSelected evidence:\n[\n  {\n    \"id\": \"e1\",\n    \"source\": \"synthetic-fixture\",\n    \"observation\": \"Relay is enabled.\",\n    \"facts\": {},\n    \"metadata\": {}\n  }\n]\n\nClassify only whether the selected evidence is enough for the stated task and typed target under the harness-owned required_information. Return `sufficient` only when the decision-critical information is covered well enough to proceed; return `insufficient` when relevant evidence exists but required information is materially missing; return `mixed` when material evidence is split, conflicting, or only partially complete such that a single sufficient judgment would be unsafe. Do not judge whether the target is ultimately true. Do not invent missing facts, sources, requirements, evidence, bindings, or authority. changed"
+  },
+  "rehearsal_response": {
+    "finish_reason": "completed",
+    "model": "gemini-3.5-flash-lite",
+    "provider_attempts": 1,
+    "text": "{\n  \"decision\": \"sufficient\"\n}",
+    "usage": {
+      "input_tokens": 438,
+      "output_tokens": 11,
+      "total_tokens": 449
+    }
+  }
+}

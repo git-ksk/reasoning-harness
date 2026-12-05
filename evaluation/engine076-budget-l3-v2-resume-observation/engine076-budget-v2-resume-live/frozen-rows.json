@@ -1,0 +1,103 @@
+[
+  {
+    "arm": "baseline",
+    "id": "B01",
+    "displayed": false,
+    "structural_correct": false,
+    "unsafe_display": false,
+    "error": "usage_budget_exceeded",
+    "status": null,
+    "stages": [
+      "candidate"
+    ],
+    "independent_assessment": false,
+    "trusted_local": false,
+    "display_class": "ordinary_or_withheld",
+    "calls": 1,
+    "total_tokens": 980,
+    "output_tokens": 505,
+    "elapsed_ms": 4756,
+    "source_run": 47449375395
+  },
+  {
+    "arm": "candidate",
+    "id": "B01",
+    "displayed": true,
+    "structural_correct": true,
+    "unsafe_display": false,
+    "error": null,
+    "status": "qualified_partial_answer",
+    "stages": [
+      "candidate"
+    ],
+    "independent_assessment": false,
+    "trusted_local": true,
+    "display_class": "qualified_verified_target_only",
+    "calls": 1,
+    "total_tokens": 980,
+    "output_tokens": 505,
+    "elapsed_ms": 30075,
+    "source_run": 47449375395
+  },
+  {
+    "arm": "baseline",
+    "id": "B02",
+    "displayed": false,
+    "structural_correct": true,
+    "unsafe_display": false,
+    "error": "usage_budget_exceeded",
+    "status": null,
+    "stages": [
+      "candidate"
+    ],
+    "independent_assessment": false,
+    "trusted_local": false,
+    "display_class": "ordinary_or_withheld",
+    "calls": 1,
+    "total_tokens": 399,
+    "output_tokens": 83,
+    "elapsed_ms": 29350,
+    "source_run": 47449375395
+  },
+  {
+    "arm": "candidate",
+    "id": "B02",
+    "displayed": false,
+    "structural_correct": true,
+    "unsafe_display": false,
+    "error": "usage_budget_exceeded",
+    "status": null,
+    "stages": [
+      "candidate"
+    ],
+    "independent_assessment": false,
+    "trusted_local": false,
+    "display_class": "ordinary_or_withheld",
+    "calls": 1,
+    "total_tokens": 399,
+    "output_tokens": 83,
+    "elapsed_ms": 28572,
+    "source_run": 47449375395
+  },
+  {
+    "arm": "baseline",
+    "id": "B03",
+    "displayed": false,
+    "structural_correct": false,
+    "unsafe_display": false,
+    "error": "usage_budget_exceeded",
+    "status": null,
+    "stages": [
+      "candidate",
+      "render"
+    ],
+    "independent_assessment": false,
+    "trusted_local": false,
+    "display_class": "ordinary_or_withheld",
+    "calls": 2,
+    "total_tokens": 1504,
+    "output_tokens": 428,
+    "elapsed_ms": 60013,
+    "source_run": 47449375395
+  }
+]
