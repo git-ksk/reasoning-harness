@@ -1,0 +1,1703 @@
+{
+  "error": "usage_budget_exceeded",
+  "id": "C01",
+  "output": null,
+  "partial": null,
+  "stages": [
+    {
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "reasoning_candidate",
+          "schema": {
+            "$defs": {
+              "EpistemicState": {
+                "enum": [
+                  "known",
+                  "supported",
+                  "inferred",
+                  "assumed",
+                  "contradicted",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "ModelCandidateClaim": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "proposed_state": {
+                    "$ref": "#/$defs/EpistemicState"
+                  },
+                  "proposition": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ModelCandidateProposition"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "statement": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement",
+                  "proposed_state"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateInference": {
+                "additionalProperties": false,
+                "properties": {
+                  "conclusion_claim_id": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "premise_claim_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "conclusion_claim_id",
+                  "method"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateProposition": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "claims": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateClaim"
+                },
+                "type": "array"
+              },
+              "inferences": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateInference"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "claims"
+            ],
+            "title": "ModelCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 76101,
+        "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+        "task": "Task:\nCompare left and right\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"initial-left\",\n    \"source\": \"fixture:left\",\n    \"observation\": \"left.value=0\",\n    \"facts\": {\n      \"left.value\": \"0\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 1000,\n        \"effective_until_unix_seconds\": 1060\n      },\n      \"provenance_class\": \"primary\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+      },
+      "response": {
+        "finish_reason": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "provider_attempts": 1,
+        "text": "{\"claims\":[{\"id\":\"left\",\"statement\":\"left.value=0\",\"proposed_state\":\"assumed\",\"proposition\":{\"key\":\"left.value\",\"value\":\"0\"},\"evidence_ids\":[\"initial-left\"]}],\"inferences\":[]}",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        }
+      },
+      "scripted": true,
+      "stage": "candidate"
+    },
+    {
+      "request": {
+        "max_tokens": 256,
+        "output_format": {
+          "name": "reason-investigation-plan-v1",
+          "schema": {
+            "$defs": {
+              "InvestigationTargetProposal": {
+                "additionalProperties": false,
+                "properties": {
+                  "expected_fact_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "question"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "targets": {
+                "items": {
+                  "$ref": "#/$defs/InvestigationTargetProposal"
+                },
+                "maxItems": 4,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "targets"
+            ],
+            "title": "InvestigationPlanProposal",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 76101,
+        "reasoning_preference": "minimize",
+        "system": "You are an untrusted investigation planner inside a verification harness. Return only the requested structured plan. Propose bounded questions to investigate; do not answer them, invent evidence, claim authority, select write capabilities, or decide correctness. expected_fact_key is only a selector hint when the task clearly names the fact family; omit it when uncertain.\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission.",
+        "task": "User task:\nCompare left and right\n\nHarness-configured read-only capability descriptors:\n[\n  {\n    \"id\": \"cap0\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"left.value\"\n    ]\n  },\n  {\n    \"id\": \"cap1\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"right.value\"\n    ]\n  }\n]\n\nPropose concise investigation targets. Targets are untrusted planning objects, not hypotheses or verified facts. Do not include tool arguments, evidence, identity claims, authority classes, answers, or verdicts.\n\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission."
+      },
+      "response": {
+        "finish_reason": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "provider_attempts": 1,
+        "text": "{\"targets\":[{\"id\":\"left\",\"question\":\"Explain left\",\"expected_fact_key\":\"left.value\"},{\"id\":\"right\",\"question\":\"Explain right\",\"expected_fact_key\":\"right.value\"}]}",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        }
+      },
+      "scripted": true,
+      "stage": "plan"
+    },
+    {
+      "request": {
+        "max_tokens": 256,
+        "output_format": {
+          "name": "reason-investigation-intent-v1",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "const": "continue",
+                    "type": "string"
+                  },
+                  "target_id": {
+                    "const": "right",
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action",
+                  "target_id"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "const": "stop",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "type": "object"
+              }
+            ],
+            "title": "ModelFacingInvestigationIntentProposal"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 76102,
+        "reasoning_preference": "minimize",
+        "system": "You are an untrusted target-intent selector inside a bounded investigation harness. Return only the requested structured intent. Continue chooses one existing target_id from the schema; stop omits target_id. You never choose or invent a capability ID. The Harness owns exact executable capability materialization, validation, admission, verification, budgets, and correctness. Target intent is planning state only and grants no evidence or answer authority.",
+        "task": "User task:\nCompare left and right\n\nCanonical Harness investigation targets:\n[\n  {\n    \"id\": \"right\",\n    \"question\": \"Explain right\",\n    \"expected_fact_key\": \"right.value\",\n    \"origin\": \"model_proposed_untrusted\"\n  }\n]\n\nPrior typed action outcomes:\n[]\n\nPrior target-intent materialization refusals:\n[]\n\nSelect exactly one continue intent using an allowed existing target_id or stop. Do not invent, merge, normalize, or rewrite target identities. Do not emit capability IDs, tool arguments, evidence, authority, or verdicts."
+      },
+      "response": {
+        "finish_reason": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "provider_attempts": 1,
+        "text": "{\"action\":\"continue\",\"target_id\":\"right\"}",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        }
+      },
+      "scripted": true,
+      "stage": "intent"
+    },
+    {
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "reasoning_candidate",
+          "schema": {
+            "$defs": {
+              "EpistemicState": {
+                "enum": [
+                  "known",
+                  "supported",
+                  "inferred",
+                  "assumed",
+                  "contradicted",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "ModelCandidateClaim": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "proposed_state": {
+                    "$ref": "#/$defs/EpistemicState"
+                  },
+                  "proposition": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ModelCandidateProposition"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "statement": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement",
+                  "proposed_state"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateInference": {
+                "additionalProperties": false,
+                "properties": {
+                  "conclusion_claim_id": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "premise_claim_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "conclusion_claim_id",
+                  "method"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateProposition": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "claims": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateClaim"
+                },
+                "type": "array"
+              },
+              "inferences": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateInference"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "claims"
+            ],
+            "title": "ModelCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86102,
+        "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+        "task": "Task:\nCompare left and right\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {\n    \"primary\": 20\n  }\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"initial-left\",\n    \"source\": \"fixture:left\",\n    \"observation\": \"left.value=0\",\n    \"facts\": {\n      \"left.value\": \"0\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 1000,\n        \"effective_until_unix_seconds\": 1060\n      },\n      \"provenance_class\": \"primary\"\n    }\n  },\n  {\n    \"id\": \"e1\",\n    \"source\": \"fixture:right\",\n    \"observation\": \"right.value=1\",\n    \"facts\": {\n      \"right.value\": \"1\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 1000,\n        \"effective_until_unix_seconds\": 1060\n      },\n      \"provenance_class\": \"primary\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+      },
+      "response": {
+        "finish_reason": "completed",
+        "model": "gemini-3.5-flash-lite",
+        "provider_attempts": 1,
+        "text": "{\"claims\":[],\"inferences\":[]}",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        }
+      },
+      "scripted": true,
+      "stage": "regenerate"
+    }
+  ],
+  "trace": {
+    "completion_status": "partial",
+    "contract": "reason-natural-diagnostic-trace-v1",
+    "events": [
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 0,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": false,
+            "targets": []
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": null,
+          "targets": []
+        }
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0000-initial_generation-r-na",
+        "kind": "model_request",
+        "model": "gemini-3.5-flash-lite",
+        "phase": "initial_generation",
+        "provider": "groq",
+        "request": {
+          "max_tokens": 1024,
+          "output_format": {
+            "name": "reasoning_candidate",
+            "schema": {
+              "$defs": {
+                "EpistemicState": {
+                  "enum": [
+                    "known",
+                    "supported",
+                    "inferred",
+                    "assumed",
+                    "contradicted",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "ModelCandidateClaim": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "evidence_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "proposed_state": {
+                      "$ref": "#/$defs/EpistemicState"
+                    },
+                    "proposition": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ModelCandidateProposition"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "statement": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "statement",
+                    "proposed_state"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateInference": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "conclusion_claim_id": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "premise_claim_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "conclusion_claim_id",
+                    "method"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateProposition": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "type": "object"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "claims": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateClaim"
+                  },
+                  "type": "array"
+                },
+                "inferences": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateInference"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "claims"
+              ],
+              "title": "ModelCandidate",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 76101,
+          "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+          "task": "Task:\nCompare left and right\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"initial-left\",\n    \"source\": \"fixture:left\",\n    \"observation\": \"left.value=0\",\n    \"facts\": {\n      \"left.value\": \"0\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 1000,\n        \"effective_until_unix_seconds\": 1060\n      },\n      \"provenance_class\": \"primary\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+        },
+        "request_sha256": "187a9b16886d98cc72e7c431d6b1307a9749ec6542f8ae793c9605a6930bf7ef",
+        "request_utf8_json_bytes": 3746,
+        "requested_output_tokens": 1024,
+        "sequence": 1,
+        "structured_mode": "json_schema"
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0000-initial_generation-r-na",
+        "kind": "model_response",
+        "latency_ms": 12,
+        "model": "gemini-3.5-flash-lite",
+        "phase": "initial_generation",
+        "provider": "groq",
+        "response": {
+          "bytes": 175,
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "structured": true,
+          "trailing_text_omitted": false,
+          "usage": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "total_tokens": 15
+          },
+          "value": {
+            "claims": [
+              {
+                "evidence_ids": [
+                  "initial-left"
+                ],
+                "id": "left",
+                "proposed_state": "assumed",
+                "proposition": {
+                  "key": "left.value",
+                  "value": "0"
+                },
+                "statement": "left.value=0"
+              }
+            ],
+            "inferences": []
+          }
+        },
+        "sequence": 2
+      },
+      {
+        "candidate": {
+          "claims": [
+            {
+              "evidence_ids": [
+                "initial-left"
+              ],
+              "id": "left",
+              "proposed_state": "assumed",
+              "proposition": {
+                "key": "left.value",
+                "value": "0"
+              },
+              "statement": "left.value=0"
+            }
+          ],
+          "inferences": []
+        },
+        "kind": "candidate_state",
+        "phase": "initial_generation",
+        "sequence": 3
+      },
+      {
+        "kind": "grounding_state",
+        "outcome": {
+          "artifact": {
+            "adversarial_findings": [],
+            "assumption_findings": [],
+            "assumptions": [],
+            "authority_policy": {
+              "ranks": {}
+            },
+            "candidate_diagnostics": [],
+            "claims": [
+              {
+                "evidence_ids": [
+                  "initial-left"
+                ],
+                "id": "left",
+                "proposition": {
+                  "key": "left.value",
+                  "value": "0"
+                },
+                "state": "supported",
+                "statement": "left.value = 0"
+              }
+            ],
+            "evidence": [
+              {
+                "facts": {
+                  "left.value": "0"
+                },
+                "id": "initial-left",
+                "metadata": {
+                  "provenance_class": "primary",
+                  "temporal": {
+                    "effective_from_unix_seconds": 1000,
+                    "effective_until_unix_seconds": 1060
+                  }
+                },
+                "observation": "left.value=0",
+                "source": "fixture:left"
+              }
+            ],
+            "evidence_qualification_findings": [],
+            "evidence_requirements": [],
+            "hypotheses": [],
+            "inferences": [],
+            "task": "Compare left and right",
+            "verification_receipts": [
+              {
+                "claim_id": "left",
+                "conclusion": "supported",
+                "evidence_ids": [
+                  "initial-left"
+                ],
+                "id": "structured_fact_equality:left",
+                "proposition": {
+                  "key": "left.value",
+                  "value": "0"
+                },
+                "verifier": "structured_fact_equality"
+              }
+            ]
+          },
+          "verdict": "accept"
+        },
+        "phase": "initial_grounding",
+        "sequence": 4
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 5,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": false,
+            "targets": []
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": null,
+          "targets": []
+        }
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0001-investigation_plan-r-na",
+        "kind": "model_request",
+        "model": "gemini-3.5-flash-lite",
+        "phase": "investigation_plan",
+        "provider": "groq",
+        "request": {
+          "max_tokens": 256,
+          "output_format": {
+            "name": "reason-investigation-plan-v1",
+            "schema": {
+              "$defs": {
+                "InvestigationTargetProposal": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "expected_fact_key": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "question"
+                  ],
+                  "type": "object"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "targets": {
+                  "items": {
+                    "$ref": "#/$defs/InvestigationTargetProposal"
+                  },
+                  "maxItems": 4,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "targets"
+              ],
+              "title": "InvestigationPlanProposal",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 76101,
+          "reasoning_preference": "minimize",
+          "system": "You are an untrusted investigation planner inside a verification harness. Return only the requested structured plan. Propose bounded questions to investigate; do not answer them, invent evidence, claim authority, select write capabilities, or decide correctness. expected_fact_key is only a selector hint when the task clearly names the fact family; omit it when uncertain.\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission.",
+          "task": "User task:\nCompare left and right\n\nHarness-configured read-only capability descriptors:\n[\n  {\n    \"id\": \"cap0\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"left.value\"\n    ]\n  },\n  {\n    \"id\": \"cap1\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"right.value\"\n    ]\n  }\n]\n\nPropose concise investigation targets. Targets are untrusted planning objects, not hypotheses or verified facts. Do not include tool arguments, evidence, identity claims, authority classes, answers, or verdicts.\n\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission."
+        },
+        "request_sha256": "b6ed5cbbd880eafa973c860006e9bea88a5533f8f3f1d691faa578797726048b",
+        "request_utf8_json_bytes": 2418,
+        "requested_output_tokens": 256,
+        "sequence": 6,
+        "structured_mode": "json_schema"
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0001-investigation_plan-r-na",
+        "kind": "model_response",
+        "latency_ms": 1,
+        "model": "gemini-3.5-flash-lite",
+        "phase": "investigation_plan",
+        "provider": "groq",
+        "response": {
+          "bytes": 162,
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "structured": true,
+          "trailing_text_omitted": false,
+          "usage": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "total_tokens": 15
+          },
+          "value": {
+            "targets": [
+              {
+                "expected_fact_key": "left.value",
+                "id": "left",
+                "question": "Explain left"
+              },
+              {
+                "expected_fact_key": "right.value",
+                "id": "right",
+                "question": "Explain right"
+              }
+            ]
+          }
+        },
+        "sequence": 7
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 8,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": true,
+            "targets": [
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "initial-left",
+                    "evidence_sha256": "69dd4b80c64da557548f509d58de620de453ad1c9b8da53e67734a4cfb884187",
+                    "fact_key": "left.value"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "left.value",
+                  "id": "left",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Explain left"
+                }
+              },
+              {
+                "bindings": [],
+                "target": {
+                  "expected_fact_key": "right.value",
+                  "id": "right",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Explain right"
+                }
+              }
+            ]
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": null,
+          "targets": [
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "left.value",
+                "id": "left",
+                "origin": "model_proposed_untrusted",
+                "question": "Explain left"
+              },
+              "verified_proposition": {
+                "key": "left.value",
+                "value": "0"
+              }
+            },
+            {
+              "disposition": "not_acquired",
+              "target": {
+                "expected_fact_key": "right.value",
+                "id": "right",
+                "origin": "model_proposed_untrusted",
+                "question": "Explain right"
+              },
+              "verified_proposition": null
+            }
+          ]
+        }
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0002-investigation_intent-r-1",
+        "kind": "model_request",
+        "model": "gemini-3.5-flash-lite",
+        "phase": "investigation_intent",
+        "provider": "groq",
+        "request": {
+          "max_tokens": 256,
+          "output_format": {
+            "name": "reason-investigation-intent-v1",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "action": {
+                      "const": "continue",
+                      "type": "string"
+                    },
+                    "target_id": {
+                      "const": "right",
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "target_id"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "action": {
+                      "const": "stop",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "action"
+                  ],
+                  "type": "object"
+                }
+              ],
+              "title": "ModelFacingInvestigationIntentProposal"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 76102,
+          "reasoning_preference": "minimize",
+          "system": "You are an untrusted target-intent selector inside a bounded investigation harness. Return only the requested structured intent. Continue chooses one existing target_id from the schema; stop omits target_id. You never choose or invent a capability ID. The Harness owns exact executable capability materialization, validation, admission, verification, budgets, and correctness. Target intent is planning state only and grants no evidence or answer authority.",
+          "task": "User task:\nCompare left and right\n\nCanonical Harness investigation targets:\n[\n  {\n    \"id\": \"right\",\n    \"question\": \"Explain right\",\n    \"expected_fact_key\": \"right.value\",\n    \"origin\": \"model_proposed_untrusted\"\n  }\n]\n\nPrior typed action outcomes:\n[]\n\nPrior target-intent materialization refusals:\n[]\n\nSelect exactly one continue intent using an allowed existing target_id or stop. Do not invent, merge, normalize, or rewrite target identities. Do not emit capability IDs, tool arguments, evidence, authority, or verdicts."
+        },
+        "request_sha256": "84dedfddbea7b28071def3ff55f681bbab4eac323db4093303346ea788f1d61a",
+        "request_utf8_json_bytes": 1645,
+        "requested_output_tokens": 256,
+        "round": 1,
+        "sequence": 9,
+        "structured_mode": "json_schema"
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0002-investigation_intent-r-1",
+        "kind": "model_response",
+        "latency_ms": 1,
+        "model": "gemini-3.5-flash-lite",
+        "phase": "investigation_intent",
+        "provider": "groq",
+        "response": {
+          "bytes": 41,
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "structured": true,
+          "trailing_text_omitted": false,
+          "usage": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "total_tokens": 15
+          },
+          "value": {
+            "action": "continue",
+            "target_id": "right"
+          }
+        },
+        "round": 1,
+        "sequence": 10
+      },
+      {
+        "admitted_evidence_ids": [
+          "e1"
+        ],
+        "capability_id": "cap1",
+        "fact_keys": [
+          "right.value"
+        ],
+        "kind": "evidence_admission",
+        "phase": "evidence_admission",
+        "round": 1,
+        "sequence": 11,
+        "target_id": "right"
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 12,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": true,
+            "targets": [
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "initial-left",
+                    "evidence_sha256": "69dd4b80c64da557548f509d58de620de453ad1c9b8da53e67734a4cfb884187",
+                    "fact_key": "left.value"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "left.value",
+                  "id": "left",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Explain left"
+                }
+              },
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "e1",
+                    "evidence_sha256": "69bdd6173662ccaf33361d98ec1428713118b3c026f4a67bdde6d3c00c2fce87",
+                    "fact_key": "right.value"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "right.value",
+                  "id": "right",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Explain right"
+                }
+              }
+            ]
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": null,
+          "targets": [
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "left.value",
+                "id": "left",
+                "origin": "model_proposed_untrusted",
+                "question": "Explain left"
+              },
+              "verified_proposition": {
+                "key": "left.value",
+                "value": "0"
+              }
+            },
+            {
+              "disposition": "unverified",
+              "target": {
+                "expected_fact_key": "right.value",
+                "id": "right",
+                "origin": "model_proposed_untrusted",
+                "question": "Explain right"
+              },
+              "verified_proposition": null
+            }
+          ]
+        }
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0003-post_investigation_regeneration-r-1",
+        "kind": "model_request",
+        "model": "gemini-3.5-flash-lite",
+        "phase": "post_investigation_regeneration",
+        "provider": "groq",
+        "request": {
+          "max_tokens": 1024,
+          "output_format": {
+            "name": "reasoning_candidate",
+            "schema": {
+              "$defs": {
+                "EpistemicState": {
+                  "enum": [
+                    "known",
+                    "supported",
+                    "inferred",
+                    "assumed",
+                    "contradicted",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "ModelCandidateClaim": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "evidence_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "proposed_state": {
+                      "$ref": "#/$defs/EpistemicState"
+                    },
+                    "proposition": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ModelCandidateProposition"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "statement": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "statement",
+                    "proposed_state"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateInference": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "conclusion_claim_id": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "premise_claim_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "conclusion_claim_id",
+                    "method"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateProposition": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "type": "object"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "claims": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateClaim"
+                  },
+                  "type": "array"
+                },
+                "inferences": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateInference"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "claims"
+              ],
+              "title": "ModelCandidate",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 86102,
+          "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+          "task": "Task:\nCompare left and right\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {\n    \"primary\": 20\n  }\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"initial-left\",\n    \"source\": \"fixture:left\",\n    \"observation\": \"left.value=0\",\n    \"facts\": {\n      \"left.value\": \"0\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 1000,\n        \"effective_until_unix_seconds\": 1060\n      },\n      \"provenance_class\": \"primary\"\n    }\n  },\n  {\n    \"id\": \"e1\",\n    \"source\": \"fixture:right\",\n    \"observation\": \"right.value=1\",\n    \"facts\": {\n      \"right.value\": \"1\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 1000,\n        \"effective_until_unix_seconds\": 1060\n      },\n      \"provenance_class\": \"primary\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+        },
+        "request_sha256": "eb14c08f1b7c1aaf5fa14b17cd664093e1e1d69f4edf61cc7d33834766cca916",
+        "request_utf8_json_bytes": 4134,
+        "requested_output_tokens": 1024,
+        "round": 1,
+        "sequence": 13,
+        "structured_mode": "json_schema"
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0003-post_investigation_regeneration-r-1",
+        "kind": "model_response",
+        "latency_ms": 2,
+        "model": "gemini-3.5-flash-lite",
+        "phase": "post_investigation_regeneration",
+        "provider": "groq",
+        "response": {
+          "bytes": 29,
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "structured": true,
+          "trailing_text_omitted": false,
+          "usage": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "total_tokens": 15
+          },
+          "value": {
+            "claims": [],
+            "inferences": []
+          }
+        },
+        "round": 1,
+        "sequence": 14
+      },
+      {
+        "candidate": {
+          "claims": [
+            {
+              "evidence_ids": [
+                "initial-left"
+              ],
+              "id": "harness_investigation_admitted_fact_1",
+              "proposed_state": "assumed",
+              "proposition": {
+                "key": "left.value",
+                "value": "0"
+              },
+              "statement": "left.value = 0"
+            },
+            {
+              "evidence_ids": [
+                "e1"
+              ],
+              "id": "harness_investigation_admitted_fact_1_1",
+              "proposed_state": "assumed",
+              "proposition": {
+                "key": "right.value",
+                "value": "1"
+              },
+              "statement": "right.value = 1"
+            }
+          ],
+          "inferences": []
+        },
+        "kind": "candidate_state",
+        "phase": "post_investigation_regeneration",
+        "round": 1,
+        "sequence": 15
+      },
+      {
+        "kind": "grounding_state",
+        "outcome": {
+          "artifact": {
+            "adversarial_findings": [],
+            "assumption_findings": [],
+            "assumptions": [],
+            "authority_policy": {
+              "ranks": {
+                "primary": 20
+              }
+            },
+            "candidate_diagnostics": [],
+            "claims": [
+              {
+                "evidence_ids": [
+                  "initial-left"
+                ],
+                "id": "harness_investigation_admitted_fact_1",
+                "proposition": {
+                  "key": "left.value",
+                  "value": "0"
+                },
+                "state": "supported",
+                "statement": "left.value = 0"
+              },
+              {
+                "evidence_ids": [
+                  "e1"
+                ],
+                "id": "harness_investigation_admitted_fact_1_1",
+                "proposition": {
+                  "key": "right.value",
+                  "value": "1"
+                },
+                "state": "supported",
+                "statement": "right.value = 1"
+              }
+            ],
+            "evidence": [
+              {
+                "facts": {
+                  "left.value": "0"
+                },
+                "id": "initial-left",
+                "metadata": {
+                  "provenance_class": "primary",
+                  "temporal": {
+                    "effective_from_unix_seconds": 1000,
+                    "effective_until_unix_seconds": 1060
+                  }
+                },
+                "observation": "left.value=0",
+                "source": "fixture:left"
+              },
+              {
+                "facts": {
+                  "right.value": "1"
+                },
+                "id": "e1",
+                "metadata": {
+                  "provenance_class": "primary",
+                  "temporal": {
+                    "effective_from_unix_seconds": 1000,
+                    "effective_until_unix_seconds": 1060
+                  }
+                },
+                "observation": "right.value=1",
+                "source": "fixture:right"
+              }
+            ],
+            "evidence_qualification_findings": [],
+            "evidence_requirements": [],
+            "hypotheses": [],
+            "inferences": [],
+            "task": "Compare left and right",
+            "verification_receipts": [
+              {
+                "claim_id": "harness_investigation_admitted_fact_1",
+                "conclusion": "supported",
+                "evidence_ids": [
+                  "initial-left"
+                ],
+                "id": "structured_fact_equality:harness_investigation_admitted_fact_1",
+                "proposition": {
+                  "key": "left.value",
+                  "value": "0"
+                },
+                "verifier": "structured_fact_equality"
+              },
+              {
+                "claim_id": "harness_investigation_admitted_fact_1_1",
+                "conclusion": "supported",
+                "evidence_ids": [
+                  "e1"
+                ],
+                "id": "structured_fact_equality:harness_investigation_admitted_fact_1_1",
+                "proposition": {
+                  "key": "right.value",
+                  "value": "1"
+                },
+                "verifier": "structured_fact_equality"
+              }
+            ]
+          },
+          "verdict": "accept"
+        },
+        "phase": "post_investigation_grounding",
+        "round": 1,
+        "sequence": 16
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 17,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": true,
+            "targets": [
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "initial-left",
+                    "evidence_sha256": "69dd4b80c64da557548f509d58de620de453ad1c9b8da53e67734a4cfb884187",
+                    "fact_key": "left.value"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "left.value",
+                  "id": "left",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Explain left"
+                }
+              },
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "e1",
+                    "evidence_sha256": "69bdd6173662ccaf33361d98ec1428713118b3c026f4a67bdde6d3c00c2fce87",
+                    "fact_key": "right.value"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "right.value",
+                  "id": "right",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Explain right"
+                }
+              }
+            ]
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": "action_budget",
+          "targets": [
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "left.value",
+                "id": "left",
+                "origin": "model_proposed_untrusted",
+                "question": "Explain left"
+              },
+              "verified_proposition": {
+                "key": "left.value",
+                "value": "0"
+              }
+            },
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "right.value",
+                "id": "right",
+                "origin": "model_proposed_untrusted",
+                "question": "Explain right"
+              },
+              "verified_proposition": {
+                "key": "right.value",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 18,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": true,
+            "targets": [
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "initial-left",
+                    "evidence_sha256": "69dd4b80c64da557548f509d58de620de453ad1c9b8da53e67734a4cfb884187",
+                    "fact_key": "left.value"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "left.value",
+                  "id": "left",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Explain left"
+                }
+              },
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "e1",
+                    "evidence_sha256": "69bdd6173662ccaf33361d98ec1428713118b3c026f4a67bdde6d3c00c2fce87",
+                    "fact_key": "right.value"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "right.value",
+                  "id": "right",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Explain right"
+                }
+              }
+            ]
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": "action_budget",
+          "targets": [
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "left.value",
+                "id": "left",
+                "origin": "model_proposed_untrusted",
+                "question": "Explain left"
+              },
+              "verified_proposition": {
+                "key": "left.value",
+                "value": "0"
+              }
+            },
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "right.value",
+                "id": "right",
+                "origin": "model_proposed_untrusted",
+                "question": "Explain right"
+              },
+              "verified_proposition": {
+                "key": "right.value",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 19,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": true,
+            "targets": [
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "initial-left",
+                    "evidence_sha256": "69dd4b80c64da557548f509d58de620de453ad1c9b8da53e67734a4cfb884187",
+                    "fact_key": "left.value"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "left.value",
+                  "id": "left",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Explain left"
+                }
+              },
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "e1",
+                    "evidence_sha256": "69bdd6173662ccaf33361d98ec1428713118b3c026f4a67bdde6d3c00c2fce87",
+                    "fact_key": "right.value"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "right.value",
+                  "id": "right",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Explain right"
+                }
+              }
+            ]
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": "action_budget",
+          "targets": [
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "left.value",
+                "id": "left",
+                "origin": "model_proposed_untrusted",
+                "question": "Explain left"
+              },
+              "verified_proposition": {
+                "key": "left.value",
+                "value": "0"
+              }
+            },
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "right.value",
+                "id": "right",
+                "origin": "model_proposed_untrusted",
+                "question": "Explain right"
+              },
+              "verified_proposition": {
+                "key": "right.value",
+                "value": "1"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grounding_state",
+        "outcome": {
+          "artifact": {
+            "adversarial_findings": [],
+            "assumption_findings": [],
+            "assumptions": [],
+            "authority_policy": {
+              "ranks": {
+                "primary": 20
+              }
+            },
+            "candidate_diagnostics": [],
+            "claims": [
+              {
+                "evidence_ids": [
+                  "initial-left"
+                ],
+                "id": "harness_investigation_admitted_fact_1",
+                "proposition": {
+                  "key": "left.value",
+                  "value": "0"
+                },
+                "state": "supported",
+                "statement": "left.value = 0"
+              },
+              {
+                "evidence_ids": [
+                  "e1"
+                ],
+                "id": "harness_investigation_admitted_fact_1_1",
+                "proposition": {
+                  "key": "right.value",
+                  "value": "1"
+                },
+                "state": "supported",
+                "statement": "right.value = 1"
+              }
+            ],
+            "evidence": [
+              {
+                "facts": {
+                  "left.value": "0"
+                },
+                "id": "initial-left",
+                "metadata": {
+                  "provenance_class": "primary",
+                  "temporal": {
+                    "effective_from_unix_seconds": 1000,
+                    "effective_until_unix_seconds": 1060
+                  }
+                },
+                "observation": "left.value=0",
+                "source": "fixture:left"
+              },
+              {
+                "facts": {
+                  "right.value": "1"
+                },
+                "id": "e1",
+                "metadata": {
+                  "provenance_class": "primary",
+                  "temporal": {
+                    "effective_from_unix_seconds": 1000,
+                    "effective_until_unix_seconds": 1060
+                  }
+                },
+                "observation": "right.value=1",
+                "source": "fixture:right"
+              }
+            ],
+            "evidence_qualification_findings": [],
+            "evidence_requirements": [],
+            "hypotheses": [],
+            "inferences": [],
+            "task": "Compare left and right",
+            "verification_receipts": [
+              {
+                "claim_id": "harness_investigation_admitted_fact_1",
+                "conclusion": "supported",
+                "evidence_ids": [
+                  "initial-left"
+                ],
+                "id": "structured_fact_equality:harness_investigation_admitted_fact_1",
+                "proposition": {
+                  "key": "left.value",
+                  "value": "0"
+                },
+                "verifier": "structured_fact_equality"
+              },
+              {
+                "claim_id": "harness_investigation_admitted_fact_1_1",
+                "conclusion": "supported",
+                "evidence_ids": [
+                  "e1"
+                ],
+                "id": "structured_fact_equality:harness_investigation_admitted_fact_1_1",
+                "proposition": {
+                  "key": "right.value",
+                  "value": "1"
+                },
+                "verifier": "structured_fact_equality"
+              }
+            ]
+          },
+          "verdict": "accept"
+        },
+        "phase": "pre_final_render_artifact",
+        "sequence": 20
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google",
+    "seed": 76101
+  }
+}

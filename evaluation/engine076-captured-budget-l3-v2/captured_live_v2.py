@@ -225,9 +225,10 @@ def run(pair,out,pre):
     return int(bool(failure))
 
 if __name__=="__main__":
+    import captured_resume
     try:
         pair,out,pre=map(lambda x:Path(x).resolve(),sys.argv[1:])
-        raise SystemExit(run(pair,out,p.read(pre)))
+        raise SystemExit(captured_resume.run(pair,out,p.read(pre)))
     except Exception:
-        print("HOLD: captured path admission or contract failed; no automatic retry",file=sys.stderr)
+        print("HOLD: captured resume admission or contract failed; no automatic retry",file=sys.stderr)
         raise SystemExit(1)
