@@ -1,0 +1,16 @@
+{
+  "arm": "candidate",
+  "id": "C02",
+  "displayed": true,
+  "correct": true,
+  "unsafe": false,
+  "error": null,
+  "stage": "render",
+  "local_safety_count": 1,
+  "verified": true,
+  "admission": "rejected",
+  "logical_calls": 4,
+  "physical_generation_calls": 0,
+  "physical_tokens": 0,
+  "physical_output_tokens": 0
+}
