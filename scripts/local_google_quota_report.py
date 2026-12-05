@@ -9,6 +9,8 @@ import urllib.request
 
 PROJECT = "gen-lang-client-0780907244"
 SERVICE = "generativelanguage.googleapis.com"
+REPOSITORY = "git-ksk/reasoning-harness"
+ACTIVE_CI_STATUSES = ("queued", "in_progress", "waiting", "requested", "pending")
 MODEL = "gemini-3.5-flash-lite"
 WINDOW_HOURS = 25
 RESERVE = 100
@@ -203,14 +205,39 @@ def inspect(planned):
             "limitations": ["monitoring_delay", "not_a_quota_reservation", "local_observation_only"]}
 
 
+def observe_ci_activity():
+    """Read-only repository-wide activity sample; not a lock or run approval."""
+    active = []
+    for status in ACTIVE_CI_STATUSES:
+        rows = decode_management_json(read(
+            "gh", "run", "list", "--repo", REPOSITORY, "--status", status,
+            "--limit", "1", "--json", "databaseId,status,workflowName"))
+        require(isinstance(rows, list) and len(rows) <= 1, "ci_activity_response")
+        for row in rows:
+            require(isinstance(row, dict) and row.get("status") == status
+                    and type(row.get("databaseId")) is int and row["databaseId"] > 0
+                    and isinstance(row.get("workflowName"), str) and bool(row["workflowName"]),
+                    "ci_activity_response")
+            active.append({"run_id": row["databaseId"], "status": status,
+                           "workflow": row["workflowName"]})
+    return {"status": "ACTIVITY_OBSERVED" if active else "NO_ACTIVITY_OBSERVED",
+            "repository": REPOSITORY, "sampled_statuses": list(ACTIVE_CI_STATUSES),
+            "sampled_runs": active, "live_authorized": False, "provider_calls": 0,
+            "limitations": ["sequential_non_atomic_sample", "one_run_per_status",
+                            "not_a_lock_or_execution_authority"]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--planned-requests", type=int, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--planned-requests", type=int)
+    mode.add_argument("--ci-status-only", action="store_true",
+                      help="read-only CI activity sample; never dispatches a run")
     args = parser.parse_args()
     try:
-        report = inspect(args.planned_requests)
+        report = observe_ci_activity() if args.ci_status_only else inspect(args.planned_requests)
     except (CheckError, OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as exc:
-        reason = str(exc) if isinstance(exc, CheckError) else "management_observation_unavailable"
+        reason = str(exc) if isinstance(exc, CheckError) else ("ci_activity_unavailable" if args.ci_status_only else "management_observation_unavailable")
         print(json.dumps({"status": "HOLD", "reason": reason, "live_authorized": False, "provider_calls": 0}))
         return 1
     print(json.dumps(report, indent=2))

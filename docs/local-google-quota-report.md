@@ -21,6 +21,18 @@ The existing CI runs the dedicated offline tests. It receives no cloud managemen
 
 The owner chose retirement of the routine per-run approval mechanism, not a replacement authorization mechanism. See the updated [English](engine-validation-policy.md) and [Japanese](engine-validation-policy.ja.md) policy for genuinely new evaluations. The Mac observation and CI monitoring are operational checks, not an attestation. The historical feasibility review below documents why these observations alone are not execution authority. Its proposals to introduce an equivalent replacement are not the selected future policy. The current implementation remains read-only; historical runners and held evaluations remain unchanged. No claim is made that an existing runner's admission dependency has been removed.
 
+## Read-only CI activity observation
+
+Use the same Mac and existing GitHub CLI access to inspect repository-wide CI activity:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/local_google_quota_report.py --ci-status-only
+```
+
+The command samples queued, in-progress, waiting, requested and pending runs (one example per status). It reports `ACTIVITY_OBSERVED`, `NO_ACTIVITY_OBSERVED`, or `HOLD` on an unavailable or malformed response. Treat observed activity as a reason to inspect the runs before proceeding. An empty sample is not a lock, an atomic snapshot, a guarantee of no concurrent work, or an authorization to dispatch. The sample is independent of the quota report; neither is sent to CI or consumed by a live runner. No provider requests, workflow dispatch, or credential changes occur. For run history use `gh run list --repo git-ksk/reasoning-harness`.
+
+Existing `live-benchmark.yml` has no temporary admission Secret, but its Google job currently has no repository-wide exclusion or demonstrated aggregate physical request ceiling; it is not accepted as the new bounded routine evaluation path. `evaluation/dev-lite` is a local Mistral development path, not the selected CI-only Gemini path. Historical and held evaluations remain unchanged.
+
 ## Historical prospective migration review boundary (2026-12-05)
 
 Inventory at #661 base worktree `00f1a3bd` and #659 head `a41cb1bb`: the shared `google-quota-single-probe.yml` has one signed-numeric admission route on both revisions, plus eight operation routes on #659 (operation, transform assessment, budget v1/v2, budget resume, captured budget v1/v2, captured degeneration diagnostic). Their evaluation-specific entrypoints and unit tests remain frozen. The generic Gemini/Gemma quota probe is a separate historical route, not a substitute for these assessments. No old route is eligible for migration-based replay.
