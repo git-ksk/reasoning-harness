@@ -28,7 +28,7 @@ L1/L2 are mandatory where relevant; never silently skip a required test. A small
 
 - Reuse the existing GitHub Actions workflow and repository secret `GEMINI_API_KEY` for every authorized Gemini evaluation. The key is consumed only inside CI. Do not retrieve, print, copy, export, or store the API key on a local machine; do not create or rotate keys or replace the existing secret for routine evaluation.
 - Preserve the established CI-only fingerprint check using `ENGINE620_GEMINI_KEY_SHA256` where applicable. Confirm the existing secret metadata is unchanged since the accepted credential binding; check current billing-disabled/unlinked status and quota through cloud management metadata without fetching any API-key value. This is continuity of the established binding, not a new independent project-key proof.
-- Reuse the existing admission mechanism with the approved cohort, call/token/time limits and fresh quota evidence. A temporary scoped admission record may be created and removed under the existing procedure; it is not a new provider credential. Never introduce a new workflow, credential scheme or local key verification merely for a new Engine version.
+- For genuinely new bounded routine evaluations, follow the #660 operating policy below; do not create, update or delete temporary admission Secrets. Preserve historical runner contracts and held operations without replay. Never introduce a new workflow, credential scheme or local key verification merely for a new Engine version.
 - If the established path actually fails, identify and record the precise blocker; do not silently replace the authentication path, bypass free-only safeguards, or dispatch another run. Any material credential/workflow redesign requires a separately reviewed justification and explicit owner approval. Preserve first observations and never rerun an authorized one-shot execution automatically.
 
 ## Authorization by scope (owner decision, 2026-12-05)
@@ -59,18 +59,17 @@ plan and CI checks. Do not re-build identical runtime artifacts merely
 for a status report. Check each immutable ancestor once per verification
 pass, without skipping its content or provenance checks.
 
-For a future admission redesign, prefer a scope-level native GitHub
-authorization boundary and short-lived, run-bound quota evidence over
-manually maintained per-run repository secrets. Do not add per-call human
-approvals for routine diagnostics. First verify repository feature
-availability, identity binding, freshness, concurrent-run exclusion,
-one-shot behavior and fail-closed negative tests. This is a design target,
-not an active replacement or permission to bypass a blocked operation.
-Until such a change is independently reviewed and implemented, the
-existing live admission, CI credential binding, free-only policy and
-release gates remain authoritative. Read-only preflight is not permission
-to execute, and never changes credentials, creates admission records or
-dispatches a workflow.
+The #660 owner decision supersedes the previous replacement-admission
+design proposal. Read-only preflight does not authorize execution and
+never changes credentials, creates admission records or dispatches a
+workflow. Historical held operations remain held.
+
+## Simplified evaluation operations — #660 (owner decision, 2026-12-05)
+
+- For genuinely new bounded development evaluations, retire the routine per-run admission JSON Secret and repeated conversational approval as an operating requirement. Do not introduce a substitute attestation, authorization Secret, Workload Identity Pool, IAM infrastructure, credential or workflow solely for this purpose.
+- Use existing Mac gcloud management access for [read-only billing and free-quota checks](local-google-quota-report.md), and inspect existing CI activity. The owner accepts the observation-to-execution time gap as an operational residual risk, not independent proof of exclusivity, billing continuity or quota reservation.
+- Preserve existing CI-only Gemini credentials, frozen evaluation plans, call/token/time limits, exclusion, one-shot execution, stop on errors, no paid fallback, formal quality acceptance and publication conditions. The preceding general L3/L4 authorization language still applies to applicable release and historical scopes; it does not require a new temporary Secret for genuinely new routine development evaluations.
+- This policy does not change any existing runner or authorize a formerly held operation. Preserve historical Secret-dependent routes, their existing gates and observations without replay or migration-based reactivation. Any genuinely new live route must still pass its applicable implementation review and provider-free deny-path checks before activation; tool-side permissions and safety restrictions remain in force.
 
 ## Existing offline starting point
 
