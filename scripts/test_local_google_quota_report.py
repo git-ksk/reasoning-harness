@@ -76,6 +76,40 @@ class ReportTest(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(m.CheckError):
                 m.assess_observation(dict(report, **change), now)
 
+    def test_observation_cannot_replace_existing_admission(self):
+        # Regression at the unchanged runner boundary. All credentials and
+        # observations below are synthetic; no subprocess or transport is used.
+        from pathlib import Path
+        import evaluation_signed_numeric_live as live
+        now = dt.datetime(2026, 12, 5, 12, tzinfo=dt.timezone.utc)
+        report = {"status": "OBSERVED", "project": m.PROJECT, "model": m.MODEL,
+                  "billing_enabled": False, "billing_account_linked": False,
+                  "live_authorized": False, "provider_calls": 0,
+                  "monitoring_end_utc": now.isoformat(), "pages": 1,
+                  "monitoring_window_hours": m.WINDOW_HOURS,
+                  "reserved_headroom": m.RESERVE, "effective_limits": m.EXPECTED,
+                  "observed_all_api_requests": 74, "planned_requests": 11}
+        self.assertFalse(m.assess_observation(report, now)["live_authorized"])
+        base_env = {"GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "workflow_dispatch",
+                    "GITHUB_REF": "refs/heads/" + live.BRANCH,
+                    "GITHUB_REPOSITORY": live.REPO, "GITHUB_RUN_ATTEMPT": "1",
+                    "GITHUB_SHA": "a" * 40, "GITHUB_RUN_ID": "123",
+                    "GITHUB_WORKFLOW_REF": live.REPO + "/" + live.WORKFLOW + "@refs/heads/" + live.BRANCH,
+                    "GEMINI_API_KEY": "fixture-only", "ENGINE620_GEMINI_KEY_SHA256": "0" * 64}
+        for admission in ({}, {"ENGINE075_SIGNED_NUMERIC_ADMISSION_JSON": json.dumps(report)}):
+            with self.subTest(admission=bool(admission)), patch.dict(live.os.environ,
+                    dict(base_env, **admission), clear=True), patch.object(live, "utc", return_value=now), \
+                    patch.object(live, "runtime_identity") as runtime, \
+                    patch.object(live.subprocess, "check_output") as history, \
+                    patch.object(live, "key_matches") as key, patch.object(live, "exchange") as send, \
+                    patch.object(live.argparse.ArgumentParser, "parse_args",
+                                 return_value=live.argparse.Namespace(output=Path("/unused"))):
+                self.assertEqual(live.main(), 1)
+                runtime.assert_not_called()
+                history.assert_not_called()
+                key.assert_not_called()
+                send.assert_not_called()
+
     def test_budget(self):
         self.assertEqual(m.validate(self.billing, metrics(), 74, 3), m.EXPECTED)
         self.assertEqual(m.validate(self.billing, metrics(), 397, 3), m.EXPECTED)
