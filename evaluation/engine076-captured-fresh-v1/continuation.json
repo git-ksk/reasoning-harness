@@ -1,0 +1,24 @@
+{
+  "reason": "The first provider response completed; a verifier rejected an optional field omission and stopped before the other slots.",
+  "first_run": 47598413187,
+  "first_head": "ed93d1a9c16d9b71d82fa5b5049d95314ea65254",
+  "first_capture_manifest_sha256": "0980edcb533dc04f5721b9b0747c810d18abd962e0660513caa66d50bca30df6",
+  "first_rescore_sha256": "658def19a681c5696d4ef2463a16a7a913e13d6df74f50b7c73b61f0863f492b",
+  "only_unattempted_slots": [
+    ["F01", "candidate"],
+    ["F02", "baseline"],
+    ["F02", "candidate"],
+    ["F03", "baseline"],
+    ["F03", "candidate"],
+    ["F04", "baseline"],
+    ["F04", "candidate"]
+  ],
+  "new_generation_attempts_max": 7,
+  "new_metadata_attempts_max": 1,
+  "cumulative_generation_attempts_max": 8,
+  "cumulative_metadata_attempts_max": 2,
+  "session_seconds_max": 1100,
+  "first_session_seconds_upper_bound": 100,
+  "retries": 0,
+  "paid_fallback": false
+}

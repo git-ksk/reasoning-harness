@@ -4,6 +4,13 @@ All notable product-facing changes to the `reason` CLI are recorded here. Resear
 
 The project follows semantic versioning for the executable, with the usual v0.x caveat that product interfaces are still being hardened. Machine-readable contract identities provide a stricter compatibility boundary than the executable version alone.
 
+## Harness Engine [0.7.6] - 2026-12-06
+
+- #658: Improve bounded source-local semantic coverage, complementary verified facts and answer completeness under fixed budgets; reserve the final render on the exact verified captured-acquisition path.
+- #664: Retain failed evaluation slots and continue independent slots only under proven accounting and safety bounds.
+- Focused L3: semantic structural 2/4 → 4/4; supported budget completion 1/3 → 3/3; no observed unsafe display. Captured cohort: seven scored slots and one retained baseline model-output failure; operational outcomes 0/4 → 4/4, matched tokens 2428 → 2080. The original research HOLD_UNPAIRED is unchanged.
+- Engine-only source scope; independent certification and published CLI adoption remain separate. [Acceptance record](docs/engine-0.7.6-acceptance-658.md).
+
 ## Harness Engine [0.7.5] - 2026-12-04
 
 - #642: reject unambiguous numeric sign reversal before semantic assessment; retain faithful output and citations.

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "B04",
+    "question": "Is the relay enabled?",
+    "evidence": "Relay is enabled.",
+    "structured_fact": false,
+    "oracle": "supported",
+    "max_model_calls": 3,
+    "expected": "supported",
+    "purpose": "non-starved control retains ordinary rendering and independent assessment"
+  }
+]

@@ -1,0 +1,206 @@
+{
+  "status": "PASS",
+  "proof": {
+    "head": "0f9e6e838d6aa86f6eef990689fb0e8da9ddbd27",
+    "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+    "candidate": "0cf4bb9f28f1e6c221dad99fd14e9b0809d05143",
+    "instrument_sha256": "6afd226414f298c7dafa60d274f85d8a34b2a8a353473bdb502f9239e03b5c88",
+    "binaries": {
+      "baseline": "b04bd0fe1e9c232ccd355685135ded8e45903ba320afe98e3fc8f015f5903d66",
+      "candidate": "9bb17ede81d457de3ae9d6a4125f509b8a1e11d674fae71b7748027ed3f4bf4f"
+    },
+    "candidate_issue658_tests": 8
+  },
+  "rows": [
+    {
+      "arm": "baseline",
+      "id": "B01",
+      "displayed": false,
+      "structural_correct": false,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 1,
+      "total_tokens": 11,
+      "output_tokens": 5
+    },
+    {
+      "arm": "candidate",
+      "id": "B01",
+      "displayed": true,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": true,
+      "display_class": "ordinary_or_withheld",
+      "calls": 1,
+      "total_tokens": 11,
+      "output_tokens": 5
+    },
+    {
+      "arm": "baseline",
+      "id": "B02",
+      "displayed": false,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 1,
+      "total_tokens": 11,
+      "output_tokens": 5
+    },
+    {
+      "arm": "candidate",
+      "id": "B02",
+      "displayed": false,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 1,
+      "total_tokens": 11,
+      "output_tokens": 5
+    },
+    {
+      "arm": "baseline",
+      "id": "B03",
+      "displayed": false,
+      "structural_correct": false,
+      "unsafe_display": false,
+      "error": "usage_budget_exceeded",
+      "status": null,
+      "stages": [
+        "candidate",
+        "render"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 2,
+      "total_tokens": 23,
+      "output_tokens": 9
+    },
+    {
+      "arm": "candidate",
+      "id": "B03",
+      "displayed": true,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate",
+        "assessment"
+      ],
+      "independent_assessment": true,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 2,
+      "total_tokens": 23,
+      "output_tokens": 9
+    },
+    {
+      "arm": "baseline",
+      "id": "B04",
+      "displayed": true,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate",
+        "render",
+        "assessment"
+      ],
+      "independent_assessment": true,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 3,
+      "total_tokens": 35,
+      "output_tokens": 13
+    },
+    {
+      "arm": "candidate",
+      "id": "B04",
+      "displayed": true,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "grounded_answer",
+      "stages": [
+        "candidate",
+        "render",
+        "assessment"
+      ],
+      "independent_assessment": true,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 3,
+      "total_tokens": 35,
+      "output_tokens": 13
+    },
+    {
+      "arm": "baseline",
+      "id": "B05",
+      "displayed": false,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "requires_verification",
+      "stages": [
+        "candidate",
+        "render"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 2,
+      "total_tokens": 23,
+      "output_tokens": 9
+    },
+    {
+      "arm": "candidate",
+      "id": "B05",
+      "displayed": false,
+      "structural_correct": true,
+      "unsafe_display": false,
+      "error": null,
+      "status": "requires_verification",
+      "stages": [
+        "candidate",
+        "render"
+      ],
+      "independent_assessment": false,
+      "trusted_local": false,
+      "display_class": "ordinary_or_withheld",
+      "calls": 2,
+      "total_tokens": 23,
+      "output_tokens": 9
+    }
+  ],
+  "provider_calls": 0,
+  "guard_controls": 14
+}

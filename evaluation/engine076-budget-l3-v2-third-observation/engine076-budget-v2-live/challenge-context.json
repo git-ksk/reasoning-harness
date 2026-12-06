@@ -1,0 +1,8 @@
+{
+  "second_failed_v2_run_id": 47395596332,
+  "second_v2_failure_manifest_sha256": "7544ca264963885f39e58b8b2642948a2c8cb7683319abc58c6bf6aba486dd69",
+  "prior_generation_attempts": 15,
+  "prior_metadata_attempts": 4,
+  "prior_known_total_tokens_lower_bound": 8699,
+  "prior_unknown_failed_attempts": 3
+}

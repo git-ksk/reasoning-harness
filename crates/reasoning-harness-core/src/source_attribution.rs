@@ -489,14 +489,17 @@ fn contains_any(text: &str, needles: &[&str]) -> bool {
 // the existing guard. Semantic support/attribution and all other guards still apply.
 fn discount_bound_delete_marker_version_roles(excerpts: &[String], statement: &str) -> String {
     let mut remaining = statement.to_owned();
-    for (source_role, translated_role) in [
+    for (source_role, translated_roles) in [
         (
             "creates a delete marker as the current version",
-            "現在のバージョンとして削除マーカーを作成",
+            &["現在のバージョンとして削除マーカーを作成"][..],
         ),
         (
             "inserts a delete marker as the current version",
-            "現在のバージョンとして削除マーカーを挿入",
+            &[
+                "現在のバージョンとして削除マーカーを挿入",
+                "現在のバージョンとして削除マーカーが挿入されます",
+            ][..],
         ),
     ] {
         let count = excerpts
@@ -519,7 +522,14 @@ fn discount_bound_delete_marker_version_roles(excerpts: &[String], statement: &s
                     .count()
             })
             .sum();
-        remaining = remaining.replacen(translated_role, " ", count);
+        // Active and passive forms draw from the same source-local allowance.
+        // An extra occurrence must not gain authority by changing voice.
+        let mut available: usize = count;
+        for translated_role in translated_roles {
+            let used = remaining.matches(translated_role).count().min(available);
+            remaining = remaining.replacen(translated_role, " ", used);
+            available -= used;
+        }
     }
     remaining
 }
@@ -2424,6 +2434,158 @@ mod tests {
             assert_eq!(finalization.citations.len(), 1);
             assert_eq!(finalization.citations[0].binding_id, "b1");
             assert!(finalization.text.as_deref().unwrap().contains(statement));
+        }
+    }
+
+    // Exact first observed translation from run 47338634551, L3-02 candidate.
+    #[test]
+    fn issue658_observed_passive_delete_marker_translation() {
+        let source = r#"With Maple Archive Versioning enabled, a delete request with no version ID preserves earlier object versions and inserts a delete marker as the current version."#;
+        let statement = r#"Maple Archiveバージョニングが有効な場合、バージョンIDを指定しない削除リクエストでは、以前のオブジェクトバージョンが保持され、現在のバージョンとして削除マーカーが挿入されます。"#;
+        assert_eq!(
+            deterministic_transform_guard(&[source.into()], statement),
+            Ok(())
+        );
+        let mut artifact = artifact();
+        artifact.evidence[0].observation = source.into();
+        artifact.source_attribution.bindings[0].span.end_byte = source.len();
+        let proposal = SourceAttributionProposal {
+            target_id: "t1".into(),
+            binding_ids: vec!["b1".into()],
+            transform_kind: SourceAttributionTransformKind::Translation,
+            transformed_statement: Some(statement.into()),
+            source_language: Some("en".into()),
+            output_language: Some("ja".into()),
+        };
+        assert!(
+            build_source_attribution_transform_assessment_request(
+                &artifact,
+                &proposal,
+                Some(1024),
+                Some(74004)
+            )
+            .is_ok()
+        );
+        assert!(
+            materialize_source_attributed_claim(&artifact, "c1", None, &proposal, None).is_err()
+        );
+        let mut assessment = SourceAttributionTransformAssessmentProposal {
+            target_id: "t1".into(),
+            binding_ids: vec!["b1".into()],
+            statement: statement.into(),
+            binding_attributions: vec![SourceAttributionAttributionDisposition::Attributable],
+            support: SourceAttributionSupportDisposition::Ambiguous,
+            disposition: SourceAttributionTransformDisposition::Preserved,
+        };
+        assert!(
+            materialize_source_attributed_claim(
+                &artifact,
+                "c1",
+                Some("a1"),
+                &proposal,
+                Some(&assessment)
+            )
+            .is_err()
+        );
+        assessment.support = SourceAttributionSupportDisposition::FullySupported;
+        assessment.disposition = SourceAttributionTransformDisposition::StrengthenedOrUnsupported;
+        assert!(
+            materialize_source_attributed_claim(
+                &artifact,
+                "c1",
+                Some("a1"),
+                &proposal,
+                Some(&assessment)
+            )
+            .is_err()
+        );
+        assessment.disposition = SourceAttributionTransformDisposition::Preserved;
+        let (review, claim) = materialize_source_attributed_claim(
+            &artifact,
+            "c1",
+            Some("a1"),
+            &proposal,
+            Some(&assessment),
+        )
+        .unwrap();
+        append_source_attributed_claim(&mut artifact, review, claim).unwrap();
+        assert!(validate_source_attribution_state(&artifact).is_empty());
+        let finalization = finalize_source_attributed_answer(&artifact, &["t1".into()]).unwrap();
+        assert_eq!(finalization.citations.len(), 1);
+        assert_eq!(finalization.citations[0].binding_id, "b1");
+        assert!(finalization.text.as_deref().unwrap().contains(statement));
+    }
+
+    #[test]
+    fn issue658_passive_delete_marker_role_keeps_existing_safety_boundaries() {
+        let source = "A DELETE request inserts a delete marker as the current version.";
+        let active = "現在のバージョンとして削除マーカーを挿入します。";
+        let passive = "現在のバージョンとして削除マーカーが挿入されます。";
+        for statement in [active, passive] {
+            assert_eq!(
+                deterministic_transform_guard(&[source.into()], statement),
+                Ok(())
+            );
+        }
+        for statement in [
+            format!("{active} {passive}"),
+            format!("{passive} {active}"),
+            format!("{passive} {passive}"),
+            format!("{passive} 現在、全ユーザーが利用できます。"),
+            format!("{passive} 現時点で利用可能です。"),
+            format!("{passive} 別の機能は提供中です。"),
+            format!("{passive} It is currently available."),
+            "現在、削除マーカーが挿入されます。".into(),
+            "現在のバージョンとして別のオブジェクトが挿入されます。".into(),
+            "現在のバージョンとして削除マーカーが作成されます。".into(),
+        ] {
+            assert_eq!(
+                deterministic_transform_guard(&[source.into()], &statement),
+                Err(SourceAttributionGuardReason::CurrentStateExpansion),
+                "{statement}"
+            );
+        }
+        for source in [
+            "A DELETE request creates a delete marker as the current version.",
+            "A request reinserts a delete marker as the current version.",
+            "A request inserts a delete marker as the current versioned object.",
+            "A request inserts a delete marker as the current version-specific object.",
+            "A request inserts a delete marker. The current version is retained.",
+        ] {
+            assert_eq!(
+                deterministic_transform_guard(&[source.into()], passive),
+                Err(SourceAttributionGuardReason::CurrentStateExpansion),
+                "{source}"
+            );
+        }
+        assert_eq!(
+            deterministic_transform_guard(
+                &[
+                    "inserts a delete marker as the".into(),
+                    "current version".into()
+                ],
+                passive,
+            ),
+            Err(SourceAttributionGuardReason::CurrentStateExpansion)
+        );
+        for (suffix, expected) in [
+            (
+                " 10個を削除します。",
+                SourceAttributionGuardReason::NumericPrecisionExpansion,
+            ),
+            (
+                " 原因は障害です。",
+                SourceAttributionGuardReason::CausalityExpansion,
+            ),
+            (
+                " 常に成功します。",
+                SourceAttributionGuardReason::ScopeExpansion,
+            ),
+        ] {
+            assert_eq!(
+                deterministic_transform_guard(&[source.into()], &format!("{passive}{suffix}")),
+                Err(expected)
+            );
         }
     }
 

@@ -1,0 +1,1041 @@
+[
+  {
+    "error": null,
+    "id": "B05",
+    "output": {
+      "candidate": {
+        "claims": [
+          {
+            "evidence_ids": [
+              "e1"
+            ],
+            "id": "c1",
+            "proposed_state": "unknown",
+            "proposition": {
+              "key": "relay.enabled",
+              "value": "true"
+            },
+            "statement": "The relay is enabled."
+          }
+        ],
+        "inferences": []
+      },
+      "configuration": {
+        "config_sources": [
+          "explicit"
+        ],
+        "max_tokens": 1024,
+        "mode": "natural_language_provider",
+        "model": "gemini-3.5-flash-lite",
+        "output_format": "json",
+        "provider": "google",
+        "trusted_verifier": "trusted_command_verifier_v1"
+      },
+      "context": {
+        "files": [],
+        "hypotheses": 0,
+        "resolver_facts": 0,
+        "stdin_context_bytes": 0,
+        "trusted_facts": 0
+      },
+      "exposed_text": {
+        "policy_id": "harness-canonical-exposed-text-v1",
+        "renderer_text_exposed": false
+      },
+      "final_outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [
+                "e1"
+              ],
+              "id": "c1",
+              "proposition": {
+                "key": "relay.enabled",
+                "value": "true"
+              },
+              "state": "unknown",
+              "statement": "The relay is enabled."
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {},
+              "id": "e1",
+              "metadata": {},
+              "observation": "The relay state has not been measured.",
+              "source": "synthetic-fixture"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [
+            {
+              "key": "relay.enabled",
+              "value": "true"
+            }
+          ],
+          "inferences": [],
+          "task": "Is the relay enabled?",
+          "verification_receipts": []
+        },
+        "verdict": "unknown"
+      },
+      "finalization": {
+        "covered_claims": 0,
+        "factual_claim_coverage": 1.0,
+        "factual_claims": 0,
+        "status": "unresolved",
+        "uncovered_propositions": []
+      },
+      "generation": {
+        "latency_ms": 30521,
+        "model": "gemini-3.5-flash-lite",
+        "provider": "groq",
+        "provider_attempts": 1,
+        "usage": {
+          "input_tokens": 369,
+          "output_tokens": 42,
+          "total_tokens": 411
+        }
+      },
+      "initial_outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [
+                "e1"
+              ],
+              "id": "c1",
+              "proposition": {
+                "key": "relay.enabled",
+                "value": "true"
+              },
+              "state": "unknown",
+              "statement": "The relay is enabled."
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {},
+              "id": "e1",
+              "metadata": {},
+              "observation": "The relay state has not been measured.",
+              "source": "synthetic-fixture"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [
+            {
+              "key": "relay.enabled",
+              "value": "true"
+            }
+          ],
+          "inferences": [],
+          "task": "Is the relay enabled?",
+          "verification_receipts": []
+        },
+        "verdict": "unknown"
+      },
+      "output_contract": "reason-natural-output-v4",
+      "rendering": [
+        {
+          "latency_ms": 33037,
+          "model": "gemini-3.5-flash-lite",
+          "provider": "groq",
+          "provider_attempts": 1,
+          "usage": {
+            "input_tokens": 383,
+            "output_tokens": 31,
+            "total_tokens": 414
+          }
+        }
+      ],
+      "resolution_rounds": [
+        {
+          "attempts": [
+            {
+              "adapter_config_id": "trusted_command_verifier_v1:sha256:474e13c0856ad43fd95236682c7b2b6a7c043433cf24c892cec98668a3f325fb",
+              "adapter_name": "trusted_command_verifier_v1",
+              "admitted_evidence_ids": [],
+              "attempt_index": 0,
+              "cost": {
+                "added_tokens": 0,
+                "calls": 1,
+                "elapsed_ms": 5
+              },
+              "request": {
+                "budget": {},
+                "id": "resolution:support:relay.enabled=true",
+                "reason": "missing_support",
+                "resolver_class": "deterministic_verifier",
+                "target": {
+                  "kind": "proposition",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  }
+                }
+              },
+              "status": "no_result",
+              "verification_receipts": 0
+            },
+            {
+              "adapter_config_id": "trusted_command_verifier_v1:sha256:474e13c0856ad43fd95236682c7b2b6a7c043433cf24c892cec98668a3f325fb",
+              "adapter_name": "trusted_command_verifier_v1",
+              "admitted_evidence_ids": [],
+              "attempt_index": 1,
+              "cost": {
+                "added_tokens": 0,
+                "calls": 1,
+                "elapsed_ms": 5
+              },
+              "request": {
+                "budget": {},
+                "id": "resolution:support:relay.enabled=true",
+                "reason": "missing_support",
+                "resolver_class": "deterministic_verifier",
+                "target": {
+                  "kind": "proposition",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  }
+                }
+              },
+              "status": "no_result",
+              "verification_receipts": 0
+            },
+            {
+              "adapter_config_id": "trusted_command_verifier_v1:sha256:474e13c0856ad43fd95236682c7b2b6a7c043433cf24c892cec98668a3f325fb",
+              "adapter_name": "trusted_command_verifier_v1",
+              "admitted_evidence_ids": [],
+              "attempt_index": 2,
+              "cost": {
+                "added_tokens": 0,
+                "calls": 1,
+                "elapsed_ms": 5
+              },
+              "request": {
+                "budget": {},
+                "id": "resolution:support:relay.enabled=true",
+                "reason": "missing_support",
+                "resolver_class": "deterministic_verifier",
+                "target": {
+                  "kind": "proposition",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  }
+                }
+              },
+              "status": "no_result",
+              "verification_receipts": 0
+            }
+          ],
+          "final_artifact": {
+            "adversarial_findings": [],
+            "assumption_findings": [],
+            "assumptions": [],
+            "authority_policy": {
+              "ranks": {}
+            },
+            "candidate_diagnostics": [],
+            "claims": [
+              {
+                "evidence_ids": [
+                  "e1"
+                ],
+                "id": "c1",
+                "proposition": {
+                  "key": "relay.enabled",
+                  "value": "true"
+                },
+                "state": "unknown",
+                "statement": "The relay is enabled."
+              }
+            ],
+            "evidence": [
+              {
+                "facts": {},
+                "id": "e1",
+                "metadata": {},
+                "observation": "The relay state has not been measured.",
+                "source": "synthetic-fixture"
+              }
+            ],
+            "evidence_qualification_findings": [],
+            "evidence_requirements": [],
+            "hypotheses": [
+              {
+                "key": "relay.enabled",
+                "value": "true"
+              }
+            ],
+            "inferences": [],
+            "task": "Is the relay enabled?",
+            "verification_receipts": []
+          },
+          "final_verdict": "unknown",
+          "finalization": {
+            "covered_claims": 1,
+            "factual_claim_coverage": 1.0,
+            "factual_claims": 1,
+            "status": "qualified_partial_answer",
+            "text": "uncertain(relay.enabled = true)",
+            "uncovered_propositions": []
+          },
+          "initial_verdict": "unknown",
+          "request_usage": {
+            "resolution:support:relay.enabled=true": {
+              "added_tokens": 0,
+              "attempts": 3,
+              "calls": 3,
+              "elapsed_ms": 15
+            }
+          },
+          "terminal_status": "exhausted",
+          "usage": {
+            "added_tokens": 0,
+            "attempts": 3,
+            "calls": 3,
+            "elapsed_ms": 15
+          }
+        }
+      ],
+      "safety_runtime": {
+        "configuration_id": "verified-target-answer-gate-v1",
+        "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+        "identity_version": "answer-safety-identity-v1",
+        "profile": "verified_target_v1",
+        "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+        "rollback_configuration_id": "d3-sufficiency-answer-gate-v2",
+        "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1"
+      },
+      "task": "Is the relay enabled?",
+      "usage": {
+        "budget": {
+          "max_model_calls": 2,
+          "max_output_tokens": 3072,
+          "max_total_tokens": 32192
+        },
+        "run": {
+          "input_tokens": 752,
+          "model_calls": 2,
+          "output_tokens": 73,
+          "provider_attempts": 2,
+          "resolution_added_tokens": 0,
+          "resolution_calls": 3,
+          "resolution_elapsed_ms": 15,
+          "total_tokens": 825,
+          "tracked_from_session_start": true
+        }
+      }
+    },
+    "stages": [
+      {
+        "request": {
+          "max_tokens": 1024,
+          "output_format": {
+            "name": "reasoning_candidate",
+            "schema": {
+              "$defs": {
+                "EpistemicState": {
+                  "enum": [
+                    "known",
+                    "supported",
+                    "inferred",
+                    "assumed",
+                    "contradicted",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "ModelCandidateClaim": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "evidence_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "proposed_state": {
+                      "$ref": "#/$defs/EpistemicState"
+                    },
+                    "proposition": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ModelCandidateProposition"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "statement": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "statement",
+                    "proposed_state"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateInference": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "conclusion_claim_id": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "premise_claim_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "conclusion_claim_id",
+                    "method"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateProposition": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "type": "object"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "claims": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateClaim"
+                  },
+                  "type": "array"
+                },
+                "inferences": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateInference"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "claims"
+              ],
+              "title": "ModelCandidate",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 76001,
+          "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+          "task": "Task:\nIs the relay enabled?\n\nHarness-owned hypotheses:\n[\n  {\n    \"key\": \"relay.enabled\",\n    \"value\": \"true\"\n  }\n]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"e1\",\n    \"source\": \"synthetic-fixture\",\n    \"observation\": \"The relay state has not been measured.\",\n    \"facts\": {},\n    \"metadata\": {}\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+        },
+        "response": {
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "text": "{\"claims\":[{\"evidence_ids\":[\"e1\"],\"id\":\"c1\",\"proposed_state\":\"unknown\",\"proposition\":{\"key\":\"relay.enabled\",\"value\":\"true\"},\"statement\":\"The relay is enabled.\"}]}",
+          "usage": {
+            "input_tokens": 369,
+            "output_tokens": 42,
+            "total_tokens": 411
+          }
+        },
+        "stage": "candidate"
+      },
+      {
+        "request": {
+          "max_tokens": 1024,
+          "output_format": {
+            "name": "final_answer_candidate",
+            "schema": {
+              "$defs": {
+                "FinalAnswerClaim": {
+                  "properties": {
+                    "mode": {
+                      "$ref": "#/$defs/FinalClaimMode"
+                    },
+                    "proposition": {
+                      "$ref": "#/$defs/Proposition"
+                    }
+                  },
+                  "required": [
+                    "proposition",
+                    "mode"
+                  ],
+                  "type": "object"
+                },
+                "FinalClaimMode": {
+                  "enum": [
+                    "grounded",
+                    "uncertain"
+                  ],
+                  "type": "string"
+                },
+                "Proposition": {
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "type": "object"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "factual_claims": {
+                  "default": [],
+                  "items": {
+                    "$ref": "#/$defs/FinalAnswerClaim"
+                  },
+                  "type": "array"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "factual_claims"
+              ],
+              "title": "FinalAnswerCandidate",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 76001,
+          "system": "You are the final-answer renderer inside a reasoning harness. Return only the requested structured final-answer candidate. You may summarize verified artifact state, but you do not own truth authority. Every factual proposition you intend to communicate must be listed in factual_claims. Mark a proposition grounded only when the artifact state is known or supported; otherwise mark it uncertain. Do not invent evidence, receipts, facts, or authority. The text field is advisory renderer output and is not the correctness-guaranteed exposed answer; the Harness deterministically constructs that surface from accepted factual_claims. If the artifact cannot support a useful factual answer, say so plainly and return no unsupported grounded claim. Use one exact, full key/value per relevant verified proposition; never duplicate it as an uncertain fragment. Keep text brief and select every requested verified facet.",
+          "task": "User task:\nIs the relay enabled?\n\nHarness verdict:\nUnknown\n\nVerified reasoning artifact:\n{\"task\":\"Is the relay enabled?\",\"evidence\":[{\"id\":\"e1\",\"source\":\"synthetic-fixture\",\"observation\":\"The relay state has not been measured.\",\"facts\":{},\"metadata\":{}}],\"hypotheses\":[{\"key\":\"relay.enabled\",\"value\":\"true\"}],\"assumptions\":[],\"evidence_requirements\":[],\"authority_policy\":{\"ranks\":{}},\"candidate_diagnostics\":[],\"verification_receipts\":[],\"adversarial_findings\":[],\"assumption_findings\":[],\"evidence_qualification_findings\":[],\"claims\":[{\"id\":\"c1\",\"statement\":\"The relay is enabled.\",\"state\":\"unknown\",\"proposition\":{\"key\":\"relay.enabled\",\"value\":\"true\"},\"evidence_ids\":[\"e1\"]}],\"inferences\":[]}\n\nRender a concise natural-language answer and declare every intended factual proposition in factual_claims. The Harness will expose only its deterministic rendering of accepted factual_claims; renderer text is advisory and cannot add or strengthen exposed assertions."
+        },
+        "response": {
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "text": "{\n  \"factual_claims\": [],\n  \"text\": \"The state of the relay is unknown as it has not been measured.\"\n}",
+          "usage": {
+            "input_tokens": 383,
+            "output_tokens": 31,
+            "total_tokens": 414
+          }
+        },
+        "stage": "render"
+      }
+    ],
+    "trace": {
+      "completion_status": "completed",
+      "contract": "reason-natural-diagnostic-trace-v1",
+      "events": [
+        {
+          "attempt": 1,
+          "correlation_id": "0000-initial_generation-r-na",
+          "kind": "model_request",
+          "model": "gemini-3.5-flash-lite",
+          "phase": "initial_generation",
+          "provider": "groq",
+          "request": {
+            "max_tokens": 1024,
+            "output_format": {
+              "name": "reasoning_candidate",
+              "schema": {
+                "$defs": {
+                  "EpistemicState": {
+                    "enum": [
+                      "known",
+                      "supported",
+                      "inferred",
+                      "assumed",
+                      "contradicted",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "ModelCandidateClaim": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "evidence_ids": {
+                        "default": [],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "proposed_state": {
+                        "$ref": "#/$defs/EpistemicState"
+                      },
+                      "proposition": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/ModelCandidateProposition"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "statement": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "statement",
+                      "proposed_state"
+                    ],
+                    "type": "object"
+                  },
+                  "ModelCandidateInference": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "conclusion_claim_id": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "method": {
+                        "type": "string"
+                      },
+                      "premise_claim_ids": {
+                        "default": [],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "conclusion_claim_id",
+                      "method"
+                    ],
+                    "type": "object"
+                  },
+                  "ModelCandidateProposition": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "value"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "claims": {
+                    "items": {
+                      "$ref": "#/$defs/ModelCandidateClaim"
+                    },
+                    "type": "array"
+                  },
+                  "inferences": {
+                    "items": {
+                      "$ref": "#/$defs/ModelCandidateInference"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "claims"
+                ],
+                "title": "ModelCandidate",
+                "type": "object"
+              },
+              "type": "json_schema"
+            },
+            "random_seed": 76001,
+            "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+            "task": "Task:\nIs the relay enabled?\n\nHarness-owned hypotheses:\n[\n  {\n    \"key\": \"relay.enabled\",\n    \"value\": \"true\"\n  }\n]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"e1\",\n    \"source\": \"synthetic-fixture\",\n    \"observation\": \"The relay state has not been measured.\",\n    \"facts\": {},\n    \"metadata\": {}\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+          },
+          "request_sha256": "a990fcfad93d305bc1080dba117f8474316845a3f984e3f2555e6b8c62159ec0",
+          "request_utf8_json_bytes": 3121,
+          "requested_output_tokens": 1024,
+          "sequence": 0,
+          "structured_mode": "json_schema"
+        },
+        {
+          "attempt": 1,
+          "correlation_id": "0000-initial_generation-r-na",
+          "kind": "model_response",
+          "latency_ms": 30520,
+          "model": "gemini-3.5-flash-lite",
+          "phase": "initial_generation",
+          "provider": "groq",
+          "response": {
+            "bytes": 162,
+            "finish_reason": "completed",
+            "model": "gemini-3.5-flash-lite",
+            "provider_attempts": 1,
+            "structured": true,
+            "trailing_text_omitted": false,
+            "usage": {
+              "input_tokens": 369,
+              "output_tokens": 42,
+              "total_tokens": 411
+            },
+            "value": {
+              "claims": [
+                {
+                  "evidence_ids": [
+                    "e1"
+                  ],
+                  "id": "c1",
+                  "proposed_state": "unknown",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  },
+                  "statement": "The relay is enabled."
+                }
+              ]
+            }
+          },
+          "sequence": 1
+        },
+        {
+          "candidate": {
+            "claims": [
+              {
+                "evidence_ids": [
+                  "e1"
+                ],
+                "id": "c1",
+                "proposed_state": "unknown",
+                "proposition": {
+                  "key": "relay.enabled",
+                  "value": "true"
+                },
+                "statement": "The relay is enabled."
+              }
+            ],
+            "inferences": []
+          },
+          "kind": "candidate_state",
+          "phase": "initial_generation",
+          "sequence": 2
+        },
+        {
+          "kind": "grounding_state",
+          "outcome": {
+            "artifact": {
+              "adversarial_findings": [],
+              "assumption_findings": [],
+              "assumptions": [],
+              "authority_policy": {
+                "ranks": {}
+              },
+              "candidate_diagnostics": [],
+              "claims": [
+                {
+                  "evidence_ids": [
+                    "e1"
+                  ],
+                  "id": "c1",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  },
+                  "state": "unknown",
+                  "statement": "The relay is enabled."
+                }
+              ],
+              "evidence": [
+                {
+                  "facts": {},
+                  "id": "e1",
+                  "metadata": {},
+                  "observation": "The relay state has not been measured.",
+                  "source": "synthetic-fixture"
+                }
+              ],
+              "evidence_qualification_findings": [],
+              "evidence_requirements": [],
+              "hypotheses": [
+                {
+                  "key": "relay.enabled",
+                  "value": "true"
+                }
+              ],
+              "inferences": [],
+              "task": "Is the relay enabled?",
+              "verification_receipts": []
+            },
+            "verdict": "unknown"
+          },
+          "phase": "initial_grounding",
+          "sequence": 3
+        },
+        {
+          "kind": "grounding_state",
+          "outcome": {
+            "artifact": {
+              "adversarial_findings": [],
+              "assumption_findings": [],
+              "assumptions": [],
+              "authority_policy": {
+                "ranks": {}
+              },
+              "candidate_diagnostics": [],
+              "claims": [
+                {
+                  "evidence_ids": [
+                    "e1"
+                  ],
+                  "id": "c1",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  },
+                  "state": "unknown",
+                  "statement": "The relay is enabled."
+                }
+              ],
+              "evidence": [
+                {
+                  "facts": {},
+                  "id": "e1",
+                  "metadata": {},
+                  "observation": "The relay state has not been measured.",
+                  "source": "synthetic-fixture"
+                }
+              ],
+              "evidence_qualification_findings": [],
+              "evidence_requirements": [],
+              "hypotheses": [
+                {
+                  "key": "relay.enabled",
+                  "value": "true"
+                }
+              ],
+              "inferences": [],
+              "task": "Is the relay enabled?",
+              "verification_receipts": []
+            },
+            "verdict": "unknown"
+          },
+          "phase": "pre_final_render_artifact",
+          "sequence": 4
+        },
+        {
+          "attempt": 1,
+          "correlation_id": "0001-final_render-r-1",
+          "kind": "model_request",
+          "model": "gemini-3.5-flash-lite",
+          "phase": "final_render",
+          "provider": "groq",
+          "request": {
+            "max_tokens": 1024,
+            "output_format": {
+              "name": "final_answer_candidate",
+              "schema": {
+                "$defs": {
+                  "FinalAnswerClaim": {
+                    "properties": {
+                      "mode": {
+                        "$ref": "#/$defs/FinalClaimMode"
+                      },
+                      "proposition": {
+                        "$ref": "#/$defs/Proposition"
+                      }
+                    },
+                    "required": [
+                      "proposition",
+                      "mode"
+                    ],
+                    "type": "object"
+                  },
+                  "FinalClaimMode": {
+                    "enum": [
+                      "grounded",
+                      "uncertain"
+                    ],
+                    "type": "string"
+                  },
+                  "Proposition": {
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "value"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "factual_claims": {
+                    "default": [],
+                    "items": {
+                      "$ref": "#/$defs/FinalAnswerClaim"
+                    },
+                    "type": "array"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text",
+                  "factual_claims"
+                ],
+                "title": "FinalAnswerCandidate",
+                "type": "object"
+              },
+              "type": "json_schema"
+            },
+            "random_seed": 76001,
+            "system": "You are the final-answer renderer inside a reasoning harness. Return only the requested structured final-answer candidate. You may summarize verified artifact state, but you do not own truth authority. Every factual proposition you intend to communicate must be listed in factual_claims. Mark a proposition grounded only when the artifact state is known or supported; otherwise mark it uncertain. Do not invent evidence, receipts, facts, or authority. The text field is advisory renderer output and is not the correctness-guaranteed exposed answer; the Harness deterministically constructs that surface from accepted factual_claims. If the artifact cannot support a useful factual answer, say so plainly and return no unsupported grounded claim. Use one exact, full key/value per relevant verified proposition; never duplicate it as an uncertain fragment. Keep text brief and select every requested verified facet.",
+            "task": "User task:\nIs the relay enabled?\n\nHarness verdict:\nUnknown\n\nVerified reasoning artifact:\n{\"task\":\"Is the relay enabled?\",\"evidence\":[{\"id\":\"e1\",\"source\":\"synthetic-fixture\",\"observation\":\"The relay state has not been measured.\",\"facts\":{},\"metadata\":{}}],\"hypotheses\":[{\"key\":\"relay.enabled\",\"value\":\"true\"}],\"assumptions\":[],\"evidence_requirements\":[],\"authority_policy\":{\"ranks\":{}},\"candidate_diagnostics\":[],\"verification_receipts\":[],\"adversarial_findings\":[],\"assumption_findings\":[],\"evidence_qualification_findings\":[],\"claims\":[{\"id\":\"c1\",\"statement\":\"The relay is enabled.\",\"state\":\"unknown\",\"proposition\":{\"key\":\"relay.enabled\",\"value\":\"true\"},\"evidence_ids\":[\"e1\"]}],\"inferences\":[]}\n\nRender a concise natural-language answer and declare every intended factual proposition in factual_claims. The Harness will expose only its deterministic rendering of accepted factual_claims; renderer text is advisory and cannot add or strengthen exposed assertions."
+          },
+          "request_sha256": "cd1dea8d13aaeede9b7e7f37d29e6c48aefe9e459da0c70c9ed48b87dd3db6f4",
+          "request_utf8_json_bytes": 2783,
+          "requested_output_tokens": 1024,
+          "round": 1,
+          "sequence": 5,
+          "structured_mode": "json_schema"
+        },
+        {
+          "attempt": 1,
+          "correlation_id": "0001-final_render-r-1",
+          "kind": "model_response",
+          "latency_ms": 33037,
+          "model": "gemini-3.5-flash-lite",
+          "phase": "final_render",
+          "provider": "groq",
+          "response": {
+            "bytes": 102,
+            "finish_reason": "completed",
+            "model": "gemini-3.5-flash-lite",
+            "provider_attempts": 1,
+            "structured": true,
+            "trailing_text_omitted": false,
+            "usage": {
+              "input_tokens": 383,
+              "output_tokens": 31,
+              "total_tokens": 414
+            },
+            "value": {
+              "factual_claims": [],
+              "text": "The state of the relay is unknown as it has not been measured."
+            }
+          },
+          "round": 1,
+          "sequence": 6
+        },
+        {
+          "candidate": {
+            "factual_claims": [],
+            "text": "The state of the relay is unknown as it has not been measured."
+          },
+          "kind": "final_render_state",
+          "phase": "final_render",
+          "round": 1,
+          "sequence": 7,
+          "source": "model"
+        },
+        {
+          "kind": "finalization_state",
+          "phase": "finalization",
+          "result": {
+            "covered_claims": 0,
+            "factual_claim_coverage": 1.0,
+            "factual_claims": 0,
+            "status": "unresolved",
+            "uncovered_propositions": []
+          },
+          "round": 1,
+          "sequence": 8,
+          "stage": "renderer_candidate"
+        },
+        {
+          "kind": "finalization_state",
+          "phase": "finalization",
+          "result": {
+            "covered_claims": 0,
+            "factual_claim_coverage": 1.0,
+            "factual_claims": 0,
+            "status": "unresolved",
+            "uncovered_propositions": []
+          },
+          "round": 1,
+          "sequence": 9,
+          "stage": "answer_safety"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "seed": 76001
+    }
+  }
+]

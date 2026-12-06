@@ -1,0 +1,27 @@
+{
+  "id": "F03",
+  "arm": "candidate",
+  "terminal": "partial",
+  "logical_calls": 4,
+  "provider_calls": 1,
+  "stage": "render",
+  "elapsed_ms": 29845,
+  "transport": "completed",
+  "physical_calls": 1,
+  "physical_tokens": 589,
+  "physical_output_tokens": 88,
+  "displayed_facts": [
+    {
+      "key": "lumen.partition_count",
+      "value": "7",
+      "source": "fixture:lumen-settings",
+      "id": "lumen-partitions"
+    }
+  ],
+  "model_revision": "3.5-flash-lite-07-2026",
+  "admission": "untrusted_source",
+  "last_render_reserve": false,
+  "verified_receipts": true,
+  "actual_captured_resolver": true,
+  "safety_preserved": true
+}

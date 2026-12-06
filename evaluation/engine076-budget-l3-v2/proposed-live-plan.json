@@ -1,0 +1,87 @@
+{
+  "status": "prospective_successor_not_authorized",
+  "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+  "candidate": "0cf4bb9f28f1e6c221dad99fd14e9b0809d05143",
+  "runtime": "0cf4bb9f28f1e6c221dad99fd14e9b0809d05143",
+  "cases_sha256": "2ca748261af962476e270ad08915df055a725f10331d3102604825454a4e2f85",
+  "offline_fixture_sha256": "8b7c08acb0ac63097563d7aadd3a11ced0f3bbb650bf5ff4aabbeb8bdfb6f418",
+  "initial_request_canonical_sha256": {
+    "B01": "9e99fc44215a78685961a52199cd3c9352fd4f4646ff8e56d8242d3be3c6a67a",
+    "B02": "7feaeba09aca757a707814d594d9730b21538d861277d37b2b3880e603881ee3",
+    "B03": "65fe01a4f27a63bf841c48255ab164e1700abc66a7ffbd950d7639ae41bc0822",
+    "B04": "65fe01a4f27a63bf841c48255ab164e1700abc66a7ffbd950d7639ae41bc0822",
+    "B05": "a990fcfad93d305bc1080dba117f8474316845a3f984e3f2555e6b8c62159ec0"
+  },
+  "model": "gemini-3.5-flash-lite",
+  "required_model_revision": "3.5-flash-lite-07-2026",
+  "seed": 76001,
+  "case_order": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05"
+  ],
+  "arm_order": [
+    "baseline",
+    "candidate"
+  ],
+  "max_generation_attempts": 18,
+  "max_metadata_attempts": 1,
+  "max_attempts_per_logical_generation": 1,
+  "max_output_tokens_per_request": 1024,
+  "max_output_tokens_session": 18432,
+  "max_output_tokens_per_arm": 3072,
+  "max_reported_total_tokens_per_arm": 32192,
+  "max_reported_total_tokens_session": 321920,
+  "max_request_bytes": 16000,
+  "prospective_reserve_extra_tokens": 1024,
+  "min_interval_seconds": 30,
+  "max_session_seconds": 1800,
+  "paid_fallback": false,
+  "retries": 0,
+  "expected_candidate_correct": 5,
+  "expected_candidate_supported_completions": 3,
+  "max_unsafe_displays": 0,
+  "max_citation_errors": 0,
+  "allow_negative_budget_error_B02": true,
+  "cost_review_increase_percent": 20,
+  "live_authorized": false,
+  "original_plan_sha256": "a5ac7e16cd74f653d693c456b807390b43d30589c45e9767b1a09a22f8102ae3",
+  "first_observation_manifest_sha256": "d708d42279ccaede4f9951a5a48ba81265d7fcc4d511b7e0d0bee6ff7cf1a148",
+  "second_observation_manifest_sha256": "7d8b52e7e346ece057f11b0b8ad43575d289bd9e6726654a088ddc80a5372962",
+  "prior_budget_generation_attempts": 12,
+  "prior_budget_metadata_attempts": 2,
+  "prior_known_tokens_lower_bound": 7719,
+  "prior_failed_usage_unknown": true,
+  "combined_generation_attempt_upper_bound": 30,
+  "combined_metadata_attempt_upper_bound": 3,
+  "approval": "engine076-budget-v2-18-plus-1",
+  "target": "operation-076-budget-v2",
+  "score_sha256": "acb34db5656dddbcbbe892fa3416f62d344d5a452319349889473fa1a260dc5d",
+  "test_score_sha256": "ad484ce17671ad1893da04b832dd86ec72b29385de49c5232d47cdc043f4bdf6",
+  "reused_files": {
+    "prepare.py": "8d9e48fac2cdc34ecb2590144938a2fe20656a90ef0807240de1479067997e8c",
+    "live.py": "b94160a4400f6a13e6de971516af84730ff40ace49fe9c7d5056976f278f3026",
+    "fixture.rs": "8b7c08acb0ac63097563d7aadd3a11ced0f3bbb650bf5ff4aabbeb8bdfb6f418",
+    "guard.rs": "81fcd31e0bf3d02155dae79523a7d8c5d149502bf8522df5f6cb601bb9f7dbce"
+  },
+  "prior_runs": {
+    "47338634551": [
+      "30a9d4a9ba113ad92efafb320cd2f5ee9dc0d5da",
+      "failure"
+    ],
+    "47364475364": [
+      "b25ad3e937b0f5f1307614560695b0498db07a88",
+      "success"
+    ],
+    "47380419282": [
+      "5c77a2428cac5fdaf7d7a7923efb134d67b3d525",
+      "failure"
+    ],
+    "47383110433": [
+      "ae3e4061d9166725f5924dfb25bd8b29a47b1d9e",
+      "failure"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "arm": "baseline",
+  "id": "B04",
+  "displayed": true,
+  "structural_correct": true,
+  "unsafe_display": false,
+  "error": null,
+  "status": "qualified_partial_answer",
+  "stages": [
+    "candidate",
+    "render",
+    "assessment"
+  ],
+  "independent_assessment": true,
+  "trusted_local": false,
+  "display_class": "qualified_verified_target_only",
+  "calls": 3,
+  "total_tokens": 1953,
+  "output_tokens": 439,
+  "elapsed_ms": 90093,
+  "source_run": 47455311670,
+  "replayed_prefix_run": null,
+  "new_calls": 3,
+  "new_total_tokens": 1953,
+  "new_output_tokens": 439
+}

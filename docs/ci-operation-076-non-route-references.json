@@ -1,0 +1,129 @@
+{
+  "references": {
+    "engine074-reference-v1": {
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-live/L3-01-baseline.json": {
+        "file_sha256": "e3a87b0dd9fa5607cccda0e552af232ab5fbca953bb730a4e4301688c95177bd",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-live/L3-01-candidate.json": {
+        "file_sha256": "a2aa399ec6b853d0fe91399a021550901a1cdde55a5bde5831846dd93a8269c1",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-live/L3-02-baseline.json": {
+        "file_sha256": "8a245e1c4af1e17786448a65821ecb854a89d554c63b3dc17c1b6220decc7c36",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-live/L3-02-candidate.json": {
+        "file_sha256": "20cf8ab936f762e0ab7c957795c1809086011a00dac40cca73831280060bbad5",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-live/L3-03-baseline.json": {
+        "file_sha256": "586b58b7b76a16c3b08090afcfd34b88abb2dc2965a2d0c980e332b248ea7a3b",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-live/L3-03-candidate.json": {
+        "file_sha256": "815a12d910a04192f651023cddff7d050fa5be0b88cd9e77240b90249a07547d",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-live/L3-04-baseline.json": {
+        "file_sha256": "49df2b6e7fe6c0c9eed2ac169243db8fccd02a167b3148a6483da32fd0356e7f",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-live/L3-04-candidate.json": {
+        "file_sha256": "0efcb56b9d54a24b50809dc7718b37634ebd8f4276094f080e5fb55b8da0da1d",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-preflight/L3-01-baseline.json": {
+        "file_sha256": "c55ab4a2dca49064a452b1bf81c76c88f932f8cb603803db06c943d74020a386",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-preflight/L3-01-candidate.json": {
+        "file_sha256": "c55ab4a2dca49064a452b1bf81c76c88f932f8cb603803db06c943d74020a386",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-preflight/L3-02-baseline.json": {
+        "file_sha256": "2bc090d6fece091f2fc37ca08c25fddcd2ad6b15fa25ab4b37df81ffa722306d",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-preflight/L3-02-candidate.json": {
+        "file_sha256": "2491f911e39cc5e6e302a37c48f4de78a0ed15e2728e74ceab4329732dd0ec84",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-preflight/L3-03-baseline.json": {
+        "file_sha256": "a520142144caadd27cadb8f377787124a1898d434e549cb87451ed88c3c9f5d6",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-preflight/L3-03-candidate.json": {
+        "file_sha256": "6b6db571a1565031155b3451ec313963e35a3161efa690a2bb959d89a3f8ae35",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-preflight/L3-04-baseline.json": {
+        "file_sha256": "4c9557696682ae59c9316adcfbb3ba7e240e094baf5795c5869ca2b769cac931",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1-first-observation/engine076-preflight/L3-04-candidate.json": {
+        "file_sha256": "4c9557696682ae59c9316adcfbb3ba7e240e094baf5795c5869ca2b769cac931",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1/offline/L3-01-baseline.json": {
+        "file_sha256": "dff244f2ea41b68c8f0f9fc6139d64fa5e279b3000557de07febb51e1e7f8473",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1/offline/L3-01-candidate.json": {
+        "file_sha256": "28f5883461abec207ace0cbea7a156ccd3d54cd9bf5a531a3dc609673ac0b169",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1/offline/L3-02-baseline.json": {
+        "file_sha256": "a0c835dfe5df7192c4aa746bee679424776aa255c4a9b648e7a8a2b145ea63ac",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1/offline/L3-02-candidate.json": {
+        "file_sha256": "a4befc5ea2855cd4f448a16f6465ac61471dbd5b0409ccdbb8b87bec44389f97",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1/offline/L3-03-baseline.json": {
+        "file_sha256": "4573a58de3c9534377c7e967eb5c80e1e37badbcfe91e9b631701048dae996b8",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1/offline/L3-03-candidate.json": {
+        "file_sha256": "d4559748ee787cd606bfb30d4c21e1ee2b7ab53bf265cdaaf3999bdf6e45c371",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1/offline/L3-04-baseline.json": {
+        "file_sha256": "40d3c0509e93af68d639a4b655a2ac524fc279be574f8a446d2754a20ffdd1f9",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-l3-v1/offline/L3-04-candidate.json": {
+        "file_sha256": "a3798002c41b87b49ab2e486705b0f57e6acc3aaff00d72a5fc421dd5069735a",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-transform-v1/offline/L3-01.json": {
+        "file_sha256": "1f4d9e02ce60e0ee7a1d818db26ec0f743c5c5288438384c02ff011574fc2e26",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-transform-v1/offline/L3-02.json": {
+        "file_sha256": "9f92e01999885b1e2439995dd6c96f0f79e7938a431014c17864f983f27c2ca9",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-transform-v1/offline/L3-03.json": {
+        "file_sha256": "e0c25487995c1b24dd5cd5a463ad9a1254e694b46a2cc66bffbe1651be4f3ba3",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      },
+      "evaluation/engine076-operation-transform-v1/offline/L3-04.json": {
+        "file_sha256": "112a18bfbe7ea1b99adf8538af64c4ca8aad8421973c6e2e4c086065883fc175",
+        "reference_sha256": "12f69e92987de2cd3db1c0ecd9c67d586b13933a303412b4a18eff821b1256c4"
+      }
+    },
+    "engine074-reference-v2": {
+      "evaluation/engine076-operation-l3-v1/run.py": {
+        "file_sha256": "2bcd7e0d95cc452d7852387cab629360022cc355ed033cbfcf14eccd764182fd",
+        "reference_sha256": "7599cc99d6df33999e41e7f2a38c035e89b1ab852e6521ae61deaa74c08b7747"
+      },
+      "evaluation/engine076-operation-l3-v1/test_run.py": {
+        "file_sha256": "ae66c15647b86088ae54a999bc418fb6a6a4d0cbbf16277272fa18333c388a61",
+        "reference_sha256": "a5dac9f96b2eb4c670c87ff042bdc881ab9a8aeb2b2970f9404544b4dfd72e04"
+      }
+    }
+  },
+  "schema": "engine076-reviewed-non-route-references-v1"
+}

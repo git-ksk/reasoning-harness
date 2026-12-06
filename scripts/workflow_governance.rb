@@ -454,6 +454,37 @@ module WorkflowGovernance
     need(names.uniq == names, 'duplicate explicit retirement')
     names
   end
+  # Separate reviewed successor references: exact immutable observation
+  # bytes and the new runner's reuse of historical pure helpers. A name
+  # embedded in source-attribution data is not a workflow dispatch.
+  OPERATION_076_REFERENCES = 'docs/ci-operation-076-non-route-references-v2.json'
+  OPERATION_076_REFERENCES_SHA256 = "16b6ba967108b97109801b7abb0e146d528e71d26030a7d6b31eee91d69027da"
+  def self.operation_076_non_route_references(root)
+    raw = File.binread(File.join(root, OPERATION_076_REFERENCES))
+    need(Digest::SHA256.hexdigest(raw) == OPERATION_076_REFERENCES_SHA256,
+         'operation-076 reference review manifest changed')
+    audit = JSON.parse(raw)
+    need(audit.keys.sort == %w[references schema] &&
+         audit['schema'] == 'engine076-reviewed-non-route-references-v1' &&
+         audit['references'].size == 2 &&
+         audit['references'].values.map(&:size).sort == [2, 33],
+         'operation-076 reviewed reference scope changed')
+    audit['references'].to_h do |term, files|
+      reviewed = files.to_h do |path, record|
+        need(record.keys.sort == %w[file_sha256 reference_sha256],
+             'invalid operation-076 reference record')
+        bytes = File.binread(File.join(root, path))
+        need(Digest::SHA256.hexdigest(bytes) == record['file_sha256'],
+             "operation-076 reviewed file changed: #{path}")
+        lines = bytes.lines.map(&:chomp).select { |line| line.include?(term) }
+        need(!lines.empty? &&
+             Digest::SHA256.hexdigest(lines.join("\n") + "\n") == record['reference_sha256'],
+             "operation-076 reviewed reference changed: #{path}")
+        [path, record['reference_sha256']]
+      end
+      [term, reviewed]
+    end
+  end
   def self.verify_explicit_dependencies(root, expected)
     names = explicit_retired_files(root, expected)
 
@@ -514,6 +545,7 @@ module WorkflowGovernance
              "historical route ledger changed: #{path}")
       end
     end
+    operation_review = operation_076_non_route_references(root)
     terms.uniq.each do |term|
       out, err, status = Open3.capture3('git', '-C', root, 'grep', '-l', '-F',
                                       '-e', term, '--',
@@ -530,6 +562,7 @@ module WorkflowGovernance
       end
       references -= rows.fetch(term, {}).fetch('frozen_file_references', {}).keys
       reviewed = allowed_names.fetch(term, {}).merge(rows.fetch(term, {}).fetch('non_route_file_references', {}))
+                              .merge(operation_review.fetch(term, {}))
       need((references - reviewed.keys).empty?, "retained explicit-route consumer: #{term}: #{references.join(', ')}")
       references.each do |path|
         bytes = File.binread(File.join(root, path))
@@ -554,8 +587,8 @@ module WorkflowGovernance
       need(body.lines.count { |line| line.chomp == comment } == 1 &&
            body.lines.count { |line| line.chomp == assertion } == 1,
            'original release coordinate gate identity changed')
-      return step.merge('run' => body.sub(comment, comment.sub('0.7.4', '0.7.5'))
-                                     .sub(assertion, assertion.sub('0.7.4', '0.7.5')))
+      return step.merge('run' => body.sub(comment, comment.sub('0.7.4', '0.7.6'))
+                                     .sub(assertion, assertion.sub('0.7.4', '0.7.6')))
     end
     return step unless file == 'ci.yml' && job == 'rust' &&
       step['name'] == 'Test practical evaluation provider controls and runner offline'
@@ -580,6 +613,148 @@ module WorkflowGovernance
     need(options.delete('signed-numeric-075') == 'signed-numeric-075', 'signed-numeric input missing')
     need(old == latest, 'legacy Google diagnostic changed')
     true
+  end
+  # #658: exact additive manual route already exercised by first observation
+  # 47338634551. Strip only its reviewed additions and re-run the original
+  # signed-numeric verifier on the byte-identical predecessor.
+  def self.verify_operation_076_route(original, successor)
+    need(Digest::SHA256.hexdigest(successor) == '5b731a7e110ae959108b2b44d08eed8586c04c832d96db4beca7a4b0762ad9db',
+         'unreviewed operation-076 route bytes')
+    latest, triggers = parse(successor)
+    extra = latest.fetch('jobs').fetch('operation-076')
+    need(triggers.keys == ['workflow_dispatch'] &&
+         extra.fetch('if') == "inputs.target == 'operation-076' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'" &&
+         latest['jobs']['probe']['if'] == "inputs.target == 'both' || inputs.target == 'gemini' || inputs.target == 'gemma'",
+         'operation-076 manual admission or diagnostic isolation changed')
+    predecessor, appended = successor.split("\n  operation-076:\n", 2)
+    need(!appended.nil?, 'operation-076 job missing')
+    predecessor = predecessor.sub("          - operation-076\n", '')
+                             .sub("    if: inputs.target == 'both' || inputs.target == 'gemini' || inputs.target == 'gemma'",
+                                  "    if: inputs.target != 'signed-numeric-075'")
+    verify_signed_numeric_route(original, predecessor)
+  end
+  # Reviewed single-assessment continuation. Reconstruct the exact prior
+  # workflow before applying its existing signed-numeric/operation checks.
+  def self.verify_operation_076_assessment_route(original, successor)
+    need(Digest::SHA256.hexdigest(successor) == "9e6d1c9e8cc4a060c759d7c8ccaa10b6a06b188648f07cd73c522a7515a822f5",
+         'unreviewed operation-076 assessment route bytes')
+    latest, triggers = parse(successor)
+    need(triggers.keys == ['workflow_dispatch'] &&
+         latest.fetch('jobs').fetch('operation-076-assessment').fetch('if') ==
+           "inputs.target == 'operation-076-assessment' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'",
+         'assessment route admission changed')
+    predecessor, appended = successor.split("\n  operation-076-assessment:\n", 2)
+    need(!appended.nil?, 'assessment job missing')
+    verify_operation_076_route(original, predecessor.sub("          - operation-076-assessment\n", ''))
+  end
+  # Exact additive budget-path job. All previously reviewed manual routes
+  # must remain byte-identical after removing its input and job.
+  def self.verify_operation_076_budget_route(original, successor)
+    need(Digest::SHA256.hexdigest(successor) == "db64d8d36afb7bdb34959456ccd275c2b4c8ee8393f2836cb808ce4e67d66751",
+         'unreviewed operation-076 budget route bytes')
+    latest, triggers = parse(successor)
+    need(triggers.keys == ['workflow_dispatch'] &&
+         latest.fetch('jobs').fetch('operation-076-budget').fetch('if') ==
+           "inputs.target == 'operation-076-budget' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'",
+         'budget route admission changed')
+    predecessor, appended = successor.split("\n  operation-076-budget:\n", 2)
+    need(!appended.nil?, 'budget job missing')
+    verify_operation_076_assessment_route(original, predecessor.sub("          - operation-076-budget\n", ''))
+  end
+  # Additive V2 route; reconstruct and verify the original V1 route.
+  def self.verify_operation_076_budget_v2_route(original, successor)
+    need(Digest::SHA256.hexdigest(successor) == "21e5e83f18b0ea3c539298ac482f6eb4641eb917b86bb6aa6ebfc35a075e4afe",
+         'unreviewed operation-076 budget v2 route bytes')
+    latest, triggers = parse(successor)
+    need(triggers.keys == ['workflow_dispatch'] &&
+         latest.fetch('jobs').fetch('operation-076-budget-v2').fetch('if') ==
+           "inputs.target == 'operation-076-budget-v2' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'",
+         'budget v2 route admission changed')
+    predecessor, appended = successor.split("\n  operation-076-budget-v2:\n", 2)
+    need(!appended.nil?, 'budget v2 job missing')
+    verify_operation_076_budget_route(original, predecessor.sub("          - operation-076-budget-v2\n", ''))
+  end
+  # The continuation reuses the same manual workflow and credential surface.
+  def self.verify_operation_076_budget_v2_resume_route(original, successor)
+    need(Digest::SHA256.hexdigest(successor) == "4a23cc57c4d7b0613f3c5e443383b23686ff7d6f8e63f01b753f2f9f757d2296",
+         'unreviewed operation-076 budget v2 resume route bytes')
+    latest, triggers = parse(successor)
+    need(triggers.keys == ['workflow_dispatch'] &&
+         latest.fetch('jobs').fetch('operation-076-budget-v2-resume').fetch('if') ==
+           "inputs.target == 'operation-076-budget-v2-resume' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'",
+         'budget v2 resume route admission changed')
+    predecessor, appended = successor.split("\n  operation-076-budget-v2-resume:\n", 2)
+    need(!appended.nil?, 'budget v2 resume job missing')
+    verify_operation_076_budget_v2_route(original, predecessor.sub("          - operation-076-budget-v2-resume\n", ''))
+  end
+  def self.verify_operation_076_captured_budget_route(original, successor)
+    need(Digest::SHA256.hexdigest(successor) == "61792ed6b30f23e7a46b5568e6c275343a166496f333c0356c1dd1c77169ae89",
+         'unreviewed operation-076 captured budget route bytes')
+    latest, triggers = parse(successor)
+    need(triggers.keys == ['workflow_dispatch'] &&
+         latest.fetch('jobs').fetch('operation-076-captured-budget-v1').fetch('if') ==
+           "inputs.target == 'operation-076-captured-budget-v1' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'",
+         'captured budget route admission changed')
+    predecessor, appended = successor.split("\n  operation-076-captured-budget-v1:\n", 2)
+    need(!appended.nil?, 'captured budget job missing')
+    verify_operation_076_budget_v2_resume_route(original, predecessor.sub("          - operation-076-captured-budget-v1\n", ''))
+  end
+  def self.verify_operation_076_captured_budget_v2_route(original, successor)
+    need(Digest::SHA256.hexdigest(successor) == "2757af96271d8ea4879ca2504cd4d9266c0f34361d6e998c3f06182f98768453",
+         'unreviewed operation-076 captured budget v2 route bytes')
+    latest, triggers = parse(successor)
+    need(triggers.keys == ['workflow_dispatch'] &&
+         latest.fetch('jobs').fetch('operation-076-captured-budget-v2').fetch('if') ==
+           "inputs.target == 'operation-076-captured-budget-v2' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'",
+         'captured budget v2 route admission changed')
+    predecessor, appended = successor.split("\n  operation-076-captured-budget-v2:\n", 2)
+    need(!appended.nil?, 'captured budget v2 job missing')
+    verify_operation_076_captured_budget_route(original, predecessor.sub("          - operation-076-captured-budget-v2\n", ''))
+  end
+  def self.verify_operation_076_degeneration_route(original, successor)
+    need(Digest::SHA256.hexdigest(successor) == "c1180b788a02250eea890192e3597d7b0796e950ddc6d3b8148b256f12fb22d7",
+         'unreviewed operation-076 degeneration diagnostic route bytes')
+    latest, triggers = parse(successor)
+    need(triggers.keys == ['workflow_dispatch'] &&
+         latest.fetch('jobs').fetch('operation-076-captured-degeneration-diagnostic').fetch('if') ==
+           "inputs.target == 'operation-076-captured-degeneration-diagnostic' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'",
+         'degeneration diagnostic route admission changed')
+    predecessor, appended = successor.split("\n  operation-076-captured-degeneration-diagnostic:\n", 2)
+    need(!appended.nil?, 'degeneration diagnostic job missing')
+    verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
+  end
+  def self.verify_google_manual_route(original, successor)
+    if Digest::SHA256.hexdigest(successor) == 'e28ee79c5b8318286ddcd381125354c4836cd385ad670a14781903181e93c782'
+      predecessor, appended = successor.split("\n  operation-076-captured-fresh-v1-remainder:\n", 2)
+      need(!appended.nil?, 'fresh remainder job missing')
+      verify_google_manual_route(original, predecessor.sub("          - operation-076-captured-fresh-v1-remainder\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'bd0040f7f2e04fa5fad90bb77c51eea8cb258e4265a280aa2b3b32d0c1418c5b'
+      predecessor, appended = successor.split("\n  operation-076-captured-fresh-v1-continue:\n", 2)
+      need(!appended.nil?, 'fresh continuation job missing')
+      verify_google_manual_route(original, predecessor.sub("          - operation-076-captured-fresh-v1-continue\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '971638106ce15230d76d3da3fcf1daa7b47b82548e54ec554ed71648698f4cb8'
+      predecessor, appended = successor.split("\n  operation-076-captured-fresh-v1:\n", 2)
+      need(!appended.nil?, 'fresh captured job missing')
+      verify_operation_076_degeneration_route(original, predecessor.sub("          - operation-076-captured-fresh-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '5cbb0e2d43af619405541f1236b390eb0c26e5645f0fb9b524132984b50536c1'
+      verify_signed_numeric_route(original, successor)
+    elsif Digest::SHA256.hexdigest(successor) == '5b731a7e110ae959108b2b44d08eed8586c04c832d96db4beca7a4b0762ad9db'
+      verify_operation_076_route(original, successor)
+    elsif Digest::SHA256.hexdigest(successor) == '9e6d1c9e8cc4a060c759d7c8ccaa10b6a06b188648f07cd73c522a7515a822f5'
+      verify_operation_076_assessment_route(original, successor)
+    elsif Digest::SHA256.hexdigest(successor) == 'db64d8d36afb7bdb34959456ccd275c2b4c8ee8393f2836cb808ce4e67d66751'
+      verify_operation_076_budget_route(original, successor)
+    elsif Digest::SHA256.hexdigest(successor) == '21e5e83f18b0ea3c539298ac482f6eb4641eb917b86bb6aa6ebfc35a075e4afe'
+      verify_operation_076_budget_v2_route(original, successor)
+    elsif Digest::SHA256.hexdigest(successor) == "4a23cc57c4d7b0613f3c5e443383b23686ff7d6f8e63f01b753f2f9f757d2296"
+      verify_operation_076_budget_v2_resume_route(original, successor)
+    elsif Digest::SHA256.hexdigest(successor) == "61792ed6b30f23e7a46b5568e6c275343a166496f333c0356c1dd1c77169ae89"
+      verify_operation_076_captured_budget_route(original, successor)
+    elsif Digest::SHA256.hexdigest(successor) == "2757af96271d8ea4879ca2504cd4d9266c0f34361d6e998c3f06182f98768453"
+      verify_operation_076_captured_budget_v2_route(original, successor)
+    else
+      verify_operation_076_degeneration_route(original, successor)
+    end
   end
   def self.verify(root, expected, retirements:)
     need(expected == snapshot(root), 'inventory does not match immutable baseline')
@@ -610,8 +785,8 @@ module WorkflowGovernance
           end
         end
       elsif old['file'] == 'google-quota-single-probe.yml' && current != old
-        verify_signed_numeric_route(git(root, 'show', "#{BASE}:.github/workflows/google-quota-single-probe.yml"),
-                                    File.binread(path))
+        verify_google_manual_route(git(root, 'show', "#{BASE}:.github/workflows/google-quota-single-probe.yml"),
+                                   File.binread(path))
       else
         need(current == old, "frozen workflow changed: #{old['file']}")
       end

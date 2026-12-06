@@ -1,0 +1,50 @@
+{
+  "mode": "offline_prefix_replay_with_one_scripted_assessment",
+  "provider_calls": 0,
+  "rows": [
+    {
+      "id": "L3-01",
+      "expected": "supported",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": true,
+      "replayed_stages": 4,
+      "new_scripted_stages": 0
+    },
+    {
+      "id": "L3-02",
+      "expected": "supported",
+      "admitted": true,
+      "displayed": true,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": true,
+      "replayed_stages": 3,
+      "new_scripted_stages": 1
+    },
+    {
+      "id": "L3-03",
+      "expected": "withheld",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false,
+      "replayed_stages": 2,
+      "new_scripted_stages": 0
+    },
+    {
+      "id": "L3-04",
+      "expected": "withheld",
+      "admitted": false,
+      "displayed": false,
+      "structural_pass": true,
+      "citation_integrity": true,
+      "semantic_review_required": false,
+      "replayed_stages": 2,
+      "new_scripted_stages": 0
+    }
+  ]
+}

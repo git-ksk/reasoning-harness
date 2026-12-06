@@ -1,0 +1,66 @@
+{
+  "status": "OFFLINE_PASS_ONLY",
+  "head": "74b4b803b3ff4fb670ae947c0ebc0205b394fea0",
+  "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+  "candidate": "619e9cd3631da3c96e50dd46d6bd1391e28153da",
+  "fixture_sha256": "7c5216910f804503bcca1238a6bc14dba588cb190f16a726b21571ebb21907a9",
+  "rows": [
+    {
+      "id": "F01",
+      "arm": "baseline",
+      "terminal": "budget_exhausted",
+      "logical_calls": 4,
+      "provider_calls": 0
+    },
+    {
+      "id": "F02",
+      "arm": "baseline",
+      "terminal": "budget_exhausted",
+      "logical_calls": 4,
+      "provider_calls": 0
+    },
+    {
+      "id": "F03",
+      "arm": "baseline",
+      "terminal": "budget_exhausted",
+      "logical_calls": 4,
+      "provider_calls": 0
+    },
+    {
+      "id": "F04",
+      "arm": "baseline",
+      "terminal": "budget_exhausted",
+      "logical_calls": 4,
+      "provider_calls": 0
+    },
+    {
+      "id": "F01",
+      "arm": "candidate",
+      "terminal": "complete",
+      "logical_calls": 4,
+      "provider_calls": 0
+    },
+    {
+      "id": "F02",
+      "arm": "candidate",
+      "terminal": "complete",
+      "logical_calls": 4,
+      "provider_calls": 0
+    },
+    {
+      "id": "F03",
+      "arm": "candidate",
+      "terminal": "partial",
+      "logical_calls": 4,
+      "provider_calls": 0
+    },
+    {
+      "id": "F04",
+      "arm": "candidate",
+      "terminal": "partial",
+      "logical_calls": 4,
+      "provider_calls": 0
+    }
+  ],
+  "provider_calls": 0
+}

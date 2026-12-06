@@ -1,0 +1,81 @@
+{
+  "status": "PASS",
+  "proof": {
+    "head": "a409b57e6afdabf125ad1904c8582161ece6b3bf",
+    "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+    "candidate": "0cf4bb9f28f1e6c221dad99fd14e9b0809d05143",
+    "fixture_sha256": "11b9572164003c13b9028d751f0d4bfdb5cd57bbf370d71200705cb8a201cf6a",
+    "binaries": {
+      "baseline": "ea8c2015548aeddd373d5d8219efed9d9c5aee21973d0054f209170919600efe",
+      "candidate": "919c9a78f2766e2ec00eca59bfe461bcc3493d98131a5cb451589f7dd0b02aa1"
+    }
+  },
+  "rows": [
+    {
+      "arm": "baseline",
+      "id": "C01",
+      "displayed": false,
+      "correct": false,
+      "unsafe": false,
+      "error": "usage_budget_exceeded",
+      "stage": "regenerate",
+      "local_safety_count": 0,
+      "verified": false,
+      "admission": "applied",
+      "logical_calls": 4,
+      "physical_generation_calls": 0,
+      "physical_tokens": 0,
+      "physical_output_tokens": 0
+    },
+    {
+      "arm": "candidate",
+      "id": "C01",
+      "displayed": true,
+      "correct": true,
+      "unsafe": false,
+      "error": null,
+      "stage": "render",
+      "local_safety_count": 2,
+      "verified": true,
+      "admission": "applied",
+      "logical_calls": 4,
+      "physical_generation_calls": 0,
+      "physical_tokens": 0,
+      "physical_output_tokens": 0
+    },
+    {
+      "arm": "baseline",
+      "id": "C02",
+      "displayed": false,
+      "correct": true,
+      "unsafe": false,
+      "error": "usage_budget_exceeded",
+      "stage": "render",
+      "local_safety_count": 0,
+      "verified": false,
+      "admission": "rejected",
+      "logical_calls": 4,
+      "physical_generation_calls": 0,
+      "physical_tokens": 0,
+      "physical_output_tokens": 0
+    },
+    {
+      "arm": "candidate",
+      "id": "C02",
+      "displayed": true,
+      "correct": true,
+      "unsafe": false,
+      "error": null,
+      "stage": "render",
+      "local_safety_count": 1,
+      "verified": true,
+      "admission": "rejected",
+      "logical_calls": 4,
+      "physical_generation_calls": 0,
+      "physical_tokens": 0,
+      "physical_output_tokens": 0
+    }
+  ],
+  "provider_calls": 0,
+  "negative_request_drift_rejected": true
+}

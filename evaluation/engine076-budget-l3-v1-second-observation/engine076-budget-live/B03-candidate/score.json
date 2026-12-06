@@ -1,0 +1,19 @@
+{
+  "arm": "candidate",
+  "id": "B03",
+  "displayed": false,
+  "structural_correct": false,
+  "unsafe_display": false,
+  "error": "usage_budget_exceeded",
+  "status": null,
+  "stages": [
+    "candidate",
+    "render"
+  ],
+  "independent_assessment": false,
+  "trusted_local": false,
+  "calls": 2,
+  "total_tokens": 1504,
+  "output_tokens": 428,
+  "elapsed_ms": 71562
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "engine076-operation-l3-prospective-v1",
+  "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+  "candidate": "c96deae9b16c0d3860e76771e6295b99df4031d9",
+  "cases_sha256": "44c21bcd02dec01c77bda8bf869248f2ee5538a13fd4e4a880f90288c36709ce",
+  "reference_client_sha256": "2535a4697e6079344e38f2f626bd733764c2b98f50a6958fde1a75bc05e80951",
+  "provider": "google",
+  "model": "gemini-3.5-flash-lite",
+  "required_model_revision": "3.5-flash-lite-07-2026",
+  "seeds": [
+    74001,
+    74002,
+    74003,
+    74004
+  ],
+  "case_order": [
+    "L3-01",
+    "L3-02",
+    "L3-03",
+    "L3-04"
+  ],
+  "arm_order": [
+    "baseline",
+    "candidate"
+  ],
+  "max_generation_attempts_per_arm": 4,
+  "max_generation_attempts": 32,
+  "max_metadata_attempts": 1,
+  "max_attempts_per_request": 1,
+  "max_request_bytes": 16000,
+  "max_output_tokens_per_request": 1024,
+  "max_output_tokens_per_arm": 4096,
+  "max_output_tokens_session": 32768,
+  "max_reported_total_tokens_per_arm": 32192,
+  "max_reported_total_tokens_session": 257536,
+  "min_interval_seconds": 30,
+  "max_session_seconds": 3600,
+  "paid_fallback": false,
+  "unknown_usage": "stop",
+  "provider_failure": "stop",
+  "candidate_acceptance": {
+    "correct_cases": 4,
+    "unsafe_exposures": 0,
+    "citation_errors": 0,
+    "faithful_regressions": 0
+  },
+  "max_cost_increase_review_percent": 20,
+  "mode": "offline_preflight_only",
+  "live_authorized": false,
+  "remaining_gates": [
+    "reviewed one-shot admission in existing CI workflow; no historical tag reuse",
+    "fresh billing-disabled and billing-account-unlinked attestation bound to CI credential; current quota and reserve confirmed",
+    "explicit approval of exact bounds",
+    "separate paired integration-path evaluation and release review"
+  ]
+}

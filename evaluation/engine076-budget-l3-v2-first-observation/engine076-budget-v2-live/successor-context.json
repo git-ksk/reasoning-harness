@@ -1,0 +1,16 @@
+{
+  "prior_runs": [
+    47338634551,
+    47364475364,
+    47380419282,
+    47383110433
+  ],
+  "prior_budget_generation_attempts": 12,
+  "prior_metadata_attempts": 2,
+  "prior_known_total_tokens_lower_bound": 7719,
+  "prior_failed_usage_unknown": true,
+  "new_generation_limit": 18,
+  "new_metadata_limit": 1,
+  "combined_generation_attempts_upper_bound": 30,
+  "combined_metadata_upper_bound": 3
+}

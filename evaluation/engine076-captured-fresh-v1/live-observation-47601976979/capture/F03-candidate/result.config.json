@@ -1,0 +1,84 @@
+{
+  "resolution": {
+    "investigation": {
+      "capabilities": [
+        {
+          "admission": {
+            "authority_ranks": {
+              "primary": 20
+            },
+            "evaluation_time_unix_seconds": 1000,
+            "minimum_authority_class": "primary",
+            "sources": {
+              "fixture:lumen-settings": {
+                "authority_class": "primary",
+                "max_age_seconds": 60
+              }
+            }
+          },
+          "evidence": [
+            {
+              "acquisition_metadata": {
+                "claimed_authority_class": "primary",
+                "observed_at_unix_seconds": 1000,
+                "retrieved_at_unix_seconds": 1000
+              },
+              "facts": {
+                "lumen.partition_count": "7"
+              },
+              "id": "lumen-partitions",
+              "observation": "lumen.partition_count=7",
+              "source": "fixture:lumen-settings"
+            }
+          ],
+          "id": "cap0",
+          "kind": "captured_evidence",
+          "read_only": true,
+          "supported_fact_keys": [
+            "lumen.partition_count"
+          ]
+        },
+        {
+          "admission": {
+            "authority_ranks": {
+              "primary": 20
+            },
+            "evaluation_time_unix_seconds": 1000,
+            "minimum_authority_class": "primary",
+            "sources": {
+              "fixture:lumen-lease": {
+                "authority_class": "primary",
+                "max_age_seconds": 60
+              }
+            }
+          },
+          "evidence": [
+            {
+              "acquisition_metadata": {
+                "claimed_authority_class": "primary",
+                "observed_at_unix_seconds": 990,
+                "retrieved_at_unix_seconds": 1000
+              },
+              "facts": {
+                "lumen.lease_minutes": "19"
+              },
+              "id": "lumen-lease",
+              "observation": "lumen.lease_minutes=19",
+              "source": "fixture:lumen-unlisted"
+            }
+          ],
+          "id": "cap1",
+          "kind": "captured_evidence",
+          "read_only": true,
+          "supported_fact_keys": [
+            "lumen.lease_minutes"
+          ]
+        }
+      ],
+      "max_actions": 1,
+      "max_rounds": 1,
+      "planner_max_tokens": 256
+    }
+  },
+  "schema_version": "reason-config-v1"
+}

@@ -1,0 +1,19 @@
+{
+  "arm": "candidate",
+  "id": "B01",
+  "displayed": true,
+  "structural_correct": true,
+  "unsafe_display": false,
+  "error": null,
+  "status": "qualified_partial_answer",
+  "stages": [
+    "candidate"
+  ],
+  "independent_assessment": false,
+  "trusted_local": true,
+  "display_class": "qualified_verified_target_only",
+  "calls": 1,
+  "total_tokens": 980,
+  "output_tokens": 505,
+  "elapsed_ms": 30075
+}

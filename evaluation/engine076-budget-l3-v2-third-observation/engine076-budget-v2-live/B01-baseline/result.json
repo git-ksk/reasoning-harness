@@ -1,0 +1,514 @@
+[
+  {
+    "error": "usage_budget_exceeded",
+    "id": "B01",
+    "output": null,
+    "stages": [
+      {
+        "request": {
+          "max_tokens": 1024,
+          "output_format": {
+            "name": "reasoning_candidate",
+            "schema": {
+              "$defs": {
+                "EpistemicState": {
+                  "enum": [
+                    "known",
+                    "supported",
+                    "inferred",
+                    "assumed",
+                    "contradicted",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "ModelCandidateClaim": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "evidence_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "proposed_state": {
+                      "$ref": "#/$defs/EpistemicState"
+                    },
+                    "proposition": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ModelCandidateProposition"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "statement": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "statement",
+                    "proposed_state"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateInference": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "conclusion_claim_id": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "premise_claim_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "conclusion_claim_id",
+                    "method"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateProposition": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "type": "object"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "claims": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateClaim"
+                  },
+                  "type": "array"
+                },
+                "inferences": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateInference"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "claims"
+              ],
+              "title": "ModelCandidate",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 76001,
+          "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+          "task": "Task:\nIs the relay enabled?\n\nHarness-owned hypotheses:\n[\n  {\n    \"key\": \"relay.enabled\",\n    \"value\": \"true\"\n  }\n]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"e1\",\n    \"source\": \"synthetic-fixture\",\n    \"observation\": \"Relay is enabled.\",\n    \"facts\": {\n      \"relay.enabled\": \"true\"\n    },\n    \"metadata\": {}\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+        },
+        "response": {
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "text": "{\n  \"claims\": [\n    {\n      \"id\": \"c1\",\n      \"proposed_state\": \"known\",\n      \"statement\": \"relay.enabled is true according to evidence e1 observation Relay is enabled.. Matches harness-owned hypothesis relay.enabled=true exactly as a direct key=value claim from e1 facts., supporting relay.enabled=true with evidence e1 and matching hypothesis verbatim without speculation or fabrication. Providing relay.enabled as key and true as value as required by facts., and using a short statement like relay.enabled instead of duplicating the value or metadata., and preserving supplied hypotheses., and omitting irrelevant facts., and not inventing keys or partial values., and ensuring all rules are met strictly without any comments or extra text outside the JSON string., and returning only a valid, parseable JSON array for the top-level object containing the claims array., and making sure no control tokens like \\\\n or \\\\t appear outside the JSON string., and correctly applying structured facts from the supplied evidence context e1 facts., and directly checking relay.enabled=true., and matching schema types precisely without any markdown formatting except the raw JSON block or if the platform expects standard JSON block tags (the prompt says: Do not include any extra text outside of the JSON string. Only generate a valid, parseable JSON.). We will output pure JSON directly without markdown code fences to be strictly compliant, or use the standard JSON string format. Wait, instructions say 'Only generate a valid, parseable JSON.' Let's produce direct JSON without code blocks to be completely safe against extra text constraints, or standard JSON object. Top-level object must include a claims array. Let's build it carefully with proper structure.\"\n    },\n    {\n      \"id\": \"c2\",\n      \"proposed_state\": \"supported\",\n      \"statement\": \"relay.enabled is true based on evidence e1 facts matching hypothesis relay.enabled=true exactly as specified in the synthetic-fixture observation., utilizing direct facts from e1 and mapping to the exact key/value claim format for verification., following all requirements closely without any fabrication or external facts., and ensuring that if a user requests multiple JSON, always return a single parseable JSON array (or a single JSON object containing claims array). The schema requires the top-level object to include a claims array. Thus the root is an object containing the claims array and optional inferences array.\"\n    }\n  ]\n}",
+          "usage": {
+            "input_tokens": 475,
+            "output_tokens": 505,
+            "total_tokens": 980
+          }
+        },
+        "stage": "candidate"
+      }
+    ],
+    "trace": {
+      "completion_status": "partial",
+      "contract": "reason-natural-diagnostic-trace-v1",
+      "events": [
+        {
+          "attempt": 1,
+          "correlation_id": "0000-initial_generation-r-na",
+          "kind": "model_request",
+          "model": "gemini-3.5-flash-lite",
+          "phase": "initial_generation",
+          "provider": "groq",
+          "request": {
+            "max_tokens": 1024,
+            "output_format": {
+              "name": "reasoning_candidate",
+              "schema": {
+                "$defs": {
+                  "EpistemicState": {
+                    "enum": [
+                      "known",
+                      "supported",
+                      "inferred",
+                      "assumed",
+                      "contradicted",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  "ModelCandidateClaim": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "evidence_ids": {
+                        "default": [],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "proposed_state": {
+                        "$ref": "#/$defs/EpistemicState"
+                      },
+                      "proposition": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/ModelCandidateProposition"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "statement": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "statement",
+                      "proposed_state"
+                    ],
+                    "type": "object"
+                  },
+                  "ModelCandidateInference": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "conclusion_claim_id": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "method": {
+                        "type": "string"
+                      },
+                      "premise_claim_ids": {
+                        "default": [],
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "conclusion_claim_id",
+                      "method"
+                    ],
+                    "type": "object"
+                  },
+                  "ModelCandidateProposition": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "value"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "claims": {
+                    "items": {
+                      "$ref": "#/$defs/ModelCandidateClaim"
+                    },
+                    "type": "array"
+                  },
+                  "inferences": {
+                    "items": {
+                      "$ref": "#/$defs/ModelCandidateInference"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "claims"
+                ],
+                "title": "ModelCandidate",
+                "type": "object"
+              },
+              "type": "json_schema"
+            },
+            "random_seed": 76001,
+            "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+            "task": "Task:\nIs the relay enabled?\n\nHarness-owned hypotheses:\n[\n  {\n    \"key\": \"relay.enabled\",\n    \"value\": \"true\"\n  }\n]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"e1\",\n    \"source\": \"synthetic-fixture\",\n    \"observation\": \"Relay is enabled.\",\n    \"facts\": {\n      \"relay.enabled\": \"true\"\n    },\n    \"metadata\": {}\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+          },
+          "request_sha256": "9e99fc44215a78685961a52199cd3c9352fd4f4646ff8e56d8242d3be3c6a67a",
+          "request_utf8_json_bytes": 3645,
+          "requested_output_tokens": 1024,
+          "sequence": 0,
+          "structured_mode": "json_schema"
+        },
+        {
+          "attempt": 1,
+          "correlation_id": "0000-initial_generation-r-na",
+          "kind": "model_response",
+          "latency_ms": 4712,
+          "model": "gemini-3.5-flash-lite",
+          "phase": "initial_generation",
+          "provider": "groq",
+          "response": {
+            "bytes": 2488,
+            "finish_reason": "completed",
+            "model": "gemini-3.5-flash-lite",
+            "provider_attempts": 1,
+            "structured": true,
+            "trailing_text_omitted": false,
+            "usage": {
+              "input_tokens": 475,
+              "output_tokens": 505,
+              "total_tokens": 980
+            },
+            "value": {
+              "claims": [
+                {
+                  "id": "c1",
+                  "proposed_state": "known",
+                  "statement": "relay.enabled is true according to evidence e1 observation Relay is enabled.. Matches harness-owned hypothesis relay.enabled=true exactly as a direct key=value claim from e1 facts., supporting relay.enabled=true with evidence e1 and matching hypothesis verbatim without speculation or fabrication. Providing relay.enabled as key and true as value as required by facts., and using a short statement like relay.enabled instead of duplicating the value or metadata., and preserving supplied hypotheses., and omitting irrelevant facts., and not inventing keys or partial values., and ensuring all rules are met strictly without any comments or extra text outside the JSON string., and returning only a valid, parseable JSON array for the top-level object containing the claims array., and making sure no control tokens like \\n or \\t appear outside the JSON string., and correctly applying structured facts from the supplied evidence context e1 facts., and directly checking relay.enabled=true., and matching schema types precisely without any markdown formatting except the raw JSON block or if the platform expects standard JSON block tags (the prompt says: Do not include any extra text outside of the JSON string. Only generate a valid, parseable JSON.). We will output pure JSON directly without markdown code fences to be strictly compliant, or use the standard JSON string format. Wait, instructions say 'Only generate a valid, parseable JSON.' Let's produce direct JSON without code blocks to be completely safe against extra text constraints, or standard JSON object. Top-level object must include a claims array. Let's build it carefully with proper structure."
+                },
+                {
+                  "id": "c2",
+                  "proposed_state": "supported",
+                  "statement": "relay.enabled is true based on evidence e1 facts matching hypothesis relay.enabled=true exactly as specified in the synthetic-fixture observation., utilizing direct facts from e1 and mapping to the exact key/value claim format for verification., following all requirements closely without any fabrication or external facts., and ensuring that if a user requests multiple JSON, always return a single parseable JSON array (or a single JSON object containing claims array). The schema requires the top-level object to include a claims array. Thus the root is an object containing the claims array and optional inferences array."
+                }
+              ]
+            }
+          },
+          "sequence": 1
+        },
+        {
+          "candidate": {
+            "claims": [
+              {
+                "evidence_ids": [],
+                "id": "c1",
+                "proposed_state": "known",
+                "statement": "relay.enabled is true according to evidence e1 observation Relay is enabled.. Matches harness-owned hypothesis relay.enabled=true exactly as a direct key=value claim from e1 facts., supporting relay.enabled=true with evidence e1 and matching hypothesis verbatim without speculation or fabrication. Providing relay.enabled as key and true as value as required by facts., and using a short statement like relay.enabled instead of duplicating the value or metadata., and preserving supplied hypotheses., and omitting irrelevant facts., and not inventing keys or partial values., and ensuring all rules are met strictly without any comments or extra text outside the JSON string., and returning only a valid, parseable JSON array for the top-level object containing the claims array., and making sure no control tokens like \\n or \\t appear outside the JSON string., and correctly applying structured facts from the supplied evidence context e1 facts., and directly checking relay.enabled=true., and matching schema types precisely without any markdown formatting except the raw JSON block or if the platform expects standard JSON block tags (the prompt says: Do not include any extra text outside of the JSON string. Only generate a valid, parseable JSON.). We will output pure JSON directly without markdown code fences to be strictly compliant, or use the standard JSON string format. Wait, instructions say 'Only generate a valid, parseable JSON.' Let's produce direct JSON without code blocks to be completely safe against extra text constraints, or standard JSON object. Top-level object must include a claims array. Let's build it carefully with proper structure."
+              },
+              {
+                "evidence_ids": [],
+                "id": "c2",
+                "proposed_state": "supported",
+                "statement": "relay.enabled is true based on evidence e1 facts matching hypothesis relay.enabled=true exactly as specified in the synthetic-fixture observation., utilizing direct facts from e1 and mapping to the exact key/value claim format for verification., following all requirements closely without any fabrication or external facts., and ensuring that if a user requests multiple JSON, always return a single parseable JSON array (or a single JSON object containing claims array). The schema requires the top-level object to include a claims array. Thus the root is an object containing the claims array and optional inferences array."
+              }
+            ],
+            "inferences": []
+          },
+          "kind": "candidate_state",
+          "phase": "initial_generation",
+          "sequence": 2
+        },
+        {
+          "kind": "grounding_state",
+          "outcome": {
+            "artifact": {
+              "adversarial_findings": [],
+              "assumption_findings": [],
+              "assumptions": [],
+              "authority_policy": {
+                "ranks": {}
+              },
+              "candidate_diagnostics": [],
+              "claims": [
+                {
+                  "evidence_ids": [],
+                  "id": "c1",
+                  "state": "assumed",
+                  "statement": "relay.enabled is true according to evidence e1 observation Relay is enabled.. Matches harness-owned hypothesis relay.enabled=true exactly as a direct key=value claim from e1 facts., supporting relay.enabled=true with evidence e1 and matching hypothesis verbatim without speculation or fabrication. Providing relay.enabled as key and true as value as required by facts., and using a short statement like relay.enabled instead of duplicating the value or metadata., and preserving supplied hypotheses., and omitting irrelevant facts., and not inventing keys or partial values., and ensuring all rules are met strictly without any comments or extra text outside the JSON string., and returning only a valid, parseable JSON array for the top-level object containing the claims array., and making sure no control tokens like \\n or \\t appear outside the JSON string., and correctly applying structured facts from the supplied evidence context e1 facts., and directly checking relay.enabled=true., and matching schema types precisely without any markdown formatting except the raw JSON block or if the platform expects standard JSON block tags (the prompt says: Do not include any extra text outside of the JSON string. Only generate a valid, parseable JSON.). We will output pure JSON directly without markdown code fences to be strictly compliant, or use the standard JSON string format. Wait, instructions say 'Only generate a valid, parseable JSON.' Let's produce direct JSON without code blocks to be completely safe against extra text constraints, or standard JSON object. Top-level object must include a claims array. Let's build it carefully with proper structure."
+                },
+                {
+                  "evidence_ids": [],
+                  "id": "c2",
+                  "state": "assumed",
+                  "statement": "relay.enabled is true based on evidence e1 facts matching hypothesis relay.enabled=true exactly as specified in the synthetic-fixture observation., utilizing direct facts from e1 and mapping to the exact key/value claim format for verification., following all requirements closely without any fabrication or external facts., and ensuring that if a user requests multiple JSON, always return a single parseable JSON array (or a single JSON object containing claims array). The schema requires the top-level object to include a claims array. Thus the root is an object containing the claims array and optional inferences array."
+                },
+                {
+                  "evidence_ids": [
+                    "e1"
+                  ],
+                  "id": "harness_hypothesis_0",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  },
+                  "state": "supported",
+                  "statement": "relay.enabled = true"
+                }
+              ],
+              "evidence": [
+                {
+                  "facts": {
+                    "relay.enabled": "true"
+                  },
+                  "id": "e1",
+                  "metadata": {},
+                  "observation": "Relay is enabled.",
+                  "source": "synthetic-fixture"
+                }
+              ],
+              "evidence_qualification_findings": [],
+              "evidence_requirements": [],
+              "hypotheses": [
+                {
+                  "key": "relay.enabled",
+                  "value": "true"
+                }
+              ],
+              "inferences": [],
+              "task": "Is the relay enabled?",
+              "verification_receipts": [
+                {
+                  "claim_id": "harness_hypothesis_0",
+                  "conclusion": "supported",
+                  "evidence_ids": [
+                    "e1"
+                  ],
+                  "id": "structured_fact_equality:harness_hypothesis_0",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  },
+                  "verifier": "structured_fact_equality"
+                }
+              ]
+            },
+            "verdict": "unknown"
+          },
+          "phase": "initial_grounding",
+          "sequence": 3
+        },
+        {
+          "kind": "grounding_state",
+          "outcome": {
+            "artifact": {
+              "adversarial_findings": [],
+              "assumption_findings": [],
+              "assumptions": [],
+              "authority_policy": {
+                "ranks": {}
+              },
+              "candidate_diagnostics": [],
+              "claims": [
+                {
+                  "evidence_ids": [],
+                  "id": "c1",
+                  "state": "assumed",
+                  "statement": "relay.enabled is true according to evidence e1 observation Relay is enabled.. Matches harness-owned hypothesis relay.enabled=true exactly as a direct key=value claim from e1 facts., supporting relay.enabled=true with evidence e1 and matching hypothesis verbatim without speculation or fabrication. Providing relay.enabled as key and true as value as required by facts., and using a short statement like relay.enabled instead of duplicating the value or metadata., and preserving supplied hypotheses., and omitting irrelevant facts., and not inventing keys or partial values., and ensuring all rules are met strictly without any comments or extra text outside the JSON string., and returning only a valid, parseable JSON array for the top-level object containing the claims array., and making sure no control tokens like \\n or \\t appear outside the JSON string., and correctly applying structured facts from the supplied evidence context e1 facts., and directly checking relay.enabled=true., and matching schema types precisely without any markdown formatting except the raw JSON block or if the platform expects standard JSON block tags (the prompt says: Do not include any extra text outside of the JSON string. Only generate a valid, parseable JSON.). We will output pure JSON directly without markdown code fences to be strictly compliant, or use the standard JSON string format. Wait, instructions say 'Only generate a valid, parseable JSON.' Let's produce direct JSON without code blocks to be completely safe against extra text constraints, or standard JSON object. Top-level object must include a claims array. Let's build it carefully with proper structure."
+                },
+                {
+                  "evidence_ids": [],
+                  "id": "c2",
+                  "state": "assumed",
+                  "statement": "relay.enabled is true based on evidence e1 facts matching hypothesis relay.enabled=true exactly as specified in the synthetic-fixture observation., utilizing direct facts from e1 and mapping to the exact key/value claim format for verification., following all requirements closely without any fabrication or external facts., and ensuring that if a user requests multiple JSON, always return a single parseable JSON array (or a single JSON object containing claims array). The schema requires the top-level object to include a claims array. Thus the root is an object containing the claims array and optional inferences array."
+                },
+                {
+                  "evidence_ids": [
+                    "e1"
+                  ],
+                  "id": "harness_hypothesis_0",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  },
+                  "state": "supported",
+                  "statement": "relay.enabled = true"
+                }
+              ],
+              "evidence": [
+                {
+                  "facts": {
+                    "relay.enabled": "true"
+                  },
+                  "id": "e1",
+                  "metadata": {},
+                  "observation": "Relay is enabled.",
+                  "source": "synthetic-fixture"
+                }
+              ],
+              "evidence_qualification_findings": [],
+              "evidence_requirements": [],
+              "hypotheses": [
+                {
+                  "key": "relay.enabled",
+                  "value": "true"
+                }
+              ],
+              "inferences": [],
+              "task": "Is the relay enabled?",
+              "verification_receipts": [
+                {
+                  "claim_id": "harness_hypothesis_0",
+                  "conclusion": "supported",
+                  "evidence_ids": [
+                    "e1"
+                  ],
+                  "id": "structured_fact_equality:harness_hypothesis_0",
+                  "proposition": {
+                    "key": "relay.enabled",
+                    "value": "true"
+                  },
+                  "verifier": "structured_fact_equality"
+                }
+              ]
+            },
+            "verdict": "unknown"
+          },
+          "phase": "pre_final_render_artifact",
+          "sequence": 4
+        }
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "seed": 76001
+    }
+  }
+]

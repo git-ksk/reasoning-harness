@@ -13,6 +13,17 @@ on:
           - gemini
           - gemma
           - signed-numeric-075
+          - operation-076
+          - operation-076-assessment
+          - operation-076-budget
+          - operation-076-budget-v2
+          - operation-076-budget-v2-resume
+          - operation-076-captured-budget-v1
+          - operation-076-captured-budget-v2
+          - operation-076-captured-degeneration-diagnostic
+          - operation-076-captured-fresh-v1
+          - operation-076-captured-fresh-v1-continue
+          - operation-076-captured-fresh-v1-remainder
 
 permissions:
   contents: read
@@ -23,7 +34,7 @@ concurrency:
 
 jobs:
   probe:
-    if: inputs.target != 'signed-numeric-075'
+    if: inputs.target == 'both' || inputs.target == 'gemini' || inputs.target == 'gemma'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -117,5 +128,513 @@ jobs:
         with:
           name: engine075-signed-numeric-${{ github.run_id }}
           path: ${{ runner.temp }}/engine075-signed-numeric/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076:
+    if: inputs.target == 'operation-076' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build and verify the exact paired runtime without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-operation-l3-v1 -p 'test_*.py' -v
+          python3 evaluation/engine076-operation-l3-v1/run.py build --pair "$RUNNER_TEMP/engine076-pair"
+          python3 evaluation/engine076-operation-l3-v1/run.py preflight --pair "$RUNNER_TEMP/engine076-pair" --out "$RUNNER_TEMP/engine076-preflight"
+      - name: One-shot separately authorized operation comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_OPERATION_L3_ADMISSION_JSON: ${{ secrets.ENGINE076_OPERATION_L3_ADMISSION_JSON }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/engine076-operation-l3-v1/run.py live --pair "$RUNNER_TEMP/engine076-pair" --out "$RUNNER_TEMP/engine076-live" --preflight "$RUNNER_TEMP/engine076-preflight/preflight.json"
+      - name: Preserve preflight and first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-operation-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-preflight/
+            ${{ runner.temp }}/engine076-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-assessment:
+    if: inputs.target == 'operation-076-assessment' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Rebuild and verify captured prefixes without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-operation-transform-v1 -p 'test_*.py' -v
+          python3 evaluation/engine076-operation-transform-v1/run.py build --build-dir "$RUNNER_TEMP/engine076-assessment-build"
+          python3 evaluation/engine076-operation-transform-v1/run.py preflight --build-dir "$RUNNER_TEMP/engine076-assessment-build" --out "$RUNNER_TEMP/engine076-assessment-preflight"
+      - name: One separately authorized assessment only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_OPERATION_L3_ADMISSION_JSON: ${{ secrets.ENGINE076_OPERATION_L3_ADMISSION_JSON }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/engine076-operation-transform-v1/run.py live --build-dir "$RUNNER_TEMP/engine076-assessment-build" --out "$RUNNER_TEMP/engine076-assessment-live" --preflight "$RUNNER_TEMP/engine076-assessment-preflight/preflight.json"
+      - name: Preserve continuation evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-assessment-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-assessment-preflight/
+            ${{ runner.temp }}/engine076-assessment-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-budget:
+    if: inputs.target == 'operation-076-budget' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build exact paired budget path and rehearse without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-budget-l3-v1 -p 'test_*.py' -v
+          python3 evaluation/engine076-budget-l3-v1/prepare.py build "$RUNNER_TEMP/engine076-budget-pair"
+          python3 evaluation/engine076-budget-l3-v1/prepare.py preflight "$RUNNER_TEMP/engine076-budget-pair" "$RUNNER_TEMP/engine076-budget-preflight"
+      - name: One separately authorized budget comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_OPERATION_L3_ADMISSION_JSON: ${{ secrets.ENGINE076_OPERATION_L3_ADMISSION_JSON }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/engine076-budget-l3-v1/live.py "$RUNNER_TEMP/engine076-budget-pair" "$RUNNER_TEMP/engine076-budget-live" "$RUNNER_TEMP/engine076-budget-preflight/preflight.json"
+      - name: Preserve budget comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-budget-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-budget-preflight/
+            ${{ runner.temp }}/engine076-budget-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-budget-v2:
+    if: inputs.target == 'operation-076-budget-v2' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build exact paired budget path and rehearse without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-budget-l3-v2 -p 'test_*.py' -v
+          python3 evaluation/engine076-budget-l3-v2/prepare_next.py build "$RUNNER_TEMP/engine076-budget-v2-pair"
+          python3 evaluation/engine076-budget-l3-v2/prepare_next.py preflight "$RUNNER_TEMP/engine076-budget-v2-pair" "$RUNNER_TEMP/engine076-budget-v2-preflight"
+      - name: One separately authorized budget comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_OPERATION_L3_ADMISSION_JSON: ${{ secrets.ENGINE076_OPERATION_L3_ADMISSION_JSON }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/engine076-budget-l3-v2/live_next.py "$RUNNER_TEMP/engine076-budget-v2-pair" "$RUNNER_TEMP/engine076-budget-v2-live" "$RUNNER_TEMP/engine076-budget-v2-preflight/preflight.json"
+      - name: Preserve budget comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-budget-v2-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-budget-v2-preflight/
+            ${{ runner.temp }}/engine076-budget-v2-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-budget-v2-resume:
+    if: inputs.target == 'operation-076-budget-v2-resume' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build exact paired budget path and rehearse without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-budget-l3-v2-resume -p 'test_*.py' -v
+          python3 evaluation/engine076-budget-l3-v2-resume/resume_prepare.py build "$RUNNER_TEMP/engine076-budget-v2-resume-pair"
+          python3 evaluation/engine076-budget-l3-v2-resume/resume_prepare.py preflight "$RUNNER_TEMP/engine076-budget-v2-resume-pair" "$RUNNER_TEMP/engine076-budget-v2-resume-preflight"
+      - name: One separately authorized budget comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_OPERATION_L3_ADMISSION_JSON: ${{ secrets.ENGINE076_OPERATION_L3_ADMISSION_JSON }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/engine076-budget-l3-v2-resume/resume_live.py "$RUNNER_TEMP/engine076-budget-v2-resume-pair" "$RUNNER_TEMP/engine076-budget-v2-resume-live" "$RUNNER_TEMP/engine076-budget-v2-resume-preflight/preflight.json"
+      - name: Preserve budget comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-budget-v2-resume-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-budget-v2-resume-preflight/
+            ${{ runner.temp }}/engine076-budget-v2-resume-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-captured-budget-v1:
+    if: inputs.target == 'operation-076-captured-budget-v1' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build exact paired budget path and rehearse without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-captured-budget-l3-v1 -p 'test_*.py' -v
+          python3 evaluation/engine076-captured-budget-l3-v1/captured_prepare.py build "$RUNNER_TEMP/engine076-captured-budget-v1-pair"
+          python3 evaluation/engine076-captured-budget-l3-v1/captured_prepare.py offline "$RUNNER_TEMP/engine076-captured-budget-v1-pair" "$RUNNER_TEMP/engine076-captured-budget-v1-preflight"
+      - name: One separately authorized budget comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_OPERATION_L3_ADMISSION_JSON: ${{ secrets.ENGINE076_OPERATION_L3_ADMISSION_JSON }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/engine076-captured-budget-l3-v1/captured_live.py "$RUNNER_TEMP/engine076-captured-budget-v1-pair" "$RUNNER_TEMP/engine076-captured-budget-v1-live" "$RUNNER_TEMP/engine076-captured-budget-v1-preflight/preflight.json"
+      - name: Preserve budget comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-captured-budget-v1-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-captured-budget-v1-preflight/
+            ${{ runner.temp }}/engine076-captured-budget-v1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-captured-budget-v2:
+    if: inputs.target == 'operation-076-captured-budget-v2' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build exact paired budget path and rehearse without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-captured-budget-l3-v2 -p 'test_*.py' -v
+          python3 evaluation/engine076-captured-budget-l3-v2/captured_prepare_v2.py build "$RUNNER_TEMP/engine076-captured-budget-v2-pair"
+          python3 evaluation/engine076-captured-budget-l3-v2/captured_prepare_v2.py offline "$RUNNER_TEMP/engine076-captured-budget-v2-pair" "$RUNNER_TEMP/engine076-captured-budget-v2-preflight"
+      - name: One separately authorized budget comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_OPERATION_L3_ADMISSION_JSON: ${{ secrets.ENGINE076_OPERATION_L3_ADMISSION_JSON }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/engine076-captured-budget-l3-v2/captured_live_v2.py "$RUNNER_TEMP/engine076-captured-budget-v2-pair" "$RUNNER_TEMP/engine076-captured-budget-v2-live" "$RUNNER_TEMP/engine076-captured-budget-v2-preflight/preflight.json"
+      - name: Preserve budget comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-captured-budget-v2-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-captured-budget-v2-preflight/
+            ${{ runner.temp }}/engine076-captured-budget-v2-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-captured-degeneration-diagnostic:
+    if: inputs.target == 'operation-076-captured-degeneration-diagnostic' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build exact baseline adapter and verify diagnostic requests without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-captured-degeneration-diagnostic -p 'test_*.py' -v
+          python3 evaluation/engine076-captured-degeneration-diagnostic/diagnostic.py build "$RUNNER_TEMP/engine076-captured-degeneration-diagnostic-pair" "$RUNNER_TEMP/engine076-captured-degeneration-diagnostic-preflight"
+      - name: One separately authorized request-only diagnosis
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_OPERATION_L3_ADMISSION_JSON: ${{ secrets.ENGINE076_OPERATION_L3_ADMISSION_JSON }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/engine076-captured-degeneration-diagnostic/diagnostic.py live "$RUNNER_TEMP/engine076-captured-degeneration-diagnostic-pair" "$RUNNER_TEMP/engine076-captured-degeneration-diagnostic-live" "$RUNNER_TEMP/engine076-captured-degeneration-diagnostic-preflight/preflight.json"
+      - name: Preserve diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-captured-degeneration-diagnostic-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-captured-degeneration-diagnostic-preflight/
+            ${{ runner.temp }}/engine076-captured-degeneration-diagnostic-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-captured-fresh-v1:
+    if: inputs.target == 'operation-076-captured-fresh-v1' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Verify exact builds and pin rejection without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-captured-fresh-v1 -p 'test_*.py' -v
+          python3 evaluation/engine076-captured-fresh-v1/live.py build "$RUNNER_TEMP/engine076-fresh-pair"
+      - name: Compare the fresh captured-path cohort once
+        timeout-minutes: 25
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: |
+          python3 evaluation/engine076-captured-fresh-v1/live.py run "$RUNNER_TEMP/engine076-fresh-pair" "$RUNNER_TEMP/engine076-fresh-live"
+      - name: Preserve fresh comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-captured-fresh-v1-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-fresh-pair/preflight/
+            ${{ runner.temp }}/engine076-fresh-pair/proof.json
+            ${{ runner.temp }}/engine076-fresh-pair/*.build.log
+            ${{ runner.temp }}/engine076-fresh-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-captured-fresh-v1-continue:
+    if: inputs.target == 'operation-076-captured-fresh-v1-continue' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Verify exact builds and pin rejection without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-captured-fresh-v1 -p 'test_*.py' -v
+          python3 evaluation/engine076-captured-fresh-v1/live.py build "$RUNNER_TEMP/engine076-fresh-pair"
+      - name: Compare only the seven unattempted slots
+        timeout-minutes: 25
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: |
+          python3 evaluation/engine076-captured-fresh-v1/live.py continue "$RUNNER_TEMP/engine076-fresh-pair" "$RUNNER_TEMP/engine076-fresh-live"
+      - name: Preserve fresh comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-captured-fresh-v1-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-fresh-pair/preflight/
+            ${{ runner.temp }}/engine076-fresh-pair/proof.json
+            ${{ runner.temp }}/engine076-fresh-pair/*.build.log
+            ${{ runner.temp }}/engine076-fresh-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-captured-fresh-v1-remainder:
+    if: inputs.target == 'operation-076-captured-fresh-v1-remainder' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Verify exact builds and pin rejection without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-captured-fresh-v1 -p 'test_*.py' -v
+          python3 evaluation/engine076-captured-fresh-v1/live.py build "$RUNNER_TEMP/engine076-fresh-pair"
+      - name: Evaluate the five unattempted slots with failure classification
+        timeout-minutes: 25
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: |
+          python3 evaluation/engine076-captured-fresh-v1/live.py remainder "$RUNNER_TEMP/engine076-fresh-pair" "$RUNNER_TEMP/engine076-fresh-live"
+      - name: Preserve fresh comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-captured-fresh-v1-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-fresh-pair/preflight/
+            ${{ runner.temp }}/engine076-fresh-pair/proof.json
+            ${{ runner.temp }}/engine076-fresh-pair/*.build.log
+            ${{ runner.temp }}/engine076-fresh-live/
           if-no-files-found: warn
           retention-days: 30

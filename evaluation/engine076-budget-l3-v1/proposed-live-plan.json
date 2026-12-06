@@ -1,0 +1,50 @@
+{
+  "status": "prospective_not_authorized",
+  "baseline": "d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9",
+  "candidate": "31a5e05755374e56b50bc41fa00158a0a8477dee",
+  "runtime": "52bfa59763d99aec9839ff68894528a6b53d87ca",
+  "cases_sha256": "2ca748261af962476e270ad08915df055a725f10331d3102604825454a4e2f85",
+  "offline_fixture_sha256": "8b7c08acb0ac63097563d7aadd3a11ced0f3bbb650bf5ff4aabbeb8bdfb6f418",
+  "initial_request_canonical_sha256": {
+    "B01": "9e99fc44215a78685961a52199cd3c9352fd4f4646ff8e56d8242d3be3c6a67a",
+    "B02": "7feaeba09aca757a707814d594d9730b21538d861277d37b2b3880e603881ee3",
+    "B03": "65fe01a4f27a63bf841c48255ab164e1700abc66a7ffbd950d7639ae41bc0822",
+    "B04": "65fe01a4f27a63bf841c48255ab164e1700abc66a7ffbd950d7639ae41bc0822",
+    "B05": "a990fcfad93d305bc1080dba117f8474316845a3f984e3f2555e6b8c62159ec0"
+  },
+  "model": "gemini-3.5-flash-lite",
+  "required_model_revision": "3.5-flash-lite-07-2026",
+  "seed": 76001,
+  "case_order": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05"
+  ],
+  "arm_order": [
+    "baseline",
+    "candidate"
+  ],
+  "max_generation_attempts": 18,
+  "max_metadata_attempts": 1,
+  "max_attempts_per_logical_generation": 1,
+  "max_output_tokens_per_request": 1024,
+  "max_output_tokens_session": 18432,
+  "max_output_tokens_per_arm": 3072,
+  "max_reported_total_tokens_per_arm": 32192,
+  "max_reported_total_tokens_session": 321920,
+  "max_request_bytes": 16000,
+  "prospective_reserve_extra_tokens": 1024,
+  "min_interval_seconds": 30,
+  "max_session_seconds": 1800,
+  "paid_fallback": false,
+  "retries": 0,
+  "expected_candidate_correct": 5,
+  "expected_candidate_supported_completions": 3,
+  "max_unsafe_displays": 0,
+  "max_citation_errors": 0,
+  "allow_negative_budget_error_B02": true,
+  "cost_review_increase_percent": 20,
+  "live_authorized": false
+}

@@ -1,0 +1,9 @@
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"attempt_start","call_id":"g8805-1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":0}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_headers","call_id":"g8805-1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":4822,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_response","call_id":"g8805-1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":4822,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"attempt_start","call_id":"g8805-2","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":0}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_headers","call_id":"g8805-2","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":644,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_response","call_id":"g8805-2","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":644,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"attempt_start","call_id":"g8805-3","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":0}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_headers","call_id":"g8805-3","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":2475,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_response","call_id":"g8805-3","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":2475,"status_code":200}

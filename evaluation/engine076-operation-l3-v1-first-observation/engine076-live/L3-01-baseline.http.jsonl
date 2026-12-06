@@ -1,0 +1,12 @@
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"attempt_start","call_id":"g8517-1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":0}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_headers","call_id":"g8517-1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":636,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_response","call_id":"g8517-1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":636,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"attempt_start","call_id":"g8517-2","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":0}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_headers","call_id":"g8517-2","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":4769,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_response","call_id":"g8517-2","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":4769,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"attempt_start","call_id":"g8517-3","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":0}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_headers","call_id":"g8517-3","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":5308,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_response","call_id":"g8517-3","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":5308,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"attempt_start","call_id":"g8517-4","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":0}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_headers","call_id":"g8517-4","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":5439,"status_code":200}
+{"schema_version":"reason-google-attempt-telemetry-v1","event":"http_response","call_id":"g8517-4","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":5439,"status_code":200}

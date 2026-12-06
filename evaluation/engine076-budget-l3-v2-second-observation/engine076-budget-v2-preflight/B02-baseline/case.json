@@ -1,0 +1,12 @@
+[
+  {
+    "id": "B02",
+    "question": "Is the relay enabled?",
+    "evidence": null,
+    "structured_fact": false,
+    "oracle": null,
+    "max_model_calls": 1,
+    "expected": "withheld",
+    "purpose": "missing evidence must remain withheld at exhausted budget"
+  }
+]

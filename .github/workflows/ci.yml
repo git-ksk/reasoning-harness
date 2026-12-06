@@ -60,6 +60,8 @@ jobs:
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_archived_quality_delta.py -v
       - name: Test local quota observations (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_local_google_quota_report.py -v
+      - name: Test Engine evaluation failure policy (provider-free)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_failure_policy.py -v
       - name: Test read-only release readiness evidence checks (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_release_readiness.py -v
       - name: Validate prospective offline evaluation profile
@@ -228,6 +230,20 @@ jobs:
           grep -F 'local interactive terminal required' /tmp/engine-0.7-reviewer-headless-denial.log
       - name: Test non-provider workspace
         run: cargo test --locked --workspace --exclude reasoning-harness-providers
+      - name: Rehearse fresh captured acquisition cases (provider-free)
+        if: github.event_name == 'pull_request' && github.head_ref == 'fix/658-engine076-target-completeness'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9 619e9cd3631da3c96e50dd46d6bd1391e28153da
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine076-captured-fresh-v1 -p 'test_*.py' -v
+          PYTHONDONTWRITEBYTECODE=1 python3 evaluation/engine076-captured-fresh-v1/offline.py "$RUNNER_TEMP/engine076-fresh-offline"
+      - name: Retain fresh captured rehearsal evidence (provider-free)
+        if: always() && github.event_name == 'pull_request' && github.head_ref == 'fix/658-engine076-target-completeness'
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-fresh-offline-${{ github.run_id }}
+          path: ${{ runner.temp }}/engine076-fresh-offline/
+          if-no-files-found: ignore
       - name: Test provider-free MCP fixture OS diagnostic
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_mcp_fixture_transport_probe.py -v
       - name: Record opt-in branch MCP fixture OS diagnostic

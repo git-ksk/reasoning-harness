@@ -205,21 +205,118 @@ test('targeted retry only for exact provider-free pre-step cancellation') do
 end
 test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
-  successor = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
+  current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
+  successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - operation-076-captured-fresh-v1-remainder\n", '')
+                     .sub("          - operation-076-captured-fresh-v1-continue\n", '')
+                     .sub("          - operation-076-captured-fresh-v1\n", '')
+                     .sub("          - operation-076-captured-degeneration-diagnostic\n", '')
+                     .sub("          - operation-076-captured-budget-v2\n", '')
+                     .sub("          - operation-076-captured-budget-v1\n", '')
+                     .sub("          - operation-076-budget-v2-resume\n", '')
+                     .sub("          - operation-076-budget-v2\n", '')
+                     .sub("          - operation-076-budget\n", '')
+                     .sub("          - operation-076-assessment\n", '')
+                     .sub("          - operation-076\n", '')
+                     .sub("    if: inputs.target == 'both' || inputs.target == 'gemini' || inputs.target == 'gemma'",
+                          "    if: inputs.target != 'signed-numeric-075'")
   assert(W.verify_signed_numeric_route(original, successor))
   rejects { W.verify_signed_numeric_route(original, successor.sub("inputs.target != 'signed-numeric-075'", 'true')) }
   rejects { W.verify_signed_numeric_route(original, successor.sub("github.run_attempt == '1'", 'true')) }
 end
-test('active Engine 0.7.5 coordinate retains strict package gate') do
+test('operation 076 accepts exact successor and rejects credential or route drift') do
+  original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
+  current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
+  continuation = current.split("\n  operation-076-captured-fresh-v1-remainder:\n", 2).first.sub("          - operation-076-captured-fresh-v1-remainder\n", '')
+  fresh = continuation.split("\n  operation-076-captured-fresh-v1-continue:\n", 2).first.sub("          - operation-076-captured-fresh-v1-continue\n", '')
+  degeneration = fresh.split("\n  operation-076-captured-fresh-v1:\n", 2).first.sub("          - operation-076-captured-fresh-v1\n", '')
+  captured_v2 = degeneration.split("\n  operation-076-captured-degeneration-diagnostic:\n", 2).first.sub("          - operation-076-captured-degeneration-diagnostic\n", '')
+  captured_v1 = captured_v2.split("\n  operation-076-captured-budget-v2:\n", 2).first.sub("          - operation-076-captured-budget-v2\n", '')
+  resume = captured_v1.split("\n  operation-076-captured-budget-v1:\n", 2).first.sub("          - operation-076-captured-budget-v1\n", '')
+  budget_v2 = resume.split("\n  operation-076-budget-v2-resume:\n", 2).first.sub("          - operation-076-budget-v2-resume\n", '')
+  budget = budget_v2.split("\n  operation-076-budget-v2:\n", 2).first.sub("          - operation-076-budget-v2\n", '')
+  assessment = budget.split("\n  operation-076-budget:\n", 2).first.sub("          - operation-076-budget\n", '')
+  predecessor = assessment.split("\n  operation-076-assessment:\n", 2).first.sub("          - operation-076-assessment\n", '')
+  assert(W.verify_operation_076_route(original, predecessor))
+  assert(W.verify_google_manual_route(original, predecessor))
+  assert(W.verify_operation_076_assessment_route(original, assessment))
+  assert(W.verify_google_manual_route(original, assessment))
+  assert(W.verify_operation_076_budget_route(original, budget))
+  assert(W.verify_google_manual_route(original, budget))
+  assert(W.verify_operation_076_budget_v2_route(original, budget_v2))
+  assert(W.verify_google_manual_route(original, budget_v2))
+  assert(W.verify_operation_076_budget_v2_resume_route(original, resume))
+  assert(W.verify_google_manual_route(original, resume))
+  assert(W.verify_operation_076_captured_budget_route(original, captured_v1))
+  assert(W.verify_google_manual_route(original, captured_v1))
+  assert(W.verify_operation_076_captured_budget_v2_route(original, captured_v2))
+  assert(W.verify_google_manual_route(original, captured_v2))
+  assert(W.verify_operation_076_degeneration_route(original, degeneration))
+  assert(W.verify_google_manual_route(original, fresh))
+  assert(W.verify_google_manual_route(original, continuation))
+  assert(W.verify_google_manual_route(original, current))
+  rejects { W.verify_signed_numeric_route(original, current) }
+  [
+    ["inputs.target == 'operation-076' &&", "true &&"],
+    ["inputs.target == 'operation-076-assessment' &&", "true &&"],
+    ["inputs.target == 'operation-076-budget' &&", "true &&"],
+    ["inputs.target == 'operation-076-budget-v2' &&", "true &&"],
+    ["inputs.target == 'operation-076-budget-v2-resume' &&", "true &&"],
+    ["inputs.target == 'operation-076-captured-budget-v1' &&", "true &&"],
+    ["inputs.target == 'operation-076-captured-budget-v2' &&", "true &&"],
+    ["inputs.target == 'operation-076-captured-degeneration-diagnostic' &&", "true &&"],
+    ["inputs.target == 'operation-076-captured-fresh-v1' &&", "true &&"],
+    ["inputs.target == 'operation-076-captured-fresh-v1-continue' &&", "true &&"],
+    ["inputs.target == 'operation-076-captured-fresh-v1-remainder' &&", "true &&"],
+    ['run: python3 evaluation/engine076-captured-degeneration-diagnostic/diagnostic.py live', 'run: echo bypass'],
+    ['run: python3 evaluation/engine076-captured-budget-l3-v2/captured_live_v2.py', 'run: echo bypass'],
+    ['run: python3 evaluation/engine076-captured-budget-l3-v1/captured_live.py', 'run: echo bypass'],
+    ['run: python3 evaluation/engine076-budget-l3-v2-resume/resume_live.py', 'run: echo bypass'],
+    ['run: python3 evaluation/engine076-budget-l3-v2/live_next.py', 'run: echo bypass'],
+    ['run: python3 evaluation/engine076-budget-l3-v1/live.py', 'run: echo bypass'],
+    ['run: python3 evaluation/engine076-operation-transform-v1/run.py live', 'run: echo bypass'],
+    ["github.run_attempt == '1'", "true"],
+    ["refs/heads/fix/658-engine076-target-completeness", "refs/heads/main"],
+    ["inputs.target == 'both' || inputs.target == 'gemini' || inputs.target == 'gemma'", "true"],
+    ['ENGINE076_OPERATION_L3_ADMISSION_JSON', 'UNREVIEWED_KEY'],
+    ['timeout-minutes: 80', 'timeout-minutes: 100'],
+    ['run: python3 evaluation/engine076-operation-l3-v1/run.py live', 'run: echo bypass'],
+    ['workflow_dispatch:', 'push:']
+  ].each do |before, after|
+    changed = current.sub(before, after)
+    assert(changed != current)
+    rejects { W.verify_google_manual_route(original, changed) }
+  end
+end
+test('operation 076 non-route references pinned without broad exemptions') do
+  reviewed = W.operation_076_non_route_references(W::ROOT)
+  assert(reviewed.values.map(&:size).sort == [2, 33])
+  Dir.mktmpdir do |dir|
+    paths = [W::OPERATION_076_REFERENCES] + reviewed.values.flat_map(&:keys)
+    paths.each do |path|
+      target = File.join(dir, path)
+      FileUtils.mkdir_p(File.dirname(target))
+      FileUtils.cp(File.join(W::ROOT, path), target)
+    end
+    assert(W.operation_076_non_route_references(dir) == reviewed)
+    path = reviewed.values.find { |files| files.size == 33 }.keys.first
+    File.open(File.join(dir, path), 'a') { |f| f.puts ' ' }
+    rejects { W.operation_076_non_route_references(dir) }
+    FileUtils.cp(File.join(W::ROOT, path), File.join(dir, path))
+    File.open(File.join(dir, W::OPERATION_076_REFERENCES), 'a') { |f| f.puts ' ' }
+    rejects { W.operation_076_non_route_references(dir) }
+  end
+end
+test('active Engine 0.7.6 coordinate retains strict package gate') do
   original, = W.parse(W.git(W::ROOT, 'show', "#{W::ACTIVE_FLOOR}:.github/workflows/fresh-install-acceptance.yml"))
   updated, = W.parse(File.binread(File.join(W::ROOT, '.github/workflows/fresh-install-acceptance.yml')))
   a = original['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
   b = updated['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
   reviewed = W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a)
   assert(reviewed == b)
-  assert(reviewed['run'].include?('test "$ENGINE_VERSION" = "0.7.5"'))
-  assert(reviewed != b.merge('run' => b['run'].sub('test "$ENGINE_VERSION" = "0.7.5"', 'true')))
+  assert(reviewed['run'].include?('test "$ENGINE_VERSION" = "0.7.6"'))
+  assert(reviewed != b.merge('run' => b['run'].sub('test "$ENGINE_VERSION" = "0.7.6"', 'true')))
   assert(W.reviewed_gate_step('fresh-install-acceptance.yml', 'other-job', a) == a)
   rejects { W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a.merge('run' => a['run'].sub('test "$ENGINE_VERSION" = "0.7.4"', 'true'))) }
 end
-puts '10 workflow governance tests passed'
+puts '12 workflow governance tests passed'

@@ -1,0 +1,21 @@
+{
+  "approval": "engine076-degeneration-seed-prompt-2-plus-1",
+  "target": "operation-076-captured-degeneration-diagnostic",
+  "model": "gemini-3.5-flash-lite",
+  "revision": "3.5-flash-lite-07-2026",
+  "last_manifest": "56e2e39b5c3d7c9cae7c3a488a19c7f578559a9be7ba6338943ab75419b40641",
+  "max_generation": 2,
+  "max_metadata": 1,
+  "max_output": 2048,
+  "prior_generation": 37,
+  "prior_metadata": 9,
+  "prior_known_total": 22471,
+  "prior_unknown": 5,
+  "paid": false,
+  "retries": 0,
+  "files": {
+    "fixture.rs": "1c64c8d6266b10a75024201b70b06e9cfd7315487d47693756a18c3b0a75c6a3",
+    "seed-only.json": "87e101e02644a81c2ce31d6740c69adbc92f165fc8728a3b8e77aed9a29b3bb8",
+    "prompt-only.json": "eed3611c773f1949bc3621f484df1c1f9ba3b93ed18290d795b7c19c9ca4d9eb"
+  }
+}

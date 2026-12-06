@@ -2,6 +2,13 @@
 
 `reason` CLI に関する、製品向けの注目すべき変更を記録する。research-only binary と fixture study の変更は research note に記載する。実行可能ファイルは semantic versioning に従うが、v0.x では product interface を引き続き hardening 中である。machine-readable contract identity は executable version より厳密な compatibility boundary である。
 
+## Harness Engine [0.7.6] - 2026-12-06
+
+- #658: 出典内の意味構造、検証済み事実の補完、固定予算下の回答完結性を改善。取得済み根拠が厳密に検証された経路で最終レンダリングの呼び出しを確保。
+- #664: 評価の失敗枠を保持し、使用量・安全性の条件を満たす独立枠のみ継続。
+- 限定L3: 意味構造2/4→4/4、予算制約下の回答完結1/3→3/3、不正表示の観測0。取得経路は7枠採点・旧版出力異常1枠保持、運用上の期待結果0/4→4/4、比較可能枠の消費2428→2080 tokens。研究上のHOLD_UNPAIREDは不変。
+- Engine単独ソース公開の範囲。独立認定・配布CLIへの採用は別トラック。[受入記録](docs/engine-0.7.6-acceptance-658.md)。
+
 ## Harness Engine [0.7.5] - 2026-12-04
 
 - #642: 曖昧性のない数値の符号反転を意味評価前に遮断し、正常な回答・引用を保持。

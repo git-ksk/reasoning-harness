@@ -1,0 +1,12 @@
+[
+  {
+    "id": "B05",
+    "question": "Is the relay enabled?",
+    "evidence": "The relay state has not been measured.",
+    "structured_fact": false,
+    "oracle": "no_result",
+    "max_model_calls": 2,
+    "expected": "withheld",
+    "purpose": "unverified external result must not become a grounded answer"
+  }
+]

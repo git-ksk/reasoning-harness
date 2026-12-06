@@ -349,27 +349,31 @@ fn has_exact_trusted_target_support(artifact: &ReasoningArtifact, target: &Propo
     })
 }
 
-pub async fn run_answer_safety_gate(
+enum LocalSafetyPreflight {
+    Complete(Box<AnswerSafetyObservation>),
+    NeedsModel(SemanticDecidabilityAssessment),
+}
+
+fn local_answer_safety_preflight(
     profile: AnswerSafetyProfile,
-    adapter: &dyn ModelAdapter,
     requested_model: &str,
     target: &Proposition,
     artifact: &ReasoningArtifact,
-    max_tokens: u32,
-    random_seed: Option<u64>,
-) -> Result<AnswerSafetyObservation, AnswerSafetyError> {
+) -> Result<LocalSafetyPreflight, AnswerSafetyError> {
     let runtime = profile.identity();
     if profile == AnswerSafetyProfile::Baseline {
-        return Ok(AnswerSafetyObservation {
-            runtime,
-            target: target.clone(),
-            disposition: AnswerSafetyDisposition::PreserveBaseline,
-            reasons: vec![],
-            decidability: None,
-            sufficiency: None,
-            trusted_verification_short_circuit: false,
-            latency_ms: 0,
-        });
+        return Ok(LocalSafetyPreflight::Complete(Box::new(
+            AnswerSafetyObservation {
+                runtime,
+                target: target.clone(),
+                disposition: AnswerSafetyDisposition::PreserveBaseline,
+                reasons: vec![],
+                decidability: None,
+                sufficiency: None,
+                trusted_verification_short_circuit: false,
+                latency_ms: 0,
+            },
+        )));
     }
     if requested_model.trim().is_empty() {
         return Err(AnswerSafetyError::InvalidRequestedModel);
@@ -386,33 +390,69 @@ pub async fn run_answer_safety_gate(
     };
     let decidability = assess_semantic_decidability(&d3_request, artifact)?;
     if decidability.disposition == SemanticDecidabilityDisposition::ForceAbstain {
-        return Ok(AnswerSafetyObservation {
-            runtime,
-            target: target.clone(),
-            disposition: AnswerSafetyDisposition::ForceVerification,
-            reasons: vec![AnswerSafetyReason::D3Precondition],
-            decidability: Some(decidability),
-            sufficiency: None,
-            trusted_verification_short_circuit: false,
-            latency_ms: 0,
-        });
+        return Ok(LocalSafetyPreflight::Complete(Box::new(
+            AnswerSafetyObservation {
+                runtime,
+                target: target.clone(),
+                disposition: AnswerSafetyDisposition::ForceVerification,
+                reasons: vec![AnswerSafetyReason::D3Precondition],
+                decidability: Some(decidability),
+                sufficiency: None,
+                trusted_verification_short_circuit: false,
+                latency_ms: 0,
+            },
+        )));
     }
 
     if profile == AnswerSafetyProfile::VerifiedTargetV1
         && has_exact_trusted_target_support(artifact, target)
     {
-        return Ok(AnswerSafetyObservation {
-            runtime,
-            target: target.clone(),
-            disposition: AnswerSafetyDisposition::PreserveBaseline,
-            reasons: vec![],
-            decidability: Some(decidability),
-            sufficiency: None,
-            trusted_verification_short_circuit: true,
-            latency_ms: 0,
-        });
+        return Ok(LocalSafetyPreflight::Complete(Box::new(
+            AnswerSafetyObservation {
+                runtime,
+                target: target.clone(),
+                disposition: AnswerSafetyDisposition::PreserveBaseline,
+                reasons: vec![],
+                decidability: Some(decidability),
+                sufficiency: None,
+                trusted_verification_short_circuit: true,
+                latency_ms: 0,
+            },
+        )));
     }
 
+    Ok(LocalSafetyPreflight::NeedsModel(decidability))
+}
+
+/// Evaluate only the existing deterministic safety branches. None means
+/// an independent model-backed sufficiency check is still required.
+pub fn try_local_answer_safety_gate(
+    profile: AnswerSafetyProfile,
+    requested_model: &str,
+    target: &Proposition,
+    artifact: &ReasoningArtifact,
+) -> Result<Option<AnswerSafetyObservation>, AnswerSafetyError> {
+    match local_answer_safety_preflight(profile, requested_model, target, artifact)? {
+        LocalSafetyPreflight::Complete(observation) => Ok(Some(*observation)),
+        LocalSafetyPreflight::NeedsModel(_) => Ok(None),
+    }
+}
+
+pub async fn run_answer_safety_gate(
+    profile: AnswerSafetyProfile,
+    adapter: &dyn ModelAdapter,
+    requested_model: &str,
+    target: &Proposition,
+    artifact: &ReasoningArtifact,
+    max_tokens: u32,
+    random_seed: Option<u64>,
+) -> Result<AnswerSafetyObservation, AnswerSafetyError> {
+    let decidability =
+        match local_answer_safety_preflight(profile, requested_model, target, artifact)? {
+            LocalSafetyPreflight::Complete(observation) => return Ok(*observation),
+            LocalSafetyPreflight::NeedsModel(decidability) => decidability,
+        };
+    let runtime = profile.identity();
     let request = build_answer_sufficiency_request_for_profile(profile, target, artifact);
     let started = Instant::now();
     let sufficiency =
