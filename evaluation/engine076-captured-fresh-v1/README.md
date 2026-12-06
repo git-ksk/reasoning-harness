@@ -154,3 +154,10 @@ Google transient HTTP error without usage cannot continue through this
 runner. A safety violation fails acceptance. No failed slot is retried
 or removed. The report includes all eight slots and identifies the
 pairs available for formal review.
+
+The [remainder run](https://github.com/git-ksk/reasoning-harness/actions/runs/47601976979)
+scored F02 candidate and both arms of F03/F04. Its archive is
+`live-observation-47601976979/`. The cohort ended as
+`HOLD_UNPAIRED` with seven scored, one failed and zero unattempted.
+See the [integrated review](../../docs/engine-0.7.6-acceptance-658.md)
+for matched usage and the remaining acceptance requirement.

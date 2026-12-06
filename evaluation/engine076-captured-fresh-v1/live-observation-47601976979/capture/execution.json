@@ -1,0 +1,16 @@
+{
+  "head": "c30dd887ea84b4ffa4001f9798b66e0446c28228",
+  "plan_sha256": "22d1f449f4aac323f7948bb001b55b423a9634ce712e9900c600a0e28f381b95",
+  "manifest_sha256": "70760fc8586d120823f6dd6284b1ec4e410cb48032054ee0b6371c4bdee42290",
+  "source_sha256": "230535b342014dadaf5d9252c455e7bf757f8863da413b57c963374ffaac82e2",
+  "binaries": {
+    "baseline": "2068e013278e5d12778d9d3f6606991e6c3c0aa7872db5fc79ffb3a41537b2e3",
+    "candidate": "1c4807b809f0ff39e9eb7f54eeac33d3c73f9aa234018f68a886ad914e282fa6"
+  },
+  "run_id": 47601976979,
+  "credential_binding": true,
+  "first_run": 47598413187,
+  "continuation_sha256": "738e1edb36f374fba921cece2d2cf54a74d3cc88d9a9010090b0b5f8e1757daf",
+  "remainder_sha256": "2f3da142531b998046f15fcde970d6052b694496d143e14f78f01c958676bba2",
+  "previous_run": 47599249655
+}

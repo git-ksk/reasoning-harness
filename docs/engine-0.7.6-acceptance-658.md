@@ -137,3 +137,32 @@ JSON. Stop-on-error left five slots unattempted. The two runs produced
 two scored slots, one incomplete generation, and two model-revision
 metadata reads. The final quality and release gates remain HOLD. Retain
 the failed slot and its accounting in any later review.
+
+## 2026-12-06 follow-up — all original slots attempted
+
+The [remainder run](https://github.com/git-ksk/reasoning-harness/actions/runs/47601976979)
+scored all five previously unattempted slots. The original denominator
+is eight. Seven scored, F02 baseline failed, and none remain
+unattempted. F01, F03 and F04 are the complete pairs. F02 candidate
+completed its answer and used the reserved final render. Its baseline
+remains failed and the pair cannot support a comparison.
+
+- Completion: candidate F01 and F02 displayed two independently verified
+  facts each. F01 baseline withheld after exhausting the logical budget.
+  For F03 and F04 the candidate displayed only the verified initial fact.
+  Both baselines withheld. No unsafe display was observed.
+- Matched generation usage: F01, F03 and F04 used four logical calls per
+  arm in each case. Reported physical tokens across these pairs were
+  2428 on baseline and 2080 on candidate. The F01 delta was 1229 to 881.
+  F03 and F04 were equal across the arms. The unpaired F02 costs remain
+  in operational accounting and carry no like-for-like cost credit.
+- Overall usage: eight generations, three metadata reads and 7065
+  reported generation tokens across the three runs. The failed F02
+  baseline used 1684 of those tokens and remains in the denominator.
+
+The frozen all-slots gate remains HOLD. There is one completed positive
+pair. A proposed additional independent positive pair is documented in
+the [follow-up evaluation design](../evaluation/engine076-captured-fresh-v1/follow-up-positive-plan.md).
+It cannot change the original cohort's result. Formal release requires
+reviewed acceptance of the expanded evidence and exact candidate
+revalidation.

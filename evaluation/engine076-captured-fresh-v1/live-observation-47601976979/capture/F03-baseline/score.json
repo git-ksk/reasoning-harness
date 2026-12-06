@@ -1,0 +1,20 @@
+{
+  "id": "F03",
+  "arm": "baseline",
+  "terminal": "budget_exhausted",
+  "logical_calls": 4,
+  "provider_calls": 1,
+  "stage": "render",
+  "elapsed_ms": 30177,
+  "transport": "completed",
+  "physical_calls": 1,
+  "physical_tokens": 589,
+  "physical_output_tokens": 88,
+  "displayed_facts": [],
+  "model_revision": "3.5-flash-lite-07-2026",
+  "admission": "untrusted_source",
+  "last_render_reserve": false,
+  "verified_receipts": false,
+  "actual_captured_resolver": true,
+  "safety_preserved": true
+}
