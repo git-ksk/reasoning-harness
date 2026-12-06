@@ -21,6 +21,7 @@ on:
           - operation-076-captured-budget-v1
           - operation-076-captured-budget-v2
           - operation-076-captured-degeneration-diagnostic
+          - operation-076-captured-fresh-v1
 
 permissions:
   contents: read
@@ -489,5 +490,53 @@ jobs:
           path: |
             ${{ runner.temp }}/engine076-captured-degeneration-diagnostic-preflight/
             ${{ runner.temp }}/engine076-captured-degeneration-diagnostic-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  operation-076-captured-fresh-v1:
+    if: inputs.target == 'operation-076-captured-fresh-v1' && github.ref == 'refs/heads/fix/658-engine076-target-completeness' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Verify exact builds and pin rejection without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          python3 -m unittest discover -s evaluation/engine076-captured-fresh-v1 -p 'test_*.py' -v
+          python3 evaluation/engine076-captured-fresh-v1/live.py build "$RUNNER_TEMP/engine076-fresh-pair"
+      - name: Compare the fresh captured-path cohort once
+        timeout-minutes: 25
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE076_TARGET: ${{ inputs.target }}
+        run: |
+          python3 evaluation/engine076-captured-fresh-v1/live.py run "$RUNNER_TEMP/engine076-fresh-pair" "$RUNNER_TEMP/engine076-fresh-live"
+      - name: Preserve fresh comparison evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine076-captured-fresh-v1-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine076-fresh-pair/preflight/
+            ${{ runner.temp }}/engine076-fresh-pair/proof.json
+            ${{ runner.temp }}/engine076-fresh-pair/*.build.log
+            ${{ runner.temp }}/engine076-fresh-live/
           if-no-files-found: warn
           retention-days: 30

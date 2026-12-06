@@ -80,10 +80,20 @@ effective seed. They used a 1024 output-token ceiling and ranged from
 were local. This verifies request serialization for the unchanged
 adapter in both revisions.
 
-The fresh L3 comparison remains unexecuted. No eligible live route
-for this scope has been accepted yet; the generic live benchmark does
-not establish this scope's aggregate request ceiling or exact path.
-The historical held route is not reused or modified. No runtime or
-release scope is changed. Formal acceptance still requires direct
-live evidence or an expressly approved narrower release and exact
-candidate revalidation.
+## One-shot CI comparison
+
+The existing `google-quota-single-probe` workflow has a dedicated
+`operation-076-captured-fresh-v1` target on the #659 branch. Immediately
+before dispatch, check billing and the nine-request reserve from the Mac,
+look for overlapping Actions work and check this target's dispatch history.
+Use the reviewed branch head. The workflow builds both exact revisions and
+passes the request-pin rejection control before exposing the existing CI
+credential to the comparison. Previous starts of this cohort, a workflow
+rerun, a key fingerprint mismatch and a model revision mismatch stop the
+run. The metadata check and up to eight fourth-stage calls are the only
+provider requests. The first three stages remain controlled inputs to
+both arms. Failed execution stops the comparison and preserves the evidence
+collected up to that point.
+
+Formal acceptance requires reviewing the direct result and its archived
+evidence. Historical captures and their execution routes remain frozen.

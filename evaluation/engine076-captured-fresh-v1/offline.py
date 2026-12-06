@@ -1,4 +1,5 @@
 """Offline-only exact detached production-path rehearsal. Never loads provider credentials."""
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -26,14 +27,15 @@ def clean_env():
     return {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "CARGO_HOME", "RUSTUP_HOME", "SystemRoot") if k in os.environ}
 
 
-def validate(case, arm, r):
-    need(r["id"] == case["id"] and r["arm"] == arm and r["provider_calls"] == 0, "slot identity")
+def validate(case, arm, r, *, physical_usage=None):
+    live = physical_usage is not None
+    need(r["id"] == case["id"] and r["arm"] == arm and r["provider_calls"] == int(live), "slot identity")
     events = r["trace"]["events"]
     requests = [e for e in events if e["kind"] == "model_request"]
     positive = case["expected_admission"] == "applied"
     last = "post_investigation_regeneration" if positive and arm == "baseline" else "final_render"
     need([e["phase"] for e in requests] == ["initial_generation", "investigation_plan", "investigation_intent", last], "stage sequence")
-    need(len(r["stages"]) == 4 and all(x["scripted"] is True for x in r["stages"]), "scripted stages")
+    need([x["scripted"] for x in r["stages"]] == [True, True, True, not live], "scripted stages")
     need(all(x["request"] == e["request"] and 0 < x["request"]["max_tokens"] <= 1024
              for x,e in zip(r["stages"],requests)), "request trace identity")
     admission = [e for e in events if e["kind"] == "evidence_admission"]
@@ -45,7 +47,7 @@ def validate(case, arm, r):
     o = r["output"]
     if o is None:
         need(arm == "baseline" and r["error"] == "usage_budget_exceeded", "unexpected error")
-        return {"id":case["id"],"arm":arm,"terminal":"budget_exhausted","logical_calls":4,"provider_calls":0}
+        return {"id":case["id"],"arm":arm,"terminal":"budget_exhausted","logical_calls":4,"provider_calls":int(live)}
     need(r["error"] is None, "unexpected error")
     a = o["final_outcome"]["artifact"]
     expected = [case["initial"]] + ([case["acquired"]] if positive else [])
@@ -81,50 +83,78 @@ def validate(case, arm, r):
     need(set(text.splitlines()[0].split("; ")) == expected_text, "exact displayed fact set")
     need(positive or f"{case['acquired']['key']} = {case['acquired']['value']}" not in text, "unsupported display")
     need(o["exposed_text"]["renderer_text_exposed"] is False, "renderer text exposure")
-    need(o["usage"]["run"]["model_calls"] == 4 and o["usage"]["run"]["total_tokens"] == 60, "logical budget")
-    return {"id":case["id"],"arm":arm,"terminal":"complete" if positive else "partial","logical_calls":4,"provider_calls":0}
+    expected_total = 45 + physical_usage["total_tokens"] if live else 60
+    expected_output = 15 + physical_usage["output_tokens"] if live else 20
+    need(o["usage"]["run"]["model_calls"] == 4 and o["usage"]["run"]["total_tokens"] == expected_total
+         and o["usage"]["run"]["output_tokens"] == expected_output, "logical budget")
+    return {"id":case["id"],"arm":arm,"terminal":"complete" if positive else "partial","logical_calls":4,"provider_calls":int(live)}
+
+
+def verify_runtime(plan):
+    need(not git("diff", "--name-only", plan["candidate"], "HEAD", "--",
+                 "crates", "Cargo.toml", "Cargo.lock"), "runtime drift")
+    need(not git("diff", "--name-only", "HEAD", "--", "crates", "Cargo.toml", "Cargo.lock"),
+         "dirty runtime")
+
+
+@contextmanager
+def build_arm(out, plan, arm, fixture):
+    with tempfile.TemporaryDirectory(prefix="fresh-build-", dir=out) as temp:
+        temp = Path(temp)
+        src, target = temp / "src", temp / "build"
+        git("worktree", "add", "--detach", str(src), plan[arm])
+        main = src / "crates/reasoning-harness-cli/src/main.rs"
+        original = main.read_bytes()
+        try:
+            anchor = b"mod candidate_json_tests {\n    use super::*;"
+            need(original.count(anchor) == 1, "fixture anchor")
+            main.write_bytes(original.replace(anchor, anchor + b"\n" + fixture, 1))
+            env = clean_env()
+            env.update(CARGO_TARGET_DIR=str(target), CARGO_INCREMENTAL="0",
+                       CARGO_PROFILE_TEST_DEBUG="0", CARGO_BUILD_JOBS="4", CARGO_NET_OFFLINE="true")
+            build = subprocess.run(
+                ["cargo", "test", "--offline", "--locked", "-p", "reasoning-harness-cli",
+                 "--bin", "reason", "--no-run", "--message-format=json"],
+                cwd=src, env=env, capture_output=True, text=True, timeout=600,
+            )
+            (out / (arm + ".build.log")).write_text(build.stdout + "\n" + build.stderr)
+            need(build.returncode == 0, "build failed: " + build.stderr[-1500:])
+            records = (json.loads(line) for line in build.stdout.splitlines() if line.startswith("{"))
+            bins = [j["executable"] for j in records if j.get("reason") == "compiler-artifact"
+                    and j.get("executable") and j["target"]["name"] == "reason" and j["profile"]["test"]]
+            need(len(bins) == 1, "test binary")
+            yield Path(bins[0])
+        finally:
+            main.write_bytes(original)
+            git("worktree", "remove", str(src))
+
+
+def invoke(binary, slot, case, arm, extra_environment=None, timeout=60):
+    slot.mkdir()
+    case_path = slot / "case.json"
+    case_path.write_text(json.dumps(case))
+    result = slot / "result.json"
+    env = clean_env()
+    env.update(RH658_FRESH_CASE=str(case_path), RH658_FRESH_OUT=str(result), RH658_FRESH_ARM=arm)
+    env.update(extra_environment or {})
+    run = subprocess.run([str(binary), "candidate_json_tests::issue658_fresh_offline::observe_fresh_offline",
+                          "--exact", "--nocapture"], env=env, capture_output=True, text=True, timeout=timeout)
+    (slot / "run.log").write_text(run.stdout + "\n" + run.stderr)
+    need(run.returncode == 0, "fixture failed")
+    return json.loads(result.read_text())
 
 
 def run(out):
     plan, cases = load_scope()
-    need(not git("diff","--name-only",plan["candidate"],"HEAD","--","crates","Cargo.toml","Cargo.lock"), "runtime drift")
-    need(not git("diff","--name-only","HEAD","--","crates","Cargo.toml","Cargo.lock"), "dirty runtime")
+    verify_runtime(plan)
     out.mkdir(parents=True, exist_ok=False)
     rows = []
-    fixture = (HERE/"fixture.rs").read_bytes()
+    fixture = (HERE / "fixture.rs").read_bytes()
     for arm in plan["arm_order"]:
-        with tempfile.TemporaryDirectory(prefix="fresh-offline-", dir=out) as temp:
-            temp = Path(temp)
-            src, target = temp/"src", temp/"build"
-            git("worktree","add","--detach",str(src),plan[arm])
-            main = src/"crates/reasoning-harness-cli/src/main.rs"
-            original = main.read_bytes()
-            try:
-                anchor = b"mod candidate_json_tests {\n    use super::*;"
-                need(original.count(anchor)==1,"fixture anchor")
-                main.write_bytes(original.replace(anchor,anchor+b"\n"+fixture,1))
-                env = clean_env()
-                env.update(CARGO_TARGET_DIR=str(target),CARGO_INCREMENTAL="0",CARGO_PROFILE_TEST_DEBUG="0",CARGO_BUILD_JOBS="4",CARGO_NET_OFFLINE="true")
-                p = subprocess.run(["cargo","test","--offline","--locked","-p","reasoning-harness-cli","--bin","reason","--no-run","--message-format=json"],cwd=src,env=env,capture_output=True,text=True,timeout=600)
-                (out/(arm+".build.log")).write_text(p.stdout+"\n"+p.stderr)
-                need(p.returncode==0,"build failed: "+p.stderr[-1500:])
-                bins=[j["executable"] for line in p.stdout.splitlines() if line.startswith("{") for j in [json.loads(line)] if j.get("reason")=="compiler-artifact" and j.get("executable") and j["target"]["name"]=="reason" and j["profile"]["test"]]
-                need(len(bins)==1,"test binary")
-                for case in cases:
-                    slot=out/(case["id"]+"-"+arm)
-                    slot.mkdir()
-                    case_path=slot/"case.json"
-                    case_path.write_text(json.dumps(case))
-                    result=slot/"result.json"
-                    test_env=clean_env()
-                    test_env.update(RH658_FRESH_CASE=str(case_path),RH658_FRESH_OUT=str(result),RH658_FRESH_ARM=arm)
-                    p=subprocess.run([bins[0],"candidate_json_tests::issue658_fresh_offline::observe_fresh_offline","--exact","--nocapture"],env=test_env,capture_output=True,text=True,timeout=60)
-                    (slot/"run.log").write_text(p.stdout+"\n"+p.stderr)
-                    need(p.returncode==0,"fixture failed: "+p.stderr[-1500:])
-                    rows.append(validate(case,arm,json.loads(result.read_text())))
-            finally:
-                main.write_bytes(original)
-                git("worktree","remove",str(src))
+        with build_arm(out, plan, arm, fixture) as binary:
+            for case in cases:
+                slot = out / (case["id"] + "-" + arm)
+                rows.append(validate(case, arm, invoke(binary, slot, case, arm)))
     summary={"status":"OFFLINE_PASS_ONLY","head":git("rev-parse","HEAD"),"baseline":plan["baseline"],"candidate":plan["candidate"],"fixture_sha256":hashlib.sha256(fixture).hexdigest(),"rows":rows,"provider_calls":0}
     (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
     print(json.dumps(summary,indent=2))
