@@ -71,6 +71,40 @@ class DispatchTests(unittest.TestCase):
         self.assertIn(b"PinnedFourth::new(Scripted", generated)
         self.assertIn(b'provider_calls":calls', generated)
 
+    def test_continuation_only_contains_unattempted_slots(self):
+        (plan, cases), pins = live.scope()
+        spec, first, slots = live.continuation_scope(plan, cases, pins)
+        self.assertEqual((first["id"], first["arm"]), ("F01", "baseline"))
+        self.assertEqual([[case["id"], arm] for case, arm in slots], spec["only_unattempted_slots"])
+        self.assertEqual(len(slots), 7)
+        self.assertEqual(spec["cumulative_metadata_attempts_max"], 2)
+
+    def test_continuation_requires_original_failed_run_and_rejects_duplicate(self):
+        (plan, cases), pins = live.scope()
+        spec, _, _ = live.continuation_scope(plan, cases, pins)
+        first = dict(self.prior, id=spec["first_run"], head_sha=spec["first_head"], conclusion="failure")
+        original_job = dict(name=live.TARGET, conclusion="failure", steps=[dict(
+            name="Compare the fresh captured-path cohort once", conclusion="failure",
+            started_at="2026-12-06T02:30:50Z", completed_at="2026-12-06T02:31:29Z")])
+
+        def inventory(_, field):
+            return [first, self.current] if field == "workflow_runs" else [original_job]
+
+        live.history(12, self.head, inventory, continuation=spec)
+        duplicate = dict(original_job, name=live.CONTINUATION_TARGET)
+        with self.assertRaisesRegex(ValueError, "fresh cohort was already attempted"):
+            live.history(
+                12, self.head,
+                lambda endpoint, field: [first, self.prior, self.current] if field == "workflow_runs"
+                else [original_job] if f"/{first['id']}/" in endpoint else [duplicate],
+                continuation=spec,
+            )
+        with self.assertRaisesRegex(ValueError, "first observation run missing"):
+            live.history(12, self.head, lambda *_: [self.current], continuation=spec)
+        original_job["steps"][0]["completed_at"] = "2026-12-06T02:33:29Z"
+        with self.assertRaisesRegex(ValueError, "first session time bound"):
+            live.history(12, self.head, inventory, continuation=spec)
+
     def test_first_live_reply_decodes_with_schema_default_and_is_safely_withheld(self):
         (plan, cases), pins = live.scope()
         root = live.HERE / "live-observation-47598413187"

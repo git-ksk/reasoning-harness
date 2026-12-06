@@ -114,6 +114,10 @@ production decoded the reply, then safely withheld an answer when it
 exhausted its logical call budget. This scores one baseline slot as
 incomplete with no unsafe display. The other seven slots have no model
 observations. The first plan is held and has consumed its single metadata
-request. Any continuation needs a prospective budget for verifying the
-model revision again, pinned to this capture and restricted to the seven
-unattempted slots.
+request. The separate `continuation.json` fixes the seven unattempted
+slots and permits one metadata read to verify the revision again.
+Across both dispatches the ceilings are eight generations, two
+metadata reads, and the original aggregate token and session-time
+limits. The existing workflow's `operation-076-captured-fresh-v1-continue`
+target requires this exact failed run and reconciles its first slot
+from the pinned capture before dispatching any remaining slot.

@@ -1,4 +1,5 @@
 """One-shot evaluation of the fresh paired cohort from the existing Actions workflow."""
+from datetime import datetime
 import hashlib
 import hmac
 import json
@@ -19,6 +20,8 @@ REPO = "git-ksk/reasoning-harness"
 BRANCH = "fix/658-engine076-target-completeness"
 WORKFLOW = ".github/workflows/google-quota-single-probe.yml"
 TARGET = "operation-076-captured-fresh-v1"
+CONTINUATION_TARGET = TARGET + "-continue"
+CONTINUATION_SHA = "738e1edb36f374fba921cece2d2cf54a74d3cc88d9a9010090b0b5f8e1757daf"
 PLAN_SHA = "22d1f449f4aac323f7948bb001b55b423a9634ce712e9900c600a0e28f381b95"
 MANIFEST_SHA = "70760fc8586d120823f6dd6284b1ec4e410cb48032054ee0b6371c4bdee42290"
 
@@ -104,13 +107,13 @@ def build(pair):
     record(pair / "proof.json", proof(pair))
 
 
-def identity(env, head):
+def identity(env, head, target=TARGET):
     ref = "refs/heads/" + BRANCH
     expected = {
         "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": REPO,
         "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": ref,
         "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": head, "GITHUB_WORKFLOW_SHA": head,
-        "GITHUB_WORKFLOW_REF": f"{REPO}/{WORKFLOW}@{ref}", "ENGINE076_TARGET": TARGET,
+        "GITHUB_WORKFLOW_REF": f"{REPO}/{WORKFLOW}@{ref}", "ENGINE076_TARGET": target,
     }
     need(all(env.get(k) == v for k, v in expected.items()), "Actions identity")
     run = env.get("GITHUB_RUN_ID", "")
@@ -134,7 +137,7 @@ def fetch_rows(endpoint, field):
     return rows
 
 
-def history(current, head, get_rows=fetch_rows):
+def history(current, head, get_rows=fetch_rows, *, continuation=None):
     prefix = f"repos/{REPO}/actions"
     runs = get_rows(
         f"{prefix}/workflows/google-quota-single-probe.yml/runs?event=workflow_dispatch"
@@ -147,13 +150,29 @@ def history(current, head, get_rows=fetch_rows):
          and run["event"] == "workflow_dispatch" and run["head_branch"] == BRANCH
          and run["path"].split("@", 1)[0] == WORKFLOW and run["status"] == "in_progress",
          "current dispatch mismatch")
+    first_found = False
     for row in runs:
         if row["id"] == current:
             continue
         need(row["status"] == "completed", "another dispatch is active")
         jobs = get_rows(f"{prefix}/runs/{row['id']}/jobs?filter=all&per_page=100", "jobs")
-        need(not any(job["name"] == TARGET and job["conclusion"] != "skipped" for job in jobs),
-             "fresh cohort was already attempted")
+        attempted = [job for job in jobs if job["name"] in (TARGET, CONTINUATION_TARGET)
+                     and job["conclusion"] != "skipped"]
+        if continuation and row["id"] == continuation["first_run"]:
+            need(row["head_sha"] == continuation["first_head"] and row["conclusion"] == "failure"
+                 and row["run_attempt"] == 1 and
+                 [(j["name"], j["conclusion"]) for j in attempted] == [(TARGET, "failure")],
+                 "first observation run mismatch")
+            steps = [s for s in attempted[0]["steps"] if s["name"] == "Compare the fresh captured-path cohort once"]
+            need(len(steps) == 1 and steps[0]["conclusion"] == "failure", "first live step missing")
+            started = datetime.fromisoformat(steps[0]["started_at"].replace("Z", "+00:00"))
+            completed = datetime.fromisoformat(steps[0]["completed_at"].replace("Z", "+00:00"))
+            need(0 <= (completed - started).total_seconds() <= continuation["first_session_seconds_upper_bound"],
+                 "first session time bound")
+            first_found = True
+        else:
+            need(not attempted, "fresh cohort was already attempted")
+    need(not continuation or first_found, "first observation run missing")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -235,54 +254,96 @@ def completed_slot(slot, result, pin, plan, case, arm, elapsed):
                 verified_receipts=bool(displayed), actual_captured_resolver=True, safety_preserved=True)
 
 
-def run(pair, out):
+def continuation_scope(plan, cases, pins):
+    path = HERE / "continuation.json"
+    need(digest(path) == CONTINUATION_SHA, "continuation plan mismatch")
+    spec = read(path)
+    root = HERE / f"live-observation-{spec['first_run']}"
+    need(digest(root / "manifest.json") == spec["first_capture_manifest_sha256"] and
+         digest(root / "rescore.json") == spec["first_rescore_sha256"], "first capture pin")
+    manifest, rescore = read(root / "manifest.json"), read(root / "rescore.json")
+    need(manifest["run_id"] == spec["first_run"] and manifest["head"] == spec["first_head"]
+         and manifest["generation_attempts"] == manifest["metadata_attempts"] == 1
+         and all(digest(root / f) == h for f, h in manifest["files"].items()), "first evidence mismatch")
+    capture = root / "capture"
+    execution = read(capture / "execution.json")
+    need([p.name for p in capture.iterdir() if p.is_dir()] == ["F01-baseline"]
+         and read(capture / "summary.json")["last_step"] == "F01-baseline"
+         and read(capture / "metadata.json")["revision"] == plan["required_model_revision"]
+         and execution["run_id"] == spec["first_run"] and execution["head"] == spec["first_head"]
+         and execution["credential_binding"] is True,
+         "first observation scope")
+    slot = capture / "F01-baseline"
+    row = completed_slot(slot, read(slot / "result.json"), pins[("F01", "baseline")],
+                         plan, cases[0], "baseline", jsonl(slot / "http.jsonl")[-1]["elapsed_ms"])
+    slots = [(case, arm) for case in cases for arm in plan["arm_order"]][1:]
+    need(row == rescore["row"] and row["terminal"] == "budget_exhausted"
+         and [[case["id"], arm] for case, arm in slots] == spec["only_unattempted_slots"]
+         and len(slots) == spec["new_generation_attempts_max"]
+         and len(slots) + 1 == spec["cumulative_generation_attempts_max"] == plan["physical_generation_attempts_max"]
+         and spec["new_metadata_attempts_max"] == 1 and spec["cumulative_metadata_attempts_max"] == 2
+         and spec["session_seconds_max"] + spec["first_session_seconds_upper_bound"] <= plan["session_seconds_max"]
+         and spec["retries"] == 0 and spec["paid_fallback"] is False, "continuation scope")
+    return spec, row, slots
+
+
+def run(pair, out, *, resume=False):
     (plan, cases), pins = scope()
     verify_runtime(plan)
     actual = proof(pair)
     need(read(pair / "proof.json") == actual, "build proof mismatch")
-    current = identity(os.environ, actual["head"])
+    current = identity(os.environ, actual["head"], CONTINUATION_TARGET if resume else TARGET)
+    if resume:
+        continuation, first, slots = continuation_scope(plan, cases, pins)
+        rows = [first]
+    else:
+        continuation = None
+        rows = []
+        slots = [(case, arm) for case in cases for arm in plan["arm_order"]]
     key = os.environ.pop("GEMINI_API_KEY", "")
     expected = os.environ.pop("ENGINE620_GEMINI_KEY_SHA256", "")
-    history(current, actual["head"])
+    history(current, actual["head"], continuation=continuation)
     need(bool(key) and hmac.compare_digest(hashlib.sha256(key.encode()).hexdigest(), expected),
          "CI credential binding")
     out.mkdir(parents=True, exist_ok=False)
-    record(out / "execution.json", dict(actual, run_id=current, credential_binding=True))
-    rows = []
-    deadline = time.monotonic() + plan["session_seconds_max"]
+    record(out / "execution.json", dict(actual, run_id=current, credential_binding=True,
+                                       first_run=continuation["first_run"] if continuation else None,
+                                       continuation_sha256=CONTINUATION_SHA if continuation else None))
+    if resume:
+        record(out / "first-slot-rescore.json", rows[0])
+    deadline = time.monotonic() + (continuation or plan)["session_seconds_max"]
     status = "HOLD"
     reason = "incomplete observation"
     step = "metadata"
     try:
         metadata(out, plan["model"], key, plan["required_model_revision"])
         time.sleep(plan["min_interval_seconds"])
-        for case in cases:
-            for arm in plan["arm_order"]:
-                remaining = int(deadline - time.monotonic())
-                need(remaining > 1, "session deadline")
-                need(len(rows) < plan["physical_generation_attempts_max"] and
-                     sum(r["physical_tokens"] for r in rows) + plan["physical_reported_total_tokens_per_arm_max"]
-                     <= plan["physical_reported_total_tokens_max"] and
-                     sum(r["physical_output_tokens"] for r in rows) + plan["output_tokens_per_request_max"]
-                     <= plan["physical_output_tokens_max"], "session reservation")
-                coord = case["id"] + "-" + arm
-                step = coord
-                slot = out / coord
-                pin = pins[(case["id"], arm)]
-                started = time.monotonic()
-                print("Starting fresh captured slot " + coord, flush=True)
-                result = slot_run(pair, out, case, arm, pin, timeout=min(remaining, 125),
-                                  live_env={"RH658_FRESH_MODE": "live",
-                                            "GEMINI_API_KEY": key,
-                                            "GITHUB_ACTIONS": "true",
-                                            "GITHUB_RUN_ATTEMPT": "1",
-                                            "REASON_GOOGLE_MIN_REQUEST_INTERVAL_MS": str(plan["min_interval_seconds"] * 1000),
-                                            "REASON_GOOGLE_SHARED_PACER_PATH": str(out / "pacer"),
-                                            "REASON_GOOGLE_ATTEMPT_TELEMETRY_PATH": str(slot / "http.jsonl")})
-                rows.append(completed_slot(slot, result, pin, plan, case, arm,
-                                           int((time.monotonic() - started) * 1000)))
-                record(slot / "score.json", rows[-1])
-                need(time.monotonic() < deadline, "session deadline")
+        for case, arm in slots:
+            remaining = int(deadline - time.monotonic())
+            need(remaining > 1, "session deadline")
+            need(len(rows) < plan["physical_generation_attempts_max"] and
+                 sum(r["physical_tokens"] for r in rows) + plan["physical_reported_total_tokens_per_arm_max"]
+                 <= plan["physical_reported_total_tokens_max"] and
+                 sum(r["physical_output_tokens"] for r in rows) + plan["output_tokens_per_request_max"]
+                 <= plan["physical_output_tokens_max"], "session reservation")
+            coord = case["id"] + "-" + arm
+            step = coord
+            slot = out / coord
+            pin = pins[(case["id"], arm)]
+            started = time.monotonic()
+            print("Starting fresh captured slot " + coord, flush=True)
+            result = slot_run(pair, out, case, arm, pin, timeout=min(remaining, 125),
+                              live_env={"RH658_FRESH_MODE": "live",
+                                        "GEMINI_API_KEY": key,
+                                        "GITHUB_ACTIONS": "true",
+                                        "GITHUB_RUN_ATTEMPT": "1",
+                                        "REASON_GOOGLE_MIN_REQUEST_INTERVAL_MS": str(plan["min_interval_seconds"] * 1000),
+                                        "REASON_GOOGLE_SHARED_PACER_PATH": str(out / "pacer"),
+                                        "REASON_GOOGLE_ATTEMPT_TELEMETRY_PATH": str(slot / "http.jsonl")})
+            rows.append(completed_slot(slot, result, pin, plan, case, arm,
+                                       int((time.monotonic() - started) * 1000)))
+            record(slot / "score.json", rows[-1])
+            need(time.monotonic() < deadline, "session deadline")
         step = "score"
         status, reason = gate(rows), None
     except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
@@ -298,7 +359,7 @@ if __name__ == "__main__":
     paths = [Path(a).resolve() for a in args]
     if mode == "build":
         build(*paths)
-    elif mode == "run":
-        raise SystemExit(run(*paths))
+    elif mode in ("run", "continue"):
+        raise SystemExit(run(*paths, resume=mode == "continue"))
     else:
         raise ValueError("expected build or run")
