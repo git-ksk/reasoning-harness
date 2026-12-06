@@ -166,3 +166,60 @@ the [follow-up evaluation design](../evaluation/engine076-captured-fresh-v1/foll
 It cannot change the original cohort's result. Formal release requires
 reviewed acceptance of the expanded evidence and exact candidate
 revalidation.
+
+## 2026-12-06 — owner-directed product acceptance scope decision
+
+Reviewed at `de3fa61030e90ddb59a85ffbb0014755017ef80a` following the
+owner's request to count an attempted but failed baseline generation as
+an operational answer failure and the subsequent instruction to proceed.
+The original frozen scoring contract, raw records, and `HOLD_UNPAIRED`
+research result remain unchanged. This is an explicit, post-observation
+release-scope exception under [release policy](release-policy.md), not a
+retroactive pass of the original cohort or a new prospective L3 score.
+
+Decision: accept the available focused affected-path L3 evidence for
+Engine-only source promotion, conditional on exact final candidate and
+merged-source CI, release-coordinate checks, and unchanged runtime
+semantics. The proposed additional positive pair is not mandatory for
+this product release; retain its design as optional prospective research,
+without dispatch or new usage. The evidence supports this narrow decision:
+
+- All eight planned slots attempted; seven semantically scored, one
+  baseline model-output failure, zero unattempted. Operational expected
+  outcome 0/4 baseline versus 4/4 candidate; positive completion 0/2
+  versus 2/2, safe partial output 0/2 versus 2/2. This is an observed
+  fixed-cohort outcome, not population accuracy or a full live pipeline
+  test (the first three stages were controlled).
+- F01 alone supplies a valid direct paired positive gain on the actual
+  captured path (four logical calls each, baseline budget exhaustion,
+  candidate two exact verified facts and reserved final render). F02
+  independently demonstrates candidate success on that path, but its
+  incomplete baseline model response is not a scoreable semantic pair
+  and cannot establish causation. The baseline returned HTTP 200,
+  incomplete/invalid JSON; no answer was exposed. Engine-side accounting
+  failed closed (`usage_budget_unmeasurable`); the external retained
+  attempt telemetry establishes 1684 tokens including 1007 output tokens.
+  Count the attempt as operational failure, not safe semantic abstention.
+- F03/F04 independently compare both arms and preserve authority and
+  freshness rejection, with only the verified initial fact displayed by
+  the candidate. No observed unsupported display or citation error in
+  the scored paths. The earlier focused semantic and budget L3 slices
+  remain PASS; their respective scope and limitations are unchanged.
+- Matched generation usage 2428 -> 2080 tokens (-14.3%); do not give
+  F02 like-for-like efficiency credit. All original attempts remain in
+  operational accounting: 8 generations, 3 metadata reads, 7065 tokens.
+- Re-review verified all 83 locally archived live-observation manifest
+  entries across runs 47598413187, 47599249655 and 47601976979; 29
+  captured evaluation tests, 4 common failure-policy tests, and 12
+  workflow governance tests passed locally. Runtime code is unchanged
+  from the tested `619e9cd3631da3c96e50dd46d6bd1391e28153da` candidate.
+  Exact-head CI at review time was 22 successful, 1 running; do not
+  report green CI or publication until separately verified.
+
+The residual uncertainty is one unpaired baseline response, model
+stochasticity, controlled prefix stages and a small synthetic cohort.
+These limit research claims but do not establish a known release-blocking
+runtime defect. No new provider call, automatic retry, threshold change,
+score rewriting, independent certification (#531/#620), or distributed
+CLI adoption is authorized by this exception. General evaluation policy
+and prospective acceptance gates remain in force for future cohorts.
