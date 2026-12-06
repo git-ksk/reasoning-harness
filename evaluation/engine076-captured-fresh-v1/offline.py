@@ -19,8 +19,8 @@ def need(ok, reason):
         raise ValueError(reason)
 
 
-def git(*args, cwd=ROOT):
-    return subprocess.check_output(["git", *args], cwd=cwd, text=True).strip()
+def git(*args, cwd=None):
+    return subprocess.check_output(["git", *args], cwd=ROOT if cwd is None else cwd, text=True).strip()
 
 
 def clean_env():
@@ -90,11 +90,34 @@ def validate(case, arm, r, *, physical_usage=None):
     return {"id":case["id"],"arm":arm,"terminal":"complete" if positive else "partial","logical_calls":4,"provider_calls":int(live)}
 
 
-def verify_runtime(plan):
-    need(not git("diff", "--name-only", plan["candidate"], "HEAD", "--",
-                 "crates", "Cargo.toml", "Cargo.lock"), "runtime drift")
-    need(not git("diff", "--name-only", "HEAD", "--", "crates", "Cargo.toml", "Cargo.lock"),
-         "dirty runtime")
+RUNTIME_PATHS = ("crates", "Cargo.toml", "Cargo.lock")
+# Only the exact Engine source-release coordinate changes are admissible in
+# provider-free rehearsal. Live execution still requires the original pin.
+RELEASE_COORDINATE = {
+    "Cargo.lock": (b'\nname = "reasoning-harness-core"\nversion = "0.7.5"\n',
+                   b'\nname = "reasoning-harness-core"\nversion = "0.7.6"\n'),
+    "crates/reasoning-harness-core/Cargo.toml": (b'\nversion = "0.7.5"\n', b'\nversion = "0.7.6"\n'),
+    "crates/reasoning-harness-cli/tests/product_cli_contract.rs": (
+        b'assert_eq!(json["result"]["versions"]["engine"], "0.7.5");',
+        b'assert_eq!(json["result"]["versions"]["engine"], "0.7.6");'),
+}
+
+
+def verify_runtime(plan, *, offline_release=False):
+    need(not git("diff", "--name-only", "HEAD", "--", *RUNTIME_PATHS), "dirty runtime")
+    need(not git("ls-files", "--others", "--exclude-standard", "--", *RUNTIME_PATHS), "untracked runtime")
+    changes = set(git("diff", "--name-only", plan["candidate"], "HEAD", "--", *RUNTIME_PATHS).splitlines())
+    if not changes:
+        return plan["candidate"]
+    need(offline_release and changes == set(RELEASE_COORDINATE), "runtime drift")
+    for path, (old, new) in RELEASE_COORDINATE.items():
+        before = subprocess.check_output(["git", "show", f"{plan['candidate']}:{path}"], cwd=ROOT)
+        after = subprocess.check_output(["git", "show", f"HEAD:{path}"], cwd=ROOT)
+        need(before.count(old) == 1 and after == before.replace(old, new, 1), "runtime drift: " + path)
+        # A mode change is not a version-coordinate change.
+        need(git("ls-tree", plan["candidate"], "--", path).split()[0] ==
+             git("ls-tree", "HEAD", "--", path).split()[0], "runtime mode drift: " + path)
+    return git("rev-parse", "HEAD")
 
 
 @contextmanager
@@ -146,16 +169,17 @@ def invoke(binary, slot, case, arm, extra_environment=None, timeout=60):
 
 def run(out):
     plan, cases = load_scope()
-    verify_runtime(plan)
+    candidate = verify_runtime(plan, offline_release=True)
+    build_plan = dict(plan, candidate=candidate)
     out.mkdir(parents=True, exist_ok=False)
     rows = []
     fixture = (HERE / "fixture.rs").read_bytes()
     for arm in plan["arm_order"]:
-        with build_arm(out, plan, arm, fixture) as binary:
+        with build_arm(out, build_plan, arm, fixture) as binary:
             for case in cases:
                 slot = out / (case["id"] + "-" + arm)
                 rows.append(validate(case, arm, invoke(binary, slot, case, arm)))
-    summary={"status":"OFFLINE_PASS_ONLY","head":git("rev-parse","HEAD"),"baseline":plan["baseline"],"candidate":plan["candidate"],"fixture_sha256":hashlib.sha256(fixture).hexdigest(),"rows":rows,"provider_calls":0}
+    summary={"status":"OFFLINE_PASS_ONLY","head":git("rev-parse","HEAD"),"baseline":plan["baseline"],"candidate":candidate,"pinned_candidate":plan["candidate"],"fixture_sha256":hashlib.sha256(fixture).hexdigest(),"rows":rows,"provider_calls":0}
     (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
     print(json.dumps(summary,indent=2))
 

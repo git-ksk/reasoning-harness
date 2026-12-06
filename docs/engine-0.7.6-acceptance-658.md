@@ -223,3 +223,17 @@ runtime defect. No new provider call, automatic retry, threshold change,
 score rewriting, independent certification (#531/#620), or distributed
 CLI adoption is authorized by this exception. General evaluation policy
 and prospective acceptance gates remain in force for future cohorts.
+
+## Final source-coordinate revalidation
+
+The first source-coordinate commit `1debcdf7` failed the captured-path
+offline guard: the historical runtime pin includes Cargo manifests, the
+lockfile and CLI tests. The release coordinate changes only the Core
+package version and its exact lockfile/test expectations. The provider-free
+rehearsal now verifies all three exact byte substitutions (and file modes),
+rejects any other tracked or untracked runtime drift, and builds the
+actual release candidate for the eight offline slots. Its output identifies
+the original pinned candidate separately. The live runner still requires
+the original immutable runtime and is not authorized to dispatch.
+Archived plans, observations and scores are unchanged. The final
+candidate and merged-source CI must both pass before publication.

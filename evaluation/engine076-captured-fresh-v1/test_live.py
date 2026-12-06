@@ -48,23 +48,25 @@ class DispatchTests(unittest.TestCase):
             pair = Path(directory)
             proof = {"head": self.head}
             live.record(pair / "proof.json", proof)
-            with patch.object(live, "proof", return_value=proof), patch.dict(os.environ, {}, clear=True), \
+            with patch.object(live, "verify_runtime") as runtime_guard, patch.object(live, "proof", return_value=proof), patch.dict(os.environ, {}, clear=True), \
                  patch.object(live, "metadata") as transport:
                 with self.assertRaisesRegex(ValueError, "Actions identity"):
                     live.run(pair, pair / "live")
                 transport.assert_not_called()
+                runtime_guard.assert_called_once_with(live.scope()[0][0])
 
     def test_invalid_credential_denies_metadata_on_bound_run(self):
         with tempfile.TemporaryDirectory() as directory:
             pair = Path(directory)
             proof = {"head": self.head}
             live.record(pair / "proof.json", proof)
-            with patch.object(live, "proof", return_value=proof), patch.dict(os.environ, {}, clear=True), \
+            with patch.object(live, "verify_runtime") as runtime_guard, patch.object(live, "proof", return_value=proof), patch.dict(os.environ, {}, clear=True), \
                  patch.object(live, "identity", return_value=12), patch.object(live, "history"), \
                  patch.object(live, "metadata") as transport:
                 with self.assertRaisesRegex(ValueError, "CI credential binding"):
                     live.run(pair, pair / "live")
                 transport.assert_not_called()
+                runtime_guard.assert_called_once_with(live.scope()[0][0])
 
     def test_build_injection_keeps_archive_and_enters_pinned_adapter(self):
         live.scope()
@@ -216,7 +218,7 @@ class DispatchTests(unittest.TestCase):
             def classify_slot(slot, result, *args):
                 return original_failed(slot, result, *args) if result else detected
 
-            with patch.object(live, "proof", return_value=proof), patch.object(live, "identity", return_value=1), \
+            with patch.object(live, "verify_runtime") as runtime_guard, patch.object(live, "proof", return_value=proof), patch.object(live, "identity", return_value=1), \
                  patch.object(live, "history"), patch.object(live, "metadata"), patch.object(live.time, "sleep"), \
                  patch.dict(os.environ, {"GEMINI_API_KEY": "fixture", "ENGINE620_GEMINI_KEY_SHA256":
                                         live.hashlib.sha256(b"fixture").hexdigest()}, clear=True), \
@@ -224,6 +226,7 @@ class DispatchTests(unittest.TestCase):
                  patch.object(live, "completed_slot", side_effect=score_slot), \
                  patch.object(live, "failed_slot", side_effect=classify_slot):
                 self.assertEqual(live.run(pair, out, resume=True, resilient=True), 1)
+            runtime_guard.assert_called_once_with(plan)
             self.assertEqual(len(visited), 5)
             self.assertEqual(len(set(visited)), 5)
             report = live.read(out / "summary.json")
