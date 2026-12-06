@@ -65,6 +65,21 @@ live execution authorization or evidence. Verify the archive with:
 PYTHONDONTWRITEBYTECODE=1 python3 evaluation/engine076-captured-fresh-v1/verify_offline_observation.py
 ```
 
+The plan seed `86201` is the root CLI seed. The pinned intent requests
+use `86202`. The final stage uses `96202` for F01 and F02 on baseline
+because the CLI derives a seed for first-round regeneration. All six
+final-render requests use `86201`. The archive verifier checks these
+effective seeds so that a future transport cannot substitute the root
+seed for every request.
+
+On 2026-12-06 JST, a loopback check using the production Google adapter
+and a synthetic credential observed the eight pinned fourth requests.
+All bodies preserved the pinned task, system instruction, schema, and
+effective seed. They used a 1024 output-token ceiling and ranged from
+3391 to 4379 bytes against the 16000-byte plan limit. Fixture responses
+were local. This verifies request serialization for the unchanged
+adapter in both revisions.
+
 The fresh L3 comparison remains unexecuted. No eligible live route
 for this scope has been accepted yet; the generic live benchmark does
 not establish this scope's aggregate request ceiling or exact path.

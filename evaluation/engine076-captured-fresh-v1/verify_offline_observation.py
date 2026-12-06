@@ -14,6 +14,14 @@ def read(path):
     return json.loads(path.read_text())
 
 
+def verify_stage_seeds(plan, case, arm, requests):
+    seed = plan["seed"]
+    regenerates = arm == "baseline" and case["expected_admission"] == "applied"
+    expected = [seed, seed, seed + 1, seed + 10_001 if regenerates else seed]
+    if [request["random_seed"] for request in requests] != expected:
+        raise ValueError("stage seed mismatch")
+
+
 def verify(root=ARCHIVE):
     plan, cases = load_scope()
     manifest = read(root / "manifest.json")
@@ -39,8 +47,10 @@ def verify(root=ARCHIVE):
                 raise ValueError("case/trace identity")
             rows.append(validate(case, arm, result))
             paired.append(result)
+            requests = [x["request"] for x in result["stages"]]
+            verify_stage_seeds(plan, case, arm, requests)
             pins.append({"id": case["id"], "arm": arm,
-                         "requests": [x["request"] for x in result["stages"]],
+                         "requests": requests,
                          "scripted_prefix_responses": [x["response"] for x in result["stages"][:3]]})
         if paired[0]["stages"][:3] != paired[1]["stages"][:3]:
             raise ValueError("paired prefix mismatch")
