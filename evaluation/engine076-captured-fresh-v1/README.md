@@ -42,3 +42,33 @@ PYTHONDONTWRITEBYTECODE=1 python3 evaluation/engine076-captured-fresh-v1/offline
 Requires cached locked Rust dependencies and disk space for sequential
 exact builds. A passing rehearsal is not real-model evidence; the
 separate live execution review remains outstanding.
+
+## First scripted observation — 2026-12-06 JST
+
+[PR CI run 47542819004](https://github.com/git-ksk/reasoning-harness/actions/runs/47542819004)
+passed at PR head `0885a66e` (all 23 checks). The Rust rehearsal
+executed all eight slots, using the exact detached 0.7.5 baseline and
+runtime-identical 0.7.6 candidate. All four baseline slots stopped with
+logical budget exhaustion; candidate F01/F02 completed both facts and
+F03/F04 returned only the verified fact with qualified coverage. Every
+slot used four logical calls. The first three request/response pairs
+were identical between arms for each case. No provider calls occurred.
+
+Archive `offline-observation-47542819004/` retains raw slot results,
+configuration, trace and test logs, summary, and extracted request
+pins; its manifest verifies the 42 retained files. Build logs remain
+in the original Actions artifact and are not copied to the repository.
+The request pins are observations of the scripted rehearsal only, not
+live execution authorization or evidence. Verify the archive with:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 evaluation/engine076-captured-fresh-v1/verify_offline_observation.py
+```
+
+The fresh L3 comparison remains unexecuted. No eligible live route
+for this scope has been accepted yet; the generic live benchmark does
+not establish this scope's aggregate request ceiling or exact path.
+The historical held route is not reused or modified. No runtime or
+release scope is changed. Formal acceptance still requires direct
+live evidence or an expressly approved narrower release and exact
+candidate revalidation.

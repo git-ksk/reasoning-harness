@@ -1,0 +1,84 @@
+{
+  "resolution": {
+    "investigation": {
+      "capabilities": [
+        {
+          "admission": {
+            "authority_ranks": {
+              "primary": 20
+            },
+            "evaluation_time_unix_seconds": 1000,
+            "minimum_authority_class": "primary",
+            "sources": {
+              "fixture:juniper-settings": {
+                "authority_class": "primary",
+                "max_age_seconds": 60
+              }
+            }
+          },
+          "evidence": [
+            {
+              "acquisition_metadata": {
+                "claimed_authority_class": "primary",
+                "observed_at_unix_seconds": 1000,
+                "retrieved_at_unix_seconds": 1000
+              },
+              "facts": {
+                "juniper.batch_capacity": "23"
+              },
+              "id": "juniper-batch",
+              "observation": "juniper.batch_capacity=23",
+              "source": "fixture:juniper-settings"
+            }
+          ],
+          "id": "cap0",
+          "kind": "captured_evidence",
+          "read_only": true,
+          "supported_fact_keys": [
+            "juniper.batch_capacity"
+          ]
+        },
+        {
+          "admission": {
+            "authority_ranks": {
+              "primary": 20
+            },
+            "evaluation_time_unix_seconds": 1000,
+            "minimum_authority_class": "primary",
+            "sources": {
+              "fixture:juniper-refresh": {
+                "authority_class": "primary",
+                "max_age_seconds": 60
+              }
+            }
+          },
+          "evidence": [
+            {
+              "acquisition_metadata": {
+                "claimed_authority_class": "primary",
+                "observed_at_unix_seconds": 980,
+                "retrieved_at_unix_seconds": 1000
+              },
+              "facts": {
+                "juniper.refresh_minutes": "41"
+              },
+              "id": "juniper-refresh",
+              "observation": "juniper.refresh_minutes=41",
+              "source": "fixture:juniper-refresh"
+            }
+          ],
+          "id": "cap1",
+          "kind": "captured_evidence",
+          "read_only": true,
+          "supported_fact_keys": [
+            "juniper.refresh_minutes"
+          ]
+        }
+      ],
+      "max_actions": 1,
+      "max_rounds": 1,
+      "planner_max_tokens": 256
+    }
+  },
+  "schema_version": "reason-config-v1"
+}

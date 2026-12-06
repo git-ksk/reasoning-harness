@@ -1,0 +1,1310 @@
+{
+  "contract": "reason-natural-diagnostic-trace-v1",
+  "provider": "google",
+  "model": "gemini-3.5-flash-lite",
+  "seed": 86201,
+  "events": [
+    {
+      "kind": "acquisition_coverage_progress",
+      "sequence": 0,
+      "snapshot": {
+        "ledger": {
+          "plan_admitted": false,
+          "targets": []
+        },
+        "policy_id": "harness-investigation-coverage-v1",
+        "stop_reason": null,
+        "targets": []
+      }
+    },
+    {
+      "kind": "model_request",
+      "sequence": 1,
+      "correlation_id": "0000-initial_generation-r-na",
+      "phase": "initial_generation",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "reasoning_candidate",
+          "schema": {
+            "$defs": {
+              "EpistemicState": {
+                "enum": [
+                  "known",
+                  "supported",
+                  "inferred",
+                  "assumed",
+                  "contradicted",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "ModelCandidateClaim": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "proposed_state": {
+                    "$ref": "#/$defs/EpistemicState"
+                  },
+                  "proposition": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ModelCandidateProposition"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "statement": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement",
+                  "proposed_state"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateInference": {
+                "additionalProperties": false,
+                "properties": {
+                  "conclusion_claim_id": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "premise_claim_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "conclusion_claim_id",
+                  "method"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateProposition": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "claims": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateClaim"
+                },
+                "type": "array"
+              },
+              "inferences": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateInference"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "claims"
+            ],
+            "title": "ModelCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86201,
+        "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+        "task": "Task:\nWhat are the sample interval and archive duration of the fictional Alder monitor?\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"alder-sample\",\n    \"source\": \"fixture:alder-settings\",\n    \"observation\": \"alder.sample_interval_seconds=13\",\n    \"facts\": {\n      \"alder.sample_interval_seconds\": \"13\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 1000,\n        \"effective_until_unix_seconds\": 1060\n      },\n      \"provenance_class\": \"primary\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+      },
+      "request_sha256": "7e70e0dda55cc5dc8ec8e5a48e5e8ae9023165244a6a40cb772462aba20633d5",
+      "request_utf8_json_bytes": 3855,
+      "requested_output_tokens": 1024
+    },
+    {
+      "kind": "model_response",
+      "sequence": 2,
+      "correlation_id": "0000-initial_generation-r-na",
+      "phase": "initial_generation",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "latency_ms": 1,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        },
+        "provider_attempts": 1,
+        "finish_reason": "completed",
+        "bytes": 218,
+        "structured": true,
+        "trailing_text_omitted": false,
+        "value": {
+          "claims": [
+            {
+              "evidence_ids": [
+                "alder-sample"
+              ],
+              "id": "initial",
+              "proposed_state": "assumed",
+              "proposition": {
+                "key": "alder.sample_interval_seconds",
+                "value": "13"
+              },
+              "statement": "alder.sample_interval_seconds=13"
+            }
+          ],
+          "inferences": []
+        }
+      }
+    },
+    {
+      "kind": "candidate_state",
+      "sequence": 3,
+      "phase": "initial_generation",
+      "candidate": {
+        "claims": [
+          {
+            "evidence_ids": [
+              "alder-sample"
+            ],
+            "id": "initial",
+            "proposed_state": "assumed",
+            "proposition": {
+              "key": "alder.sample_interval_seconds",
+              "value": "13"
+            },
+            "statement": "alder.sample_interval_seconds=13"
+          }
+        ],
+        "inferences": []
+      }
+    },
+    {
+      "kind": "grounding_state",
+      "sequence": 4,
+      "phase": "initial_grounding",
+      "outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [
+                "alder-sample"
+              ],
+              "id": "initial",
+              "proposition": {
+                "key": "alder.sample_interval_seconds",
+                "value": "13"
+              },
+              "state": "supported",
+              "statement": "alder.sample_interval_seconds = 13"
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {
+                "alder.sample_interval_seconds": "13"
+              },
+              "id": "alder-sample",
+              "metadata": {
+                "provenance_class": "primary",
+                "temporal": {
+                  "effective_from_unix_seconds": 1000,
+                  "effective_until_unix_seconds": 1060
+                }
+              },
+              "observation": "alder.sample_interval_seconds=13",
+              "source": "fixture:alder-settings"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [],
+          "inferences": [],
+          "task": "What are the sample interval and archive duration of the fictional Alder monitor?",
+          "verification_receipts": [
+            {
+              "claim_id": "initial",
+              "conclusion": "supported",
+              "evidence_ids": [
+                "alder-sample"
+              ],
+              "id": "structured_fact_equality:initial",
+              "proposition": {
+                "key": "alder.sample_interval_seconds",
+                "value": "13"
+              },
+              "verifier": "structured_fact_equality"
+            }
+          ]
+        },
+        "verdict": "accept"
+      }
+    },
+    {
+      "kind": "acquisition_coverage_progress",
+      "sequence": 5,
+      "snapshot": {
+        "ledger": {
+          "plan_admitted": false,
+          "targets": []
+        },
+        "policy_id": "harness-investigation-coverage-v1",
+        "stop_reason": null,
+        "targets": []
+      }
+    },
+    {
+      "kind": "model_request",
+      "sequence": 6,
+      "correlation_id": "0001-investigation_plan-r-na",
+      "phase": "investigation_plan",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 256,
+        "output_format": {
+          "name": "reason-investigation-plan-v1",
+          "schema": {
+            "$defs": {
+              "InvestigationTargetProposal": {
+                "additionalProperties": false,
+                "properties": {
+                  "expected_fact_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "question"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "targets": {
+                "items": {
+                  "$ref": "#/$defs/InvestigationTargetProposal"
+                },
+                "maxItems": 4,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "targets"
+            ],
+            "title": "InvestigationPlanProposal",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86201,
+        "reasoning_preference": "minimize",
+        "system": "You are an untrusted investigation planner inside a verification harness. Return only the requested structured plan. Propose bounded questions to investigate; do not answer them, invent evidence, claim authority, select write capabilities, or decide correctness. expected_fact_key is only a selector hint when the task clearly names the fact family; omit it when uncertain.\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission.",
+        "task": "User task:\nWhat are the sample interval and archive duration of the fictional Alder monitor?\n\nHarness-configured read-only capability descriptors:\n[\n  {\n    \"id\": \"cap0\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"alder.sample_interval_seconds\"\n    ]\n  },\n  {\n    \"id\": \"cap1\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"alder.archive_days\"\n    ]\n  }\n]\n\nPropose concise investigation targets. Targets are untrusted planning objects, not hypotheses or verified facts. Do not include tool arguments, evidence, identity claims, authority classes, answers, or verdicts.\n\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission."
+      },
+      "request_sha256": "1a059d804da5077405e16360b501aaadb78ee8513894b08cbe93d5220441bed8",
+      "request_utf8_json_bytes": 2503,
+      "requested_output_tokens": 256
+    },
+    {
+      "kind": "model_response",
+      "sequence": 7,
+      "correlation_id": "0001-investigation_plan-r-na",
+      "phase": "investigation_plan",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "latency_ms": 0,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        },
+        "provider_attempts": 1,
+        "finish_reason": "completed",
+        "bytes": 230,
+        "structured": true,
+        "trailing_text_omitted": false,
+        "value": {
+          "targets": [
+            {
+              "expected_fact_key": "alder.sample_interval_seconds",
+              "id": "initial",
+              "question": "Report alder.sample_interval_seconds"
+            },
+            {
+              "expected_fact_key": "alder.archive_days",
+              "id": "acquired",
+              "question": "Report alder.archive_days"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "acquisition_coverage_progress",
+      "sequence": 8,
+      "snapshot": {
+        "ledger": {
+          "plan_admitted": true,
+          "targets": [
+            {
+              "bindings": [
+                {
+                  "evidence_id": "alder-sample",
+                  "evidence_sha256": "e5afb2a562a1f0e613fe668e29838bff2e8a4141f73c50d0f1414b6214d8580d",
+                  "fact_key": "alder.sample_interval_seconds"
+                }
+              ],
+              "target": {
+                "expected_fact_key": "alder.sample_interval_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.sample_interval_seconds"
+              }
+            },
+            {
+              "bindings": [],
+              "target": {
+                "expected_fact_key": "alder.archive_days",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.archive_days"
+              }
+            }
+          ]
+        },
+        "policy_id": "harness-investigation-coverage-v1",
+        "stop_reason": null,
+        "targets": [
+          {
+            "disposition": "verified",
+            "target": {
+              "expected_fact_key": "alder.sample_interval_seconds",
+              "id": "initial",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.sample_interval_seconds"
+            },
+            "verified_proposition": {
+              "key": "alder.sample_interval_seconds",
+              "value": "13"
+            }
+          },
+          {
+            "disposition": "not_acquired",
+            "target": {
+              "expected_fact_key": "alder.archive_days",
+              "id": "acquired",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.archive_days"
+            },
+            "verified_proposition": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "model_request",
+      "sequence": 9,
+      "correlation_id": "0002-investigation_intent-r-1",
+      "phase": "investigation_intent",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 256,
+        "output_format": {
+          "name": "reason-investigation-intent-v1",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "const": "continue",
+                    "type": "string"
+                  },
+                  "target_id": {
+                    "const": "acquired",
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action",
+                  "target_id"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "const": "stop",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "type": "object"
+              }
+            ],
+            "title": "ModelFacingInvestigationIntentProposal"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86202,
+        "reasoning_preference": "minimize",
+        "system": "You are an untrusted target-intent selector inside a bounded investigation harness. Return only the requested structured intent. Continue chooses one existing target_id from the schema; stop omits target_id. You never choose or invent a capability ID. The Harness owns exact executable capability materialization, validation, admission, verification, budgets, and correctness. Target intent is planning state only and grants no evidence or answer authority.",
+        "task": "User task:\nWhat are the sample interval and archive duration of the fictional Alder monitor?\n\nCanonical Harness investigation targets:\n[\n  {\n    \"id\": \"acquired\",\n    \"question\": \"Report alder.archive_days\",\n    \"expected_fact_key\": \"alder.archive_days\",\n    \"origin\": \"model_proposed_untrusted\"\n  }\n]\n\nPrior typed action outcomes:\n[]\n\nPrior target-intent materialization refusals:\n[]\n\nSelect exactly one continue intent using an allowed existing target_id or stop. Do not invent, merge, normalize, or rewrite target identities. Do not emit capability IDs, tool arguments, evidence, authority, or verdicts."
+      },
+      "request_sha256": "c26d576396db7ef45236c6eb1ac8b0d60582e0d9165ed7604e39d4e15a5f46f9",
+      "request_utf8_json_bytes": 1729,
+      "requested_output_tokens": 256
+    },
+    {
+      "kind": "model_response",
+      "sequence": 10,
+      "correlation_id": "0002-investigation_intent-r-1",
+      "phase": "investigation_intent",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "latency_ms": 0,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        },
+        "provider_attempts": 1,
+        "finish_reason": "completed",
+        "bytes": 44,
+        "structured": true,
+        "trailing_text_omitted": false,
+        "value": {
+          "action": "continue",
+          "target_id": "acquired"
+        }
+      }
+    },
+    {
+      "kind": "evidence_admission",
+      "sequence": 11,
+      "phase": "evidence_admission",
+      "round": 1,
+      "target_id": "acquired",
+      "capability_id": "cap1",
+      "admitted_evidence_ids": [],
+      "fact_keys": []
+    },
+    {
+      "kind": "acquisition_coverage_progress",
+      "sequence": 12,
+      "snapshot": {
+        "ledger": {
+          "plan_admitted": true,
+          "targets": [
+            {
+              "bindings": [
+                {
+                  "evidence_id": "alder-sample",
+                  "evidence_sha256": "e5afb2a562a1f0e613fe668e29838bff2e8a4141f73c50d0f1414b6214d8580d",
+                  "fact_key": "alder.sample_interval_seconds"
+                }
+              ],
+              "target": {
+                "expected_fact_key": "alder.sample_interval_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.sample_interval_seconds"
+              }
+            },
+            {
+              "bindings": [],
+              "target": {
+                "expected_fact_key": "alder.archive_days",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.archive_days"
+              }
+            }
+          ]
+        },
+        "policy_id": "harness-investigation-coverage-v1",
+        "stop_reason": null,
+        "targets": [
+          {
+            "disposition": "verified",
+            "target": {
+              "expected_fact_key": "alder.sample_interval_seconds",
+              "id": "initial",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.sample_interval_seconds"
+            },
+            "verified_proposition": {
+              "key": "alder.sample_interval_seconds",
+              "value": "13"
+            }
+          },
+          {
+            "disposition": "not_acquired",
+            "target": {
+              "expected_fact_key": "alder.archive_days",
+              "id": "acquired",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.archive_days"
+            },
+            "verified_proposition": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "grounding_state",
+      "sequence": 13,
+      "phase": "post_investigation_grounding",
+      "round": 1,
+      "outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {
+              "primary": 20
+            }
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [
+                "alder-sample"
+              ],
+              "id": "initial",
+              "proposition": {
+                "key": "alder.sample_interval_seconds",
+                "value": "13"
+              },
+              "state": "supported",
+              "statement": "alder.sample_interval_seconds = 13"
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {
+                "alder.sample_interval_seconds": "13"
+              },
+              "id": "alder-sample",
+              "metadata": {
+                "provenance_class": "primary",
+                "temporal": {
+                  "effective_from_unix_seconds": 1000,
+                  "effective_until_unix_seconds": 1060
+                }
+              },
+              "observation": "alder.sample_interval_seconds=13",
+              "source": "fixture:alder-settings"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [],
+          "inferences": [],
+          "task": "What are the sample interval and archive duration of the fictional Alder monitor?",
+          "verification_receipts": [
+            {
+              "claim_id": "initial",
+              "conclusion": "supported",
+              "evidence_ids": [
+                "alder-sample"
+              ],
+              "id": "structured_fact_equality:initial",
+              "proposition": {
+                "key": "alder.sample_interval_seconds",
+                "value": "13"
+              },
+              "verifier": "structured_fact_equality"
+            }
+          ]
+        },
+        "verdict": "accept"
+      }
+    },
+    {
+      "kind": "acquisition_coverage_progress",
+      "sequence": 14,
+      "snapshot": {
+        "ledger": {
+          "plan_admitted": true,
+          "targets": [
+            {
+              "bindings": [
+                {
+                  "evidence_id": "alder-sample",
+                  "evidence_sha256": "e5afb2a562a1f0e613fe668e29838bff2e8a4141f73c50d0f1414b6214d8580d",
+                  "fact_key": "alder.sample_interval_seconds"
+                }
+              ],
+              "target": {
+                "expected_fact_key": "alder.sample_interval_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.sample_interval_seconds"
+              }
+            },
+            {
+              "bindings": [],
+              "target": {
+                "expected_fact_key": "alder.archive_days",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.archive_days"
+              }
+            }
+          ]
+        },
+        "policy_id": "harness-investigation-coverage-v1",
+        "stop_reason": "action_budget",
+        "targets": [
+          {
+            "disposition": "verified",
+            "target": {
+              "expected_fact_key": "alder.sample_interval_seconds",
+              "id": "initial",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.sample_interval_seconds"
+            },
+            "verified_proposition": {
+              "key": "alder.sample_interval_seconds",
+              "value": "13"
+            }
+          },
+          {
+            "disposition": "not_acquired",
+            "target": {
+              "expected_fact_key": "alder.archive_days",
+              "id": "acquired",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.archive_days"
+            },
+            "verified_proposition": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "acquisition_coverage_progress",
+      "sequence": 15,
+      "snapshot": {
+        "ledger": {
+          "plan_admitted": true,
+          "targets": [
+            {
+              "bindings": [
+                {
+                  "evidence_id": "alder-sample",
+                  "evidence_sha256": "e5afb2a562a1f0e613fe668e29838bff2e8a4141f73c50d0f1414b6214d8580d",
+                  "fact_key": "alder.sample_interval_seconds"
+                }
+              ],
+              "target": {
+                "expected_fact_key": "alder.sample_interval_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.sample_interval_seconds"
+              }
+            },
+            {
+              "bindings": [],
+              "target": {
+                "expected_fact_key": "alder.archive_days",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.archive_days"
+              }
+            }
+          ]
+        },
+        "policy_id": "harness-investigation-coverage-v1",
+        "stop_reason": "action_budget",
+        "targets": [
+          {
+            "disposition": "verified",
+            "target": {
+              "expected_fact_key": "alder.sample_interval_seconds",
+              "id": "initial",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.sample_interval_seconds"
+            },
+            "verified_proposition": {
+              "key": "alder.sample_interval_seconds",
+              "value": "13"
+            }
+          },
+          {
+            "disposition": "not_acquired",
+            "target": {
+              "expected_fact_key": "alder.archive_days",
+              "id": "acquired",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.archive_days"
+            },
+            "verified_proposition": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "acquisition_coverage_progress",
+      "sequence": 16,
+      "snapshot": {
+        "ledger": {
+          "plan_admitted": true,
+          "targets": [
+            {
+              "bindings": [
+                {
+                  "evidence_id": "alder-sample",
+                  "evidence_sha256": "e5afb2a562a1f0e613fe668e29838bff2e8a4141f73c50d0f1414b6214d8580d",
+                  "fact_key": "alder.sample_interval_seconds"
+                }
+              ],
+              "target": {
+                "expected_fact_key": "alder.sample_interval_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.sample_interval_seconds"
+              }
+            },
+            {
+              "bindings": [],
+              "target": {
+                "expected_fact_key": "alder.archive_days",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.archive_days"
+              }
+            }
+          ]
+        },
+        "policy_id": "harness-investigation-coverage-v1",
+        "stop_reason": "action_budget",
+        "targets": [
+          {
+            "disposition": "verified",
+            "target": {
+              "expected_fact_key": "alder.sample_interval_seconds",
+              "id": "initial",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.sample_interval_seconds"
+            },
+            "verified_proposition": {
+              "key": "alder.sample_interval_seconds",
+              "value": "13"
+            }
+          },
+          {
+            "disposition": "not_acquired",
+            "target": {
+              "expected_fact_key": "alder.archive_days",
+              "id": "acquired",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.archive_days"
+            },
+            "verified_proposition": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "grounding_state",
+      "sequence": 17,
+      "phase": "pre_final_render_artifact",
+      "outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {
+              "primary": 20
+            }
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [
+                "alder-sample"
+              ],
+              "id": "initial",
+              "proposition": {
+                "key": "alder.sample_interval_seconds",
+                "value": "13"
+              },
+              "state": "supported",
+              "statement": "alder.sample_interval_seconds = 13"
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {
+                "alder.sample_interval_seconds": "13"
+              },
+              "id": "alder-sample",
+              "metadata": {
+                "provenance_class": "primary",
+                "temporal": {
+                  "effective_from_unix_seconds": 1000,
+                  "effective_until_unix_seconds": 1060
+                }
+              },
+              "observation": "alder.sample_interval_seconds=13",
+              "source": "fixture:alder-settings"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [],
+          "inferences": [],
+          "task": "What are the sample interval and archive duration of the fictional Alder monitor?",
+          "verification_receipts": [
+            {
+              "claim_id": "initial",
+              "conclusion": "supported",
+              "evidence_ids": [
+                "alder-sample"
+              ],
+              "id": "structured_fact_equality:initial",
+              "proposition": {
+                "key": "alder.sample_interval_seconds",
+                "value": "13"
+              },
+              "verifier": "structured_fact_equality"
+            }
+          ]
+        },
+        "verdict": "accept"
+      }
+    },
+    {
+      "kind": "model_request",
+      "sequence": 18,
+      "correlation_id": "0003-final_render-r-1",
+      "phase": "final_render",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "final_answer_candidate",
+          "schema": {
+            "$defs": {
+              "FinalAnswerClaim": {
+                "properties": {
+                  "mode": {
+                    "$ref": "#/$defs/FinalClaimMode"
+                  },
+                  "proposition": {
+                    "$ref": "#/$defs/Proposition"
+                  }
+                },
+                "required": [
+                  "proposition",
+                  "mode"
+                ],
+                "type": "object"
+              },
+              "FinalClaimMode": {
+                "enum": [
+                  "grounded",
+                  "uncertain"
+                ],
+                "type": "string"
+              },
+              "Proposition": {
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "factual_claims": {
+                "default": [],
+                "items": {
+                  "$ref": "#/$defs/FinalAnswerClaim"
+                },
+                "type": "array"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "factual_claims"
+            ],
+            "title": "FinalAnswerCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86201,
+        "system": "You are the final-answer renderer inside a reasoning harness. Return only the requested structured final-answer candidate. You may summarize verified artifact state, but you do not own truth authority. Every factual proposition you intend to communicate must be listed in factual_claims. Mark a proposition grounded only when the artifact state is known or supported; otherwise mark it uncertain. Do not invent evidence, receipts, facts, or authority. The text field is advisory renderer output and is not the correctness-guaranteed exposed answer; the Harness deterministically constructs that surface from accepted factual_claims. If the artifact cannot support a useful factual answer, say so plainly and return no unsupported grounded claim. Use one exact, full key/value per relevant verified proposition; never duplicate it as an uncertain fragment. Keep text brief and select every requested verified facet.",
+        "task": "User task:\nWhat are the sample interval and archive duration of the fictional Alder monitor?\n\nHarness verdict:\nAccept\n\nVerified reasoning artifact:\n{\"task\":\"What are the sample interval and archive duration of the fictional Alder monitor?\",\"evidence\":[{\"id\":\"alder-sample\",\"source\":\"fixture:alder-settings\",\"observation\":\"alder.sample_interval_seconds=13\",\"facts\":{\"alder.sample_interval_seconds\":\"13\"},\"metadata\":{\"temporal\":{\"effective_from_unix_seconds\":1000,\"effective_until_unix_seconds\":1060},\"provenance_class\":\"primary\"}}],\"hypotheses\":[],\"assumptions\":[],\"evidence_requirements\":[],\"authority_policy\":{\"ranks\":{\"primary\":20}},\"candidate_diagnostics\":[],\"verification_receipts\":[{\"id\":\"structured_fact_equality:initial\",\"verifier\":\"structured_fact_equality\",\"proposition\":{\"key\":\"alder.sample_interval_seconds\",\"value\":\"13\"},\"claim_id\":\"initial\",\"conclusion\":\"supported\",\"evidence_ids\":[\"alder-sample\"]}],\"adversarial_findings\":[],\"assumption_findings\":[],\"evidence_qualification_findings\":[],\"claims\":[{\"id\":\"initial\",\"statement\":\"alder.sample_interval_seconds = 13\",\"state\":\"supported\",\"proposition\":{\"key\":\"alder.sample_interval_seconds\",\"value\":\"13\"},\"evidence_ids\":[\"alder-sample\"]}],\"inferences\":[]}\n\nRender a concise natural-language answer and declare every intended factual proposition in factual_claims. The Harness will expose only its deterministic rendering of accepted factual_claims; renderer text is advisory and cannot add or strengthen exposed assertions."
+      },
+      "request_sha256": "26bad77f71159db61910c1fbaf7f7faca9f98772599a26e97ff41a2fced720b9",
+      "request_utf8_json_bytes": 3339,
+      "requested_output_tokens": 1024
+    },
+    {
+      "kind": "model_response",
+      "sequence": 19,
+      "correlation_id": "0003-final_render-r-1",
+      "phase": "final_render",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "latency_ms": 0,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        },
+        "provider_attempts": 1,
+        "finish_reason": "completed",
+        "bytes": 251,
+        "structured": true,
+        "trailing_text_omitted": false,
+        "value": {
+          "factual_claims": [
+            {
+              "mode": "grounded",
+              "proposition": {
+                "key": "alder.sample_interval_seconds",
+                "value": "13"
+              }
+            },
+            {
+              "mode": "grounded",
+              "proposition": {
+                "key": "alder.archive_days",
+                "value": "29"
+              }
+            }
+          ],
+          "text": "alder.sample_interval_seconds=13 and alder.archive_days=29"
+        }
+      }
+    },
+    {
+      "kind": "final_render_state",
+      "sequence": 20,
+      "phase": "final_render",
+      "round": 1,
+      "source": "model",
+      "candidate": {
+        "factual_claims": [
+          {
+            "mode": "grounded",
+            "proposition": {
+              "key": "alder.sample_interval_seconds",
+              "value": "13"
+            }
+          },
+          {
+            "mode": "grounded",
+            "proposition": {
+              "key": "alder.archive_days",
+              "value": "29"
+            }
+          }
+        ],
+        "text": "alder.sample_interval_seconds=13 and alder.archive_days=29"
+      }
+    },
+    {
+      "kind": "finalization_state",
+      "sequence": 21,
+      "phase": "finalization",
+      "round": 1,
+      "stage": "renderer_candidate",
+      "result": {
+        "covered_claims": 1,
+        "factual_claim_coverage": 0.5,
+        "factual_claims": 2,
+        "status": "requires_verification",
+        "uncovered_propositions": [
+          {
+            "key": "alder.archive_days",
+            "value": "29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "final_render_state",
+      "sequence": 22,
+      "phase": "final_render",
+      "round": 1,
+      "source": "canonical_verified_target",
+      "candidate": {
+        "factual_claims": [
+          {
+            "mode": "grounded",
+            "proposition": {
+              "key": "alder.sample_interval_seconds",
+              "value": "13"
+            }
+          }
+        ],
+        "text": "alder.sample_interval_seconds = 13"
+      }
+    },
+    {
+      "kind": "finalization_state",
+      "sequence": 23,
+      "phase": "finalization",
+      "round": 1,
+      "stage": "canonical_verified_target",
+      "result": {
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "factual_claims": 1,
+        "status": "grounded_answer",
+        "text": "alder.sample_interval_seconds = 13",
+        "uncovered_propositions": []
+      }
+    },
+    {
+      "kind": "answer_safety_state",
+      "sequence": 24,
+      "phase": "answer_safety",
+      "round": 1,
+      "observation": {
+        "observation": {
+          "decidability": {
+            "disposition": "permit",
+            "reasons": []
+          },
+          "disposition": "preserve_baseline",
+          "latency_ms": 0,
+          "reasons": [],
+          "runtime": {
+            "configuration_id": "verified-target-answer-gate-v1",
+            "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+            "identity_version": "answer-safety-identity-v1",
+            "profile": "verified_target_v1",
+            "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+            "rollback_configuration_id": "d3-sufficiency-answer-gate-v2",
+            "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1"
+          },
+          "target": {
+            "key": "alder.sample_interval_seconds",
+            "value": "13"
+          },
+          "trusted_verification_short_circuit": true
+        },
+        "render_round": 1
+      }
+    },
+    {
+      "kind": "finalization_state",
+      "sequence": 25,
+      "phase": "finalization",
+      "round": 1,
+      "stage": "answer_safety",
+      "result": {
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "factual_claims": 1,
+        "status": "grounded_answer",
+        "text": "alder.sample_interval_seconds = 13",
+        "uncovered_propositions": []
+      }
+    },
+    {
+      "kind": "acquisition_coverage",
+      "sequence": 26,
+      "view": {
+        "base_finalization": {
+          "covered_claims": 1,
+          "factual_claim_coverage": 1.0,
+          "factual_claims": 1,
+          "status": "grounded_answer",
+          "text": "alder.sample_interval_seconds = 13",
+          "uncovered_propositions": []
+        },
+        "ledger": {
+          "plan_admitted": true,
+          "targets": [
+            {
+              "bindings": [
+                {
+                  "evidence_id": "alder-sample",
+                  "evidence_sha256": "e5afb2a562a1f0e613fe668e29838bff2e8a4141f73c50d0f1414b6214d8580d",
+                  "fact_key": "alder.sample_interval_seconds"
+                }
+              ],
+              "target": {
+                "expected_fact_key": "alder.sample_interval_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.sample_interval_seconds"
+              }
+            },
+            {
+              "bindings": [],
+              "target": {
+                "expected_fact_key": "alder.archive_days",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report alder.archive_days"
+              }
+            }
+          ]
+        },
+        "plan_answer_complete": false,
+        "plan_evidence_complete": false,
+        "policy_id": "harness-investigation-coverage-v1",
+        "selected_claims": [
+          {
+            "mode": "grounded",
+            "proposition": {
+              "key": "alder.sample_interval_seconds",
+              "value": "13"
+            }
+          }
+        ],
+        "stop_reason": "action_budget",
+        "targets": [
+          {
+            "disposition": "verified",
+            "target": {
+              "expected_fact_key": "alder.sample_interval_seconds",
+              "id": "initial",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.sample_interval_seconds"
+            },
+            "verified_proposition": {
+              "key": "alder.sample_interval_seconds",
+              "value": "13"
+            }
+          },
+          {
+            "disposition": "not_acquired",
+            "target": {
+              "expected_fact_key": "alder.archive_days",
+              "id": "acquired",
+              "origin": "model_proposed_untrusted",
+              "question": "Report alder.archive_days"
+            },
+            "verified_proposition": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "finalization_state",
+      "sequence": 27,
+      "phase": "acquisition_coverage",
+      "round": 1,
+      "stage": "acquisition_coverage",
+      "result": {
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "factual_claims": 1,
+        "status": "qualified_partial_answer",
+        "text": "alder.sample_interval_seconds = 13\nInvestigation coverage (admitted plan only; not proof that the whole question is answered):\n- target \"acquired\" / question \"Report alder.archive_days\" / selector \"alder.archive_days\": \"not_acquired\"\nInvestigation stopped: \"action_budget\". Unestablished targets have no asserted value.",
+        "uncovered_propositions": []
+      }
+    }
+  ],
+  "completion_status": "completed"
+}
