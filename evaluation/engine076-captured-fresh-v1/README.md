@@ -121,3 +121,22 @@ metadata reads, and the original aggregate token and session-time
 limits. The existing workflow's `operation-076-captured-fresh-v1-continue`
 target requires this exact failed run and reconciles its first slot
 from the pinned capture before dispatching any remaining slot.
+
+## 2026-12-06 JST continuation result
+
+The [continuation](https://github.com/git-ksk/reasoning-harness/actions/runs/47599249655)
+verified the same model revision and reused the recorded F01 baseline
+without sending it again. F01 candidate completed the captured path,
+used its reserved final render, and displayed both verified facts with
+their exact bindings. Both arms used four logical calls. Physical
+generation usage was 1229 tokens on baseline and 881 on candidate,
+including 550 and 139 output tokens respectively.
+
+F02 baseline returned HTTP 200 with status `incomplete` and invalid
+JSON. Its single generation used 1684 reported tokens and produced no
+displayed answer. The run stopped, leaving F02 candidate and all four
+F03/F04 slots unattempted. Across the two runs, three generations and
+two metadata reads occurred, with 3794 reported generation tokens.
+The gate is HOLD with 2/8 scored slots. F02's transport outcome carries
+no candidate quality credit. The retained capture is under
+`live-observation-47599249655/`.

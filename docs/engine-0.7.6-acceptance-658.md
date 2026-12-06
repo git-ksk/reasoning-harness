@@ -123,3 +123,17 @@ separately review and obtain explicit approval for a narrower release
 that excludes the unverified behavior, then revalidate the actual
 release candidate. Do not label an operational baseline failure as a
 candidate quality improvement.
+
+## 2026-12-06 follow-up — fresh captured-path L3
+
+The [fresh cohort](../evaluation/engine076-captured-fresh-v1/README.md)
+has one complete pair. In F01 the baseline exhausted its logical budget
+and withheld the answer. The candidate preserved its final render and
+displayed both verified facts with their original bindings. Both arms
+used four logical calls. This is direct evidence for F01 only.
+
+The second baseline returned an incomplete model response with invalid
+JSON. Stop-on-error left five slots unattempted. The two runs produced
+two scored slots, one incomplete generation, and two model-revision
+metadata reads. The final quality and release gates remain HOLD. Retain
+the failed slot and its accounting in any later review.

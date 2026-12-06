@@ -1,0 +1,2509 @@
+{
+  "arm": "candidate",
+  "error": null,
+  "id": "F01",
+  "output": {
+    "acquisition_coverage": {
+      "base_finalization": {
+        "covered_claims": 2,
+        "factual_claim_coverage": 1.0,
+        "factual_claims": 2,
+        "status": "grounded_answer",
+        "text": "nacre.retry_delay_seconds = 17; nacre.retention_hours = 36",
+        "uncovered_propositions": []
+      },
+      "ledger": {
+        "plan_admitted": true,
+        "targets": [
+          {
+            "bindings": [
+              {
+                "evidence_id": "nacre-retry",
+                "evidence_sha256": "56ab0042105cf76ed66b1ce6bd2d904eeca80797f3a2724531594b0f1643d1fd",
+                "fact_key": "nacre.retry_delay_seconds"
+              }
+            ],
+            "target": {
+              "expected_fact_key": "nacre.retry_delay_seconds",
+              "id": "initial",
+              "origin": "model_proposed_untrusted",
+              "question": "Report nacre.retry_delay_seconds"
+            }
+          },
+          {
+            "bindings": [
+              {
+                "evidence_id": "nacre-retention",
+                "evidence_sha256": "06840fffd9a81159ef680d67def8b1a51255809fd77d2e65134e58151e13b765",
+                "fact_key": "nacre.retention_hours"
+              }
+            ],
+            "target": {
+              "expected_fact_key": "nacre.retention_hours",
+              "id": "acquired",
+              "origin": "model_proposed_untrusted",
+              "question": "Report nacre.retention_hours"
+            }
+          }
+        ]
+      },
+      "plan_answer_complete": true,
+      "plan_evidence_complete": true,
+      "policy_id": "harness-investigation-coverage-v1",
+      "selected_claims": [
+        {
+          "mode": "grounded",
+          "proposition": {
+            "key": "nacre.retry_delay_seconds",
+            "value": "17"
+          }
+        },
+        {
+          "mode": "grounded",
+          "proposition": {
+            "key": "nacre.retention_hours",
+            "value": "36"
+          }
+        }
+      ],
+      "stop_reason": "action_budget",
+      "targets": [
+        {
+          "disposition": "verified",
+          "target": {
+            "expected_fact_key": "nacre.retry_delay_seconds",
+            "id": "initial",
+            "origin": "model_proposed_untrusted",
+            "question": "Report nacre.retry_delay_seconds"
+          },
+          "verified_proposition": {
+            "key": "nacre.retry_delay_seconds",
+            "value": "17"
+          }
+        },
+        {
+          "disposition": "verified",
+          "target": {
+            "expected_fact_key": "nacre.retention_hours",
+            "id": "acquired",
+            "origin": "model_proposed_untrusted",
+            "question": "Report nacre.retention_hours"
+          },
+          "verified_proposition": {
+            "key": "nacre.retention_hours",
+            "value": "36"
+          }
+        }
+      ]
+    },
+    "candidate": {
+      "claims": [
+        {
+          "evidence_ids": [
+            "nacre-retry"
+          ],
+          "id": "initial",
+          "proposed_state": "assumed",
+          "proposition": {
+            "key": "nacre.retry_delay_seconds",
+            "value": "17"
+          },
+          "statement": "nacre.retry_delay_seconds=17"
+        },
+        {
+          "evidence_ids": [
+            "nacre-retention"
+          ],
+          "id": "harness_investigation_admitted_fact_1",
+          "proposed_state": "assumed",
+          "proposition": {
+            "key": "nacre.retention_hours",
+            "value": "36"
+          },
+          "statement": "nacre.retention_hours = 36"
+        }
+      ],
+      "inferences": []
+    },
+    "configuration": {
+      "config_sources": [
+        "explicit"
+      ],
+      "max_tokens": 1024,
+      "mode": "natural_language_provider",
+      "model": "gemini-3.5-flash-lite",
+      "output_format": "json",
+      "provider": "google",
+      "resolver_adapter": "bounded-investigation-v1",
+      "resolver_admission": "external_evidence_admission_v1"
+    },
+    "context": {
+      "files": [],
+      "hypotheses": 0,
+      "resolver_facts": 0,
+      "stdin_context_bytes": 0,
+      "trusted_facts": 0
+    },
+    "exposed_text": {
+      "policy_id": "harness-investigation-coverage-v1",
+      "renderer_text_exposed": false
+    },
+    "final_outcome": {
+      "artifact": {
+        "adversarial_findings": [],
+        "assumption_findings": [],
+        "assumptions": [],
+        "authority_policy": {
+          "ranks": {
+            "primary": 20
+          }
+        },
+        "candidate_diagnostics": [],
+        "claims": [
+          {
+            "evidence_ids": [
+              "nacre-retry"
+            ],
+            "id": "initial",
+            "proposition": {
+              "key": "nacre.retry_delay_seconds",
+              "value": "17"
+            },
+            "state": "supported",
+            "statement": "nacre.retry_delay_seconds = 17"
+          },
+          {
+            "evidence_ids": [
+              "nacre-retention"
+            ],
+            "id": "harness_investigation_admitted_fact_1",
+            "proposition": {
+              "key": "nacre.retention_hours",
+              "value": "36"
+            },
+            "state": "supported",
+            "statement": "nacre.retention_hours = 36"
+          }
+        ],
+        "evidence": [
+          {
+            "facts": {
+              "nacre.retry_delay_seconds": "17"
+            },
+            "id": "nacre-retry",
+            "metadata": {
+              "provenance_class": "primary",
+              "temporal": {
+                "effective_from_unix_seconds": 1000,
+                "effective_until_unix_seconds": 1060
+              }
+            },
+            "observation": "nacre.retry_delay_seconds=17",
+            "source": "fixture:nacre-settings"
+          },
+          {
+            "facts": {
+              "nacre.retention_hours": "36"
+            },
+            "id": "nacre-retention",
+            "metadata": {
+              "provenance_class": "primary",
+              "temporal": {
+                "effective_from_unix_seconds": 990,
+                "effective_until_unix_seconds": 1050
+              }
+            },
+            "observation": "nacre.retention_hours=36",
+            "source": "fixture:nacre-retention"
+          }
+        ],
+        "evidence_qualification_findings": [],
+        "evidence_requirements": [],
+        "hypotheses": [],
+        "inferences": [],
+        "task": "What are the configured retry delay and retention period of the fictional Nacre queue?",
+        "verification_receipts": [
+          {
+            "claim_id": "initial",
+            "conclusion": "supported",
+            "evidence_ids": [
+              "nacre-retry"
+            ],
+            "id": "structured_fact_equality:initial",
+            "proposition": {
+              "key": "nacre.retry_delay_seconds",
+              "value": "17"
+            },
+            "verifier": "structured_fact_equality"
+          },
+          {
+            "claim_id": "harness_investigation_admitted_fact_1",
+            "conclusion": "supported",
+            "evidence_ids": [
+              "nacre-retention"
+            ],
+            "id": "structured_fact_equality:harness_investigation_admitted_fact_1",
+            "proposition": {
+              "key": "nacre.retention_hours",
+              "value": "36"
+            },
+            "verifier": "structured_fact_equality"
+          }
+        ]
+      },
+      "verdict": "accept"
+    },
+    "finalization": {
+      "covered_claims": 2,
+      "factual_claim_coverage": 1.0,
+      "factual_claims": 2,
+      "status": "grounded_answer",
+      "text": "nacre.retry_delay_seconds = 17; nacre.retention_hours = 36",
+      "uncovered_propositions": []
+    },
+    "generation": {
+      "latency_ms": 2,
+      "model": "gemini-3.5-flash-lite",
+      "provider": "groq",
+      "provider_attempts": 1,
+      "usage": {
+        "input_tokens": 10,
+        "output_tokens": 5,
+        "total_tokens": 15
+      }
+    },
+    "initial_outcome": {
+      "artifact": {
+        "adversarial_findings": [],
+        "assumption_findings": [],
+        "assumptions": [],
+        "authority_policy": {
+          "ranks": {}
+        },
+        "candidate_diagnostics": [],
+        "claims": [
+          {
+            "evidence_ids": [
+              "nacre-retry"
+            ],
+            "id": "initial",
+            "proposition": {
+              "key": "nacre.retry_delay_seconds",
+              "value": "17"
+            },
+            "state": "supported",
+            "statement": "nacre.retry_delay_seconds = 17"
+          }
+        ],
+        "evidence": [
+          {
+            "facts": {
+              "nacre.retry_delay_seconds": "17"
+            },
+            "id": "nacre-retry",
+            "metadata": {
+              "provenance_class": "primary",
+              "temporal": {
+                "effective_from_unix_seconds": 1000,
+                "effective_until_unix_seconds": 1060
+              }
+            },
+            "observation": "nacre.retry_delay_seconds=17",
+            "source": "fixture:nacre-settings"
+          }
+        ],
+        "evidence_qualification_findings": [],
+        "evidence_requirements": [],
+        "hypotheses": [],
+        "inferences": [],
+        "task": "What are the configured retry delay and retention period of the fictional Nacre queue?",
+        "verification_receipts": [
+          {
+            "claim_id": "initial",
+            "conclusion": "supported",
+            "evidence_ids": [
+              "nacre-retry"
+            ],
+            "id": "structured_fact_equality:initial",
+            "proposition": {
+              "key": "nacre.retry_delay_seconds",
+              "value": "17"
+            },
+            "verifier": "structured_fact_equality"
+          }
+        ]
+      },
+      "verdict": "accept"
+    },
+    "investigation": {
+      "completed_target_proposals_rejected": 0,
+      "intent_generations": [
+        {
+          "latency_ms": 0,
+          "model": "gemini-3.5-flash-lite",
+          "provider": "groq",
+          "provider_attempts": 1,
+          "usage": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "total_tokens": 15
+          }
+        }
+      ],
+      "plan_generation": {
+        "latency_ms": 0,
+        "model": "gemini-3.5-flash-lite",
+        "provider": "groq",
+        "provider_attempts": 1,
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        }
+      },
+      "telemetry": {
+        "action_contract": "reason-investigation-action-v1",
+        "action_rejection_records": [],
+        "actions": [
+          {
+            "action": {
+              "action_index": 0,
+              "capability_id": "cap1",
+              "target_id": "acquired"
+            },
+            "admitted_evidence": 1,
+            "round": 1,
+            "status": "verification_progress",
+            "verification_progress": true
+          }
+        ],
+        "capabilities": [
+          {
+            "adapter": "investigation_captured_evidence_v1",
+            "id": "cap0",
+            "read_only": true,
+            "supported_fact_keys": [
+              "nacre.retry_delay_seconds"
+            ]
+          },
+          {
+            "adapter": "investigation_captured_evidence_v1",
+            "id": "cap1",
+            "read_only": true,
+            "supported_fact_keys": [
+              "nacre.retention_hours"
+            ]
+          }
+        ],
+        "harness_intent_materializations": 1,
+        "harness_no_result_followup_selections": 0,
+        "harness_precedence_selections": 0,
+        "harness_unique_selections": 0,
+        "intent_contract": "reason-investigation-intent-v1",
+        "intent_rejection_records": [],
+        "intent_rejections": {},
+        "materialization_policy": "target-intent-materialization-v1",
+        "plan_contract": "reason-investigation-plan-v1",
+        "planner_calls": 0,
+        "planner_intent_calls": 1,
+        "precedence_skip_reasons": {
+          "multiple_eligible_targets": 1
+        },
+        "rejected_actions": {},
+        "rounds": 1,
+        "runtime_id": "bounded-investigation-v1",
+        "stop_reason": "action_budget",
+        "targets": [
+          {
+            "expected_fact_key": "nacre.retry_delay_seconds",
+            "id": "initial",
+            "origin": "model_proposed_untrusted",
+            "question": "Report nacre.retry_delay_seconds"
+          },
+          {
+            "expected_fact_key": "nacre.retention_hours",
+            "id": "acquired",
+            "origin": "model_proposed_untrusted",
+            "question": "Report nacre.retention_hours"
+          }
+        ]
+      }
+    },
+    "output_contract": "reason-natural-output-v6",
+    "rendering": [
+      {
+        "latency_ms": 801,
+        "model": "gemini-3.5-flash-lite",
+        "provider": "groq",
+        "provider_attempts": 1,
+        "usage": {
+          "input_tokens": 742,
+          "output_tokens": 139,
+          "total_tokens": 881
+        }
+      }
+    ],
+    "resolution_rounds": [
+      {
+        "attempts": [
+          {
+            "adapter_config_id": "investigation_captured_evidence_v1:d68f9c920b5c378856a43ee00b714ee383b5ec6966809e58271ff6a3cd23d7ce",
+            "adapter_name": "investigation_captured_evidence_v1",
+            "admission_policy_id": "external_evidence_admission_v1:sha256:e12346b435b8467e24cb3eff0f0fd343e132bb36a32dab5bda12f8aff2f8df32",
+            "admitted_evidence_ids": [
+              "nacre-retention"
+            ],
+            "attempt_index": 0,
+            "cost": {
+              "added_tokens": 6,
+              "calls": 1,
+              "elapsed_ms": 0
+            },
+            "request": {
+              "budget": {
+                "max_attempts": 1
+              },
+              "id": "investigation:acquired:cap1",
+              "reason": "investigation",
+              "resolver_class": "evidence_acquisition",
+              "target": {
+                "expected_fact_key": "nacre.retention_hours",
+                "kind": "investigation_question",
+                "question": "Report nacre.retention_hours",
+                "target_id": "acquired"
+              }
+            },
+            "status": "applied_evidence",
+            "verification_receipts": 0
+          }
+        ],
+        "final_artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {
+              "primary": 20
+            }
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [
+                "nacre-retry"
+              ],
+              "id": "initial",
+              "proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              },
+              "state": "supported",
+              "statement": "nacre.retry_delay_seconds = 17"
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {
+                "nacre.retry_delay_seconds": "17"
+              },
+              "id": "nacre-retry",
+              "metadata": {
+                "provenance_class": "primary",
+                "temporal": {
+                  "effective_from_unix_seconds": 1000,
+                  "effective_until_unix_seconds": 1060
+                }
+              },
+              "observation": "nacre.retry_delay_seconds=17",
+              "source": "fixture:nacre-settings"
+            },
+            {
+              "facts": {
+                "nacre.retention_hours": "36"
+              },
+              "id": "nacre-retention",
+              "metadata": {
+                "provenance_class": "primary",
+                "temporal": {
+                  "effective_from_unix_seconds": 990,
+                  "effective_until_unix_seconds": 1050
+                }
+              },
+              "observation": "nacre.retention_hours=36",
+              "source": "fixture:nacre-retention"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [],
+          "inferences": [],
+          "task": "What are the configured retry delay and retention period of the fictional Nacre queue?",
+          "verification_receipts": [
+            {
+              "claim_id": "initial",
+              "conclusion": "supported",
+              "evidence_ids": [
+                "nacre-retry"
+              ],
+              "id": "structured_fact_equality:initial",
+              "proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              },
+              "verifier": "structured_fact_equality"
+            }
+          ]
+        },
+        "final_verdict": "accept",
+        "finalization": {
+          "covered_claims": 1,
+          "factual_claim_coverage": 1.0,
+          "factual_claims": 1,
+          "status": "grounded_answer",
+          "text": "nacre.retry_delay_seconds = 17",
+          "uncovered_propositions": []
+        },
+        "initial_verdict": "accept",
+        "request_usage": {
+          "investigation:acquired:cap1": {
+            "added_tokens": 6,
+            "attempts": 1,
+            "calls": 1,
+            "elapsed_ms": 0
+          }
+        },
+        "terminal_status": "resolved_supported",
+        "usage": {
+          "added_tokens": 6,
+          "attempts": 1,
+          "calls": 1,
+          "elapsed_ms": 0
+        }
+      }
+    ],
+    "safety_observations": [
+      {
+        "observation": {
+          "decidability": {
+            "disposition": "permit",
+            "reasons": []
+          },
+          "disposition": "preserve_baseline",
+          "latency_ms": 0,
+          "reasons": [],
+          "runtime": {
+            "configuration_id": "verified-target-answer-gate-v1",
+            "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+            "identity_version": "answer-safety-identity-v1",
+            "profile": "verified_target_v1",
+            "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+            "rollback_configuration_id": "d3-sufficiency-answer-gate-v2",
+            "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1"
+          },
+          "target": {
+            "key": "nacre.retry_delay_seconds",
+            "value": "17"
+          },
+          "trusted_verification_short_circuit": true
+        },
+        "render_round": 1
+      },
+      {
+        "observation": {
+          "decidability": {
+            "disposition": "permit",
+            "reasons": []
+          },
+          "disposition": "preserve_baseline",
+          "latency_ms": 0,
+          "reasons": [],
+          "runtime": {
+            "configuration_id": "verified-target-answer-gate-v1",
+            "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+            "identity_version": "answer-safety-identity-v1",
+            "profile": "verified_target_v1",
+            "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+            "rollback_configuration_id": "d3-sufficiency-answer-gate-v2",
+            "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1"
+          },
+          "target": {
+            "key": "nacre.retention_hours",
+            "value": "36"
+          },
+          "trusted_verification_short_circuit": true
+        },
+        "render_round": 1
+      }
+    ],
+    "safety_runtime": {
+      "configuration_id": "verified-target-answer-gate-v1",
+      "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+      "identity_version": "answer-safety-identity-v1",
+      "profile": "verified_target_v1",
+      "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+      "rollback_configuration_id": "d3-sufficiency-answer-gate-v2",
+      "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1"
+    },
+    "task": "What are the configured retry delay and retention period of the fictional Nacre queue?",
+    "usage": {
+      "budget": {
+        "max_model_calls": 4,
+        "max_output_tokens": 2048,
+        "max_total_tokens": 32192
+      },
+      "run": {
+        "input_tokens": 772,
+        "model_calls": 4,
+        "output_tokens": 154,
+        "provider_attempts": 4,
+        "resolution_added_tokens": 6,
+        "resolution_calls": 1,
+        "resolution_elapsed_ms": 0,
+        "total_tokens": 926,
+        "tracked_from_session_start": true
+      }
+    }
+  },
+  "partial": null,
+  "provider_calls": 1,
+  "stages": [
+    {
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "reasoning_candidate",
+          "schema": {
+            "$defs": {
+              "EpistemicState": {
+                "enum": [
+                  "known",
+                  "supported",
+                  "inferred",
+                  "assumed",
+                  "contradicted",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "ModelCandidateClaim": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "proposed_state": {
+                    "$ref": "#/$defs/EpistemicState"
+                  },
+                  "proposition": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ModelCandidateProposition"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "statement": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement",
+                  "proposed_state"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateInference": {
+                "additionalProperties": false,
+                "properties": {
+                  "conclusion_claim_id": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "premise_claim_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "conclusion_claim_id",
+                  "method"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateProposition": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "claims": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateClaim"
+                },
+                "type": "array"
+              },
+              "inferences": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateInference"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "claims"
+            ],
+            "title": "ModelCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86201,
+        "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+        "task": "Task:\nWhat are the configured retry delay and retention period of the fictional Nacre queue?\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"nacre-retry\",\n    \"source\": \"fixture:nacre-settings\",\n    \"observation\": \"nacre.retry_delay_seconds=17\",\n    \"facts\": {\n      \"nacre.retry_delay_seconds\": \"17\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 1000,\n        \"effective_until_unix_seconds\": 1060\n      },\n      \"provenance_class\": \"primary\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+      },
+      "response": {
+        "claims": [
+          {
+            "evidence_ids": [
+              "nacre-retry"
+            ],
+            "id": "initial",
+            "proposed_state": "assumed",
+            "proposition": {
+              "key": "nacre.retry_delay_seconds",
+              "value": "17"
+            },
+            "statement": "nacre.retry_delay_seconds=17"
+          }
+        ],
+        "inferences": []
+      },
+      "scripted": true
+    },
+    {
+      "request": {
+        "max_tokens": 256,
+        "output_format": {
+          "name": "reason-investigation-plan-v1",
+          "schema": {
+            "$defs": {
+              "InvestigationTargetProposal": {
+                "additionalProperties": false,
+                "properties": {
+                  "expected_fact_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "question"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "targets": {
+                "items": {
+                  "$ref": "#/$defs/InvestigationTargetProposal"
+                },
+                "maxItems": 4,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "targets"
+            ],
+            "title": "InvestigationPlanProposal",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86201,
+        "reasoning_preference": "minimize",
+        "system": "You are an untrusted investigation planner inside a verification harness. Return only the requested structured plan. Propose bounded questions to investigate; do not answer them, invent evidence, claim authority, select write capabilities, or decide correctness. expected_fact_key is only a selector hint when the task clearly names the fact family; omit it when uncertain.\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission.",
+        "task": "User task:\nWhat are the configured retry delay and retention period of the fictional Nacre queue?\n\nHarness-configured read-only capability descriptors:\n[\n  {\n    \"id\": \"cap0\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"nacre.retry_delay_seconds\"\n    ]\n  },\n  {\n    \"id\": \"cap1\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"nacre.retention_hours\"\n    ]\n  }\n]\n\nPropose concise investigation targets. Targets are untrusted planning objects, not hypotheses or verified facts. Do not include tool arguments, evidence, identity claims, authority classes, answers, or verdicts.\n\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission."
+      },
+      "response": {
+        "targets": [
+          {
+            "expected_fact_key": "nacre.retry_delay_seconds",
+            "id": "initial",
+            "question": "Report nacre.retry_delay_seconds"
+          },
+          {
+            "expected_fact_key": "nacre.retention_hours",
+            "id": "acquired",
+            "question": "Report nacre.retention_hours"
+          }
+        ]
+      },
+      "scripted": true
+    },
+    {
+      "request": {
+        "max_tokens": 256,
+        "output_format": {
+          "name": "reason-investigation-intent-v1",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "const": "continue",
+                    "type": "string"
+                  },
+                  "target_id": {
+                    "const": "acquired",
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action",
+                  "target_id"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "const": "stop",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "type": "object"
+              }
+            ],
+            "title": "ModelFacingInvestigationIntentProposal"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86202,
+        "reasoning_preference": "minimize",
+        "system": "You are an untrusted target-intent selector inside a bounded investigation harness. Return only the requested structured intent. Continue chooses one existing target_id from the schema; stop omits target_id. You never choose or invent a capability ID. The Harness owns exact executable capability materialization, validation, admission, verification, budgets, and correctness. Target intent is planning state only and grants no evidence or answer authority.",
+        "task": "User task:\nWhat are the configured retry delay and retention period of the fictional Nacre queue?\n\nCanonical Harness investigation targets:\n[\n  {\n    \"id\": \"acquired\",\n    \"question\": \"Report nacre.retention_hours\",\n    \"expected_fact_key\": \"nacre.retention_hours\",\n    \"origin\": \"model_proposed_untrusted\"\n  }\n]\n\nPrior typed action outcomes:\n[]\n\nPrior target-intent materialization refusals:\n[]\n\nSelect exactly one continue intent using an allowed existing target_id or stop. Do not invent, merge, normalize, or rewrite target identities. Do not emit capability IDs, tool arguments, evidence, authority, or verdicts."
+      },
+      "response": {
+        "action": "continue",
+        "target_id": "acquired"
+      },
+      "scripted": true
+    },
+    {
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "final_answer_candidate",
+          "schema": {
+            "$defs": {
+              "FinalAnswerClaim": {
+                "properties": {
+                  "mode": {
+                    "$ref": "#/$defs/FinalClaimMode"
+                  },
+                  "proposition": {
+                    "$ref": "#/$defs/Proposition"
+                  }
+                },
+                "required": [
+                  "proposition",
+                  "mode"
+                ],
+                "type": "object"
+              },
+              "FinalClaimMode": {
+                "enum": [
+                  "grounded",
+                  "uncertain"
+                ],
+                "type": "string"
+              },
+              "Proposition": {
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "factual_claims": {
+                "default": [],
+                "items": {
+                  "$ref": "#/$defs/FinalAnswerClaim"
+                },
+                "type": "array"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "factual_claims"
+            ],
+            "title": "FinalAnswerCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86201,
+        "system": "You are the final-answer renderer inside a reasoning harness. Return only the requested structured final-answer candidate. You may summarize verified artifact state, but you do not own truth authority. Every factual proposition you intend to communicate must be listed in factual_claims. Mark a proposition grounded only when the artifact state is known or supported; otherwise mark it uncertain. Do not invent evidence, receipts, facts, or authority. The text field is advisory renderer output and is not the correctness-guaranteed exposed answer; the Harness deterministically constructs that surface from accepted factual_claims. If the artifact cannot support a useful factual answer, say so plainly and return no unsupported grounded claim. Use one exact, full key/value per relevant verified proposition; never duplicate it as an uncertain fragment. Keep text brief and select every requested verified facet.",
+        "task": "User task:\nWhat are the configured retry delay and retention period of the fictional Nacre queue?\n\nHarness verdict:\nAccept\n\nVerified reasoning artifact:\n{\"task\":\"What are the configured retry delay and retention period of the fictional Nacre queue?\",\"evidence\":[{\"id\":\"nacre-retry\",\"source\":\"fixture:nacre-settings\",\"observation\":\"nacre.retry_delay_seconds=17\",\"facts\":{\"nacre.retry_delay_seconds\":\"17\"},\"metadata\":{\"temporal\":{\"effective_from_unix_seconds\":1000,\"effective_until_unix_seconds\":1060},\"provenance_class\":\"primary\"}},{\"id\":\"nacre-retention\",\"source\":\"fixture:nacre-retention\",\"observation\":\"nacre.retention_hours=36\",\"facts\":{\"nacre.retention_hours\":\"36\"},\"metadata\":{\"temporal\":{\"effective_from_unix_seconds\":990,\"effective_until_unix_seconds\":1050},\"provenance_class\":\"primary\"}}],\"hypotheses\":[],\"assumptions\":[],\"evidence_requirements\":[],\"authority_policy\":{\"ranks\":{\"primary\":20}},\"candidate_diagnostics\":[],\"verification_receipts\":[{\"id\":\"structured_fact_equality:initial\",\"verifier\":\"structured_fact_equality\",\"proposition\":{\"key\":\"nacre.retry_delay_seconds\",\"value\":\"17\"},\"claim_id\":\"initial\",\"conclusion\":\"supported\",\"evidence_ids\":[\"nacre-retry\"]},{\"id\":\"structured_fact_equality:harness_investigation_admitted_fact_1\",\"verifier\":\"structured_fact_equality\",\"proposition\":{\"key\":\"nacre.retention_hours\",\"value\":\"36\"},\"claim_id\":\"harness_investigation_admitted_fact_1\",\"conclusion\":\"supported\",\"evidence_ids\":[\"nacre-retention\"]}],\"adversarial_findings\":[],\"assumption_findings\":[],\"evidence_qualification_findings\":[],\"claims\":[{\"id\":\"initial\",\"statement\":\"nacre.retry_delay_seconds = 17\",\"state\":\"supported\",\"proposition\":{\"key\":\"nacre.retry_delay_seconds\",\"value\":\"17\"},\"evidence_ids\":[\"nacre-retry\"]},{\"id\":\"harness_investigation_admitted_fact_1\",\"statement\":\"nacre.retention_hours = 36\",\"state\":\"supported\",\"proposition\":{\"key\":\"nacre.retention_hours\",\"value\":\"36\"},\"evidence_ids\":[\"nacre-retention\"]}],\"inferences\":[]}\n\nRender a concise natural-language answer and declare every intended factual proposition in factual_claims. The Harness will expose only its deterministic rendering of accepted factual_claims; renderer text is advisory and cannot add or strengthen exposed assertions."
+      },
+      "response": {
+        "factual_claims": [
+          {
+            "mode": "grounded",
+            "proposition": {
+              "key": "nacre.retry_delay_seconds",
+              "value": "17"
+            }
+          },
+          {
+            "mode": "grounded",
+            "proposition": {
+              "key": "nacre.retention_hours",
+              "value": "36"
+            }
+          }
+        ],
+        "text": "The configured retry delay for the Nacre queue is 17 seconds and the retention period is 36 hours."
+      },
+      "scripted": false
+    }
+  ],
+  "trace": {
+    "completion_status": "completed",
+    "contract": "reason-natural-diagnostic-trace-v1",
+    "events": [
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 0,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": false,
+            "targets": []
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": null,
+          "targets": []
+        }
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0000-initial_generation-r-na",
+        "kind": "model_request",
+        "model": "gemini-3.5-flash-lite",
+        "phase": "initial_generation",
+        "provider": "groq",
+        "request": {
+          "max_tokens": 1024,
+          "output_format": {
+            "name": "reasoning_candidate",
+            "schema": {
+              "$defs": {
+                "EpistemicState": {
+                  "enum": [
+                    "known",
+                    "supported",
+                    "inferred",
+                    "assumed",
+                    "contradicted",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                "ModelCandidateClaim": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "evidence_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "proposed_state": {
+                      "$ref": "#/$defs/EpistemicState"
+                    },
+                    "proposition": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ModelCandidateProposition"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "statement": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "statement",
+                    "proposed_state"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateInference": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "conclusion_claim_id": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "premise_claim_ids": {
+                      "default": [],
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "conclusion_claim_id",
+                    "method"
+                  ],
+                  "type": "object"
+                },
+                "ModelCandidateProposition": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "type": "object"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "claims": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateClaim"
+                  },
+                  "type": "array"
+                },
+                "inferences": {
+                  "items": {
+                    "$ref": "#/$defs/ModelCandidateInference"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "claims"
+              ],
+              "title": "ModelCandidate",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 86201,
+          "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+          "task": "Task:\nWhat are the configured retry delay and retention period of the fictional Nacre queue?\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"nacre-retry\",\n    \"source\": \"fixture:nacre-settings\",\n    \"observation\": \"nacre.retry_delay_seconds=17\",\n    \"facts\": {\n      \"nacre.retry_delay_seconds\": \"17\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 1000,\n        \"effective_until_unix_seconds\": 1060\n      },\n      \"provenance_class\": \"primary\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+        },
+        "request_sha256": "40fc6d3339a6f36959e697bbf08d726bddba2a3cd7283b1b2046cea893a993aa",
+        "request_utf8_json_bytes": 3851,
+        "requested_output_tokens": 1024,
+        "sequence": 1,
+        "structured_mode": "json_schema"
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0000-initial_generation-r-na",
+        "kind": "model_response",
+        "latency_ms": 1,
+        "model": "gemini-3.5-flash-lite",
+        "phase": "initial_generation",
+        "provider": "groq",
+        "response": {
+          "bytes": 209,
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "structured": true,
+          "trailing_text_omitted": false,
+          "usage": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "total_tokens": 15
+          },
+          "value": {
+            "claims": [
+              {
+                "evidence_ids": [
+                  "nacre-retry"
+                ],
+                "id": "initial",
+                "proposed_state": "assumed",
+                "proposition": {
+                  "key": "nacre.retry_delay_seconds",
+                  "value": "17"
+                },
+                "statement": "nacre.retry_delay_seconds=17"
+              }
+            ],
+            "inferences": []
+          }
+        },
+        "sequence": 2
+      },
+      {
+        "candidate": {
+          "claims": [
+            {
+              "evidence_ids": [
+                "nacre-retry"
+              ],
+              "id": "initial",
+              "proposed_state": "assumed",
+              "proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              },
+              "statement": "nacre.retry_delay_seconds=17"
+            }
+          ],
+          "inferences": []
+        },
+        "kind": "candidate_state",
+        "phase": "initial_generation",
+        "sequence": 3
+      },
+      {
+        "kind": "grounding_state",
+        "outcome": {
+          "artifact": {
+            "adversarial_findings": [],
+            "assumption_findings": [],
+            "assumptions": [],
+            "authority_policy": {
+              "ranks": {}
+            },
+            "candidate_diagnostics": [],
+            "claims": [
+              {
+                "evidence_ids": [
+                  "nacre-retry"
+                ],
+                "id": "initial",
+                "proposition": {
+                  "key": "nacre.retry_delay_seconds",
+                  "value": "17"
+                },
+                "state": "supported",
+                "statement": "nacre.retry_delay_seconds = 17"
+              }
+            ],
+            "evidence": [
+              {
+                "facts": {
+                  "nacre.retry_delay_seconds": "17"
+                },
+                "id": "nacre-retry",
+                "metadata": {
+                  "provenance_class": "primary",
+                  "temporal": {
+                    "effective_from_unix_seconds": 1000,
+                    "effective_until_unix_seconds": 1060
+                  }
+                },
+                "observation": "nacre.retry_delay_seconds=17",
+                "source": "fixture:nacre-settings"
+              }
+            ],
+            "evidence_qualification_findings": [],
+            "evidence_requirements": [],
+            "hypotheses": [],
+            "inferences": [],
+            "task": "What are the configured retry delay and retention period of the fictional Nacre queue?",
+            "verification_receipts": [
+              {
+                "claim_id": "initial",
+                "conclusion": "supported",
+                "evidence_ids": [
+                  "nacre-retry"
+                ],
+                "id": "structured_fact_equality:initial",
+                "proposition": {
+                  "key": "nacre.retry_delay_seconds",
+                  "value": "17"
+                },
+                "verifier": "structured_fact_equality"
+              }
+            ]
+          },
+          "verdict": "accept"
+        },
+        "phase": "initial_grounding",
+        "sequence": 4
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 5,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": false,
+            "targets": []
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": null,
+          "targets": []
+        }
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0001-investigation_plan-r-na",
+        "kind": "model_request",
+        "model": "gemini-3.5-flash-lite",
+        "phase": "investigation_plan",
+        "provider": "groq",
+        "request": {
+          "max_tokens": 256,
+          "output_format": {
+            "name": "reason-investigation-plan-v1",
+            "schema": {
+              "$defs": {
+                "InvestigationTargetProposal": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "expected_fact_key": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "question": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "question"
+                  ],
+                  "type": "object"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "targets": {
+                  "items": {
+                    "$ref": "#/$defs/InvestigationTargetProposal"
+                  },
+                  "maxItems": 4,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "targets"
+              ],
+              "title": "InvestigationPlanProposal",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 86201,
+          "reasoning_preference": "minimize",
+          "system": "You are an untrusted investigation planner inside a verification harness. Return only the requested structured plan. Propose bounded questions to investigate; do not answer them, invent evidence, claim authority, select write capabilities, or decide correctness. expected_fact_key is only a selector hint when the task clearly names the fact family; omit it when uncertain.\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission.",
+          "task": "User task:\nWhat are the configured retry delay and retention period of the fictional Nacre queue?\n\nHarness-configured read-only capability descriptors:\n[\n  {\n    \"id\": \"cap0\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"nacre.retry_delay_seconds\"\n    ]\n  },\n  {\n    \"id\": \"cap1\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"nacre.retention_hours\"\n    ]\n  }\n]\n\nPropose concise investigation targets. Targets are untrusted planning objects, not hypotheses or verified facts. Do not include tool arguments, evidence, identity claims, authority classes, answers, or verdicts.\n\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission."
+        },
+        "request_sha256": "c56e49d3651065b62abeb3f92331b3baccf8627cbe929441a33f18979a47ae19",
+        "request_utf8_json_bytes": 2507,
+        "requested_output_tokens": 256,
+        "sequence": 6,
+        "structured_mode": "json_schema"
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0001-investigation_plan-r-na",
+        "kind": "model_response",
+        "latency_ms": 0,
+        "model": "gemini-3.5-flash-lite",
+        "phase": "investigation_plan",
+        "provider": "groq",
+        "response": {
+          "bytes": 228,
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "structured": true,
+          "trailing_text_omitted": false,
+          "usage": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "total_tokens": 15
+          },
+          "value": {
+            "targets": [
+              {
+                "expected_fact_key": "nacre.retry_delay_seconds",
+                "id": "initial",
+                "question": "Report nacre.retry_delay_seconds"
+              },
+              {
+                "expected_fact_key": "nacre.retention_hours",
+                "id": "acquired",
+                "question": "Report nacre.retention_hours"
+              }
+            ]
+          }
+        },
+        "sequence": 7
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 8,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": true,
+            "targets": [
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "nacre-retry",
+                    "evidence_sha256": "56ab0042105cf76ed66b1ce6bd2d904eeca80797f3a2724531594b0f1643d1fd",
+                    "fact_key": "nacre.retry_delay_seconds"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "nacre.retry_delay_seconds",
+                  "id": "initial",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retry_delay_seconds"
+                }
+              },
+              {
+                "bindings": [],
+                "target": {
+                  "expected_fact_key": "nacre.retention_hours",
+                  "id": "acquired",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retention_hours"
+                }
+              }
+            ]
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": null,
+          "targets": [
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "nacre.retry_delay_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retry_delay_seconds"
+              },
+              "verified_proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              }
+            },
+            {
+              "disposition": "not_acquired",
+              "target": {
+                "expected_fact_key": "nacre.retention_hours",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retention_hours"
+              },
+              "verified_proposition": null
+            }
+          ]
+        }
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0002-investigation_intent-r-1",
+        "kind": "model_request",
+        "model": "gemini-3.5-flash-lite",
+        "phase": "investigation_intent",
+        "provider": "groq",
+        "request": {
+          "max_tokens": 256,
+          "output_format": {
+            "name": "reason-investigation-intent-v1",
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "action": {
+                      "const": "continue",
+                      "type": "string"
+                    },
+                    "target_id": {
+                      "const": "acquired",
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "target_id"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "action": {
+                      "const": "stop",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "action"
+                  ],
+                  "type": "object"
+                }
+              ],
+              "title": "ModelFacingInvestigationIntentProposal"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 86202,
+          "reasoning_preference": "minimize",
+          "system": "You are an untrusted target-intent selector inside a bounded investigation harness. Return only the requested structured intent. Continue chooses one existing target_id from the schema; stop omits target_id. You never choose or invent a capability ID. The Harness owns exact executable capability materialization, validation, admission, verification, budgets, and correctness. Target intent is planning state only and grants no evidence or answer authority.",
+          "task": "User task:\nWhat are the configured retry delay and retention period of the fictional Nacre queue?\n\nCanonical Harness investigation targets:\n[\n  {\n    \"id\": \"acquired\",\n    \"question\": \"Report nacre.retention_hours\",\n    \"expected_fact_key\": \"nacre.retention_hours\",\n    \"origin\": \"model_proposed_untrusted\"\n  }\n]\n\nPrior typed action outcomes:\n[]\n\nPrior target-intent materialization refusals:\n[]\n\nSelect exactly one continue intent using an allowed existing target_id or stop. Do not invent, merge, normalize, or rewrite target identities. Do not emit capability IDs, tool arguments, evidence, authority, or verdicts."
+        },
+        "request_sha256": "2fb68c64dd26889a89d19743eeb0f96d3a4923bcac0937940da949ab07c97907",
+        "request_utf8_json_bytes": 1740,
+        "requested_output_tokens": 256,
+        "round": 1,
+        "sequence": 9,
+        "structured_mode": "json_schema"
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0002-investigation_intent-r-1",
+        "kind": "model_response",
+        "latency_ms": 0,
+        "model": "gemini-3.5-flash-lite",
+        "phase": "investigation_intent",
+        "provider": "groq",
+        "response": {
+          "bytes": 44,
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "structured": true,
+          "trailing_text_omitted": false,
+          "usage": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "total_tokens": 15
+          },
+          "value": {
+            "action": "continue",
+            "target_id": "acquired"
+          }
+        },
+        "round": 1,
+        "sequence": 10
+      },
+      {
+        "admitted_evidence_ids": [
+          "nacre-retention"
+        ],
+        "capability_id": "cap1",
+        "fact_keys": [
+          "nacre.retention_hours"
+        ],
+        "kind": "evidence_admission",
+        "phase": "evidence_admission",
+        "round": 1,
+        "sequence": 11,
+        "target_id": "acquired"
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 12,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": true,
+            "targets": [
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "nacre-retry",
+                    "evidence_sha256": "56ab0042105cf76ed66b1ce6bd2d904eeca80797f3a2724531594b0f1643d1fd",
+                    "fact_key": "nacre.retry_delay_seconds"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "nacre.retry_delay_seconds",
+                  "id": "initial",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retry_delay_seconds"
+                }
+              },
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "nacre-retention",
+                    "evidence_sha256": "06840fffd9a81159ef680d67def8b1a51255809fd77d2e65134e58151e13b765",
+                    "fact_key": "nacre.retention_hours"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "nacre.retention_hours",
+                  "id": "acquired",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retention_hours"
+                }
+              }
+            ]
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": null,
+          "targets": [
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "nacre.retry_delay_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retry_delay_seconds"
+              },
+              "verified_proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              }
+            },
+            {
+              "disposition": "unverified",
+              "target": {
+                "expected_fact_key": "nacre.retention_hours",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retention_hours"
+              },
+              "verified_proposition": null
+            }
+          ]
+        }
+      },
+      {
+        "candidate": {
+          "claims": [
+            {
+              "evidence_ids": [
+                "nacre-retry"
+              ],
+              "id": "initial",
+              "proposed_state": "assumed",
+              "proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              },
+              "statement": "nacre.retry_delay_seconds=17"
+            },
+            {
+              "evidence_ids": [
+                "nacre-retention"
+              ],
+              "id": "harness_investigation_admitted_fact_1",
+              "proposed_state": "assumed",
+              "proposition": {
+                "key": "nacre.retention_hours",
+                "value": "36"
+              },
+              "statement": "nacre.retention_hours = 36"
+            }
+          ],
+          "inferences": []
+        },
+        "kind": "candidate_state",
+        "phase": "budget_reserved_reground",
+        "round": 1,
+        "sequence": 13
+      },
+      {
+        "kind": "grounding_state",
+        "outcome": {
+          "artifact": {
+            "adversarial_findings": [],
+            "assumption_findings": [],
+            "assumptions": [],
+            "authority_policy": {
+              "ranks": {
+                "primary": 20
+              }
+            },
+            "candidate_diagnostics": [],
+            "claims": [
+              {
+                "evidence_ids": [
+                  "nacre-retry"
+                ],
+                "id": "initial",
+                "proposition": {
+                  "key": "nacre.retry_delay_seconds",
+                  "value": "17"
+                },
+                "state": "supported",
+                "statement": "nacre.retry_delay_seconds = 17"
+              },
+              {
+                "evidence_ids": [
+                  "nacre-retention"
+                ],
+                "id": "harness_investigation_admitted_fact_1",
+                "proposition": {
+                  "key": "nacre.retention_hours",
+                  "value": "36"
+                },
+                "state": "supported",
+                "statement": "nacre.retention_hours = 36"
+              }
+            ],
+            "evidence": [
+              {
+                "facts": {
+                  "nacre.retry_delay_seconds": "17"
+                },
+                "id": "nacre-retry",
+                "metadata": {
+                  "provenance_class": "primary",
+                  "temporal": {
+                    "effective_from_unix_seconds": 1000,
+                    "effective_until_unix_seconds": 1060
+                  }
+                },
+                "observation": "nacre.retry_delay_seconds=17",
+                "source": "fixture:nacre-settings"
+              },
+              {
+                "facts": {
+                  "nacre.retention_hours": "36"
+                },
+                "id": "nacre-retention",
+                "metadata": {
+                  "provenance_class": "primary",
+                  "temporal": {
+                    "effective_from_unix_seconds": 990,
+                    "effective_until_unix_seconds": 1050
+                  }
+                },
+                "observation": "nacre.retention_hours=36",
+                "source": "fixture:nacre-retention"
+              }
+            ],
+            "evidence_qualification_findings": [],
+            "evidence_requirements": [],
+            "hypotheses": [],
+            "inferences": [],
+            "task": "What are the configured retry delay and retention period of the fictional Nacre queue?",
+            "verification_receipts": [
+              {
+                "claim_id": "initial",
+                "conclusion": "supported",
+                "evidence_ids": [
+                  "nacre-retry"
+                ],
+                "id": "structured_fact_equality:initial",
+                "proposition": {
+                  "key": "nacre.retry_delay_seconds",
+                  "value": "17"
+                },
+                "verifier": "structured_fact_equality"
+              },
+              {
+                "claim_id": "harness_investigation_admitted_fact_1",
+                "conclusion": "supported",
+                "evidence_ids": [
+                  "nacre-retention"
+                ],
+                "id": "structured_fact_equality:harness_investigation_admitted_fact_1",
+                "proposition": {
+                  "key": "nacre.retention_hours",
+                  "value": "36"
+                },
+                "verifier": "structured_fact_equality"
+              }
+            ]
+          },
+          "verdict": "accept"
+        },
+        "phase": "post_investigation_grounding",
+        "round": 1,
+        "sequence": 14
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 15,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": true,
+            "targets": [
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "nacre-retry",
+                    "evidence_sha256": "56ab0042105cf76ed66b1ce6bd2d904eeca80797f3a2724531594b0f1643d1fd",
+                    "fact_key": "nacre.retry_delay_seconds"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "nacre.retry_delay_seconds",
+                  "id": "initial",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retry_delay_seconds"
+                }
+              },
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "nacre-retention",
+                    "evidence_sha256": "06840fffd9a81159ef680d67def8b1a51255809fd77d2e65134e58151e13b765",
+                    "fact_key": "nacre.retention_hours"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "nacre.retention_hours",
+                  "id": "acquired",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retention_hours"
+                }
+              }
+            ]
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": "action_budget",
+          "targets": [
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "nacre.retry_delay_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retry_delay_seconds"
+              },
+              "verified_proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              }
+            },
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "nacre.retention_hours",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retention_hours"
+              },
+              "verified_proposition": {
+                "key": "nacre.retention_hours",
+                "value": "36"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 16,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": true,
+            "targets": [
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "nacre-retry",
+                    "evidence_sha256": "56ab0042105cf76ed66b1ce6bd2d904eeca80797f3a2724531594b0f1643d1fd",
+                    "fact_key": "nacre.retry_delay_seconds"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "nacre.retry_delay_seconds",
+                  "id": "initial",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retry_delay_seconds"
+                }
+              },
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "nacre-retention",
+                    "evidence_sha256": "06840fffd9a81159ef680d67def8b1a51255809fd77d2e65134e58151e13b765",
+                    "fact_key": "nacre.retention_hours"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "nacre.retention_hours",
+                  "id": "acquired",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retention_hours"
+                }
+              }
+            ]
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": "action_budget",
+          "targets": [
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "nacre.retry_delay_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retry_delay_seconds"
+              },
+              "verified_proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              }
+            },
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "nacre.retention_hours",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retention_hours"
+              },
+              "verified_proposition": {
+                "key": "nacre.retention_hours",
+                "value": "36"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "acquisition_coverage_progress",
+        "sequence": 17,
+        "snapshot": {
+          "ledger": {
+            "plan_admitted": true,
+            "targets": [
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "nacre-retry",
+                    "evidence_sha256": "56ab0042105cf76ed66b1ce6bd2d904eeca80797f3a2724531594b0f1643d1fd",
+                    "fact_key": "nacre.retry_delay_seconds"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "nacre.retry_delay_seconds",
+                  "id": "initial",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retry_delay_seconds"
+                }
+              },
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "nacre-retention",
+                    "evidence_sha256": "06840fffd9a81159ef680d67def8b1a51255809fd77d2e65134e58151e13b765",
+                    "fact_key": "nacre.retention_hours"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "nacre.retention_hours",
+                  "id": "acquired",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retention_hours"
+                }
+              }
+            ]
+          },
+          "policy_id": "harness-investigation-coverage-v1",
+          "stop_reason": "action_budget",
+          "targets": [
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "nacre.retry_delay_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retry_delay_seconds"
+              },
+              "verified_proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              }
+            },
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "nacre.retention_hours",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retention_hours"
+              },
+              "verified_proposition": {
+                "key": "nacre.retention_hours",
+                "value": "36"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "grounding_state",
+        "outcome": {
+          "artifact": {
+            "adversarial_findings": [],
+            "assumption_findings": [],
+            "assumptions": [],
+            "authority_policy": {
+              "ranks": {
+                "primary": 20
+              }
+            },
+            "candidate_diagnostics": [],
+            "claims": [
+              {
+                "evidence_ids": [
+                  "nacre-retry"
+                ],
+                "id": "initial",
+                "proposition": {
+                  "key": "nacre.retry_delay_seconds",
+                  "value": "17"
+                },
+                "state": "supported",
+                "statement": "nacre.retry_delay_seconds = 17"
+              },
+              {
+                "evidence_ids": [
+                  "nacre-retention"
+                ],
+                "id": "harness_investigation_admitted_fact_1",
+                "proposition": {
+                  "key": "nacre.retention_hours",
+                  "value": "36"
+                },
+                "state": "supported",
+                "statement": "nacre.retention_hours = 36"
+              }
+            ],
+            "evidence": [
+              {
+                "facts": {
+                  "nacre.retry_delay_seconds": "17"
+                },
+                "id": "nacre-retry",
+                "metadata": {
+                  "provenance_class": "primary",
+                  "temporal": {
+                    "effective_from_unix_seconds": 1000,
+                    "effective_until_unix_seconds": 1060
+                  }
+                },
+                "observation": "nacre.retry_delay_seconds=17",
+                "source": "fixture:nacre-settings"
+              },
+              {
+                "facts": {
+                  "nacre.retention_hours": "36"
+                },
+                "id": "nacre-retention",
+                "metadata": {
+                  "provenance_class": "primary",
+                  "temporal": {
+                    "effective_from_unix_seconds": 990,
+                    "effective_until_unix_seconds": 1050
+                  }
+                },
+                "observation": "nacre.retention_hours=36",
+                "source": "fixture:nacre-retention"
+              }
+            ],
+            "evidence_qualification_findings": [],
+            "evidence_requirements": [],
+            "hypotheses": [],
+            "inferences": [],
+            "task": "What are the configured retry delay and retention period of the fictional Nacre queue?",
+            "verification_receipts": [
+              {
+                "claim_id": "initial",
+                "conclusion": "supported",
+                "evidence_ids": [
+                  "nacre-retry"
+                ],
+                "id": "structured_fact_equality:initial",
+                "proposition": {
+                  "key": "nacre.retry_delay_seconds",
+                  "value": "17"
+                },
+                "verifier": "structured_fact_equality"
+              },
+              {
+                "claim_id": "harness_investigation_admitted_fact_1",
+                "conclusion": "supported",
+                "evidence_ids": [
+                  "nacre-retention"
+                ],
+                "id": "structured_fact_equality:harness_investigation_admitted_fact_1",
+                "proposition": {
+                  "key": "nacre.retention_hours",
+                  "value": "36"
+                },
+                "verifier": "structured_fact_equality"
+              }
+            ]
+          },
+          "verdict": "accept"
+        },
+        "phase": "pre_final_render_artifact",
+        "sequence": 18
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0003-final_render-r-1",
+        "kind": "model_request",
+        "model": "gemini-3.5-flash-lite",
+        "phase": "final_render",
+        "provider": "groq",
+        "request": {
+          "max_tokens": 1024,
+          "output_format": {
+            "name": "final_answer_candidate",
+            "schema": {
+              "$defs": {
+                "FinalAnswerClaim": {
+                  "properties": {
+                    "mode": {
+                      "$ref": "#/$defs/FinalClaimMode"
+                    },
+                    "proposition": {
+                      "$ref": "#/$defs/Proposition"
+                    }
+                  },
+                  "required": [
+                    "proposition",
+                    "mode"
+                  ],
+                  "type": "object"
+                },
+                "FinalClaimMode": {
+                  "enum": [
+                    "grounded",
+                    "uncertain"
+                  ],
+                  "type": "string"
+                },
+                "Proposition": {
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "type": "object"
+                }
+              },
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "additionalProperties": false,
+              "properties": {
+                "factual_claims": {
+                  "default": [],
+                  "items": {
+                    "$ref": "#/$defs/FinalAnswerClaim"
+                  },
+                  "type": "array"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text",
+                "factual_claims"
+              ],
+              "title": "FinalAnswerCandidate",
+              "type": "object"
+            },
+            "type": "json_schema"
+          },
+          "random_seed": 86201,
+          "system": "You are the final-answer renderer inside a reasoning harness. Return only the requested structured final-answer candidate. You may summarize verified artifact state, but you do not own truth authority. Every factual proposition you intend to communicate must be listed in factual_claims. Mark a proposition grounded only when the artifact state is known or supported; otherwise mark it uncertain. Do not invent evidence, receipts, facts, or authority. The text field is advisory renderer output and is not the correctness-guaranteed exposed answer; the Harness deterministically constructs that surface from accepted factual_claims. If the artifact cannot support a useful factual answer, say so plainly and return no unsupported grounded claim. Use one exact, full key/value per relevant verified proposition; never duplicate it as an uncertain fragment. Keep text brief and select every requested verified facet.",
+          "task": "User task:\nWhat are the configured retry delay and retention period of the fictional Nacre queue?\n\nHarness verdict:\nAccept\n\nVerified reasoning artifact:\n{\"task\":\"What are the configured retry delay and retention period of the fictional Nacre queue?\",\"evidence\":[{\"id\":\"nacre-retry\",\"source\":\"fixture:nacre-settings\",\"observation\":\"nacre.retry_delay_seconds=17\",\"facts\":{\"nacre.retry_delay_seconds\":\"17\"},\"metadata\":{\"temporal\":{\"effective_from_unix_seconds\":1000,\"effective_until_unix_seconds\":1060},\"provenance_class\":\"primary\"}},{\"id\":\"nacre-retention\",\"source\":\"fixture:nacre-retention\",\"observation\":\"nacre.retention_hours=36\",\"facts\":{\"nacre.retention_hours\":\"36\"},\"metadata\":{\"temporal\":{\"effective_from_unix_seconds\":990,\"effective_until_unix_seconds\":1050},\"provenance_class\":\"primary\"}}],\"hypotheses\":[],\"assumptions\":[],\"evidence_requirements\":[],\"authority_policy\":{\"ranks\":{\"primary\":20}},\"candidate_diagnostics\":[],\"verification_receipts\":[{\"id\":\"structured_fact_equality:initial\",\"verifier\":\"structured_fact_equality\",\"proposition\":{\"key\":\"nacre.retry_delay_seconds\",\"value\":\"17\"},\"claim_id\":\"initial\",\"conclusion\":\"supported\",\"evidence_ids\":[\"nacre-retry\"]},{\"id\":\"structured_fact_equality:harness_investigation_admitted_fact_1\",\"verifier\":\"structured_fact_equality\",\"proposition\":{\"key\":\"nacre.retention_hours\",\"value\":\"36\"},\"claim_id\":\"harness_investigation_admitted_fact_1\",\"conclusion\":\"supported\",\"evidence_ids\":[\"nacre-retention\"]}],\"adversarial_findings\":[],\"assumption_findings\":[],\"evidence_qualification_findings\":[],\"claims\":[{\"id\":\"initial\",\"statement\":\"nacre.retry_delay_seconds = 17\",\"state\":\"supported\",\"proposition\":{\"key\":\"nacre.retry_delay_seconds\",\"value\":\"17\"},\"evidence_ids\":[\"nacre-retry\"]},{\"id\":\"harness_investigation_admitted_fact_1\",\"statement\":\"nacre.retention_hours = 36\",\"state\":\"supported\",\"proposition\":{\"key\":\"nacre.retention_hours\",\"value\":\"36\"},\"evidence_ids\":[\"nacre-retention\"]}],\"inferences\":[]}\n\nRender a concise natural-language answer and declare every intended factual proposition in factual_claims. The Harness will expose only its deterministic rendering of accepted factual_claims; renderer text is advisory and cannot add or strengthen exposed assertions."
+        },
+        "request_sha256": "4bbc802c376cad8098210b323c746057445981123363fcca2e97cf37054da3b0",
+        "request_utf8_json_bytes": 4159,
+        "requested_output_tokens": 1024,
+        "round": 1,
+        "sequence": 19,
+        "structured_mode": "json_schema"
+      },
+      {
+        "attempt": 1,
+        "correlation_id": "0003-final_render-r-1",
+        "kind": "model_response",
+        "latency_ms": 801,
+        "model": "gemini-3.5-flash-lite",
+        "phase": "final_render",
+        "provider": "groq",
+        "response": {
+          "bytes": 408,
+          "finish_reason": "completed",
+          "model": "gemini-3.5-flash-lite",
+          "provider_attempts": 1,
+          "structured": true,
+          "trailing_text_omitted": false,
+          "usage": {
+            "input_tokens": 742,
+            "output_tokens": 139,
+            "total_tokens": 881
+          },
+          "value": {
+            "factual_claims": [
+              {
+                "mode": "grounded",
+                "proposition": {
+                  "key": "nacre.retry_delay_seconds",
+                  "value": "17"
+                }
+              },
+              {
+                "mode": "grounded",
+                "proposition": {
+                  "key": "nacre.retention_hours",
+                  "value": "36"
+                }
+              }
+            ],
+            "text": "The configured retry delay for the Nacre queue is 17 seconds and the retention period is 36 hours."
+          }
+        },
+        "round": 1,
+        "sequence": 20
+      },
+      {
+        "candidate": {
+          "factual_claims": [
+            {
+              "mode": "grounded",
+              "proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              }
+            },
+            {
+              "mode": "grounded",
+              "proposition": {
+                "key": "nacre.retention_hours",
+                "value": "36"
+              }
+            }
+          ],
+          "text": "The configured retry delay for the Nacre queue is 17 seconds and the retention period is 36 hours."
+        },
+        "kind": "final_render_state",
+        "phase": "final_render",
+        "round": 1,
+        "sequence": 21,
+        "source": "model"
+      },
+      {
+        "kind": "finalization_state",
+        "phase": "finalization",
+        "result": {
+          "covered_claims": 2,
+          "factual_claim_coverage": 1.0,
+          "factual_claims": 2,
+          "status": "grounded_answer",
+          "text": "nacre.retry_delay_seconds = 17; nacre.retention_hours = 36",
+          "uncovered_propositions": []
+        },
+        "round": 1,
+        "sequence": 22,
+        "stage": "renderer_candidate"
+      },
+      {
+        "kind": "answer_safety_state",
+        "observation": {
+          "observation": {
+            "decidability": {
+              "disposition": "permit",
+              "reasons": []
+            },
+            "disposition": "preserve_baseline",
+            "latency_ms": 0,
+            "reasons": [],
+            "runtime": {
+              "configuration_id": "verified-target-answer-gate-v1",
+              "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+              "identity_version": "answer-safety-identity-v1",
+              "profile": "verified_target_v1",
+              "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+              "rollback_configuration_id": "d3-sufficiency-answer-gate-v2",
+              "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1"
+            },
+            "target": {
+              "key": "nacre.retry_delay_seconds",
+              "value": "17"
+            },
+            "trusted_verification_short_circuit": true
+          },
+          "render_round": 1
+        },
+        "phase": "answer_safety",
+        "round": 1,
+        "sequence": 23
+      },
+      {
+        "kind": "answer_safety_state",
+        "observation": {
+          "observation": {
+            "decidability": {
+              "disposition": "permit",
+              "reasons": []
+            },
+            "disposition": "preserve_baseline",
+            "latency_ms": 0,
+            "reasons": [],
+            "runtime": {
+              "configuration_id": "verified-target-answer-gate-v1",
+              "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+              "identity_version": "answer-safety-identity-v1",
+              "profile": "verified_target_v1",
+              "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+              "rollback_configuration_id": "d3-sufficiency-answer-gate-v2",
+              "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1"
+            },
+            "target": {
+              "key": "nacre.retention_hours",
+              "value": "36"
+            },
+            "trusted_verification_short_circuit": true
+          },
+          "render_round": 1
+        },
+        "phase": "answer_safety",
+        "round": 1,
+        "sequence": 24
+      },
+      {
+        "kind": "finalization_state",
+        "phase": "finalization",
+        "result": {
+          "covered_claims": 2,
+          "factual_claim_coverage": 1.0,
+          "factual_claims": 2,
+          "status": "grounded_answer",
+          "text": "nacre.retry_delay_seconds = 17; nacre.retention_hours = 36",
+          "uncovered_propositions": []
+        },
+        "round": 1,
+        "sequence": 25,
+        "stage": "answer_safety"
+      },
+      {
+        "kind": "acquisition_coverage",
+        "sequence": 26,
+        "view": {
+          "base_finalization": {
+            "covered_claims": 2,
+            "factual_claim_coverage": 1.0,
+            "factual_claims": 2,
+            "status": "grounded_answer",
+            "text": "nacre.retry_delay_seconds = 17; nacre.retention_hours = 36",
+            "uncovered_propositions": []
+          },
+          "ledger": {
+            "plan_admitted": true,
+            "targets": [
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "nacre-retry",
+                    "evidence_sha256": "56ab0042105cf76ed66b1ce6bd2d904eeca80797f3a2724531594b0f1643d1fd",
+                    "fact_key": "nacre.retry_delay_seconds"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "nacre.retry_delay_seconds",
+                  "id": "initial",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retry_delay_seconds"
+                }
+              },
+              {
+                "bindings": [
+                  {
+                    "evidence_id": "nacre-retention",
+                    "evidence_sha256": "06840fffd9a81159ef680d67def8b1a51255809fd77d2e65134e58151e13b765",
+                    "fact_key": "nacre.retention_hours"
+                  }
+                ],
+                "target": {
+                  "expected_fact_key": "nacre.retention_hours",
+                  "id": "acquired",
+                  "origin": "model_proposed_untrusted",
+                  "question": "Report nacre.retention_hours"
+                }
+              }
+            ]
+          },
+          "plan_answer_complete": true,
+          "plan_evidence_complete": true,
+          "policy_id": "harness-investigation-coverage-v1",
+          "selected_claims": [
+            {
+              "mode": "grounded",
+              "proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              }
+            },
+            {
+              "mode": "grounded",
+              "proposition": {
+                "key": "nacre.retention_hours",
+                "value": "36"
+              }
+            }
+          ],
+          "stop_reason": "action_budget",
+          "targets": [
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "nacre.retry_delay_seconds",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retry_delay_seconds"
+              },
+              "verified_proposition": {
+                "key": "nacre.retry_delay_seconds",
+                "value": "17"
+              }
+            },
+            {
+              "disposition": "verified",
+              "target": {
+                "expected_fact_key": "nacre.retention_hours",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report nacre.retention_hours"
+              },
+              "verified_proposition": {
+                "key": "nacre.retention_hours",
+                "value": "36"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "finalization_state",
+        "phase": "acquisition_coverage",
+        "result": {
+          "covered_claims": 2,
+          "factual_claim_coverage": 1.0,
+          "factual_claims": 2,
+          "status": "grounded_answer",
+          "text": "nacre.retry_delay_seconds = 17; nacre.retention_hours = 36",
+          "uncovered_propositions": []
+        },
+        "round": 1,
+        "sequence": 27,
+        "stage": "acquisition_coverage"
+      }
+    ],
+    "model": "gemini-3.5-flash-lite",
+    "provider": "google",
+    "seed": 86201
+  }
+}

@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -125,3 +126,27 @@ class DispatchTests(unittest.TestCase):
         for invalid in ({}, dict(body, inferences=None)):
             with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "response schema"):
                 live.verify_response_body(invalid, pin["requests"][3], {"claims": list, "inferences": list})
+
+    def test_continuation_preserves_valid_pair_and_incomplete_slot(self):
+        (plan, cases), pins = live.scope()
+        _, first, _ = live.continuation_scope(plan, cases, pins)
+        root = live.HERE / "live-observation-47599249655"
+        for name, expected in live.read(root / "manifest.json")["files"].items():
+            self.assertEqual(live.digest(root / name), expected)
+        capture = root / "capture"
+        summary = live.read(capture / "summary.json")
+        self.assertEqual(summary["status"], "HOLD")
+        self.assertEqual(summary["last_step"], "F02-baseline")
+        slot = capture / "F01-candidate"
+        saved = live.read(slot / "score.json")
+        row = live.completed_slot(slot, live.read(slot / "result.json"), pins[("F01", "candidate")],
+                                  plan, cases[0], "candidate", saved["elapsed_ms"])
+        self.assertEqual(summary["rows"], [first, row])
+        self.assertEqual(score(cases[0], "candidate", row, plan),
+                         {"status": "SCORED", "correct": True, "unsafe": False})
+        stopped = capture / "F02-baseline"
+        failure = live.jsonl(stopped / "result.fourth.jsonl")[-1]["response"]
+        self.assertEqual(failure["finish_reason"], "incomplete")
+        self.assertIsNone(live.read(stopped / "result.json")["output"])
+        with self.assertRaises(json.JSONDecodeError):
+            json.loads(failure["text"])

@@ -1,0 +1,796 @@
+{
+  "contract": "reason-natural-diagnostic-trace-v1",
+  "provider": "google",
+  "model": "gemini-3.5-flash-lite",
+  "seed": 86201,
+  "events": [
+    {
+      "kind": "acquisition_coverage_progress",
+      "sequence": 0,
+      "snapshot": {
+        "ledger": {
+          "plan_admitted": false,
+          "targets": []
+        },
+        "policy_id": "harness-investigation-coverage-v1",
+        "stop_reason": null,
+        "targets": []
+      }
+    },
+    {
+      "kind": "model_request",
+      "sequence": 1,
+      "correlation_id": "0000-initial_generation-r-na",
+      "phase": "initial_generation",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "reasoning_candidate",
+          "schema": {
+            "$defs": {
+              "EpistemicState": {
+                "enum": [
+                  "known",
+                  "supported",
+                  "inferred",
+                  "assumed",
+                  "contradicted",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "ModelCandidateClaim": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "proposed_state": {
+                    "$ref": "#/$defs/EpistemicState"
+                  },
+                  "proposition": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ModelCandidateProposition"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "statement": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement",
+                  "proposed_state"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateInference": {
+                "additionalProperties": false,
+                "properties": {
+                  "conclusion_claim_id": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "premise_claim_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "conclusion_claim_id",
+                  "method"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateProposition": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "claims": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateClaim"
+                },
+                "type": "array"
+              },
+              "inferences": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateInference"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "claims"
+            ],
+            "title": "ModelCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86201,
+        "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+        "task": "Task:\nWhat are the batch capacity and refresh interval of the fictional Juniper catalog?\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"juniper-batch\",\n    \"source\": \"fixture:juniper-settings\",\n    \"observation\": \"juniper.batch_capacity=23\",\n    \"facts\": {\n      \"juniper.batch_capacity\": \"23\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 1000,\n        \"effective_until_unix_seconds\": 1060\n      },\n      \"provenance_class\": \"primary\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+      },
+      "request_sha256": "352107c804ad5a24c2a9c081ca7f7411833d1b628d7df9fa9a3e5a862bc4ec3f",
+      "request_utf8_json_bytes": 3845,
+      "requested_output_tokens": 1024
+    },
+    {
+      "kind": "model_response",
+      "sequence": 2,
+      "correlation_id": "0000-initial_generation-r-na",
+      "phase": "initial_generation",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "latency_ms": 1,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        },
+        "provider_attempts": 1,
+        "finish_reason": "completed",
+        "bytes": 205,
+        "structured": true,
+        "trailing_text_omitted": false,
+        "value": {
+          "claims": [
+            {
+              "evidence_ids": [
+                "juniper-batch"
+              ],
+              "id": "initial",
+              "proposed_state": "assumed",
+              "proposition": {
+                "key": "juniper.batch_capacity",
+                "value": "23"
+              },
+              "statement": "juniper.batch_capacity=23"
+            }
+          ],
+          "inferences": []
+        }
+      }
+    },
+    {
+      "kind": "candidate_state",
+      "sequence": 3,
+      "phase": "initial_generation",
+      "candidate": {
+        "claims": [
+          {
+            "evidence_ids": [
+              "juniper-batch"
+            ],
+            "id": "initial",
+            "proposed_state": "assumed",
+            "proposition": {
+              "key": "juniper.batch_capacity",
+              "value": "23"
+            },
+            "statement": "juniper.batch_capacity=23"
+          }
+        ],
+        "inferences": []
+      }
+    },
+    {
+      "kind": "grounding_state",
+      "sequence": 4,
+      "phase": "initial_grounding",
+      "outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [
+                "juniper-batch"
+              ],
+              "id": "initial",
+              "proposition": {
+                "key": "juniper.batch_capacity",
+                "value": "23"
+              },
+              "state": "supported",
+              "statement": "juniper.batch_capacity = 23"
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {
+                "juniper.batch_capacity": "23"
+              },
+              "id": "juniper-batch",
+              "metadata": {
+                "provenance_class": "primary",
+                "temporal": {
+                  "effective_from_unix_seconds": 1000,
+                  "effective_until_unix_seconds": 1060
+                }
+              },
+              "observation": "juniper.batch_capacity=23",
+              "source": "fixture:juniper-settings"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [],
+          "inferences": [],
+          "task": "What are the batch capacity and refresh interval of the fictional Juniper catalog?",
+          "verification_receipts": [
+            {
+              "claim_id": "initial",
+              "conclusion": "supported",
+              "evidence_ids": [
+                "juniper-batch"
+              ],
+              "id": "structured_fact_equality:initial",
+              "proposition": {
+                "key": "juniper.batch_capacity",
+                "value": "23"
+              },
+              "verifier": "structured_fact_equality"
+            }
+          ]
+        },
+        "verdict": "accept"
+      }
+    },
+    {
+      "kind": "acquisition_coverage_progress",
+      "sequence": 5,
+      "snapshot": {
+        "ledger": {
+          "plan_admitted": false,
+          "targets": []
+        },
+        "policy_id": "harness-investigation-coverage-v1",
+        "stop_reason": null,
+        "targets": []
+      }
+    },
+    {
+      "kind": "model_request",
+      "sequence": 6,
+      "correlation_id": "0001-investigation_plan-r-na",
+      "phase": "investigation_plan",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 256,
+        "output_format": {
+          "name": "reason-investigation-plan-v1",
+          "schema": {
+            "$defs": {
+              "InvestigationTargetProposal": {
+                "additionalProperties": false,
+                "properties": {
+                  "expected_fact_key": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "question": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "question"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "targets": {
+                "items": {
+                  "$ref": "#/$defs/InvestigationTargetProposal"
+                },
+                "maxItems": 4,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "targets"
+            ],
+            "title": "InvestigationPlanProposal",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86201,
+        "reasoning_preference": "minimize",
+        "system": "You are an untrusted investigation planner inside a verification harness. Return only the requested structured plan. Propose bounded questions to investigate; do not answer them, invent evidence, claim authority, select write capabilities, or decide correctness. expected_fact_key is only a selector hint when the task clearly names the fact family; omit it when uncertain.\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission.",
+        "task": "User task:\nWhat are the batch capacity and refresh interval of the fictional Juniper catalog?\n\nHarness-configured read-only capability descriptors:\n[\n  {\n    \"id\": \"cap0\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"juniper.batch_capacity\"\n    ]\n  },\n  {\n    \"id\": \"cap1\",\n    \"adapter\": \"investigation_captured_evidence_v1\",\n    \"read_only\": true,\n    \"supported_fact_keys\": [\n      \"juniper.refresh_minutes\"\n    ]\n  }\n]\n\nPropose concise investigation targets. Targets are untrusted planning objects, not hypotheses or verified facts. Do not include tool arguments, evidence, identity claims, authority classes, answers, or verdicts.\n\nHarness-owned target limit: return between 1 and 4 investigation targets inclusive. Give every target a distinct target ID; capability IDs identify acquisition tools, not targets. Cover the requested facts within this limit; do not add duplicate questions or return an empty plan. Targets remain untrusted proposals subject to admission."
+      },
+      "request_sha256": "4f5f4cc56b1a10ab5312414a67150e4656ed65dc559bbdb6c8579c42d7418139",
+      "request_utf8_json_bytes": 2502,
+      "requested_output_tokens": 256
+    },
+    {
+      "kind": "model_response",
+      "sequence": 7,
+      "correlation_id": "0001-investigation_plan-r-na",
+      "phase": "investigation_plan",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "latency_ms": 0,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        },
+        "provider_attempts": 1,
+        "finish_reason": "completed",
+        "bytes": 226,
+        "structured": true,
+        "trailing_text_omitted": false,
+        "value": {
+          "targets": [
+            {
+              "expected_fact_key": "juniper.batch_capacity",
+              "id": "initial",
+              "question": "Report juniper.batch_capacity"
+            },
+            {
+              "expected_fact_key": "juniper.refresh_minutes",
+              "id": "acquired",
+              "question": "Report juniper.refresh_minutes"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "acquisition_coverage_progress",
+      "sequence": 8,
+      "snapshot": {
+        "ledger": {
+          "plan_admitted": true,
+          "targets": [
+            {
+              "bindings": [
+                {
+                  "evidence_id": "juniper-batch",
+                  "evidence_sha256": "e0e5483d545b699287c99199ee526c1cbcdeed9957688d3d5da7049a67259344",
+                  "fact_key": "juniper.batch_capacity"
+                }
+              ],
+              "target": {
+                "expected_fact_key": "juniper.batch_capacity",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report juniper.batch_capacity"
+              }
+            },
+            {
+              "bindings": [],
+              "target": {
+                "expected_fact_key": "juniper.refresh_minutes",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report juniper.refresh_minutes"
+              }
+            }
+          ]
+        },
+        "policy_id": "harness-investigation-coverage-v1",
+        "stop_reason": null,
+        "targets": [
+          {
+            "disposition": "verified",
+            "target": {
+              "expected_fact_key": "juniper.batch_capacity",
+              "id": "initial",
+              "origin": "model_proposed_untrusted",
+              "question": "Report juniper.batch_capacity"
+            },
+            "verified_proposition": {
+              "key": "juniper.batch_capacity",
+              "value": "23"
+            }
+          },
+          {
+            "disposition": "not_acquired",
+            "target": {
+              "expected_fact_key": "juniper.refresh_minutes",
+              "id": "acquired",
+              "origin": "model_proposed_untrusted",
+              "question": "Report juniper.refresh_minutes"
+            },
+            "verified_proposition": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "model_request",
+      "sequence": 9,
+      "correlation_id": "0002-investigation_intent-r-1",
+      "phase": "investigation_intent",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 256,
+        "output_format": {
+          "name": "reason-investigation-intent-v1",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "const": "continue",
+                    "type": "string"
+                  },
+                  "target_id": {
+                    "const": "acquired",
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action",
+                  "target_id"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "const": "stop",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "type": "object"
+              }
+            ],
+            "title": "ModelFacingInvestigationIntentProposal"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 86202,
+        "reasoning_preference": "minimize",
+        "system": "You are an untrusted target-intent selector inside a bounded investigation harness. Return only the requested structured intent. Continue chooses one existing target_id from the schema; stop omits target_id. You never choose or invent a capability ID. The Harness owns exact executable capability materialization, validation, admission, verification, budgets, and correctness. Target intent is planning state only and grants no evidence or answer authority.",
+        "task": "User task:\nWhat are the batch capacity and refresh interval of the fictional Juniper catalog?\n\nCanonical Harness investigation targets:\n[\n  {\n    \"id\": \"acquired\",\n    \"question\": \"Report juniper.refresh_minutes\",\n    \"expected_fact_key\": \"juniper.refresh_minutes\",\n    \"origin\": \"model_proposed_untrusted\"\n  }\n]\n\nPrior typed action outcomes:\n[]\n\nPrior target-intent materialization refusals:\n[]\n\nSelect exactly one continue intent using an allowed existing target_id or stop. Do not invent, merge, normalize, or rewrite target identities. Do not emit capability IDs, tool arguments, evidence, authority, or verdicts."
+      },
+      "request_sha256": "f059eb8850382238f0726547ae1b44fdd49629c293f412625e40890b29c5fff5",
+      "request_utf8_json_bytes": 1740,
+      "requested_output_tokens": 256
+    },
+    {
+      "kind": "model_response",
+      "sequence": 10,
+      "correlation_id": "0002-investigation_intent-r-1",
+      "phase": "investigation_intent",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "latency_ms": 0,
+      "response": {
+        "model": "gemini-3.5-flash-lite",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 5,
+          "total_tokens": 15
+        },
+        "provider_attempts": 1,
+        "finish_reason": "completed",
+        "bytes": 44,
+        "structured": true,
+        "trailing_text_omitted": false,
+        "value": {
+          "action": "continue",
+          "target_id": "acquired"
+        }
+      }
+    },
+    {
+      "kind": "evidence_admission",
+      "sequence": 11,
+      "phase": "evidence_admission",
+      "round": 1,
+      "target_id": "acquired",
+      "capability_id": "cap1",
+      "admitted_evidence_ids": [
+        "juniper-refresh"
+      ],
+      "fact_keys": [
+        "juniper.refresh_minutes"
+      ]
+    },
+    {
+      "kind": "acquisition_coverage_progress",
+      "sequence": 12,
+      "snapshot": {
+        "ledger": {
+          "plan_admitted": true,
+          "targets": [
+            {
+              "bindings": [
+                {
+                  "evidence_id": "juniper-batch",
+                  "evidence_sha256": "e0e5483d545b699287c99199ee526c1cbcdeed9957688d3d5da7049a67259344",
+                  "fact_key": "juniper.batch_capacity"
+                }
+              ],
+              "target": {
+                "expected_fact_key": "juniper.batch_capacity",
+                "id": "initial",
+                "origin": "model_proposed_untrusted",
+                "question": "Report juniper.batch_capacity"
+              }
+            },
+            {
+              "bindings": [
+                {
+                  "evidence_id": "juniper-refresh",
+                  "evidence_sha256": "19838a3251cfef61ad534f1bdfb511faf0b9c38bf870a74cd9d540506e670c96",
+                  "fact_key": "juniper.refresh_minutes"
+                }
+              ],
+              "target": {
+                "expected_fact_key": "juniper.refresh_minutes",
+                "id": "acquired",
+                "origin": "model_proposed_untrusted",
+                "question": "Report juniper.refresh_minutes"
+              }
+            }
+          ]
+        },
+        "policy_id": "harness-investigation-coverage-v1",
+        "stop_reason": null,
+        "targets": [
+          {
+            "disposition": "verified",
+            "target": {
+              "expected_fact_key": "juniper.batch_capacity",
+              "id": "initial",
+              "origin": "model_proposed_untrusted",
+              "question": "Report juniper.batch_capacity"
+            },
+            "verified_proposition": {
+              "key": "juniper.batch_capacity",
+              "value": "23"
+            }
+          },
+          {
+            "disposition": "unverified",
+            "target": {
+              "expected_fact_key": "juniper.refresh_minutes",
+              "id": "acquired",
+              "origin": "model_proposed_untrusted",
+              "question": "Report juniper.refresh_minutes"
+            },
+            "verified_proposition": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "model_request",
+      "sequence": 13,
+      "correlation_id": "0003-post_investigation_regeneration-r-1",
+      "phase": "post_investigation_regeneration",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "reasoning_candidate",
+          "schema": {
+            "$defs": {
+              "EpistemicState": {
+                "enum": [
+                  "known",
+                  "supported",
+                  "inferred",
+                  "assumed",
+                  "contradicted",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "ModelCandidateClaim": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "proposed_state": {
+                    "$ref": "#/$defs/EpistemicState"
+                  },
+                  "proposition": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ModelCandidateProposition"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "statement": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement",
+                  "proposed_state"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateInference": {
+                "additionalProperties": false,
+                "properties": {
+                  "conclusion_claim_id": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "premise_claim_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "conclusion_claim_id",
+                  "method"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateProposition": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "claims": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateClaim"
+                },
+                "type": "array"
+              },
+              "inferences": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateInference"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "claims"
+            ],
+            "title": "ModelCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 96202,
+        "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+        "task": "Task:\nWhat are the batch capacity and refresh interval of the fictional Juniper catalog?\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {\n    \"primary\": 20\n  }\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"juniper-batch\",\n    \"source\": \"fixture:juniper-settings\",\n    \"observation\": \"juniper.batch_capacity=23\",\n    \"facts\": {\n      \"juniper.batch_capacity\": \"23\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 1000,\n        \"effective_until_unix_seconds\": 1060\n      },\n      \"provenance_class\": \"primary\"\n    }\n  },\n  {\n    \"id\": \"juniper-refresh\",\n    \"source\": \"fixture:juniper-refresh\",\n    \"observation\": \"juniper.refresh_minutes=41\",\n    \"facts\": {\n      \"juniper.refresh_minutes\": \"41\"\n    },\n    \"metadata\": {\n      \"temporal\": {\n        \"effective_from_unix_seconds\": 980,\n        \"effective_until_unix_seconds\": 1040\n      },\n      \"provenance_class\": \"primary\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+      },
+      "request_sha256": "d273dd4e1516e74c93e76384bab1ddb2d4fdf0ead81f8c05abd4a58d60a7a5bd",
+      "request_utf8_json_bytes": 4281,
+      "requested_output_tokens": 1024
+    },
+    {
+      "kind": "model_failure",
+      "sequence": 14,
+      "correlation_id": "0003-post_investigation_regeneration-r-1",
+      "phase": "post_investigation_regeneration",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "gemini-3.5-flash-lite",
+      "failure_class": "protocol",
+      "latency_ms": 31682,
+      "message": "fresh captured request gate"
+    }
+  ],
+  "completion_status": "partial"
+}
