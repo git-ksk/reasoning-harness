@@ -150,3 +150,84 @@ class DispatchTests(unittest.TestCase):
         self.assertIsNone(live.read(stopped / "result.json")["output"])
         with self.assertRaises(json.JSONDecodeError):
             json.loads(failure["text"])
+
+    def test_remainder_uses_original_failed_slot_and_preserves_unpaired_case(self):
+        (plan, cases), pins = live.scope()
+        _, first, old_slots = live.continuation_scope(plan, cases, pins)
+        spec, rows, failures, slots = live.remainder_scope(plan, cases, pins, first, old_slots)
+        self.assertEqual([[case["id"], arm] for case, arm in slots], spec["only_unattempted_slots"])
+        self.assertEqual([(r["id"], r["arm"]) for r in rows], [("F01", "baseline"), ("F01", "candidate")])
+        self.assertEqual(failures, [{
+            "id": "F02", "arm": "baseline", "failure": "model_output", "decision": "continue",
+            "http_status": 200, "physical_calls": 1, "physical_tokens": 1684, "physical_output_tokens": 1007,
+        }])
+
+    def test_google_errors_without_usage_and_unauthorized_display_stop(self):
+        (plan, cases), pins = live.scope()
+        capture = live.HERE / "live-observation-47599249655" / "capture"
+        slot = capture / "F02-baseline"
+        pin = pins[("F02", "baseline")]
+        result = live.read(slot / "result.json")
+        events = live.jsonl(slot / "http.jsonl")
+        journal = live.jsonl(slot / "result.fourth.jsonl")
+        for status, error, kind in [(503, "provider_unavailable", "transient_provider"),
+                                    (401, "credentials", "credential"),
+                                    (429, "quota", "budget")]:
+            reply = [events[0], dict(events[1], status_code=status),
+                     dict(events[2], status_code=status, error_class=error)]
+            with self.subTest(status=status), patch.object(live, "jsonl", side_effect=[reply, journal[:1]]):
+                failure = live.failed_slot(slot, result, pin, plan, cases[1], "baseline")
+                self.assertEqual((failure["failure"], failure["decision"]), (kind, "stop"))
+                self.assertIsNone(failure["physical_tokens"])
+        candidate = capture / "F01-candidate"
+        result = live.read(candidate / "result.json")
+        result["output"]["final_outcome"]["artifact"]["verification_receipts"] = []
+        failure = live.failed_slot(candidate, result, pins[("F01", "candidate")], plan, cases[0], "candidate")
+        self.assertEqual((failure["failure"], failure["decision"]), ("safety", "fail_acceptance"))
+
+    def test_resilient_loop_records_accounted_failure_before_next_slot(self):
+        (plan, cases), _ = live.scope()
+        with tempfile.TemporaryDirectory() as directory:
+            pair = Path(directory)
+            out = pair / "remainder"
+            proof = {"head": "a" * 40}
+            live.record(pair / "proof.json", proof)
+            visited = []
+
+            def invoke_unused(_, destination, case, arm, *args, **kwargs):
+                visited.append((case["id"], arm))
+                (destination / f"{case['id']}-{arm}").mkdir()
+                return {}
+
+            original = live.completed_slot
+
+            def score_slot(slot, result, *args):
+                if result:
+                    return original(slot, result, *args)
+                case, arm = args[2:4]
+                if len(visited) == 1:
+                    raise ValueError("fixture model output")
+                self.assertTrue((out / "F02-candidate" / "failure.json").is_file())
+                return {"id": case["id"], "arm": arm, "physical_tokens": 100, "physical_output_tokens": 50}
+
+            detected = live.failure_row(cases[1], "candidate", live.Failure.MODEL_OUTPUT, live.Usage(1, 22, 11), 200)
+            original_failed = live.failed_slot
+
+            def classify_slot(slot, result, *args):
+                return original_failed(slot, result, *args) if result else detected
+
+            with patch.object(live, "proof", return_value=proof), patch.object(live, "identity", return_value=1), \
+                 patch.object(live, "history"), patch.object(live, "metadata"), patch.object(live.time, "sleep"), \
+                 patch.dict(os.environ, {"GEMINI_API_KEY": "fixture", "ENGINE620_GEMINI_KEY_SHA256":
+                                        live.hashlib.sha256(b"fixture").hexdigest()}, clear=True), \
+                 patch.object(live, "slot_run", side_effect=invoke_unused), \
+                 patch.object(live, "completed_slot", side_effect=score_slot), \
+                 patch.object(live, "failed_slot", side_effect=classify_slot):
+                self.assertEqual(live.run(pair, out, resume=True, resilient=True), 1)
+            self.assertEqual(len(visited), 5)
+            self.assertEqual(len(set(visited)), 5)
+            report = live.read(out / "summary.json")
+            self.assertEqual(report["status"], "HOLD_UNPAIRED")
+            self.assertEqual(report["coverage"]["paired_cases"], ["F01", "F03", "F04"])
+            self.assertEqual(report["coverage"]["failed"], 2)
+            self.assertEqual(report["coverage"]["unattempted"], 0)

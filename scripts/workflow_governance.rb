@@ -724,7 +724,11 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == 'bd0040f7f2e04fa5fad90bb77c51eea8cb258e4265a280aa2b3b32d0c1418c5b'
+    if Digest::SHA256.hexdigest(successor) == 'e28ee79c5b8318286ddcd381125354c4836cd385ad670a14781903181e93c782'
+      predecessor, appended = successor.split("\n  operation-076-captured-fresh-v1-remainder:\n", 2)
+      need(!appended.nil?, 'fresh remainder job missing')
+      verify_google_manual_route(original, predecessor.sub("          - operation-076-captured-fresh-v1-remainder\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'bd0040f7f2e04fa5fad90bb77c51eea8cb258e4265a280aa2b3b32d0c1418c5b'
       predecessor, appended = successor.split("\n  operation-076-captured-fresh-v1-continue:\n", 2)
       need(!appended.nil?, 'fresh continuation job missing')
       verify_google_manual_route(original, predecessor.sub("          - operation-076-captured-fresh-v1-continue\n", ''))

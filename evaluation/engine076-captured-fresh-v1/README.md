@@ -140,3 +140,17 @@ two metadata reads occurred, with 3794 reported generation tokens.
 The gate is HOLD with 2/8 scored slots. F02's transport outcome carries
 no candidate quality credit. The retained capture is under
 `live-observation-47599249655/`.
+
+## Remaining scope (#664)
+
+The `operation-076-captured-fresh-v1-remainder` target uses
+`remainder.json` and both pinned captures. Its only dispatch slots are
+F02 candidate and both arms of F03 and F04. It can use one model-version
+check, so the cumulative ceiling is eight generations and three metadata
+reads. F02 baseline remains a recorded failed slot with its actual
+usage. The common policy continues after an accounted model-output
+failure and stops when accounting or infrastructure is uncertain. A
+Google transient HTTP error without usage cannot continue through this
+runner. A safety violation fails acceptance. No failed slot is retried
+or removed. The report includes all eight slots and identifies the
+pairs available for formal review.

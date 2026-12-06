@@ -1,0 +1,22 @@
+{
+  "issue": 664,
+  "previous_run": 47599249655,
+  "previous_head": "f02355b21e068cc8f8474571624b8e1f670d055f",
+  "previous_manifest_sha256": "8d38b6eb2149a180e09078e971aeef8ef2e59ce0a30649097014cd42e3aa6c00",
+  "only_unattempted_slots": [
+    ["F02", "candidate"],
+    ["F03", "baseline"],
+    ["F03", "candidate"],
+    ["F04", "baseline"],
+    ["F04", "candidate"]
+  ],
+  "new_generation_attempts_max": 5,
+  "new_metadata_attempts_max": 1,
+  "cumulative_generation_attempts_max": 8,
+  "cumulative_metadata_attempts_max": 3,
+  "session_seconds_max": 1000,
+  "prior_step_seconds_upper_bound": 100,
+  "retries": 0,
+  "paid_fallback": false,
+  "acceptance": "Keep F02 baseline failed and F02 unpaired. Report the scored pairs and all terminal slots. This collection does not waive the original formal gate."
+}

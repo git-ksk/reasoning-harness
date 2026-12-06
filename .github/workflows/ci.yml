@@ -60,6 +60,8 @@ jobs:
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_archived_quality_delta.py -v
       - name: Test local quota observations (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_local_google_quota_report.py -v
+      - name: Test Engine evaluation failure policy (provider-free)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_failure_policy.py -v
       - name: Test read-only release readiness evidence checks (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_release_readiness.py -v
       - name: Validate prospective offline evaluation profile

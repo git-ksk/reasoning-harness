@@ -207,6 +207,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - operation-076-captured-fresh-v1-remainder\n", '')
                      .sub("          - operation-076-captured-fresh-v1-continue\n", '')
                      .sub("          - operation-076-captured-fresh-v1\n", '')
                      .sub("          - operation-076-captured-degeneration-diagnostic\n", '')
@@ -226,7 +227,8 @@ end
 test('operation 076 accepts exact successor and rejects credential or route drift') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
-  fresh = current.split("\n  operation-076-captured-fresh-v1-continue:\n", 2).first.sub("          - operation-076-captured-fresh-v1-continue\n", '')
+  continuation = current.split("\n  operation-076-captured-fresh-v1-remainder:\n", 2).first.sub("          - operation-076-captured-fresh-v1-remainder\n", '')
+  fresh = continuation.split("\n  operation-076-captured-fresh-v1-continue:\n", 2).first.sub("          - operation-076-captured-fresh-v1-continue\n", '')
   degeneration = fresh.split("\n  operation-076-captured-fresh-v1:\n", 2).first.sub("          - operation-076-captured-fresh-v1\n", '')
   captured_v2 = degeneration.split("\n  operation-076-captured-degeneration-diagnostic:\n", 2).first.sub("          - operation-076-captured-degeneration-diagnostic\n", '')
   captured_v1 = captured_v2.split("\n  operation-076-captured-budget-v2:\n", 2).first.sub("          - operation-076-captured-budget-v2\n", '')
@@ -251,6 +253,7 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, captured_v2))
   assert(W.verify_operation_076_degeneration_route(original, degeneration))
   assert(W.verify_google_manual_route(original, fresh))
+  assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, current))
   rejects { W.verify_signed_numeric_route(original, current) }
   [
@@ -264,6 +267,7 @@ test('operation 076 accepts exact successor and rejects credential or route drif
     ["inputs.target == 'operation-076-captured-degeneration-diagnostic' &&", "true &&"],
     ["inputs.target == 'operation-076-captured-fresh-v1' &&", "true &&"],
     ["inputs.target == 'operation-076-captured-fresh-v1-continue' &&", "true &&"],
+    ["inputs.target == 'operation-076-captured-fresh-v1-remainder' &&", "true &&"],
     ['run: python3 evaluation/engine076-captured-degeneration-diagnostic/diagnostic.py live', 'run: echo bypass'],
     ['run: python3 evaluation/engine076-captured-budget-l3-v2/captured_live_v2.py', 'run: echo bypass'],
     ['run: python3 evaluation/engine076-captured-budget-l3-v1/captured_live.py', 'run: echo bypass'],

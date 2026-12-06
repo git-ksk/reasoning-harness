@@ -71,6 +71,12 @@ workflow. Historical held operations remain held.
 - Preserve existing CI-only credentials and applicable credential binding, frozen evaluation plans, exact revision, physical call/token/time ceilings, exclusion, one-shot execution, stop on errors, free-tier-only execution, no paid fallback, immutable first observations, formal L3/L4 quality acceptance and publication conditions. Scope-level approval remains distinct from individual request approval.
 - This is the target operating policy for the whole inventory, not a statement that every runner has already been migrated. Changes to active execution controls require applicable implementation review, provider-free deny-path checks and exact-head CI. Preserve existing technical controls until reviewed; keep historical evidence and historical execution holds, including the blocked #658 diagnostic, unchanged. Do not use the clarified policy, a renamed route or a new plan as authority to circumvent a tool-side restriction or replay a held operation. Record remaining dependencies and actual implementation status separately.
 
+## Development evaluation failures and continuation (#664)
+
+- Record completed, failed, and unattempted slots in the frozen order. Incomplete JSON and malformed model outputs are failed slots. Continue to the next independent slot only when attempt identity and usage are accounted for. Apply the same continuation check to transient provider errors.
+- Stop for credential, billing, quota, budget, unknown usage, or evaluator integrity failures. Treat a safety violation as a formal acceptance failure and retain the evidence. Keep failed slots in the denominator and prohibit automatic retries.
+- Record a pair with one failed arm as unpaired. If the declared evidence is insufficient for formal acceptance, plan the necessary additional evaluation before any new observation and preserve the original results.
+
 ## Existing offline starting point
 
 Run from the repository root:
