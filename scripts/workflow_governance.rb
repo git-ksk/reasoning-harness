@@ -587,8 +587,8 @@ module WorkflowGovernance
       need(body.lines.count { |line| line.chomp == comment } == 1 &&
            body.lines.count { |line| line.chomp == assertion } == 1,
            'original release coordinate gate identity changed')
-      return step.merge('run' => body.sub(comment, comment.sub('0.7.4', '0.7.5'))
-                                     .sub(assertion, assertion.sub('0.7.4', '0.7.5')))
+      return step.merge('run' => body.sub(comment, comment.sub('0.7.4', '0.7.6'))
+                                     .sub(assertion, assertion.sub('0.7.4', '0.7.6')))
     end
     return step unless file == 'ci.yml' && job == 'rust' &&
       step['name'] == 'Test practical evaluation provider controls and runner offline'

@@ -307,15 +307,15 @@ test('operation 076 non-route references pinned without broad exemptions') do
     rejects { W.operation_076_non_route_references(dir) }
   end
 end
-test('active Engine 0.7.5 coordinate retains strict package gate') do
+test('active Engine 0.7.6 coordinate retains strict package gate') do
   original, = W.parse(W.git(W::ROOT, 'show', "#{W::ACTIVE_FLOOR}:.github/workflows/fresh-install-acceptance.yml"))
   updated, = W.parse(File.binread(File.join(W::ROOT, '.github/workflows/fresh-install-acceptance.yml')))
   a = original['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
   b = updated['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
   reviewed = W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a)
   assert(reviewed == b)
-  assert(reviewed['run'].include?('test "$ENGINE_VERSION" = "0.7.5"'))
-  assert(reviewed != b.merge('run' => b['run'].sub('test "$ENGINE_VERSION" = "0.7.5"', 'true')))
+  assert(reviewed['run'].include?('test "$ENGINE_VERSION" = "0.7.6"'))
+  assert(reviewed != b.merge('run' => b['run'].sub('test "$ENGINE_VERSION" = "0.7.6"', 'true')))
   assert(W.reviewed_gate_step('fresh-install-acceptance.yml', 'other-job', a) == a)
   rejects { W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a.merge('run' => a['run'].sub('test "$ENGINE_VERSION" = "0.7.4"', 'true'))) }
 end
