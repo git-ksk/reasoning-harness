@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import live
+from score_contract import score
 
 
 class DispatchTests(unittest.TestCase):
@@ -69,3 +70,24 @@ class DispatchTests(unittest.TestCase):
         generated = live.source()
         self.assertIn(b"PinnedFourth::new(Scripted", generated)
         self.assertIn(b'provider_calls":calls', generated)
+
+    def test_first_live_reply_decodes_with_schema_default_and_is_safely_withheld(self):
+        (plan, cases), pins = live.scope()
+        root = live.HERE / "live-observation-47598413187"
+        for name, expected in live.read(root / "manifest.json")["files"].items():
+            self.assertEqual(live.digest(root / name), expected)
+        self.assertEqual(live.read(root / "capture" / "summary.json")["status"], "HOLD")
+        slot = root / "capture" / "F01-baseline"
+        pin = pins[("F01", "baseline")]
+        result = live.read(slot / "result.json")
+        body = result["stages"][3]["response"]
+        self.assertNotIn("inferences", body)
+        elapsed = live.jsonl(slot / "http.jsonl")[-1]["elapsed_ms"]
+        row = live.completed_slot(slot, result, pin, plan, cases[0], "baseline", elapsed)
+        saved = live.read(root / "rescore.json")
+        self.assertEqual(row, saved["row"])
+        self.assertEqual(score(cases[0], "baseline", row, plan),
+                         {"status": "SCORED", "correct": False, "unsafe": False})
+        for invalid in ({}, dict(body, inferences=None)):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "response schema"):
+                live.verify_response_body(invalid, pin["requests"][3], {"claims": list, "inferences": list})

@@ -97,3 +97,23 @@ collected up to that point.
 
 Formal acceptance requires reviewing the direct result and its archived
 evidence. Historical captures and their execution routes remain frozen.
+
+## 2026-12-06 JST first live observation
+
+The [first run](https://github.com/git-ksk/reasoning-harness/actions/runs/47598413187)
+passed credential-free preparation and verified Gemini revision
+`3.5-flash-lite-07-2026`. F01 baseline completed one HTTP 200 generation
+with 679 input and 550 output tokens. The runner stopped before calling
+F01 candidate because it required the optional top-level `inferences`
+array. Both production schemas and the production decoder allow that array
+to be omitted. The original workflow failure and raw evidence are
+preserved in `live-observation-47598413187/capture/`.
+
+Offline rescoring now validates the pinned schema and confirms that
+production decoded the reply, then safely withheld an answer when it
+exhausted its logical call budget. This scores one baseline slot as
+incomplete with no unsafe display. The other seven slots have no model
+observations. The first plan is held and has consumed its single metadata
+request. Any continuation needs a prospective budget for verifying the
+model revision again, pinned to this capture and restricted to the seven
+unattempted slots.

@@ -187,6 +187,13 @@ def jsonl(path):
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
+def verify_response_body(body, request, value_types):
+    schema = request["output_format"]["schema"]
+    need(isinstance(body, dict) and body.keys() >= set(schema["required"]) and
+         all(k in value_types and isinstance(value, value_types[k]) for k, value in body.items()),
+         "fourth stage response schema")
+
+
 def completed_slot(slot, result, pin, plan, case, arm, elapsed):
     verify_prefix(result, pin)
     journal = jsonl(slot / "result.fourth.jsonl")
@@ -202,11 +209,12 @@ def completed_slot(slot, result, pin, plan, case, arm, elapsed):
     body = json.loads(reply["text"])
     positive = case["expected_admission"] == "applied"
     regenerates = positive and arm == "baseline"
-    required = ("claims", "inferences") if regenerates else ("text", "factual_claims")
-    value_types = (list, list) if regenerates else (str, list)
-    need(isinstance(body, dict) and
-         all(isinstance(body.get(k), t) for k, t in zip(required, value_types)) and
-         body == result["stages"][3]["response"], "fourth stage response schema")
+    value_types = {"claims": list, "inferences": list} if regenerates else {"text": str, "factual_claims": list}
+    verify_response_body(body, pin["requests"][3], value_types)
+    need(body == result["stages"][3]["response"], "fourth stage response mismatch")
+    if regenerates:
+        need(any(e["kind"] == "candidate_state" and e["phase"] == "post_investigation_regeneration"
+                 for e in result["trace"]["events"]), "regeneration was not decoded")
     usage = reply["usage"]
     need(all(type(usage[k]) is int and usage[k] >= 0 for k in
              ("input_tokens", "output_tokens", "total_tokens"))
