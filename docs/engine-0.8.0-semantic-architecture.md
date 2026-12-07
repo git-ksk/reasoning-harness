@@ -95,3 +95,32 @@ No broad rewrite of the reasoning engine, provider-specific allowlist,
 mandatory model stage, or blanket normalization. Scope dimensions are
 extensible, but an unknown relation or condition is not automatically
 equivalent. Close issues only after the agreed release gates are met.
+
+## First implementation checkpoint
+
+The strict legacy scorer checks complete stage order, expected fixed
+advice, serialized request bytes/digest, exact original initial request
+pins, identity, full final displayed text, citations and absence of text
+on unresolved cases. Its negative controls pass even under optimized
+Python (6efad5b4). Original 0.7.6 7/14 and candidate 14/14 scored
+rows reproduced without editing the historical observations. The
+legacy scorer is deliberately not the future general successor scorer.
+
+d25bdad6 introduces the internal scoped_semantics pure comparison:
+directional availability implication, state/event distinction, exact
+finite conjunctive coverage, and unknown for missing/invalid dimensions.
+The bounded platform parser supplies independently matched source and
+request platform values. Only a bare affirmative local present-state
+GA fact can recover the GA->support regression; no title/heading-based
+new permission, no event-to-current implication. Legacy exact GA
+event handling is unchanged and must be reviewed in the successor.
+Core 393/393, 29 selected integration/replay tests, strict Core
+Clippy and fmt pass. Previous 14 rows remain exactly equal.
+
+A separate 17-case known-review diagnostic records baseline 3/17 and
+candidate 7/17. Ten false admissions remain: question paraphrases,
+foreign platform/region/date and restrictive/misleading headings.
+The broader target/context interpretation and actual long-document
+integration are NOT complete. The next implementation must address
+R01/R02/R05 by the successor contract, not more exception lists.
+The two-stage model feasibility/budget question remains unmeasured.
