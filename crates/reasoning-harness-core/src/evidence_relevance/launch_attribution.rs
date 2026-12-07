@@ -242,11 +242,11 @@ pub(super) fn target_owned_attributed_launch_v17(
 // Explicit platform-qualified questions require both the product and platform
 // in the same bounded source-owned proposition. A product alias can identify
 // the requested platform but never supplies the missing source proposition.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum PlatformPredicate {
-    GeneralAvailability,
-    Support,
-}
+use crate::scoped_semantics::{
+    AvailabilityRelation as PlatformPredicate, ScopeComparison, TemporalRole, availability_entails,
+    compare_closed_scopes,
+};
+use crate::{ApplicabilityScope, ScopeCoverage};
 
 fn requested_platform_predicate(
     policy: &EvidenceRelevanceTargetPolicy,
@@ -274,8 +274,6 @@ fn requested_platform_predicate(
         let ga = [
             format!("is {target} generally available on {platform}"),
             format!("is {target} now generally available on {platform}"),
-            format!("is {target} available on {platform}"),
-            format!("{platform}で{target}は利用可能ですか"),
             format!("{platform}で{target}は一般提供されていますか"),
         ];
         let support = [
@@ -283,10 +281,16 @@ fn requested_platform_predicate(
             format!("does {platform} now support {target}"),
             format!("{platform}は{target}に対応していますか"),
         ];
+        let available = [
+            format!("is {target} available on {platform}"),
+            format!("{platform}で{target}は利用可能ですか"),
+        ];
         let predicate = if ga.contains(&question) {
-            PlatformPredicate::GeneralAvailability
+            PlatformPredicate::GenerallyAvailable
+        } else if available.contains(&question) {
+            PlatformPredicate::Available
         } else if support.contains(&question) {
-            PlatformPredicate::Support
+            PlatformPredicate::Supported
         } else {
             return None;
         };
@@ -356,7 +360,23 @@ fn platform_purpose_adjunct(raw: &str) -> bool {
     true
 }
 
-fn complete_platform_fact(raw: &str, target: &str, platform: &str) -> Option<PlatformPredicate> {
+// The scope comes from the matched source words, not the requested scope.
+struct PlatformFact {
+    predicate: PlatformPredicate,
+    role: TemporalRole,
+    platform: String,
+}
+
+fn exact_platform_scope(platform: &str) -> ApplicabilityScope {
+    ApplicabilityScope::from([(
+        "platform".into(),
+        ScopeCoverage::Values {
+            values: [platform.to_owned()].into_iter().collect(),
+        },
+    )])
+}
+
+fn complete_platform_fact(raw: &str, target: &str, platform: &str) -> Option<PlatformFact> {
     let (main, has_purpose) = match raw.split_once(',') {
         Some((main, adjunct)) if platform_purpose_adjunct(adjunct.trim()) => (main, true),
         Some(_) => return None,
@@ -384,10 +404,18 @@ fn complete_platform_fact(raw: &str, target: &str, platform: &str) -> Option<Pla
             "is generally available on",
             "became generally available on",
         ] {
-            if strip_exact_words(rest, prefix).and_then(|tail| strip_exact_words(tail, platform))
-                == Some(&[])
+            if let Some(source_platform) = strip_exact_words(rest, prefix)
+                && strip_exact_words(source_platform, platform) == Some(&[])
             {
-                return Some(PlatformPredicate::GeneralAvailability);
+                return Some(PlatformFact {
+                    predicate: PlatformPredicate::GenerallyAvailable,
+                    role: if prefix.starts_with("became") {
+                        TemporalRole::Event
+                    } else {
+                        TemporalRole::State
+                    },
+                    platform: source_platform.join(" ").to_ascii_lowercase(),
+                });
             }
         }
     }
@@ -400,7 +428,13 @@ fn complete_platform_fact(raw: &str, target: &str, platform: &str) -> Option<Pla
                     || (matches!(tail.first(), Some(&"from" | &"by"))
                         && launch_attribution_name_v17(&tail[1..]))
                 {
-                    return Some(PlatformPredicate::Support);
+                    return Some(PlatformFact {
+                        predicate: PlatformPredicate::Supported,
+                        role: TemporalRole::State,
+                        platform: words[..words.len() - rest.len()]
+                            .join(" ")
+                            .to_ascii_lowercase(),
+                    });
                 }
             }
         }
@@ -457,6 +491,17 @@ pub(super) fn platform_launch_relation_v17(
             return Some(false);
         }
     }
+    // The new directional implication is restricted to a bare local fact.
+    // Existing governing-context guards still apply. Do not infer complete
+    // governing scope from a heading/title merely because it lacks known
+    // blocking words. Full contextual interpretation is a successor task.
+    let bare_fact = candidate.signals.iter().all(|signal| {
+        matches!(
+            signal.kind,
+            EvidenceRelevanceSignalKind::Excerpt | EvidenceRelevanceSignalKind::Fact
+        )
+    });
+    let requested_scope = exact_platform_scope(&platform);
     let mut proven = false;
     for signal in candidate.signals.iter().filter(|signal| {
         matches!(
@@ -472,10 +517,20 @@ pub(super) fn platform_launch_relation_v17(
             if segment.denied || segment.question {
                 return Some(false);
             }
-            let Some(predicate) = complete_platform_fact(&segment.raw, &target, &platform) else {
+            let Some(fact) = complete_platform_fact(&segment.raw, &target, &platform) else {
                 return Some(false);
             };
-            if predicate == requested {
+            // Preserve the old GA/event handling for exact GA and availability
+            // questions until the versioned time-role contract is introduced.
+            // Only the new GA->support implication requires a present state.
+            let legacy_exact = fact.predicate == requested
+                || (fact.predicate == PlatformPredicate::GenerallyAvailable
+                    && requested == PlatformPredicate::Available);
+            let scoped_implication = bare_fact
+                && compare_closed_scopes(&exact_platform_scope(&fact.platform), &requested_scope)
+                    == ScopeComparison::Covers
+                && availability_entails(fact.predicate, fact.role, requested, TemporalRole::State);
+            if legacy_exact || scoped_implication {
                 proven = true;
             }
         }

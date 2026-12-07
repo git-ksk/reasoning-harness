@@ -175,3 +175,45 @@ fn platform_purpose_adjunct_does_not_create_or_override_availability() {
     }
     assert!(errors.is_empty(), "{}", errors.join("\n"));
 }
+
+#[test]
+fn present_ga_support_implication_is_bounded_and_directional() {
+    let ga = "Quartz 5.3 is now generally available on Nimbus Cloud.";
+    let mut errors = Vec::new();
+    errors.extend(check(SUPPORT, &[("excerpt", ga)], true));
+    errors.extend(check(
+        SUPPORT,
+        &[(
+            "excerpt",
+            "Quartz 5.3 became generally available on Nimbus Cloud.",
+        )],
+        false,
+    ));
+    errors.extend(check(
+        SUPPORT,
+        &[(
+            "excerpt",
+            "Quartz 5.3 is now generally available on Harbor Cloud.",
+        )],
+        false,
+    ));
+    errors.extend(check(
+        SUPPORT,
+        &[("excerpt", ga), ("heading", "Preview only")],
+        false,
+    ));
+    errors.extend(check(
+        SUPPORT,
+        &[("excerpt", ga), ("heading", "Internal test environment")],
+        false,
+    ));
+    errors.extend(check(
+        GA,
+        &[(
+            "excerpt",
+            "Nimbus Cloud now supports Quartz 5.3 from Amber Labs.",
+        )],
+        false,
+    ));
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+}
