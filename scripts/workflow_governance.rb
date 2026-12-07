@@ -485,6 +485,41 @@ module WorkflowGovernance
       [term, reviewed]
     end
   end
+  # Reviewed offline-only observations and cost reader. Pin every byte;
+  # never exempt a directory or restore a retired executable route.
+  ENGINE080_COST_REFERENCES = 'docs/ci-engine080-cost-non-route-references-v1.json'
+  ENGINE080_COST_REFERENCES_SHA256 = '756742a1d8cb55cf70332572b02c511b24b120e1ac426c4f7931c4053d0c126e'
+  def self.engine080_cost_non_route_references(root)
+    raw = File.binread(File.join(root, ENGINE080_COST_REFERENCES))
+    need(Digest::SHA256.hexdigest(raw) == ENGINE080_COST_REFERENCES_SHA256,
+         'engine080 archive reference manifest changed')
+    audit = JSON.parse(raw)
+    cost_term = ['engine074', 'reference', 'resume', 'v1'].join('-')
+    scope_term = ['engine074', 'reference', 'v1'].join('-')
+    cost_paths = %w[evaluation/engine080-stage-cost-dev-v1/aggregate.py evaluation/engine080-stage-cost-dev-v1/result.json]
+    scope_paths = %w[baseline candidate-first candidate-second candidate-third].map do |name|
+      "evaluation/engine080-source-scope-dev-v1/#{name}.json"
+    end
+    need(audit.keys.sort == %w[references schema] &&
+         audit['schema'] == 'engine080-reviewed-archive-references-v1' &&
+         audit['references'].keys.sort == [cost_term, scope_term].sort &&
+         audit['references'][cost_term].keys.sort == cost_paths.sort &&
+         audit['references'][scope_term].keys.sort == scope_paths.sort,
+         'engine080 archive reference scope changed')
+    audit['references'].to_h do |term, files|
+      reviewed = files.to_h do |path, record|
+        bytes = File.binread(File.join(root, path))
+        lines = bytes.lines.map(&:chomp).select { |line| line.include?(term) }
+        need(record.keys.sort == %w[file_sha256 reference_sha256] &&
+             Digest::SHA256.hexdigest(bytes) == record['file_sha256'] &&
+             !lines.empty? &&
+             Digest::SHA256.hexdigest(lines.join("\n") + "\n") == record['reference_sha256'],
+             "engine080 archive reference changed: #{path}")
+        [path, record['reference_sha256']]
+      end
+      [term, reviewed]
+    end
+  end
   def self.verify_explicit_dependencies(root, expected)
     names = explicit_retired_files(root, expected)
 
@@ -546,6 +581,7 @@ module WorkflowGovernance
       end
     end
     operation_review = operation_076_non_route_references(root)
+    cost_review = engine080_cost_non_route_references(root)
     terms.uniq.each do |term|
       out, err, status = Open3.capture3('git', '-C', root, 'grep', '-l', '-F',
                                       '-e', term, '--',
@@ -562,7 +598,7 @@ module WorkflowGovernance
       end
       references -= rows.fetch(term, {}).fetch('frozen_file_references', {}).keys
       reviewed = allowed_names.fetch(term, {}).merge(rows.fetch(term, {}).fetch('non_route_file_references', {}))
-                              .merge(operation_review.fetch(term, {}))
+                              .merge(operation_review.fetch(term, {})).merge(cost_review.fetch(term, {}))
       need((references - reviewed.keys).empty?, "retained explicit-route consumer: #{term}: #{references.join(', ')}")
       references.each do |path|
         bytes = File.binread(File.join(root, path))

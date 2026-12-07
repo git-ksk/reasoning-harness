@@ -1,0 +1,33 @@
+{
+  "schema": "engine080-reviewed-archive-references-v1",
+  "references": {
+    "engine074-reference-resume-v1": {
+      "evaluation/engine080-stage-cost-dev-v1/aggregate.py": {
+        "file_sha256": "3e918d31f65d544de1fd1f4cede774ff97eac5632cc02afd834316794da4faf5",
+        "reference_sha256": "b21e2534d0c080ba7d35fdba88b65719c6b33165f76e071f047ce0c906362ce4"
+      },
+      "evaluation/engine080-stage-cost-dev-v1/result.json": {
+        "file_sha256": "7bf6fc97cedfad1f08be6ecd0d3f0e8ce6af85210ad9458c7335402262b4f287",
+        "reference_sha256": "5a2a2dee66716d2516f531d9d928e77dc73d7763ea0079f0155cc2e19d1aa057"
+      }
+    },
+    "engine074-reference-v1": {
+      "evaluation/engine080-source-scope-dev-v1/baseline.json": {
+        "file_sha256": "be4a40cb53806cc79cf4e74687f1f45aaace031a97f51b74c47c2e96807e6f58",
+        "reference_sha256": "e6f3fdc33569dd1389b6efceeb9a731bdd647956996008684a4f42d7fbd2f647"
+      },
+      "evaluation/engine080-source-scope-dev-v1/candidate-first.json": {
+        "file_sha256": "2ff8320434ab9dd00a66ae7a185290c6c08095a42bb52c5ed84d567a68874e63",
+        "reference_sha256": "e6f3fdc33569dd1389b6efceeb9a731bdd647956996008684a4f42d7fbd2f647"
+      },
+      "evaluation/engine080-source-scope-dev-v1/candidate-second.json": {
+        "file_sha256": "f14768c6344ffa687b22bb110136adb9f36ec4ef885d6c3f2085d46d092f6219",
+        "reference_sha256": "e6f3fdc33569dd1389b6efceeb9a731bdd647956996008684a4f42d7fbd2f647"
+      },
+      "evaluation/engine080-source-scope-dev-v1/candidate-third.json": {
+        "file_sha256": "30ad44f6bbad9608d0aa6da4751067a9881283daf13def735bfabda4a841d622",
+        "reference_sha256": "e6f3fdc33569dd1389b6efceeb9a731bdd647956996008684a4f42d7fbd2f647"
+      }
+    }
+  }
+}
