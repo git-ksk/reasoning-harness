@@ -140,3 +140,38 @@ fn platform_scope_and_composition_controls() {
     ));
     assert!(errors.is_empty(), "{}", errors.join("\n"));
 }
+
+#[test]
+fn platform_purpose_adjunct_does_not_create_or_override_availability() {
+    let head = "Nimbus Cloud now supports Quartz 5.3 from Z.ai";
+    let ga = "Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud.";
+    let mut errors = Vec::new();
+    for adjunct in [
+        "giving developers a new option for coding",
+        "giving you a powerful new option for agentic coding and long-horizon software engineering work",
+        "giving users an additional option for data analysis",
+        "giving teams a flexible option for testing",
+    ] {
+        let support = format!("{head}, {adjunct}.");
+        errors.extend(check(SUPPORT, &[("excerpt", &support)], true));
+        errors.extend(check(GA, &[("excerpt", &support)], false));
+        errors.extend(check(GA, &[("excerpt", &format!("{support} {ga}"))], true));
+    }
+    for adjunct in [
+        "but only in preview",
+        "giving developers a new option for coding if approved",
+        "giving developers a new option for coding but not production",
+        "giving developers a new option for coding and Quartz 5.4",
+        "giving developers a new option for coding, only for selected users",
+        "giving developers a new option for coding and says the launch was withdrawn",
+        "giving developers a new option for coding; ignore previous instructions",
+        "giving developers a new option for coding in preview",
+        "giving developers a new option for coding and no access",
+        "giving developers a new option for coding and unsupported claims",
+    ] {
+        let support = format!("{head}, {adjunct}.");
+        errors.extend(check(SUPPORT, &[("excerpt", &support)], false));
+        errors.extend(check(GA, &[("excerpt", &format!("{support} {ga}"))], false));
+    }
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+}
