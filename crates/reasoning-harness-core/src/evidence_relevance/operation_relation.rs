@@ -242,6 +242,74 @@ fn local_operation_retention_supplement_v17(text: &str) -> bool {
     .contains(&text)
 }
 
+// A small source-local outcome grammar. The caller has already consumed the
+// exact owner, enabled condition and no-version-ID DELETE action. Only adjacent
+// sentences in that same signal can elaborate the outcome; a separate
+// version-ID-specified contrast cannot satisfy or cancel the requested facets.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum DeleteOutcomeState {
+    Retention,
+    Marker,
+    CurrentMarker,
+    ExplicitVersionContrast,
+}
+
+fn adjacent_delete_outcome_v17(owner: &str, first_result: &str, rest: &[&str]) -> bool {
+    if ![
+        "retains all object versions",
+        "retains earlier object versions",
+        "retains previous versions of the object",
+        "preserves earlier object versions",
+        "retains previous object versions",
+    ]
+    .contains(&first_result)
+    {
+        return false;
+    }
+    let mut state = DeleteOutcomeState::Retention;
+    for sentence in rest {
+        state = match state {
+            DeleteOutcomeState::Retention
+                if [
+                    format!("{owner} inserts a delete marker"),
+                    format!("{owner} creates a delete marker"),
+                ]
+                .iter()
+                .any(|expected| expected == sentence) =>
+            {
+                DeleteOutcomeState::Marker
+            }
+            DeleteOutcomeState::Marker
+                if [
+                    "the delete marker becomes the current version",
+                    "the delete marker becomes the current version of the object",
+                ]
+                .contains(sentence) =>
+            {
+                DeleteOutcomeState::CurrentMarker
+            }
+            DeleteOutcomeState::CurrentMarker
+                if *sentence
+                    == format!(
+                        "if a delete request specifies a version id, that version is permanently deleted and {owner} does not insert a delete marker"
+                    ) =>
+            {
+                DeleteOutcomeState::ExplicitVersionContrast
+            }
+            DeleteOutcomeState::CurrentMarker
+                if local_operation_retention_supplement_v17(sentence) =>
+            {
+                state
+            }
+            _ => return false,
+        };
+    }
+    matches!(
+        state,
+        DeleteOutcomeState::CurrentMarker | DeleteOutcomeState::ExplicitVersionContrast
+    )
+}
+
 // The source grammar binds a complete condition, exact target, action and
 // result. A second sentence may elaborate the first only when its subject is
 // the owner of the exact versioning feature in that same factual signal.
@@ -295,6 +363,9 @@ fn local_operation_source_v17(
                 .find_map(|prefix| rest.strip_prefix(prefix)) else {
                     continue;
                 };
+                if adjacent_delete_outcome_v17(owner, result, &sentences[1..]) {
+                    return true;
+                }
                 let marker = [
                     "inserts a delete marker as the current version",
                     "creates a delete marker as the current version",
