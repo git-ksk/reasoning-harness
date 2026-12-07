@@ -184,6 +184,25 @@ test('historical explicit routes pinned and have no retained consumers') do
     rejects { W.explicit_retired_files(dir, manifest) }
   end
 end
+test('engine080 reviewed archives permit exact bytes only') do
+  review = W.engine080_cost_non_route_references(W::ROOT)
+  assert(review.values.map(&:size).sort == [2, 4])
+  Dir.mktmpdir do |dir|
+    paths = [W::ENGINE080_COST_REFERENCES] + review.values.flat_map(&:keys)
+    paths.each do |path|
+      target = File.join(dir, path)
+      FileUtils.mkdir_p(File.dirname(target))
+      FileUtils.cp(File.join(W::ROOT, path), target)
+    end
+    assert(W.engine080_cost_non_route_references(dir) == review)
+    path = review.values.first.keys.first
+    File.open(File.join(dir, path), 'a') { |f| f.puts '# tamper' }
+    rejects { W.engine080_cost_non_route_references(dir) }
+    FileUtils.cp(File.join(W::ROOT, path), File.join(dir, path))
+    File.open(File.join(dir, W::ENGINE080_COST_REFERENCES), 'a') { |f| f.puts ' ' }
+    rejects { W.engine080_cost_non_route_references(dir) }
+  end
+end
 test('targeted retry only for exact provider-free pre-step cancellation') do
   sha = 'a' * 40
   run = {'headSha'=>sha, 'event'=>'pull_request', 'workflowName'=>'cli-platform-smoke',
@@ -319,4 +338,4 @@ test('active Engine 0.7.6 coordinate retains strict package gate') do
   assert(W.reviewed_gate_step('fresh-install-acceptance.yml', 'other-job', a) == a)
   rejects { W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a.merge('run' => a['run'].sub('test "$ENGINE_VERSION" = "0.7.4"', 'true'))) }
 end
-puts '12 workflow governance tests passed'
+puts '13 workflow governance tests passed'
