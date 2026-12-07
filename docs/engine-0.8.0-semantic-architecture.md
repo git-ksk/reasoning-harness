@@ -124,3 +124,75 @@ The broader target/context interpretation and actual long-document
 integration are NOT complete. The next implementation must address
 R01/R02/R05 by the successor contract, not more exception lists.
 The two-stage model feasibility/budget question remains unmeasured.
+
+## Successor advisory contract prototype
+
+Runtime f80d8c8325b1cd6ccda5b21416c56000fbffdc3f adds
+`scoped_contract::ScopedInputV1` and the versioned
+`reason-scoped-semantic-advice-v1` request/response. This is a development
+prototype, not a new evidence-admission or finalization API. It reuses
+the stored observation, SourceScopeLayoutV1, ApplicabilityScope and the
+internal directional relation comparison. It supports finite
+availability relations and exact atomic key/value facets, including
+multiple requested results, polarity, modality and state/event/nominal
+roles. An atomic value-seeking requirement uses explicit null; an
+assertion must supply its value. Null scope remains unknown.
+
+Two separately constructed advisory requests see the same complete
+ordered source parts and question, without either advisor's output or
+preassigned layout roles. The input digest also binds the actual layout,
+owned requirements, trusted evidence metadata/facts, acquisition context
+and existing budget, without exposing trusted metadata/facts to the
+model. Both responses must echo the input digest and correct stage.
+The parser rejects extra fields, ambiguous/duplicate scope dimensions or
+values, absent nullable fields, invalid spans/part references and
+oversized input/output. The schema requires explicit nullable fields.
+Bounds: 32 parts, 8 requirements, 16 assertions, 8 scope dimensions,
+16 values per dimension, 12000 bound input bytes, 16000 serialized
+request/response bytes. The builder checks two advisory attempts are
+permitted and preserves max_tokens; it does NOT dispatch, account for
+attempts, enforce actual elapsed time or prove provider support.
+
+Comparison returns only Unresolved or ConsistentAdvisorySupport. It
+requires agreement on all proposed facets and roles, explicit complete
+acquisition context, every nonblank assertion/context part accounted
+for, all requested facets covered, and no incompatible atomic values.
+Caller-owned structured requirements, if supplied, must match exactly.
+Contrast, unclassified nonblank content, multiple governing scopes,
+negative, planned or hypothetical assertions and missing facets remain
+unresolved in this slice. A nominal role does not establish present
+availability. This deliberately restrictive prototype cannot handle all
+heterogeneous documents. Equal proposals can still both be wrong;
+their agreement, completeness flags and echoed digest are neither
+semantic proof nor authority. Caller-owned completeness is not
+established by hashing. No new path constructs trusted evidence,
+admission receipts, citations or answers. Existing runtime unchanged.
+
+### Cost and compatibility checkpoint
+
+On one identical synthetic sample (Japan-scoped current availability,
+one requirement and one assertion), serialized ModelRequest sizes:
+legacy binding 4092 bytes, qualification 5405; new 5359 and 5441.
+Total 9497 -> 10800 bytes (+13.7%). Fixed scripted response sizes:
+53 + 91 -> 837 + 843 bytes (144 -> 1680; 11.67x). These are byte
+counts, not provider token/latency measurements. The initial prototype
+duplicated source-layout metadata and had 5694 + 5776 request bytes;
+sending the exact ordered original parts once reduced that overhead
+without dropping context. Both new requests still carry the old
+per-call max_tokens=192. The substantially larger response is a
+blocking budget/feasibility concern: do not assume it fits. Explore a
+compact reference-based wire representation and test strict native
+schema compatibility (including nested unions/definitions) and actual
+tokens with a pinned free-only transport before runtime adoption.
+Independent requests do not establish statistical independence.
+
+Validation: Core 393/393, new contract 9/9 and selected existing
+integration/replay 29/29; strict Core Clippy/fmt pass. The old strict
+14-case reference-client replay has identical scored rows including
+requests, decisions, citations and finalization. No provider calls.
+The known-review 17-case old-runtime result remains 7/17; R01/R02
+and actual long-document handling have not been corrected by this
+prototype. R05 is partially implemented, pending binding the successor
+to real acquisition, semantic interpretation, deterministic authority
+floors and finalization. Existing 5b106f81 remote checks had 20 successes
+and 3 cancelled macOS checks; full exact-head CI remains required.
