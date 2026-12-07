@@ -5,7 +5,7 @@ use thiserror::Error;
 use crate::{ModelOutputFormat, ModelReasoningPreference, ModelRequest};
 
 mod launch_attribution;
-use launch_attribution::target_owned_attributed_launch_v17;
+use launch_attribution::{platform_launch_relation_v17, target_owned_attributed_launch_v17};
 mod operation_relation;
 use operation_relation::{
     aws_lambda_bilingual_prepared_environment_frame, aws_lambda_preparation_policy_v17,
@@ -8571,6 +8571,9 @@ fn target_owned_launch_fact_v17(
 ) -> bool {
     if launch_governing_context_blocks_v17(policy, candidate) {
         return false;
+    }
+    if let Some(proven) = platform_launch_relation_v17(policy, candidate) {
+        return proven;
     }
     candidate
         .signals

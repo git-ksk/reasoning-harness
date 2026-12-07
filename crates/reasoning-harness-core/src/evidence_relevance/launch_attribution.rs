@@ -2,7 +2,8 @@
 //! Preserves the v17 raw-name and predicate contracts.
 
 use super::{
-    EvidenceRelevanceTargetPolicy, launch_named_subject_v17, launch_subject_prefix_v17,
+    EvidenceRelevanceCandidate, EvidenceRelevanceSignalKind, EvidenceRelevanceTargetPolicy,
+    launch_factual_segments_v17, launch_named_subject_v17, launch_subject_prefix_v17,
     launch_temporal_prefix_len_v17, made_available_tail_v17, normalized,
 };
 
@@ -236,4 +237,192 @@ pub(super) fn target_owned_attributed_launch_v17(
         }
     }
     false
+}
+
+// Explicit platform-qualified questions require both the product and platform
+// in the same bounded source-owned proposition. A product alias can identify
+// the requested platform but never supplies the missing source proposition.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum PlatformPredicate {
+    GeneralAvailability,
+    Support,
+}
+
+fn requested_platform_predicate(
+    policy: &EvidenceRelevanceTargetPolicy,
+) -> Option<(String, String, PlatformPredicate)> {
+    let entity = policy.entity.as_ref()?;
+    let target = entity.canonical_name.to_ascii_lowercase();
+    let question = policy
+        .target_question
+        .trim()
+        .trim_end_matches(['?', '？', '。'])
+        .to_ascii_lowercase();
+    let question = question.split_whitespace().collect::<Vec<_>>().join(" ");
+    let target = target.split_whitespace().collect::<Vec<_>>().join(" ");
+    if target.is_empty() {
+        return None;
+    }
+    let suffix = format!(" {target}");
+    let mut matches = entity.aliases.iter().filter_map(|alias| {
+        let alias = alias.to_ascii_lowercase();
+        let alias = alias.split_whitespace().collect::<Vec<_>>().join(" ");
+        let platform = alias.strip_suffix(&suffix)?;
+        if platform.is_empty() {
+            return None;
+        }
+        let ga = [
+            format!("is {target} generally available on {platform}"),
+            format!("is {target} now generally available on {platform}"),
+            format!("is {target} available on {platform}"),
+            format!("{platform}で{target}は利用可能ですか"),
+            format!("{platform}で{target}は一般提供されていますか"),
+        ];
+        let support = [
+            format!("does {platform} support {target}"),
+            format!("does {platform} now support {target}"),
+            format!("{platform}は{target}に対応していますか"),
+        ];
+        let predicate = if ga.contains(&question) {
+            PlatformPredicate::GeneralAvailability
+        } else if support.contains(&question) {
+            PlatformPredicate::Support
+        } else {
+            return None;
+        };
+        Some((target.clone(), platform.to_owned(), predicate))
+    });
+    let matched = matches.next()?;
+    matches.all(|other| other == matched).then_some(matched)
+}
+
+fn strip_exact_words<'a>(words: &'a [&'a str], phrase: &str) -> Option<&'a [&'a str]> {
+    let expected = phrase.split_whitespace().collect::<Vec<_>>();
+    let head = words.get(..expected.len())?;
+    head.iter()
+        .zip(&expected)
+        .all(|(a, b)| a.eq_ignore_ascii_case(b))
+        .then_some(&words[expected.len()..])
+}
+
+fn complete_platform_fact(raw: &str, target: &str, platform: &str) -> Option<PlatformPredicate> {
+    let words = raw.split_whitespace().collect::<Vec<_>>();
+    if let Some(rest) = strip_exact_words(&words, target) {
+        let rest = if matches!(rest.first(), Some(&"by" | &"from")) {
+            // Select a maker boundary only when the complete remainder is a
+            // recognized platform predicate, not another subject or object.
+            (1..=4).find_map(|count| {
+                let maker = rest.get(1..count + 1)?;
+                let tail = rest.get(count + 1..)?;
+                (launch_attribution_name_v17(maker)
+                    && ["is", "became"]
+                        .iter()
+                        .any(|verb| tail.first() == Some(verb)))
+                .then_some(tail)
+            })?
+        } else {
+            rest
+        };
+        for prefix in [
+            "is now generally available on",
+            "is generally available on",
+            "became generally available on",
+        ] {
+            if strip_exact_words(rest, prefix).and_then(|tail| strip_exact_words(tail, platform))
+                == Some(&[])
+            {
+                return Some(PlatformPredicate::GeneralAvailability);
+            }
+        }
+    }
+    if let Some(rest) = strip_exact_words(&words, platform) {
+        for prefix in ["now supports", "supports"] {
+            if let Some(tail) =
+                strip_exact_words(rest, prefix).and_then(|tail| strip_exact_words(tail, target))
+            {
+                if tail.is_empty()
+                    || (matches!(tail.first(), Some(&"from" | &"by"))
+                        && launch_attribution_name_v17(&tail[1..]))
+                {
+                    return Some(PlatformPredicate::Support);
+                }
+            }
+        }
+    }
+    None
+}
+
+// A recognized question is a restrictive typed boundary, not an additive
+// shortcut around the generic launch matcher. Unrecognized clauses and
+// contradictory/mixed source signals remain unresolved. The caller retains
+// governing-context, identity, independent-binding and materialization gates.
+pub(super) fn platform_launch_relation_v17(
+    policy: &EvidenceRelevanceTargetPolicy,
+    candidate: &EvidenceRelevanceCandidate,
+) -> Option<bool> {
+    let (target, platform, requested) = requested_platform_predicate(policy)?;
+    // Documentary restrictions can govern a factual excerpt without supplying
+    // any affirmative proposition. Do not allow a preview-only heading or a
+    // denial marker to become GA through normalization.
+    for signal in candidate.signals.iter().filter(|signal| {
+        matches!(
+            signal.kind,
+            EvidenceRelevanceSignalKind::SourceTitle
+                | EvidenceRelevanceSignalKind::Heading
+                | EvidenceRelevanceSignalKind::StructuredMetadata
+        )
+    }) {
+        if launch_factual_segments_v17(policy, &signal.text)
+            .iter()
+            .any(|segment| {
+                segment.denied
+                    || segment.text.split_whitespace().any(|word| {
+                        [
+                            "preview",
+                            "beta",
+                            "alpha",
+                            "draft",
+                            "fictional",
+                            "hypothetical",
+                            "rumor",
+                            "rumour",
+                            "withdrawn",
+                            "retracted",
+                            "conditional",
+                            "proposed",
+                            "not",
+                            "never",
+                            "unavailable",
+                        ]
+                        .contains(&word)
+                    })
+            })
+        {
+            return Some(false);
+        }
+    }
+    let mut proven = false;
+    for signal in candidate.signals.iter().filter(|signal| {
+        matches!(
+            signal.kind,
+            EvidenceRelevanceSignalKind::Excerpt | EvidenceRelevanceSignalKind::Fact
+        )
+    }) {
+        let segments = launch_factual_segments_v17(policy, &signal.text);
+        if segments.is_empty() {
+            return Some(false);
+        }
+        for segment in segments {
+            if segment.denied || segment.question {
+                return Some(false);
+            }
+            let Some(predicate) = complete_platform_fact(&segment.raw, &target, &platform) else {
+                return Some(false);
+            };
+            if predicate == requested {
+                proven = true;
+            }
+        }
+    }
+    Some(proven)
 }

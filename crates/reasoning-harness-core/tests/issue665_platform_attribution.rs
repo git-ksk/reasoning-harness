@@ -108,3 +108,35 @@ fn platform_attribution_negative_controls() {
     errors.extend(check(GA, &[("source_title", valid)], false));
     assert!(errors.is_empty(), "{}", errors.join("\n"));
 }
+
+#[test]
+fn platform_scope_and_composition_controls() {
+    let direct = "Quartz 5.3 is now generally available on Nimbus Cloud.";
+    let support = "Nimbus Cloud now supports Quartz 5.3 from Amber Labs.";
+    let both = format!("{support} {direct}");
+    let wrong = "Quartz 5.3 is now generally available on Harbor Cloud.";
+    let mut errors = Vec::new();
+    for (question, text, expected) in [
+        (GA, direct, true),
+        (GA, wrong, false),
+        (GA, &both, true),
+        (SUPPORT, &both, true),
+        ("Is Quartz 5.3 available on Nimbus Cloud?", direct, true),
+        ("Is Quartz 5.3 available on Nimbus Cloud?", support, false),
+        ("Nimbus CloudでQuartz 5.3は利用可能ですか？", direct, true),
+        (
+            GA,
+            "Quartz 5.3 by Amber Labs is now generally available on Nimbus Cloud. Quartz 5.3 is not available on Nimbus Cloud.",
+            false,
+        ),
+    ] {
+        errors.extend(check(question, &[("excerpt", text)], expected));
+    }
+    errors.extend(check(GA, &[("structured_metadata", direct)], false));
+    errors.extend(check(
+        GA,
+        &[("excerpt", direct), ("heading", "Preview only")],
+        false,
+    ));
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+}
