@@ -502,3 +502,79 @@ fn prototype_schema_and_legacy_byte_budget_comparison() {
         serde_json::to_vec(&new_advice[1]).unwrap().len()
     );
 }
+
+fn compact_sample(input: &ScopedInputV1<'_>, stage: ScopedAdviceStageV1) -> serde_json::Value {
+    json!({
+        "h":input.compact_input_sha256(),
+        "s":if stage==ScopedAdviceStageV1::Binding {"b"} else {"q"},
+        "q":true,"c":true,
+        "d":[[{"k":"platform","v":["nimbus"]},{"k":"region","v":["jp"]}]],
+        "r":[{"i":true,"r":"a","t":"s","p":"a","m":"a","d":0}],
+        "p":["g","a"],
+        "a":[{"f":{"i":true,"r":"g","t":"s","p":"a","m":"a","d":0},"a":[1],"g":[0]}]
+    })
+}
+
+#[test]
+fn compact_wire_reuses_semantics_without_scope_or_authority_expansion() {
+    let (p,e)=(policy(),evidence());let l=layout(&e);
+    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
+    let a=compact_sample(&input,ScopedAdviceStageV1::Binding);
+    let b=compact_sample(&input,ScopedAdviceStageV1::Qualification);
+    assert_ne!(input.input_sha256(),input.compact_input_sha256());
+    assert_eq!(input.compare_compact(&a.to_string(),&b.to_string()).unwrap(),ScopedConsistencyV1::ConsistentAdvisorySupport);
+    for (path,value) in [
+        ("/r/0/d",json!(null)),("/r/0/i",json!(false)),("/a/0/f/t",json!("e")),
+        ("/a/0/f/p",json!("n")),("/a/0/f/m",json!("h")),("/a/0/g",json!([])),
+        ("/p/0",json!("u")),("/c",json!(false)),
+    ] {
+        let mut x=a.clone();*x.pointer_mut(path).unwrap()=value;
+        let mut y=x.clone();y["s"]=json!("q");
+        assert!(!matches!(input.compare_compact(&x.to_string(),&y.to_string()),Ok(ScopedConsistencyV1::ConsistentAdvisorySupport)),"{path}");
+    }
+    assert!(input.compare_compact(&b.to_string(),&a.to_string()).is_err());
+    let mut stale=a.clone();stale["h"]=json!(input.input_sha256());
+    assert!(input.compare_compact(&stale.to_string(),&b.to_string()).is_err());
+}
+
+#[test]
+fn compact_wire_rejects_bad_references_duplicate_dimensions_and_omissions() {
+    let (p,e)=(policy(),evidence());let l=layout(&e);
+    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
+    let a=compact_sample(&input,ScopedAdviceStageV1::Binding);
+    let b=compact_sample(&input,ScopedAdviceStageV1::Qualification);
+    for path in ["/r/0/d","/r/0/i","/a/0/f/p","/a/0/f/m","/d/0/0/v"] {
+        let mut x=a.clone();let (parent,key)=path.rsplit_once('/').unwrap();
+        x.pointer_mut(parent).unwrap().as_object_mut().unwrap().remove(key);
+        assert!(input.compare_compact(&x.to_string(),&b.to_string()).is_err(),"{path}");
+    }
+    for (path,value) in [
+        ("/r/0/d",json!(9)),("/d/0/0/v",json!(["nimbus","nimbus"])),
+        ("/d/0/1/k",json!("platform")),("/a/0/a",json!([99])),
+        ("/r/0/r",json!("unknown")),
+    ] {
+        let mut x=a.clone();*x.pointer_mut(path).unwrap()=value;
+        assert!(input.compare_compact(&x.to_string(),&b.to_string()).is_err(),"{path}");
+    }
+}
+
+#[test]
+fn compact_wire_reduces_same_sample_bytes_and_keeps_two_stage_budget() {
+    let (p,e)=(policy(),evidence());let l=layout(&e);
+    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
+    let mut legacy=0;let mut compact=0;let mut verbose_output=0;let mut compact_output=0;
+    for (stage,seed) in [(ScopedAdviceStageV1::Binding,7),(ScopedAdviceStageV1::Qualification,8)] {
+        let a=input.request(stage,Some(seed)).unwrap();
+        let b=input.request_compact(stage,Some(seed)).unwrap();
+        assert_eq!(a.max_tokens,b.max_tokens);
+        assert!(b.task.contains(input.compact_input_sha256()));
+        assert!(b.task.contains(&p.target_question));
+        assert!(b.task.contains("Japan only."));
+        legacy+=serde_json::to_vec(&a).unwrap().len();
+        compact+=serde_json::to_vec(&b).unwrap().len();
+        verbose_output+=serde_json::to_vec(&advice(&input,stage)).unwrap().len();
+        compact_output+=serde_json::to_vec(&compact_sample(&input,stage)).unwrap().len();
+    }
+    assert!(compact_output < verbose_output/2);
+    println!("verbose requests={legacy}, compact requests={compact}; verbose replies={verbose_output}, compact replies={compact_output}");
+}
