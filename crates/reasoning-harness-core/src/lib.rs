@@ -31,6 +31,7 @@ pub mod reasoning_thread;
 pub mod resolution;
 pub mod resolution_benchmark;
 pub mod schema;
+pub mod scoped_contract;
 mod scoped_semantics;
 pub mod semantic_decidability;
 pub mod semantic_judge;

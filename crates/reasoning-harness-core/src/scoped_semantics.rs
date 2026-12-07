@@ -1,20 +1,25 @@
 //! Internal typed comparison. Advisory only: never admits or verifies evidence.
 
 use crate::{ApplicabilityScope, ScopeCoverage};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
 
 /// The deliberately small, independently testable availability relation set.
 /// This is not an inference over arbitrary predicates or a source authority.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum AvailabilityRelation {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum AvailabilityRelation {
     GenerallyAvailable,
     Available,
     Supported,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum TemporalRole {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum TemporalRole {
     State,
     Event,
+    Nominal,
     Unknown,
 }
 
@@ -27,7 +32,9 @@ pub(crate) fn availability_entails(
     requested_role: TemporalRole,
 ) -> bool {
     use AvailabilityRelation::*;
-    if observed_role == TemporalRole::Unknown || observed_role != requested_role {
+    if !matches!(observed_role, TemporalRole::State | TemporalRole::Event)
+        || observed_role != requested_role
+    {
         return false;
     }
     observed == requested

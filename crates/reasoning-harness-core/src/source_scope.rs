@@ -4,6 +4,7 @@
 //! proposed annotations; none grants relevance, support or citation authority.
 //! A consumer must retain all context and apply independent semantic gates.
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
@@ -13,7 +14,7 @@ use crate::{Evidence, SourceTextSpan};
 pub const SOURCE_SCOPE_LAYOUT_V1_CONTRACT_ID: &str = "reason-source-scope-layout-v1";
 const MAX_SCOPE_PARTS: usize = 256;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum SourceScopeRoleV1 {
     Assertion,
