@@ -1,6 +1,6 @@
 # 製品ロードマップ: Reason CLI / Harness Engine
 
-**2026-12-07 — Engine 0.7.6 ソース公開完了・ロードマップ整理：** [engine-v0.7.6](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.6)（\`741b7b37aa5bf3e5b23ec28472e8637887546ec2\`）。#658/#664完了、Milestone #17完了。限定開発評価に基づく公開で、研究上のHOLD_UNPAIREDと独立認定・CLI採用HOLDは不変。
+**2026-12-07 — Engine 0.7.6 ソース公開完了・ロードマップ整理：** [engine-v0.7.6](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.6)（`741b7b37aa5bf3e5b23ec28472e8637887546ec2`）。#658/#664完了、Milestone #17完了。限定開発評価に基づく公開で、研究上のHOLD_UNPAIREDと独立認定・CLI採用HOLDは不変。
 
 **2026-12-04 — Engine 0.7.5 ソース公開完了：** [engine-v0.7.5](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.5)（`d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9`）。[リリースノート](engine-0.7.5-release.ja.md)／Milestone #14完了（8/8）。限定L3初回観測PASS（正常4/4、不正出力0、送信前遮断2件、生成6→4回）。PR CI 23/23・main CI 22/22 PASS。CLI 0.5.5 / Engine 0.6.1は不変、独立認定・CLI採用は別トラック。
 
@@ -53,7 +53,7 @@
   Harness Engine 0.6.1
 
 最新の独立Engine source release:
-  Harness Engine 0.7.5 (`engine-v0.7.5`)
+  Harness Engine 0.7.6 (`engine-v0.7.6`)
 
 直近完了した統合:
   Reason CLI 0.5.4 -> Harness Engine 0.6.1 (#484)

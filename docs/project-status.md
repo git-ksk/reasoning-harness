@@ -12,7 +12,7 @@ For the preserved long-form provenance ledger, see [Project status history](proj
 
 ```text
 Published CLI: Reason CLI 0.5.5 / Harness Engine 0.6.1
-Latest Engine source release: Harness Engine 0.7.2 (`engine-v0.7.2`)
+Latest Engine source release: Harness Engine 0.7.6 (`engine-v0.7.6`)
 ```
 
 `v0.4.2` remains the immutable final release where the CLI and Engine shared one SemVer coordinate. `reason-v0.5.0` shipped the first split general-use CLI, followed by the 0.5.1/0.5.2 patch line on Engine 0.4.2. `reason-v0.5.3` then adopted the independently accepted Engine 0.5.0 under a new CLI coordinate.

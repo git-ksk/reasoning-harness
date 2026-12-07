@@ -12,7 +12,7 @@
 
 ```text
 公開済みCLI: Reason CLI 0.5.5 / Harness Engine 0.6.1
-最新Engine source release: Harness Engine 0.7.2 (`engine-v0.7.2`)
+最新Engine source release: Harness Engine 0.7.6 (`engine-v0.7.6`)
 ```
 
 `v0.4.2`はCLI / Engineが同じSemVerを共有したimmutableな最後のunified releaseです。`reason-v0.5.0`で最初のsplit general-use CLIをreleaseし、0.5.1 / 0.5.2 patch lineはEngine 0.4.2で進めました。`reason-v0.5.3`では独立acceptance済みのEngine 0.5.0を新しいCLI coordinateでadoptしました。
