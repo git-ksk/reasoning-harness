@@ -196,3 +196,43 @@ prototype. R05 is partially implemented, pending binding the successor
 to real acquisition, semantic interpretation, deterministic authority
 floors and finalization. Existing 5b106f81 remote checks had 20 successes
 and 3 cancelled macOS checks; full exact-head CI remains required.
+
+## Compact advisory wire checkpoint
+
+339c6b82e4d8a3bdcc4bbaa2ae09020f39a1fff8 adds
+`reason-scoped-semantic-compact-advice-v2` in scoped_contract/compact.rs.
+This is a new wire format, not a second semantic decision algorithm.
+Each advisor provides its own scope table, short typed relation/time/
+polarity/modality/part-role codes, explicit exact-target identity and
+original part references. Decode resolves the table into existing
+ScopedAdviceV1 facets and invokes the same comparison. Scope table
+order is not semantic; invalid indices, duplicate dimensions/values/
+table entries, unreferenced entries, missing mandatory fields, unknown
+scope, contradictory values and incomplete results cannot produce new
+support. Unknown scope/value must be explicit null; a known empty
+scope is a separate table entry. Only exact canonical target identity
+can be represented positively; other ownership requires abstention.
+No broad equivalence to all verbose negative diagnostic representations
+is claimed. Distinct contract-domain hash and stage prevent silent
+cross-protocol use. The new schema is structurally tested; provider-native
+acceptance is not established. No retry or fallback is implied.
+
+Same synthetic sample: verbose 10800 -> compact 8051 serialized
+request bytes (-25.5%); scripted responses 1680 -> 656 bytes (-61.0%).
+Relative to legacy 9497 and 144 bytes: request -15.2%, response 4.56x.
+These are byte counts, not provider token counts. Both stage request
+limits remain 192 tokens. Actual generation feasibility, particularly
+for multiple facets, and native provider schema support remain open.
+Do not increase budget automatically or dispatch extra calls.
+
+Core 393/393, contract tests 15/15 (6 new compact groups),
+existing selected regression 29/29, strict Clippy/fmt pass.
+Legacy 14-case strict replay remains identical. No provider calls.
+The known 17-case review still has 10 false admissions in the legacy
+runtime; compact wire is not yet integrated. Next gate is a bounded,
+free-only transport evaluation with actual native schema and tokens,
+and integration design preserving independent interpretation, original
+source/condition binding, deterministic authority floors and canonical
+finalization. A consistent advisory result is not sufficient authority.
+Prior d842ea60 CI had 21 success, one cancelled, one in progress at
+initial inspection. Exact new-head CI remains pending.
