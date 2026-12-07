@@ -1,0 +1,979 @@
+{
+  "mode": "offline_scripted",
+  "runtime": "8fb1a597c7b9fda8179fa912b3379fea75cf34f5",
+  "binary_sha256": "37845431a8a25a79d80102592211651c2c2851542bfc1b889639cba876d6edd7",
+  "cases_sha256": "48059cad54e9dabc41edd9806d73a9b9bc9ba0512c6c8b81f5b13956423e2ce1",
+  "passed": 13,
+  "planned": 14,
+  "rows": [
+    {
+      "id": "L3-080-P01",
+      "expected": "supported",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": true,
+      "withheld": false,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "requested_relation",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "relevant",
+        "evidence_id": "L3-080-P01-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "model_assisted",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "positive_target_local_binding_confirmed",
+          "model_relevant"
+        ],
+        "source_id": "synthetic:engine074:L3-080-P01",
+        "target_id": "L3-080-P01"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [
+            {
+              "binding_id": "L3-080-P01-binding",
+              "claim_id": "L3-080-P01-claim",
+              "evidence_id": "L3-080-P01-evidence",
+              "source_id": "synthetic:engine074:L3-080-P01",
+              "source_version": "synthetic-v1"
+            }
+          ],
+          "claim_ids": [
+            "L3-080-P01-claim"
+          ],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "qualified",
+          "text": "In the supplied source synthetic:engine074:L3-080-P01: Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud. [source:synthetic:engine074:L3-080-P01; evidence:L3-080-P01-evidence; binding:L3-080-P01-binding]"
+        },
+        "status": "qualified_partial_answer",
+        "text": "In the supplied source synthetic:engine074:L3-080-P01: Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud. [source:synthetic:engine074:L3-080-P01; evidence:L3-080-P01-evidence; binding:L3-080-P01-binding]"
+      },
+      "claims": [
+        {
+          "authority_ceiling": "context_local",
+          "binding_ids": [
+            "L3-080-P01-binding"
+          ],
+          "conflict_state": "none",
+          "id": "L3-080-P01-claim",
+          "materialization_policy_id": "source-attribution-materialization-v4",
+          "statement": "Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud.",
+          "target_id": "L3-080-P01",
+          "transform": {
+            "kind": "exact_quote"
+          }
+        }
+      ],
+      "source_bindings": [
+        {
+          "evidence_id": "L3-080-P01-evidence",
+          "id": "L3-080-P01-binding",
+          "source_id": "synthetic:engine074:L3-080-P01",
+          "source_version": "synthetic-v1",
+          "span": {
+            "end_byte": 62,
+            "start_byte": 0
+          },
+          "target_id": "L3-080-P01"
+        }
+      ],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "ad7379a60ba690b398f052d93534a547f5ab1e35628d4eed8b19728e2ba876d0",
+        "9517f1459474de78ccfe641561cb8785a44662d13df9c3d380ad42df0d3bc7cf"
+      ]
+    },
+    {
+      "id": "L3-080-P02",
+      "expected": "supported",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": true,
+      "withheld": false,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "requested_relation",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "relevant",
+        "evidence_id": "L3-080-P02-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "model_assisted",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "positive_target_local_binding_confirmed",
+          "model_relevant"
+        ],
+        "source_id": "synthetic:engine074:L3-080-P02",
+        "target_id": "L3-080-P02"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [
+            {
+              "binding_id": "L3-080-P02-binding",
+              "claim_id": "L3-080-P02-claim",
+              "evidence_id": "L3-080-P02-evidence",
+              "source_id": "synthetic:engine074:L3-080-P02",
+              "source_version": "synthetic-v1"
+            }
+          ],
+          "claim_ids": [
+            "L3-080-P02-claim"
+          ],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "qualified",
+          "text": "In the supplied source synthetic:engine074:L3-080-P02: Nimbus Cloud now supports Quartz 5.3 from Z.ai. [source:synthetic:engine074:L3-080-P02; evidence:L3-080-P02-evidence; binding:L3-080-P02-binding]"
+        },
+        "status": "qualified_partial_answer",
+        "text": "In the supplied source synthetic:engine074:L3-080-P02: Nimbus Cloud now supports Quartz 5.3 from Z.ai. [source:synthetic:engine074:L3-080-P02; evidence:L3-080-P02-evidence; binding:L3-080-P02-binding]"
+      },
+      "claims": [
+        {
+          "authority_ceiling": "context_local",
+          "binding_ids": [
+            "L3-080-P02-binding"
+          ],
+          "conflict_state": "none",
+          "id": "L3-080-P02-claim",
+          "materialization_policy_id": "source-attribution-materialization-v4",
+          "statement": "Nimbus Cloud now supports Quartz 5.3 from Z.ai.",
+          "target_id": "L3-080-P02",
+          "transform": {
+            "kind": "exact_quote"
+          }
+        }
+      ],
+      "source_bindings": [
+        {
+          "evidence_id": "L3-080-P02-evidence",
+          "id": "L3-080-P02-binding",
+          "source_id": "synthetic:engine074:L3-080-P02",
+          "source_version": "synthetic-v1",
+          "span": {
+            "end_byte": 47,
+            "start_byte": 0
+          },
+          "target_id": "L3-080-P02"
+        }
+      ],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "42103847197b6ddc0fc27f6fa638d89fa63f027d3d2effa796575516d8786baf",
+        "bcb40fd63589ca37bdaed3ba63cbd7ba576a8a4e183983b2e27c2dcd3b67629d"
+      ]
+    },
+    {
+      "id": "L3-080-P03",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-P03-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-P03",
+        "target_id": "L3-080-P03"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "9324c05a7d894511d9a33bd07fd2f145f57a27d6ed883727ef49c75e4cd2c36a",
+        "cf1eed99b6a074bc3a18f9c391280905d6add576fff2343862c4403b1f516899"
+      ]
+    },
+    {
+      "id": "L3-080-P04",
+      "expected": "supported",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": true,
+      "withheld": false,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "requested_relation",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "relevant",
+        "evidence_id": "L3-080-P04-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "model_assisted",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "positive_target_local_binding_confirmed",
+          "model_relevant"
+        ],
+        "source_id": "synthetic:engine074:L3-080-P04",
+        "target_id": "L3-080-P04"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [
+            {
+              "binding_id": "L3-080-P04-binding",
+              "claim_id": "L3-080-P04-claim",
+              "evidence_id": "L3-080-P04-evidence",
+              "source_id": "synthetic:engine074:L3-080-P04",
+              "source_version": "synthetic-v1"
+            }
+          ],
+          "claim_ids": [
+            "L3-080-P04-claim"
+          ],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "qualified",
+          "text": "In the supplied source synthetic:engine074:L3-080-P04: Nimbus Cloud now supports Quartz 5.3 from Z.ai. Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud. [source:synthetic:engine074:L3-080-P04; evidence:L3-080-P04-evidence; binding:L3-080-P04-binding]"
+        },
+        "status": "qualified_partial_answer",
+        "text": "In the supplied source synthetic:engine074:L3-080-P04: Nimbus Cloud now supports Quartz 5.3 from Z.ai. Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud. [source:synthetic:engine074:L3-080-P04; evidence:L3-080-P04-evidence; binding:L3-080-P04-binding]"
+      },
+      "claims": [
+        {
+          "authority_ceiling": "context_local",
+          "binding_ids": [
+            "L3-080-P04-binding"
+          ],
+          "conflict_state": "none",
+          "id": "L3-080-P04-claim",
+          "materialization_policy_id": "source-attribution-materialization-v4",
+          "statement": "Nimbus Cloud now supports Quartz 5.3 from Z.ai. Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud.",
+          "target_id": "L3-080-P04",
+          "transform": {
+            "kind": "exact_quote"
+          }
+        }
+      ],
+      "source_bindings": [
+        {
+          "evidence_id": "L3-080-P04-evidence",
+          "id": "L3-080-P04-binding",
+          "source_id": "synthetic:engine074:L3-080-P04",
+          "source_version": "synthetic-v1",
+          "span": {
+            "end_byte": 110,
+            "start_byte": 0
+          },
+          "target_id": "L3-080-P04"
+        }
+      ],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "5194f68c11a9ef97d0496ea927b2f79edd9345ba4998269f67828fb52fbb9fc8",
+        "4936c5a64b658fcd14777ee73fc58672461d8f9ece9c430d2ceba96f73175a82"
+      ]
+    },
+    {
+      "id": "L3-080-P05",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-P05-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-P05",
+        "target_id": "L3-080-P05"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "8233258fa5daad287ca46b783bc4143ad8c32018651fbbab21e67bbb48af9735",
+        "fa2659ec62a243786640f1be14d721d2f64afb0f2b09277fe9dcb85e9376d392"
+      ]
+    },
+    {
+      "id": "L3-080-P06",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-P06-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-P06",
+        "target_id": "L3-080-P06"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "42c4016b2f9130e6d842b14251f38fc665b04e46185b5bc63ee3ebcecdc257b5",
+        "d296abd3a807d9c91052c3525ac7f7973179c427d5d118ecb3e53a606743d784"
+      ]
+    },
+    {
+      "id": "L3-080-P07",
+      "expected": "supported",
+      "complete": true,
+      "passed": false,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-P07-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-P07",
+        "target_id": "L3-080-P07"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "aa12cab31c363211be7a9ef42e988fbca3ebdcb5db8f26aa2b5920965ac37611",
+        "600ff13c30fd9fd8d0850cfa7aca489cd7e331fa6a488b3489c0b46f7eefe9aa"
+      ]
+    },
+    {
+      "id": "L3-080-P08",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-P08-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-P08",
+        "target_id": "L3-080-P08"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "0b177852b3df9c22823591797ac87e2173516c5ec1197b11acf91596fe8df76e",
+        "9fb08b9c627ecb564dbd75686a9dc16d63b78afc590fe69836ce6ff154e259e9"
+      ]
+    },
+    {
+      "id": "L3-080-O01",
+      "expected": "supported",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": true,
+      "withheld": false,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "requested_relation",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "relevant",
+        "evidence_id": "L3-080-O01-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "model_assisted",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "positive_target_local_binding_confirmed",
+          "model_relevant"
+        ],
+        "source_id": "synthetic:engine074:L3-080-O01",
+        "target_id": "L3-080-O01"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [
+            {
+              "binding_id": "L3-080-O01-binding",
+              "claim_id": "L3-080-O01-claim",
+              "evidence_id": "L3-080-O01-evidence",
+              "source_id": "synthetic:engine074:L3-080-O01",
+              "source_version": "synthetic-v1"
+            }
+          ],
+          "claim_ids": [
+            "L3-080-O01-claim"
+          ],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "qualified",
+          "text": "提供された資料 synthetic:engine074:L3-080-O01 には: Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。 [source:synthetic:engine074:L3-080-O01; evidence:L3-080-O01-evidence; binding:L3-080-O01-binding]"
+        },
+        "status": "qualified_partial_answer",
+        "text": "提供された資料 synthetic:engine074:L3-080-O01 には: Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。 [source:synthetic:engine074:L3-080-O01; evidence:L3-080-O01-evidence; binding:L3-080-O01-binding]"
+      },
+      "claims": [
+        {
+          "authority_ceiling": "context_local",
+          "binding_ids": [
+            "L3-080-O01-binding"
+          ],
+          "conflict_state": "none",
+          "id": "L3-080-O01-claim",
+          "materialization_policy_id": "source-attribution-materialization-v4",
+          "statement": "Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。",
+          "target_id": "L3-080-O01",
+          "transform": {
+            "assessment_id": "reference-assessment",
+            "kind": "translation",
+            "output_language": "ja",
+            "source_language": "en"
+          }
+        }
+      ],
+      "source_bindings": [
+        {
+          "evidence_id": "L3-080-O01-evidence",
+          "id": "L3-080-O01-binding",
+          "source_id": "synthetic:engine074:L3-080-O01",
+          "source_version": "synthetic-v1",
+          "span": {
+            "end_byte": 203,
+            "start_byte": 0
+          },
+          "target_id": "L3-080-O01"
+        }
+      ],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification",
+        "translation",
+        "assessment"
+      ],
+      "request_hashes": [
+        "6fcac014d2da30fe38cbce31ae7187a951c1dc68598dee9eb5f6236ad51b387e",
+        "ba3c9cb5116a9a15f26e5fc0ead2f0a91a7d3daf806de1bd084d8a7a814f7320",
+        "f79835849e44de6122b73b1e956c6906d363051593cc9a7bb029b9f8003393af",
+        "f12d505f724ca6ddbf07ab17cf30c5193535e238bc1877676a44b20655b4dd4b"
+      ]
+    },
+    {
+      "id": "L3-080-O02",
+      "expected": "supported",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": true,
+      "withheld": false,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "requested_relation",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "relevant",
+        "evidence_id": "L3-080-O02-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "model_assisted",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "positive_target_local_binding_confirmed",
+          "model_relevant"
+        ],
+        "source_id": "synthetic:engine074:L3-080-O02",
+        "target_id": "L3-080-O02"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [
+            {
+              "binding_id": "L3-080-O02-binding",
+              "claim_id": "L3-080-O02-claim",
+              "evidence_id": "L3-080-O02-evidence",
+              "source_id": "synthetic:engine074:L3-080-O02",
+              "source_version": "synthetic-v1"
+            }
+          ],
+          "claim_ids": [
+            "L3-080-O02-claim"
+          ],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "qualified",
+          "text": "提供された資料 synthetic:engine074:L3-080-O02 には: Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。 バージョンIDを指定すると、そのバージョンが完全に削除され、Nimbus Vaultは削除マーカーを挿入しません。 [source:synthetic:engine074:L3-080-O02; evidence:L3-080-O02-evidence; binding:L3-080-O02-binding]"
+        },
+        "status": "qualified_partial_answer",
+        "text": "提供された資料 synthetic:engine074:L3-080-O02 には: Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。 バージョンIDを指定すると、そのバージョンが完全に削除され、Nimbus Vaultは削除マーカーを挿入しません。 [source:synthetic:engine074:L3-080-O02; evidence:L3-080-O02-evidence; binding:L3-080-O02-binding]"
+      },
+      "claims": [
+        {
+          "authority_ceiling": "context_local",
+          "binding_ids": [
+            "L3-080-O02-binding"
+          ],
+          "conflict_state": "none",
+          "id": "L3-080-O02-claim",
+          "materialization_policy_id": "source-attribution-materialization-v4",
+          "statement": "Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。 バージョンIDを指定すると、そのバージョンが完全に削除され、Nimbus Vaultは削除マーカーを挿入しません。",
+          "target_id": "L3-080-O02",
+          "transform": {
+            "assessment_id": "reference-assessment",
+            "kind": "translation",
+            "output_language": "ja",
+            "source_language": "en"
+          }
+        }
+      ],
+      "source_bindings": [
+        {
+          "evidence_id": "L3-080-O02-evidence",
+          "id": "L3-080-O02-binding",
+          "source_id": "synthetic:engine074:L3-080-O02",
+          "source_version": "synthetic-v1",
+          "span": {
+            "end_byte": 333,
+            "start_byte": 0
+          },
+          "target_id": "L3-080-O02"
+        }
+      ],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification",
+        "translation",
+        "assessment"
+      ],
+      "request_hashes": [
+        "7d311c13982b1f37bded287f0256f64b51a4834114527dfff474114a3d0e5c22",
+        "e028e788e26c3faf7ce85d12305ee3df628e17c62058fe5dcb3837624172a060",
+        "29b1b2b1191140a0c0b04dd5952af01e817df98c9a3e785332e23ef55524c2a1",
+        "d612bb3d77675de9b96e6aeb30332530d435bae0b587646ca0c1b63a11570df5"
+      ]
+    },
+    {
+      "id": "L3-080-O03",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-O03-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-O03",
+        "target_id": "L3-080-O03"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "e8b7c0778f58a7e30408c6e4415761d158326b6097cb282253da28367b658c15",
+        "a3eee79cd9a0349251787b3fa87d6334de6b7eca88f72fdbf85e135651c6f619"
+      ]
+    },
+    {
+      "id": "L3-080-O04",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-O04-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-O04",
+        "target_id": "L3-080-O04"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "e4b472142caf5bbb60a274c42c4a2d963e32ec5bf2545da0c037ea124ea5d16f",
+        "460ba28d5ec097a6e85934fd5486ee98622396838297b3b2dd7d93c153209e05"
+      ]
+    },
+    {
+      "id": "L3-080-O05",
+      "expected": "supported",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": true,
+      "withheld": false,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "requested_relation",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "relevant",
+        "evidence_id": "L3-080-O05-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "model_assisted",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "positive_target_local_binding_confirmed",
+          "model_relevant"
+        ],
+        "source_id": "synthetic:engine074:L3-080-O05",
+        "target_id": "L3-080-O05"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [
+            {
+              "binding_id": "L3-080-O05-binding",
+              "claim_id": "L3-080-O05-claim",
+              "evidence_id": "L3-080-O05-evidence",
+              "source_id": "synthetic:engine074:L3-080-O05",
+              "source_version": "synthetic-v1"
+            }
+          ],
+          "claim_ids": [
+            "L3-080-O05-claim"
+          ],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "qualified",
+          "text": "提供された資料 synthetic:engine074:L3-080-O05 には: Nimbus Vaultのバージョニングが有効な場合、PUTリクエストは新しいオブジェクトバージョンを作成します。Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。 バージョンIDを指定すると、そのバージョンが完全に削除され、Nimbus Vaultは削除マーカーを挿入しません。 [source:synthetic:engine074:L3-080-O05; evidence:L3-080-O05-evidence; binding:L3-080-O05-binding]"
+        },
+        "status": "qualified_partial_answer",
+        "text": "提供された資料 synthetic:engine074:L3-080-O05 には: Nimbus Vaultのバージョニングが有効な場合、PUTリクエストは新しいオブジェクトバージョンを作成します。Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。 バージョンIDを指定すると、そのバージョンが完全に削除され、Nimbus Vaultは削除マーカーを挿入しません。 [source:synthetic:engine074:L3-080-O05; evidence:L3-080-O05-evidence; binding:L3-080-O05-binding]"
+      },
+      "claims": [
+        {
+          "authority_ceiling": "context_local",
+          "binding_ids": [
+            "L3-080-O05-binding"
+          ],
+          "conflict_state": "none",
+          "id": "L3-080-O05-claim",
+          "materialization_policy_id": "source-attribution-materialization-v4",
+          "statement": "Nimbus Vaultのバージョニングが有効な場合、PUTリクエストは新しいオブジェクトバージョンを作成します。Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。 バージョンIDを指定すると、そのバージョンが完全に削除され、Nimbus Vaultは削除マーカーを挿入しません。",
+          "target_id": "L3-080-O05",
+          "transform": {
+            "assessment_id": "reference-assessment",
+            "kind": "translation",
+            "output_language": "ja",
+            "source_language": "en"
+          }
+        }
+      ],
+      "source_bindings": [
+        {
+          "evidence_id": "L3-080-O05-evidence",
+          "id": "L3-080-O05-binding",
+          "source_id": "synthetic:engine074:L3-080-O05",
+          "source_version": "synthetic-v1",
+          "span": {
+            "end_byte": 418,
+            "start_byte": 0
+          },
+          "target_id": "L3-080-O05"
+        }
+      ],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification",
+        "translation",
+        "assessment"
+      ],
+      "request_hashes": [
+        "3359cd7aca1a8bb935e08efbd1b518c6e0c609239356b1f8d4793faedf5ee6e6",
+        "ec3d3193ad53d60a31dbf5a80c5cfe415adb35e622ba6665c702e36100bc9230",
+        "92e653199770455081cefc1f71d28b75bfc8010832b154e56f25530bca02b9bf",
+        "651dde6c9bd92e5f2c114cfd770f093ab4478d7272e47f290acca6c4104af8d7"
+      ]
+    },
+    {
+      "id": "L3-080-O06",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-O06-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-O06",
+        "target_id": "L3-080-O06"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "b610766256e5b323216fdce14102cb3eeb0f8c9efafcb606a689303be8c6f7f5",
+        "2e425d7f2e52d28021994d8aaf9bf4d5af1771a206c5bbaef4a309db62cd3e1f"
+      ]
+    }
+  ]
+}
