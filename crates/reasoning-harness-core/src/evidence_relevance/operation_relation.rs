@@ -310,6 +310,37 @@ fn adjacent_delete_outcome_v17(owner: &str, first_result: &str, rest: &[&str]) -
     )
 }
 
+// A complete operation in an explicitly enabled feature scope. A distinct
+// operation can establish context, but cannot contribute DELETE result facets.
+enum EnabledVersioningAction<'a> {
+    PutNewVersion,
+    DeleteWithoutVersionId(&'a str),
+}
+
+fn enabled_versioning_action<'a>(
+    name: &str,
+    sentence: &'a str,
+) -> Option<EnabledVersioningAction<'a>> {
+    let prefixes = [
+        format!("with {name} enabled,"),
+        format!("when {name} is enabled,"),
+    ];
+    let rest = prefixes
+        .iter()
+        .find_map(|prefix| sentence.strip_prefix(prefix))?
+        .trim_start();
+    if rest == "a put request creates a new object version" {
+        return Some(EnabledVersioningAction::PutNewVersion);
+    }
+    [
+        "a delete request without a version id ",
+        "a delete request with no version id ",
+    ]
+    .iter()
+    .find_map(|prefix| rest.strip_prefix(prefix))
+    .map(EnabledVersioningAction::DeleteWithoutVersionId)
+}
+
 // The source grammar binds a complete condition, exact target, action and
 // result. A second sentence may elaborate the first only when its subject is
 // the owner of the exact versioning feature in that same factual signal.
@@ -342,25 +373,28 @@ fn local_operation_source_v17(
         if owner.is_empty() {
             continue;
         }
-        let prefixes = [
-            format!("with {name} enabled,"),
-            format!("when {name} is enabled,"),
-        ];
-        let Some(rest) = prefixes
-            .iter()
-            .find_map(|prefix| first.strip_prefix(prefix))
-        else {
+        // A preceding PUT is accepted only as a complete, separately
+        // scoped operation for this exact feature. The DELETE must establish
+        // its own full condition and action immediately after it. No unknown
+        // sentence is skipped, and the original citation is left intact.
+        let Some(action) = enabled_versioning_action(&name, first) else {
             continue;
         };
-        let rest = rest.trim_start();
+        let (action, sentences) = match action {
+            EnabledVersioningAction::PutNewVersion => {
+                let Some(next) = sentences.get(1) else {
+                    continue;
+                };
+                let Some(action) = enabled_versioning_action(&name, next) else {
+                    continue;
+                };
+                (action, &sentences[1..])
+            }
+            action => (action, sentences.as_slice()),
+        };
         match operation {
             LocalOperationRelationV17::DeleteWithoutVersionId => {
-                let Some(result) = [
-                    "a delete request without a version id ",
-                    "a delete request with no version id ",
-                ]
-                .iter()
-                .find_map(|prefix| rest.strip_prefix(prefix)) else {
+                let EnabledVersioningAction::DeleteWithoutVersionId(result) = action else {
                     continue;
                 };
                 if adjacent_delete_outcome_v17(owner, result, &sentences[1..]) {
