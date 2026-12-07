@@ -2,6 +2,9 @@
 //! Consistency is not evidence admission, verification, truth, or an answer.
 //! In particular, model agreement cannot establish upstream completeness.
 
+mod compact;
+pub use compact::SCOPED_COMPACT_ADVICE_V2_CONTRACT_ID;
+
 use schemars::JsonSchema;
 use serde::{
     Deserialize, Deserializer, Serialize,

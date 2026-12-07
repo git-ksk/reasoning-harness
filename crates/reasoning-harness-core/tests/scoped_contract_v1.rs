@@ -509,72 +509,305 @@ fn compact_sample(input: &ScopedInputV1<'_>, stage: ScopedAdviceStageV1) -> serd
         "s":if stage==ScopedAdviceStageV1::Binding {"b"} else {"q"},
         "q":true,"c":true,
         "d":[[{"k":"platform","v":["nimbus"]},{"k":"region","v":["jp"]}]],
-        "r":[{"i":true,"r":"a","t":"s","p":"a","m":"a","d":0}],
+        "r":[{"i":true,"r":"a","v":null,"t":"s","p":"a","m":"a","d":0}],
         "p":["g","a"],
-        "a":[{"f":{"i":true,"r":"g","t":"s","p":"a","m":"a","d":0},"a":[1],"g":[0]}]
+        "a":[{"f":{"i":true,"r":"g","v":null,"t":"s","p":"a","m":"a","d":0},"a":[1],"g":[0]}]
     })
 }
 
 #[test]
 fn compact_wire_reuses_semantics_without_scope_or_authority_expansion() {
-    let (p,e)=(policy(),evidence());let l=layout(&e);
-    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
-    let a=compact_sample(&input,ScopedAdviceStageV1::Binding);
-    let b=compact_sample(&input,ScopedAdviceStageV1::Qualification);
-    assert_ne!(input.input_sha256(),input.compact_input_sha256());
-    assert_eq!(input.compare_compact(&a.to_string(),&b.to_string()).unwrap(),ScopedConsistencyV1::ConsistentAdvisorySupport);
-    for (path,value) in [
-        ("/r/0/d",json!(null)),("/r/0/i",json!(false)),("/a/0/f/t",json!("e")),
-        ("/a/0/f/p",json!("n")),("/a/0/f/m",json!("h")),("/a/0/g",json!([])),
-        ("/p/0",json!("u")),("/c",json!(false)),
+    let (p, e) = (policy(), evidence());
+    let l = layout(&e);
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let a = compact_sample(&input, ScopedAdviceStageV1::Binding);
+    let b = compact_sample(&input, ScopedAdviceStageV1::Qualification);
+    assert_ne!(input.input_sha256(), input.compact_input_sha256());
+    assert_eq!(
+        input
+            .compare_compact(&a.to_string(), &b.to_string())
+            .unwrap(),
+        ScopedConsistencyV1::ConsistentAdvisorySupport
+    );
+    for (path, value) in [
+        ("/r/0/d", json!(null)),
+        ("/r/0/i", json!(false)),
+        ("/a/0/f/t", json!("e")),
+        ("/a/0/f/p", json!("n")),
+        ("/a/0/f/m", json!("h")),
+        ("/a/0/g", json!([])),
+        ("/p/0", json!("u")),
+        ("/c", json!(false)),
     ] {
-        let mut x=a.clone();*x.pointer_mut(path).unwrap()=value;
-        let mut y=x.clone();y["s"]=json!("q");
-        assert!(!matches!(input.compare_compact(&x.to_string(),&y.to_string()),Ok(ScopedConsistencyV1::ConsistentAdvisorySupport)),"{path}");
+        let mut x = a.clone();
+        *x.pointer_mut(path).unwrap() = value;
+        let mut y = x.clone();
+        y["s"] = json!("q");
+        assert!(
+            !matches!(
+                input.compare_compact(&x.to_string(), &y.to_string()),
+                Ok(ScopedConsistencyV1::ConsistentAdvisorySupport)
+            ),
+            "{path}"
+        );
     }
-    assert!(input.compare_compact(&b.to_string(),&a.to_string()).is_err());
-    let mut stale=a.clone();stale["h"]=json!(input.input_sha256());
-    assert!(input.compare_compact(&stale.to_string(),&b.to_string()).is_err());
+    assert!(
+        input
+            .compare_compact(&b.to_string(), &a.to_string())
+            .is_err()
+    );
+    let mut stale = a.clone();
+    stale["h"] = json!(input.input_sha256());
+    assert!(
+        input
+            .compare_compact(&stale.to_string(), &b.to_string())
+            .is_err()
+    );
 }
 
 #[test]
 fn compact_wire_rejects_bad_references_duplicate_dimensions_and_omissions() {
-    let (p,e)=(policy(),evidence());let l=layout(&e);
-    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
-    let a=compact_sample(&input,ScopedAdviceStageV1::Binding);
-    let b=compact_sample(&input,ScopedAdviceStageV1::Qualification);
-    for path in ["/r/0/d","/r/0/i","/a/0/f/p","/a/0/f/m","/d/0/0/v"] {
-        let mut x=a.clone();let (parent,key)=path.rsplit_once('/').unwrap();
-        x.pointer_mut(parent).unwrap().as_object_mut().unwrap().remove(key);
-        assert!(input.compare_compact(&x.to_string(),&b.to_string()).is_err(),"{path}");
+    let (p, e) = (policy(), evidence());
+    let l = layout(&e);
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let a = compact_sample(&input, ScopedAdviceStageV1::Binding);
+    let b = compact_sample(&input, ScopedAdviceStageV1::Qualification);
+    for path in ["/r/0/d", "/r/0/i", "/a/0/f/p", "/a/0/f/m", "/d/0/0/v"] {
+        let mut x = a.clone();
+        let (parent, key) = path.rsplit_once('/').unwrap();
+        x.pointer_mut(parent)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .remove(key);
+        assert!(
+            input
+                .compare_compact(&x.to_string(), &b.to_string())
+                .is_err(),
+            "{path}"
+        );
     }
-    for (path,value) in [
-        ("/r/0/d",json!(9)),("/d/0/0/v",json!(["nimbus","nimbus"])),
-        ("/d/0/1/k",json!("platform")),("/a/0/a",json!([99])),
-        ("/r/0/r",json!("unknown")),
+    for (path, value) in [
+        ("/r/0/d", json!(9)),
+        ("/d/0/0/v", json!(["nimbus", "nimbus"])),
+        ("/d/0/1/k", json!("platform")),
+        ("/a/0/a", json!([99])),
+        ("/r/0/r", json!("unknown")),
     ] {
-        let mut x=a.clone();*x.pointer_mut(path).unwrap()=value;
-        assert!(input.compare_compact(&x.to_string(),&b.to_string()).is_err(),"{path}");
+        let mut x = a.clone();
+        *x.pointer_mut(path).unwrap() = value;
+        assert!(
+            input
+                .compare_compact(&x.to_string(), &b.to_string())
+                .is_err(),
+            "{path}"
+        );
     }
 }
 
 #[test]
 fn compact_wire_reduces_same_sample_bytes_and_keeps_two_stage_budget() {
-    let (p,e)=(policy(),evidence());let l=layout(&e);
-    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
-    let mut legacy=0;let mut compact=0;let mut verbose_output=0;let mut compact_output=0;
-    for (stage,seed) in [(ScopedAdviceStageV1::Binding,7),(ScopedAdviceStageV1::Qualification,8)] {
-        let a=input.request(stage,Some(seed)).unwrap();
-        let b=input.request_compact(stage,Some(seed)).unwrap();
-        assert_eq!(a.max_tokens,b.max_tokens);
-        assert!(b.task.contains(input.compact_input_sha256()));
+    let (p, e) = (policy(), evidence());
+    let l = layout(&e);
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let mut legacy = 0;
+    let mut compact = 0;
+    let mut verbose_output = 0;
+    let mut compact_output = 0;
+    for (stage, seed) in [
+        (ScopedAdviceStageV1::Binding, 7),
+        (ScopedAdviceStageV1::Qualification, 8),
+    ] {
+        let a = input.request(stage, Some(seed)).unwrap();
+        let b = input.request_compact(stage, Some(seed)).unwrap();
+        assert_eq!(a.max_tokens, b.max_tokens);
+        assert!(b.task.contains(&input.compact_input_sha256()));
         assert!(b.task.contains(&p.target_question));
         assert!(b.task.contains("Japan only."));
-        legacy+=serde_json::to_vec(&a).unwrap().len();
-        compact+=serde_json::to_vec(&b).unwrap().len();
-        verbose_output+=serde_json::to_vec(&advice(&input,stage)).unwrap().len();
-        compact_output+=serde_json::to_vec(&compact_sample(&input,stage)).unwrap().len();
+        legacy += serde_json::to_vec(&a).unwrap().len();
+        compact += serde_json::to_vec(&b).unwrap().len();
+        verbose_output += serde_json::to_vec(&advice(&input, stage)).unwrap().len();
+        compact_output += serde_json::to_vec(&compact_sample(&input, stage))
+            .unwrap()
+            .len();
     }
-    assert!(compact_output < verbose_output/2);
-    println!("verbose requests={legacy}, compact requests={compact}; verbose replies={verbose_output}, compact replies={compact_output}");
+    assert!(compact_output < verbose_output / 2);
+    println!(
+        "verbose requests={legacy}, compact requests={compact}; verbose replies={verbose_output}, compact replies={compact_output}"
+    );
+}
+
+#[test]
+fn compact_table_order_is_not_semantic_and_unreferenced_entries_fail() {
+    let (p, mut e) = (policy(), evidence());
+    e.observation = e.observation.replace("Japan only.", "Japan and Korea.");
+    let split = "Japan and Korea.\n".len();
+    let l = SourceScopeLayoutV1::capture(
+        &e,
+        [(0, split), (split, e.observation.len())]
+            .into_iter()
+            .map(|(start, end)| SourceScopePartV1 {
+                span: SourceTextSpan {
+                    start_byte: start,
+                    end_byte: end,
+                },
+                role: SourceScopeRoleV1::Unclassified,
+            })
+            .collect(),
+    )
+    .unwrap();
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let mut a = compact_sample(&input, ScopedAdviceStageV1::Binding);
+    // Source covers Japan and Korea; the target asks only about Japan.
+    a["d"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!([{"k":"region","v":["jp","kr"]},{"k":"platform","v":["nimbus"]}]));
+    a["a"][0]["f"]["d"] = json!(1);
+    let mut b = a.clone();
+    b["s"] = json!("q");
+    b["d"].as_array_mut().unwrap().reverse();
+    b["r"][0]["d"] = json!(1);
+    b["a"][0]["f"]["d"] = json!(0);
+    assert_eq!(
+        input
+            .compare_compact(&a.to_string(), &b.to_string())
+            .unwrap(),
+        ScopedConsistencyV1::ConsistentAdvisorySupport
+    );
+    let mut unused = a.clone();
+    unused["d"].as_array_mut().unwrap().push(json!([]));
+    assert!(
+        input
+            .compare_compact(&unused.to_string(), &b.to_string())
+            .is_err()
+    );
+    let mut duplicate = a.clone();
+    let d = duplicate["d"][0].clone();
+    duplicate["d"].as_array_mut().unwrap().push(d);
+    assert!(
+        input
+            .compare_compact(&duplicate.to_string(), &b.to_string())
+            .is_err()
+    );
+    let mut unrestricted = a.clone();
+    unrestricted["d"][0][1]["v"] = json!(null);
+    let mut ub = unrestricted.clone();
+    ub["s"] = json!("q");
+    assert_eq!(
+        input
+            .compare_compact(&unrestricted.to_string(), &ub.to_string())
+            .unwrap(),
+        ScopedConsistencyV1::Unresolved
+    );
+}
+
+#[test]
+fn compact_atomic_results_preserve_values_and_require_all_facets() {
+    let mut p = policy();
+    p.target_question =
+        "When versioning is enabled, what is retained and what becomes current?".into();
+    let e=Evidence{observation:"With versioning enabled. Earlier versions are retained. A delete marker becomes current.".into(),..evidence()};
+    let head = "With versioning enabled. ".len();
+    let middle = head + "Earlier versions are retained. ".len();
+    let l = SourceScopeLayoutV1::capture(
+        &e,
+        [(0, head), (head, middle), (middle, e.observation.len())]
+            .into_iter()
+            .map(|(start, end)| SourceScopePartV1 {
+                span: SourceTextSpan {
+                    start_byte: start,
+                    end_byte: end,
+                },
+                role: SourceScopeRoleV1::Unclassified,
+            })
+            .collect(),
+    )
+    .unwrap();
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let requirement =
+        |key: &str| json!({"i":true,"r":"k","k":key,"v":null,"t":"n","p":"a","m":"a","d":0});
+    let mut f1 = requirement("retained_versions");
+    f1["v"] = json!("earlier versions");
+    let mut f2 = requirement("current_version_role");
+    f2["v"] = json!("delete marker");
+    let a = json!({"h":input.compact_input_sha256(),"s":"b","q":true,"c":true,
+        "d":[[{"k":"versioning","v":["enabled"]}]],
+        "r":[requirement("retained_versions"),requirement("current_version_role")],
+        "p":["g","a","a"],"a":[{"f":f1,"a":[1],"g":[0]},{"f":f2,"a":[2],"g":[0]}]});
+    let mut b = a.clone();
+    b["s"] = json!("q");
+    assert_eq!(
+        input
+            .compare_compact(&a.to_string(), &b.to_string())
+            .unwrap(),
+        ScopedConsistencyV1::ConsistentAdvisorySupport
+    );
+    let mut missing = a.clone();
+    missing["a"].as_array_mut().unwrap().pop();
+    let mut mb = missing.clone();
+    mb["s"] = json!("q");
+    assert_eq!(
+        input
+            .compare_compact(&missing.to_string(), &mb.to_string())
+            .unwrap(),
+        ScopedConsistencyV1::Unresolved
+    );
+    let mut conflict = a.clone();
+    let mut f = conflict["a"][1].clone();
+    f["f"]["v"] = json!("prior version");
+    conflict["a"].as_array_mut().unwrap().push(f);
+    let mut cb = conflict.clone();
+    cb["s"] = json!("q");
+    assert_eq!(
+        input
+            .compare_compact(&conflict.to_string(), &cb.to_string())
+            .unwrap(),
+        ScopedConsistencyV1::Unresolved
+    );
+    let mut invalid = a.clone();
+    invalid["a"][0]["f"].as_object_mut().unwrap().remove("v");
+    assert!(
+        input
+            .compare_compact(&invalid.to_string(), &b.to_string())
+            .is_err()
+    );
+}
+
+#[test]
+fn compact_schema_requires_identity_roles_and_explicit_unknown_scope() {
+    use reasoning_harness_core::ModelOutputFormat;
+    let (p, e) = (policy(), evidence());
+    let l = layout(&e);
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let r = input
+        .request_compact(ScopedAdviceStageV1::Binding, Some(7))
+        .unwrap();
+    let ModelOutputFormat::JsonSchema { name, schema } = &r.output_format else {
+        panic!("native schema missing")
+    };
+    assert_eq!(name, SCOPED_COMPACT_ADVICE_V2_CONTRACT_ID);
+    assert_eq!(schema["additionalProperties"], json!(false));
+    for field in ["h", "s", "q", "c", "d", "r", "p", "a"] {
+        assert!(
+            schema["required"]
+                .as_array()
+                .unwrap()
+                .contains(&json!(field))
+        );
+    }
+    for (object, fields) in [
+        ("Facet", vec!["i", "r", "t", "p", "m", "d", "v"]),
+        ("Dimension", vec!["k", "v"]),
+        ("Assertion", vec!["f", "a", "g"]),
+    ] {
+        let s = &schema["$defs"][object];
+        assert_eq!(s["additionalProperties"], json!(false));
+        for field in fields {
+            assert!(
+                s["required"].as_array().unwrap().contains(&json!(field)),
+                "{object}.{field}"
+            );
+        }
+    }
 }
