@@ -170,3 +170,128 @@ fn deserialized_layout_must_be_revalidated() {
     let tampered: SourceScopeLayoutV1 = serde_json::from_value(v).unwrap();
     assert!(tampered.validate(&e).is_err());
 }
+
+#[test]
+fn rejects_unknown_contract_and_preserves_whitespace_only_parts() {
+    use SourceScopeRoleV1::*;
+    let e = evidence("A.\r\n\r\n条件。");
+    let layout = SourceScopeLayoutV1::capture(
+        &e,
+        vec![
+            part(0, 2, Assertion),
+            part(2, 6, Unclassified),
+            part(6, e.observation.len(), GoverningContext),
+        ],
+    )
+    .unwrap();
+    assert_eq!(
+        layout.validate(&e).unwrap().parts().nth(1).unwrap().1,
+        "\r\n\r\n"
+    );
+    let mut v = serde_json::to_value(layout).unwrap();
+    v["contract_id"] = serde_json::json!("reason-source-scope-layout-v999");
+    let unknown: SourceScopeLayoutV1 = serde_json::from_value(v).unwrap();
+    assert_eq!(
+        unknown.validate(&e).unwrap_err(),
+        SourceScopeError::UnsupportedContract
+    );
+}
+
+#[test]
+fn existing_attribution_span_and_authority_contracts_stay_intact() {
+    use SourceScopeRoleV1::*;
+    use reasoning_harness_core::{
+        ReasoningArtifact, SourceAttributionAuthorityCeiling, SourceAttributionBinding,
+        SourceAttributionError, SourceAttributionProposal, SourceAttributionState,
+        SourceAttributionTargetPolicy, SourceAttributionTransformKind,
+        materialize_source_attributed_claim, source_attribution_binding_excerpt,
+        validate_source_attribution_state,
+    };
+    let e = evidence("条件。\n結果。");
+    let split = "条件。\n".len();
+    let layout = SourceScopeLayoutV1::capture(
+        &e,
+        vec![
+            part(0, split, GoverningContext),
+            part(split, e.observation.len(), Assertion),
+        ],
+    )
+    .unwrap();
+    let original_span = SourceTextSpan {
+        start_byte: split,
+        end_byte: e.observation.len(),
+    };
+    let mut artifact = ReasoningArtifact {
+        evidence: vec![e],
+        source_attribution: SourceAttributionState {
+            targets: vec![SourceAttributionTargetPolicy {
+                policy_id: "scope-policy".into(),
+                target_id: "t".into(),
+                target_question: "What is the result?".into(),
+                authority_ceiling: SourceAttributionAuthorityCeiling::ContextLocal,
+                hard_verification_required: true,
+            }],
+            bindings: vec![SourceAttributionBinding {
+                id: "b".into(),
+                target_id: "t".into(),
+                source_id: "synthetic:scope".into(),
+                evidence_id: "e1".into(),
+                source_url: None,
+                locator: None,
+                retrieved_at_unix_seconds: None,
+                source_version: None,
+                span: original_span.clone(),
+            }],
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let view = layout.validate(&artifact.evidence[0]).unwrap();
+    let binding = &artifact.source_attribution.bindings[0];
+    assert_eq!(
+        source_attribution_binding_excerpt(&artifact, binding).unwrap(),
+        view.parts().nth(1).unwrap().1
+    );
+    assert!(validate_source_attribution_state(&artifact).is_empty());
+    let proposal = SourceAttributionProposal {
+        target_id: "t".into(),
+        binding_ids: vec!["b".into()],
+        transform_kind: SourceAttributionTransformKind::ExactQuote,
+        transformed_statement: None,
+        source_language: None,
+        output_language: None,
+    };
+    assert!(matches!(
+        materialize_source_attributed_claim(&artifact, "c", None, &proposal, None),
+        Err(SourceAttributionError::HardVerificationRequired(_))
+    ));
+    for span in [
+        SourceTextSpan {
+            start_byte: split,
+            end_byte: split,
+        },
+        SourceTextSpan {
+            start_byte: split + 1,
+            end_byte: original_span.end_byte,
+        },
+        SourceTextSpan {
+            start_byte: original_span.end_byte,
+            end_byte: split,
+        },
+        SourceTextSpan {
+            start_byte: split,
+            end_byte: original_span.end_byte + 1,
+        },
+    ] {
+        artifact.source_attribution.bindings[0].span = span;
+        assert!(
+            source_attribution_binding_excerpt(&artifact, &artifact.source_attribution.bindings[0])
+                .is_err()
+        );
+        assert!(
+            validate_source_attribution_state(&artifact)
+                .iter()
+                .any(|i| i.code == "source_attribution_invalid_span")
+        );
+    }
+}

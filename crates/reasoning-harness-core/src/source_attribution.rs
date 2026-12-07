@@ -356,10 +356,9 @@ pub fn source_attribution_binding_excerpt<'a>(
     if evidence.source != binding.source_id {
         return Err(SourceAttributionError::InvalidSourceSpan);
     }
-    let excerpt = evidence
-        .observation
-        .get(binding.span.start_byte..binding.span.end_byte)
-        .ok_or(SourceAttributionError::InvalidSourceSpan)?;
+    let excerpt =
+        crate::source_scope::checked_source_text_span(&evidence.observation, &binding.span)
+            .ok_or(SourceAttributionError::InvalidSourceSpan)?;
     if excerpt.trim().is_empty() {
         return Err(SourceAttributionError::InvalidSourceSpan);
     }
@@ -873,10 +872,11 @@ pub fn validate_source_attribution_state(
                         ),
                     });
                 }
-                if evidence
-                    .observation
-                    .get(binding.span.start_byte..binding.span.end_byte)
-                    .is_none_or(|excerpt| excerpt.trim().is_empty())
+                if crate::source_scope::checked_source_text_span(
+                    &evidence.observation,
+                    &binding.span,
+                )
+                .is_none_or(|excerpt| excerpt.trim().is_empty())
                 {
                     issues.push(SourceAttributionValidationIssue {
                         code: "source_attribution_invalid_span",

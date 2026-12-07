@@ -39,6 +39,7 @@ pub mod semantic_stability;
 pub mod semantic_sufficiency;
 pub mod source_attribution;
 pub mod source_reconciliation;
+pub mod source_scope;
 pub mod types;
 pub mod validate;
 pub mod verification;
