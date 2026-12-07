@@ -488,7 +488,7 @@ module WorkflowGovernance
   # Reviewed offline-only observations and cost reader. Pin every byte;
   # never exempt a directory or restore a retired executable route.
   ENGINE080_COST_REFERENCES = 'docs/ci-engine080-cost-non-route-references-v1.json'
-  ENGINE080_COST_REFERENCES_SHA256 = '8542aa7accf7c39a38777b5842dddb08801fc3972703e6bdac6c083812b95579'
+  ENGINE080_COST_REFERENCES_SHA256 = '28d992ab0787f425aa83bacab86129f6de89250c6077706f206aab845bc235de'
   def self.engine080_cost_non_route_references(root)
     raw = File.binread(File.join(root, ENGINE080_COST_REFERENCES))
     need(Digest::SHA256.hexdigest(raw) == ENGINE080_COST_REFERENCES_SHA256,

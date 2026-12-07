@@ -22,10 +22,11 @@ SCHEMA_NAMES = {
 
 def request_bytes(request):
     keys = ("task","system","output_format","max_tokens","random_seed","reasoning_preference")
-    assert set(request) == set(keys)
+    if set(request) != set(keys):
+        raise ValueError("unexpected legacy request fields")
     output = request["output_format"]
-    assert set(output) == {"type","name","schema"} and output["type"] == "json_schema"
-    assert isinstance(output["schema"],dict)
+    if set(output) != {"type","name","schema"} or output["type"] != "json_schema" or not isinstance(output["schema"],dict):
+        raise ValueError("invalid native schema request")
     ordered = {k:request[k] for k in keys}
     schema = json.loads(json.dumps(output["schema"],sort_keys=True))
     ordered["output_format"] = {"type":output["type"],"name":output["name"],"schema":schema}
