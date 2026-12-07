@@ -8,7 +8,7 @@
 
 ## 現在のリリース
 
-現在公開済みのsplit CLIは **Reason CLI 0.5.5 / Harness Engine 0.6.1** です。従来の0.5.3 / Engine 0.5.0を変更しません。独立Engineソースの通常パッチは **Harness Engine 0.7.2**（`engine-v0.7.2`）です。CLI 0.5.5はEngine 0.6.1を継続します。[0.7.2リリースノート](engine-0.7.2-release.ja.md)を参照してください。
+現在公開済みのCLIは **Reason CLI 0.5.5 / Harness Engine 0.6.1**。最新の独立Engineソースは **[Harness Engine 0.7.6](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.6)**。独立品質認定・CLI採用はHOLDのまま。
 
 ```text
 公開済みCLI: Reason CLI 0.5.5 / Harness Engine 0.6.1
@@ -19,11 +19,13 @@
 
 中心となるtrust boundaryは変わりません。model outputはuntrusted candidate / rendererであり、evidence admission、qualification、verification、bounded resolution、最終的に表示するfactual claimのauthorityはHarness側が持ちます。最終freeze済みEngine 0.4.2 natural-language release evaluationは、Mistral、Groq、Gemini 3.5 Flash-Lite、Gemma 4 31Bを独立にPASSしています。詳細は[v36 release acceptance](natural-language-e2e-v36-result.ja.md)を参照してください。
 
-## 次の開発 — 実戦評価を先行
+## 次の開発 — 意味判定・推論効率と製品化
 
-[#531](https://github.com/git-ksk/reasoning-harness/issues/531)／[Milestone #12](https://github.com/git-ksk/reasoning-harness/milestone/12)で、**実資料の0.6.1/0.7.2比較 → 必要な修正 → 新規再評価 → CLI採用 → 正式配布**の順に進めます。公開済み0.7.2に現在形の撤回・非実在の判定漏れが再現したため、#520を再オープンし、CLI採用はNO-GOです。#488/#489/#491は測定で必要性が確認できた場合だけ実装します。
+- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15) — Engine 0.8.0。#634の挙動保持型責務分離、#665/#666の実証済み意味判定残課題、#635の実測に基づく推論コスト最適化。安全性・権限・引用・予算を維持。
+- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16) — Reason CLI 0.6.0。#531/#620の独立・provider品質受入後、#637で専用統合・互換性・配布検証。条件を満たす0.7.xは0.8.0を待たず採用可能。
+- [Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18) — バージョン未確定の条件付き研究#486/#488/#489/#491と任意の基盤改善#656。リリース必須条件ではない。旧#10/#12は移管による管理上の完了で、受入合格ではない。
 
-通常の質問から最終回答までのE2Eと、任意の資料照合helper評価を分けます。両タグの実ビルドによる実資料5件・11入力の予備比較は完了しましたが、3社の本評価と新しい独立受入は未実施です。採用チェックは0/6。[計画・合格条件・予備結果](engine-07-realworld-evaluation.ja.md)を参照。CLI0.5.5 / Engine0.6.1の公開と#506の配布受入は別工程です。
+詳細は[製品ロードマップ](product-roadmap.ja.md)と[0.7.6受入記録](engine-0.7.6-acceptance-658.md)。凍結観測・HOLD_UNPAIRED・正式品質ゲートは不変。
 
 ## 今できること
 
@@ -93,7 +95,7 @@ promotion前に独立freeze済みacceptanceを完了しています。#461 holdo
 
 **[Engine 0.7.2](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.2)をEngine単独の通常ソースパッチとして公開済みです。** [リリースPR #525](https://github.com/git-ksk/reasoning-harness/pull/525)の公開commitは`296690a86e049b75ee693ae5032a71504366137c`。#523で修正した[#520](https://github.com/git-ksk/reasoning-harness/issues/520)の架空・撤回・偽の上位文脈と、[#521](https://github.com/git-ksk/reasoning-harness/issues/521)の元の取り消し線・否定記号をv17/v30で保持します。最終候補はworkspace 1490成功・失敗0・ignore 8、strict Clippy・format・fixture20件・元archive13件を通過。最終PR head CI 23/23、マージ後CI 22/22も成功。受け入れ済みの新規独立v10 50/50、旧v16/v29の597入力byte一致を保持。[リリースノート](engine-0.7.2-release.ja.md)／[修正報告](launch-context-markers-520-521.md)／[0.7.2ロードマップ](engine-0.7.2-roadmap.ja.md)を参照。[#524](https://github.com/git-ksk/reasoning-harness/issues/524)と[Milestone #11](https://github.com/git-ksk/reasoning-harness/milestone/11)で公開完了を記録します。過去tag・初回失敗は不変。現在の公開CLIは0.5.5 / Engine 0.6.1で、合成・ローカル・CIの成功を新しいlive-providerの正しさ、外部truth、実ユーザーの有用性の実証とは扱いません。
 
-[Milestone #10](https://github.com/git-ksk/reasoning-harness/milestone/10)には保留した#488の出典系譜、#489の信頼済み改訂関係、#491の追加回答可否・再取得を残し、親#486から実証待ちの研究と新しい修正パッチを案内します。3仮説の採用には必要性の実測と別acceptanceが必要です。新規2件が現時点で再現できた修正バックログであり、ほかの不具合が皆無とするものではありません。CLI 0.5.5 / Engine 0.6.1は公開済みで、#506のWinGetなどの配布受入は別工程です。
+[Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18)には保留した#488の出典系譜、#489の信頼済み改訂関係、#491の追加回答可否・再取得を残し、親#486から実証待ちの研究と新しい修正パッチを案内します。3仮説の採用には必要性の実測と別acceptanceが必要です。新規2件が現時点で再現できた修正バックログであり、ほかの不具合が皆無とするものではありません。CLI 0.5.5 / Engine 0.6.1は公開済みで、#506のWinGetなどの配布受入は別工程です。
 
 ## 現在の信頼境界
 
