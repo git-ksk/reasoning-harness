@@ -43,3 +43,16 @@ unrecognized text. Exact source-range / governing-scope work remains.
 
 No release, CLI adoption, historical evaluation change or live
 authorization. #634/#665/#666 remain open.
+
+## Successive development candidates
+
+The distinct-operation correction at 8fb1a597 passed 13/14. The bounded
+purpose-adjunct correction at 5e112923 passed 14/14: 7/7 positive
+exposure, 7/7 negative withholding, exact citation/byte-span integrity
+14/14, first two request hashes equal for all pairs. All observations
+are retained. New developer controls reject conditional, denial,
+alternate owner/target, and unrecognized purpose tails. This is iterative
+development on the same known cases, not a fresh independent sample.
+The purpose grammar is intentionally finite; no generic semantic
+equivalence or complete document support is claimed. Real-source
+diagnostics remain a separate unresolved gate.

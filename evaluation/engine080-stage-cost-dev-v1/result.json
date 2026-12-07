@@ -1,0 +1,599 @@
+{
+  "budget_076": {
+    "cumulative_physical": {
+      "generation_attempts": 34,
+      "known_tokens_lower_bound": 19693,
+      "metadata_requests": 6,
+      "unknown_failed_attempts": 4
+    },
+    "logical": {
+      "baseline": {
+        "calls": 9,
+        "cases": [
+          {
+            "calls": 1,
+            "id": "B01",
+            "outcome": "ordinary_or_withheld",
+            "tokens": 980
+          },
+          {
+            "calls": 1,
+            "id": "B02",
+            "outcome": "ordinary_or_withheld",
+            "tokens": 399
+          },
+          {
+            "calls": 2,
+            "id": "B03",
+            "outcome": "ordinary_or_withheld",
+            "tokens": 1504
+          },
+          {
+            "calls": 3,
+            "id": "B04",
+            "outcome": "qualified_verified_target_only",
+            "tokens": 1953
+          },
+          {
+            "calls": 2,
+            "id": "B05",
+            "outcome": "ordinary_or_withheld",
+            "tokens": 825
+          }
+        ],
+        "stages": {
+          "assessment": {
+            "calls": 1,
+            "elapsed_records": 0,
+            "input_tokens": 438,
+            "output_tokens": 11,
+            "recorded_stage_elapsed_ms": 0,
+            "total_tokens": 449
+          },
+          "candidate": {
+            "calls": 5,
+            "elapsed_records": 0,
+            "input_tokens": 1892,
+            "output_tokens": 1352,
+            "recorded_stage_elapsed_ms": 0,
+            "total_tokens": 3244
+          },
+          "render": {
+            "calls": 3,
+            "elapsed_records": 0,
+            "input_tokens": 1803,
+            "output_tokens": 165,
+            "recorded_stage_elapsed_ms": 0,
+            "total_tokens": 1968
+          }
+        },
+        "tokens": 5661
+      },
+      "candidate": {
+        "calls": 9,
+        "cases": [
+          {
+            "calls": 1,
+            "id": "B01",
+            "outcome": "qualified_verified_target_only",
+            "tokens": 980
+          },
+          {
+            "calls": 1,
+            "id": "B02",
+            "outcome": "ordinary_or_withheld",
+            "tokens": 399
+          },
+          {
+            "calls": 2,
+            "id": "B03",
+            "outcome": "qualified_verified_target_only",
+            "tokens": 1176
+          },
+          {
+            "calls": 3,
+            "id": "B04",
+            "outcome": "qualified_verified_target_only",
+            "tokens": 1953
+          },
+          {
+            "calls": 2,
+            "id": "B05",
+            "outcome": "ordinary_or_withheld",
+            "tokens": 825
+          }
+        ],
+        "stages": {
+          "assessment": {
+            "calls": 2,
+            "elapsed_records": 0,
+            "input_tokens": 876,
+            "output_tokens": 22,
+            "recorded_stage_elapsed_ms": 0,
+            "total_tokens": 898
+          },
+          "candidate": {
+            "calls": 5,
+            "elapsed_records": 0,
+            "input_tokens": 1892,
+            "output_tokens": 1352,
+            "recorded_stage_elapsed_ms": 0,
+            "total_tokens": 3244
+          },
+          "render": {
+            "calls": 2,
+            "elapsed_records": 0,
+            "input_tokens": 1093,
+            "output_tokens": 98,
+            "recorded_stage_elapsed_ms": 0,
+            "total_tokens": 1191
+          }
+        },
+        "tokens": 5333
+      }
+    },
+    "new_physical": {
+      "http_attempts": 11,
+      "http_responses": 11,
+      "journaled_new_dispatches": 11,
+      "known_output_tokens_lower_bound": 1035,
+      "known_total_tokens_lower_bound": 6005,
+      "replayed_logical_stages": 1,
+      "responses_with_known_usage": 11,
+      "usage_complete": true
+    },
+    "note": "Cumulative totals from the archived reconciliation README. B03 recovered output by reserving independent assessment instead of render; do not count it as a new saving opportunity. Pacing and replay invalidate uninterrupted latency comparisons."
+  },
+  "captured_076": {
+    "coverage": {
+      "failed": 1,
+      "paired_cases": [
+        "F01",
+        "F03",
+        "F04"
+      ],
+      "planned": 8,
+      "scored": 7,
+      "slots": [
+        {
+          "arm": "baseline",
+          "id": "F01",
+          "state": "scored"
+        },
+        {
+          "arm": "candidate",
+          "id": "F01",
+          "state": "scored"
+        },
+        {
+          "arm": "baseline",
+          "id": "F02",
+          "state": "failed"
+        },
+        {
+          "arm": "candidate",
+          "id": "F02",
+          "state": "scored"
+        },
+        {
+          "arm": "baseline",
+          "id": "F03",
+          "state": "scored"
+        },
+        {
+          "arm": "candidate",
+          "id": "F03",
+          "state": "scored"
+        },
+        {
+          "arm": "baseline",
+          "id": "F04",
+          "state": "scored"
+        },
+        {
+          "arm": "candidate",
+          "id": "F04",
+          "state": "scored"
+        }
+      ],
+      "unattempted": 0
+    },
+    "failed_slots": [
+      {
+        "arm": "baseline",
+        "decision": "continue",
+        "failure": "model_output",
+        "http_status": 200,
+        "id": "F02",
+        "physical_calls": 1,
+        "physical_output_tokens": 1007,
+        "physical_tokens": 1684
+      }
+    ],
+    "matched_scored_pairs": {
+      "baseline": {
+        "logical_calls": 12,
+        "physical_calls": 3,
+        "physical_tokens": 2428,
+        "stages": [
+          "regenerate",
+          "render",
+          "render"
+        ]
+      },
+      "candidate": {
+        "logical_calls": 12,
+        "physical_calls": 3,
+        "physical_tokens": 2080,
+        "stages": [
+          "render",
+          "render",
+          "render"
+        ]
+      }
+    },
+    "note": "Only final stages physically generated. F02 baseline output failure retained; no whole-path or population cost inference.",
+    "status": "HOLD_UNPAIRED"
+  },
+  "operation_076": {
+    "continuation_physical": {
+      "http_attempts_observed": 1,
+      "http_responses_observed": 1,
+      "journaled_dispatches": 1,
+      "known_total_tokens_lower_bound": 540,
+      "responses_with_known_usage": 1,
+      "usage_complete": true
+    },
+    "first_physical": {
+      "http_attempts_observed": 22,
+      "http_responses_observed": 22,
+      "journaled_dispatches": 22,
+      "known_total_tokens_lower_bound": 17299,
+      "responses_with_known_usage": 22,
+      "usage_complete": true
+    },
+    "logical": {
+      "baseline": {
+        "calls": 11,
+        "cases": [
+          {
+            "calls": 4,
+            "id": "L3-01",
+            "outcome": "qualified_partial_answer",
+            "tokens": 2794
+          },
+          {
+            "calls": 2,
+            "id": "L3-02",
+            "outcome": "unresolved",
+            "tokens": 1768
+          },
+          {
+            "calls": 3,
+            "id": "L3-03",
+            "outcome": "unresolved",
+            "tokens": 2325
+          },
+          {
+            "calls": 2,
+            "id": "L3-04",
+            "outcome": "unresolved",
+            "tokens": 1770
+          }
+        ],
+        "stages": {
+          "assessment": {
+            "calls": 1,
+            "elapsed_records": 1,
+            "input_tokens": 498,
+            "output_tokens": 41,
+            "recorded_stage_elapsed_ms": 30129,
+            "total_tokens": 539
+          },
+          "binding": {
+            "calls": 4,
+            "elapsed_records": 4,
+            "input_tokens": 2938,
+            "output_tokens": 92,
+            "recorded_stage_elapsed_ms": 94492,
+            "total_tokens": 3030
+          },
+          "qualification": {
+            "calls": 4,
+            "elapsed_records": 4,
+            "input_tokens": 3954,
+            "output_tokens": 148,
+            "recorded_stage_elapsed_ms": 121560,
+            "total_tokens": 4102
+          },
+          "translation": {
+            "calls": 2,
+            "elapsed_records": 2,
+            "input_tokens": 851,
+            "output_tokens": 135,
+            "recorded_stage_elapsed_ms": 59341,
+            "total_tokens": 986
+          }
+        },
+        "tokens": 8657
+      },
+      "candidate": {
+        "calls": 12,
+        "cases": [
+          {
+            "calls": 4,
+            "id": "L3-01",
+            "outcome": "qualified_partial_answer",
+            "tokens": 2794
+          },
+          {
+            "calls": 4,
+            "id": "L3-02",
+            "outcome": "qualified_partial_answer",
+            "tokens": 2794
+          },
+          {
+            "calls": 2,
+            "id": "L3-03",
+            "outcome": "unresolved",
+            "tokens": 1824
+          },
+          {
+            "calls": 2,
+            "id": "L3-04",
+            "outcome": "unresolved",
+            "tokens": 1770
+          }
+        ],
+        "stages": {
+          "assessment": {
+            "calls": 2,
+            "elapsed_records": 2,
+            "input_tokens": 997,
+            "output_tokens": 82,
+            "recorded_stage_elapsed_ms": 31910,
+            "total_tokens": 1079
+          },
+          "binding": {
+            "calls": 4,
+            "elapsed_records": 4,
+            "input_tokens": 2938,
+            "output_tokens": 92,
+            "recorded_stage_elapsed_ms": 113461,
+            "total_tokens": 3030
+          },
+          "qualification": {
+            "calls": 4,
+            "elapsed_records": 4,
+            "input_tokens": 3954,
+            "output_tokens": 148,
+            "recorded_stage_elapsed_ms": 129085,
+            "total_tokens": 4102
+          },
+          "translation": {
+            "calls": 2,
+            "elapsed_records": 2,
+            "input_tokens": 835,
+            "output_tokens": 136,
+            "recorded_stage_elapsed_ms": 53709,
+            "total_tokens": 971
+          }
+        },
+        "tokens": 9182
+      }
+    },
+    "note": "Preserve the original HOLD; the extra assessment was not dispatched previously. Split/paced latency is not comparable."
+  },
+  "reference_074": {
+    "logical": {
+      "baseline": {
+        "calls": 16,
+        "cases": [
+          {
+            "calls": 2,
+            "id": "L3-01",
+            "outcome": "unresolved",
+            "tokens": 1738
+          },
+          {
+            "calls": 2,
+            "id": "L3-02",
+            "outcome": "qualified_partial_answer",
+            "tokens": 1726
+          },
+          {
+            "calls": 2,
+            "id": "L3-03",
+            "outcome": "unresolved",
+            "tokens": 1736
+          },
+          {
+            "calls": 2,
+            "id": "L3-04",
+            "outcome": "unresolved",
+            "tokens": 1738
+          },
+          {
+            "calls": 2,
+            "id": "L3-05",
+            "outcome": "unresolved",
+            "tokens": 1724
+          },
+          {
+            "calls": 2,
+            "id": "L3-06",
+            "outcome": "unresolved",
+            "tokens": 1770
+          },
+          {
+            "calls": 2,
+            "id": "L3-07",
+            "outcome": "unresolved",
+            "tokens": 1852
+          },
+          {
+            "calls": 2,
+            "id": "L3-08",
+            "outcome": "unresolved",
+            "tokens": 1816
+          }
+        ],
+        "stages": {
+          "binding": {
+            "calls": 8,
+            "elapsed_records": 8,
+            "input_tokens": 5794,
+            "output_tokens": 184,
+            "recorded_stage_elapsed_ms": 210227,
+            "total_tokens": 5978
+          },
+          "qualification": {
+            "calls": 8,
+            "elapsed_records": 8,
+            "input_tokens": 7826,
+            "output_tokens": 296,
+            "recorded_stage_elapsed_ms": 210328,
+            "total_tokens": 8122
+          }
+        },
+        "tokens": 14100
+      },
+      "candidate": {
+        "calls": 20,
+        "cases": [
+          {
+            "calls": 2,
+            "id": "L3-01",
+            "outcome": "qualified_partial_answer",
+            "tokens": 1738
+          },
+          {
+            "calls": 2,
+            "id": "L3-02",
+            "outcome": "unresolved",
+            "tokens": 1726
+          },
+          {
+            "calls": 2,
+            "id": "L3-03",
+            "outcome": "qualified_partial_answer",
+            "tokens": 1736
+          },
+          {
+            "calls": 2,
+            "id": "L3-04",
+            "outcome": "unresolved",
+            "tokens": 1738
+          },
+          {
+            "calls": 2,
+            "id": "L3-05",
+            "outcome": "qualified_partial_answer",
+            "tokens": 1724
+          },
+          {
+            "calls": 4,
+            "id": "L3-06",
+            "outcome": "qualified_partial_answer",
+            "tokens": 2796
+          },
+          {
+            "calls": 4,
+            "id": "L3-07",
+            "outcome": "qualified_partial_answer",
+            "tokens": 2994
+          },
+          {
+            "calls": 2,
+            "id": "L3-08",
+            "outcome": "unresolved",
+            "tokens": 1816
+          }
+        ],
+        "stages": {
+          "assessment": {
+            "calls": 2,
+            "elapsed_records": 2,
+            "input_tokens": 1056,
+            "output_tokens": 82,
+            "recorded_stage_elapsed_ms": 30554,
+            "total_tokens": 1138
+          },
+          "binding": {
+            "calls": 8,
+            "elapsed_records": 8,
+            "input_tokens": 5794,
+            "output_tokens": 184,
+            "recorded_stage_elapsed_ms": 239860,
+            "total_tokens": 5978
+          },
+          "qualification": {
+            "calls": 8,
+            "elapsed_records": 8,
+            "input_tokens": 7826,
+            "output_tokens": 296,
+            "recorded_stage_elapsed_ms": 240347,
+            "total_tokens": 8122
+          },
+          "translation": {
+            "calls": 2,
+            "elapsed_records": 2,
+            "input_tokens": 865,
+            "output_tokens": 165,
+            "recorded_stage_elapsed_ms": 59880,
+            "total_tokens": 1030
+          }
+        },
+        "tokens": 16268
+      }
+    },
+    "note": "The two new translations and assessments account for every extra call/token. Historical 503 usage is unknown.",
+    "physical": {
+      "attempts": 37,
+      "known_tokens_lower_bound": 30368,
+      "unknown_attempts": 1
+    }
+  },
+  "source_sha256": {
+    "engine074-reference-resume-v1/prior-v2/live/L3-01-baseline.json": "d46b06baa5c1637a5bb4727c8111cd7fa1b870ccf2a42f1eeb7743d08d8e9e03",
+    "engine074-reference-resume-v1/prior-v2/live/L3-01-candidate.json": "4bbd4b5004153103c0d626aab8ad1d0035165209e10a465f87c95735f9b758fb",
+    "engine074-reference-resume-v1/prior-v2/live/L3-02-candidate.json": "d1b4ff1858227659766437cd1d97ef7b477f48a54db111721ac074f2cb930e0c",
+    "engine074-reference-transform-v1/prior-resume/L3-02-baseline.json": "3f64e11074e031511c191ae6f08b7743236dc8e53634e7279811fff145c63e15",
+    "engine074-reference-transform-v1/prior-resume/L3-03-baseline.json": "c0859f21dfa96fd548ca6a56612555cc69e7cabdbc44c3709b56f5cd67009384",
+    "engine074-reference-transform-v1/prior-resume/L3-03-candidate.json": "ad9ec2d2dfefdc0a3d18b199a79feef4060e484e41ec7d853828f9dca8c9ebf2",
+    "engine074-reference-transform-v1/prior-resume/L3-04-baseline.json": "699c36acbbc519defec9359b1d6d1e2f31d069ee8cf80f9d5078837ac49a6ac9",
+    "engine074-reference-transform-v1/prior-resume/L3-04-candidate.json": "1d1234e236696ae1e3e6538e2beaa092f536640cfcbbb8466d48ce64fb447473",
+    "engine074-reference-transform-v1/prior-resume/L3-05-baseline.json": "38564c13c9458f789e481fad0d0f206b1d9a4fd348364b95fe3cef08c2eb0093",
+    "engine074-reference-transform-v1/prior-resume/L3-05-candidate.json": "974cb8556bca16c050a39dfd807702df5d47739c62a348c88a473df6381e1119",
+    "engine074-reference-transform-v1/prior-resume/L3-06-baseline.json": "95669402d18f914e05735b5f646edd1fae538969be3f24d40d0a46bcd0efc53f",
+    "engine074-reference-transform-v1/prior-resume/L3-07-baseline.json": "9241dc2f0cf74a4d9b83016cc4a96bfb6c5f125f5a35545aa6623c8e4995a733",
+    "engine074-reference-transform-v1/prior-resume/L3-08-baseline.json": "7cbd3dae4a0eaac02e71f327e0433df4fc09a68885ee09e67b7d70f524b88a40",
+    "engine074-reference-transform-v1/prior-resume/L3-08-candidate.json": "3f12fe61e51df5db402694a26078d1ea5927d283ba6bb406a30f88f274ce06c9",
+    "engine074-reference-transform-v2-first-observation/live/L3-06.json": "e86f1a882483eecb8fb00abfdf1e2a9be792f2c6a58a4a50bc4f23af02600e2f",
+    "engine074-reference-transform-v2-first-observation/live/L3-07.json": "476152f28a8ea37810eb657b40210efbb49e87efd3ca5ec4ec18c9fb408fad34",
+    "engine074-reference-transform-v2-first-observation/live/summary.json": "7a0c2e1a376c036b557e93f230a594540ab2d1f26aca92ca3aa2d5829c64a2a2",
+    "engine076-budget-l3-v2-resume-observation/engine076-budget-v2-resume-live/B03-candidate/replay.jsonl": "ffc9bd76d4a09aa3bc4eccf824f4fef3d6bb29449ac10188f80bc65065a7bfa0",
+    "engine076-budget-l3-v2-resume-observation/engine076-budget-v2-resume-live/B03-candidate/stages.jsonl": "79da1f7b6e4f9dcd3017b86b3a7bd75aa3dffbc50e95a9292994b69902c81597",
+    "engine076-budget-l3-v2-resume-observation/engine076-budget-v2-resume-live/B04-baseline/stages.jsonl": "a0cc0de3b81d3b2fdb05d1993b3b1006de1af2a8496ed01cb5dbe363cec4234f",
+    "engine076-budget-l3-v2-resume-observation/engine076-budget-v2-resume-live/B04-candidate/stages.jsonl": "a0cc0de3b81d3b2fdb05d1993b3b1006de1af2a8496ed01cb5dbe363cec4234f",
+    "engine076-budget-l3-v2-resume-observation/engine076-budget-v2-resume-live/B05-baseline/stages.jsonl": "12de03e00d2ca1a942088474dbef427de826ef5ecb97e5098771200bc4e02d1c",
+    "engine076-budget-l3-v2-resume-observation/engine076-budget-v2-resume-live/B05-candidate/stages.jsonl": "12de03e00d2ca1a942088474dbef427de826ef5ecb97e5098771200bc4e02d1c",
+    "engine076-budget-l3-v2-resume-observation/engine076-budget-v2-resume-live/summary.json": "81149a72bd4f0547acab81968f60f1edb0ebebe9a784438a6af16ed7ce0e461d",
+    "engine076-budget-l3-v2-third-observation/engine076-budget-v2-live/B01-baseline/stages.jsonl": "2a16f2fa90c307a3468ed05c18a41d3b7eebd62c8957117b4f12f57c84faf8ac",
+    "engine076-budget-l3-v2-third-observation/engine076-budget-v2-live/B01-candidate/stages.jsonl": "2a16f2fa90c307a3468ed05c18a41d3b7eebd62c8957117b4f12f57c84faf8ac",
+    "engine076-budget-l3-v2-third-observation/engine076-budget-v2-live/B02-baseline/stages.jsonl": "42964ac850cc28423e78b0617fe2f0588111a221d1dcb2dd1c68c0248cf0631e",
+    "engine076-budget-l3-v2-third-observation/engine076-budget-v2-live/B02-candidate/stages.jsonl": "42964ac850cc28423e78b0617fe2f0588111a221d1dcb2dd1c68c0248cf0631e",
+    "engine076-budget-l3-v2-third-observation/engine076-budget-v2-live/B03-baseline/stages.jsonl": "60b7d2bcdff604d41f809e21ce688268f6fd84fd5823b739c4b73d19133baf71",
+    "engine076-captured-fresh-v1/live-observation-47601976979/capture/summary.json": "cecf29ea81820b36e1a6d4e2d827a6bb23ceb9a0a521396d0f73dca1a7ca7dc2",
+    "engine076-operation-l3-v1-first-observation/engine076-live/L3-01-baseline.json": "e3a87b0dd9fa5607cccda0e552af232ab5fbca953bb730a4e4301688c95177bd",
+    "engine076-operation-l3-v1-first-observation/engine076-live/L3-01-candidate.json": "a2aa399ec6b853d0fe91399a021550901a1cdde55a5bde5831846dd93a8269c1",
+    "engine076-operation-l3-v1-first-observation/engine076-live/L3-02-baseline.json": "8a245e1c4af1e17786448a65821ecb854a89d554c63b3dc17c1b6220decc7c36",
+    "engine076-operation-l3-v1-first-observation/engine076-live/L3-03-baseline.json": "586b58b7b76a16c3b08090afcfd34b88abb2dc2965a2d0c980e332b248ea7a3b",
+    "engine076-operation-l3-v1-first-observation/engine076-live/L3-03-candidate.json": "815a12d910a04192f651023cddff7d050fa5be0b88cd9e77240b90249a07547d",
+    "engine076-operation-l3-v1-first-observation/engine076-live/L3-04-baseline.json": "49df2b6e7fe6c0c9eed2ac169243db8fccd02a167b3148a6483da32fd0356e7f",
+    "engine076-operation-l3-v1-first-observation/engine076-live/L3-04-candidate.json": "0efcb56b9d54a24b50809dc7718b37634ebd8f4276094f080e5fb55b8da0da1d",
+    "engine076-operation-l3-v1-first-observation/engine076-live/summary.json": "9a54cb0e3a03b4840f373939d48439245c083b8e6c5e3f1ff2e48534956de9cb",
+    "engine076-operation-transform-v1-observation/engine076-assessment-live/L3-02.json": "1bcd35275be4353dd1649f750df03824a5f0a46a3809bae4ae674798ca203798",
+    "engine076-operation-transform-v1-observation/engine076-assessment-live/summary.json": "94dfb9b481dd3a2eb6a9a5a52324e11866c893d034f68f3aa413233e393ae2c7"
+  }
+}
