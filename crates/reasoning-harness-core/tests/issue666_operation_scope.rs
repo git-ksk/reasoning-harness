@@ -107,3 +107,32 @@ fn incomplete_and_conflicting_scope_do_not_complete_operation() {
         false,
     );
 }
+
+#[test]
+fn complete_distinct_operation_context_does_not_supply_delete_facets() {
+    let put =
+        "When Nimbus Vault Versioning is enabled, a put request creates a new object version.";
+    scenario(
+        &format!("{put} {RETENTION} {MARKER} {CURRENT} {CONTRAST}"),
+        true,
+    );
+    for preamble in [
+        "When Harbor Vault Versioning is enabled, a put request creates a new object version.",
+        "When Nimbus Vault Versioning is suspended, a put request creates a new object version.",
+        "When Nimbus Vault Versioning is enabled, a put request might create a new object version.",
+        "When Nimbus Vault Versioning is enabled, a put request creates a new object version only if approved.",
+        "When Nimbus Vault Versioning is enabled, a put request creates a new object version and deletes all prior versions.",
+    ] {
+        scenario(&format!("{preamble} {RETENTION} {MARKER} {CURRENT}"), false);
+    }
+    scenario(&format!("{put} {MARKER} {CURRENT}"), false);
+    scenario(&format!("{put} {RETENTION} {MARKER}"), false);
+    scenario(
+        &format!("{put} {RETENTION} {MARKER} {CURRENT} All prior versions are deleted."),
+        false,
+    );
+    scenario(
+        &format!("{put} {RETENTION} {MARKER} {CURRENT} {put}"),
+        false,
+    );
+}
