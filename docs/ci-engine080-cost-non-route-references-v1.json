@@ -27,6 +27,14 @@
       "evaluation/engine080-source-scope-dev-v1/candidate-third.json": {
         "file_sha256": "30ad44f6bbad9608d0aa6da4751067a9881283daf13def735bfabda4a841d622",
         "reference_sha256": "e6f3fdc33569dd1389b6efceeb9a731bdd647956996008684a4f42d7fbd2f647"
+      },
+      "evaluation/engine080-source-scope-dev-v1/score.py": {
+        "file_sha256": "23d6cd141bf824dfa39e5a3ca154ef5ba6819cee89ef7f3f09e2be8be6f2cbb2",
+        "reference_sha256": "f9a3192faac9dfa8727a7d9203ad5ff497162704c91fe5a9a51e5f8022c6728c"
+      },
+      "evaluation/engine080-source-scope-dev-v1/test_score.py": {
+        "file_sha256": "0d8d2a6e6aa48501b8101dd5888e58840be779757a2eab75ef3130269766f67f",
+        "reference_sha256": "623b477f9cda7043a0a2de51f38c56fb0f9b9c7432c511b31a689ed608b1c581"
       }
     }
   }

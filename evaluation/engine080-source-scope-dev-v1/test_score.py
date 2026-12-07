@@ -1,10 +1,11 @@
 """Adversarial checks for the legacy offline reference-client scorer."""
 import copy
+import hashlib
 import json
 from pathlib import Path
 import unittest
 
-from score import score
+from score import score, request_bytes, SCHEMA_NAMES
 
 ROOT = Path(__file__).resolve().parent
 CASES = json.loads((ROOT / "cases.json").read_text())
@@ -33,8 +34,11 @@ def fixture(case_id):
         scripted += [("translation",{"transform_kind":"translation","transformed_statement":row["translation"],"source_language":"en"}),
                      ("assessment",{"binding_attributions":["attributable"],"support":"fully_supported","disposition":"preserved"})]
     for name, response in scripted:
-        stages.append({"stage":name,"request":{"task":"fixture", "max_tokens":192},"request_bytes":100,
-                       "request_sha256":"a"*64,"scripted":response})
+        request = {"task":"fixture","system":"fixture","output_format":{"type":"json_schema","name":SCHEMA_NAMES[name],"schema":{}},
+                   "max_tokens":192,"random_seed":1,"reasoning_preference":"minimize"}
+        encoded = request_bytes(request)
+        stages.append({"stage":name,"request":request,"request_bytes":len(encoded),
+                       "request_sha256":hashlib.sha256(encoded).hexdigest(),"scripted":response})
     final = {"status":"unresolved","source_attribution":{"status":"unresolved","citations":[],"claim_ids":[],
              "conflict_target_ids":[],"exposed_text_policy_id":"harness-canonical-source-attributed-text-v1"}}
     claims, bindings = [], []
@@ -109,6 +113,14 @@ class StrictScoreTests(unittest.TestCase):
         x=copy.deepcopy(d);x["stages"][0]["scripted"]["target_binding"]="different"
         self.assertFalse(score(row,x)["passed"])
         x=copy.deepcopy(d);x["stages"][1]["failure"]="timeout"
+        self.assertFalse(score(row,x)["passed"])
+
+    def test_request_bytes_and_digest_mismatch(self):
+        row,d=fixture("L3-080-P03")
+        for key,value in (("request_sha256","0"*64),("request_bytes",123)):
+            x=copy.deepcopy(d);x["stages"][0][key]=value
+            self.assertFalse(score(row,x)["passed"])
+        x=copy.deepcopy(d);x["stages"][0]["request"]["task"]="tampered"
         self.assertFalse(score(row,x)["passed"])
 
 if __name__ == "__main__":
