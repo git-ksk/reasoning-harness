@@ -305,9 +305,65 @@ fn strip_exact_words<'a>(words: &'a [&'a str], phrase: &str) -> Option<&'a [&'a 
         .then_some(&words[expected.len()..])
 }
 
+// A purpose adjunct is not an availability assertion. Consume its entire
+// nominal structure, including any conjunction, before treating the preceding
+// platform proposition as complete. A condition, another owner, a finite
+// clause, or an unknown use-case expression remains unresolved. This is a
+// deliberately bounded grammar, not open-ended marketing-text normalization.
+fn platform_purpose_adjunct(raw: &str) -> bool {
+    let tokens = raw.split_whitespace().collect::<Vec<_>>();
+    let ["giving", recipient, article, tail @ ..] = tokens.as_slice() else {
+        return false;
+    };
+    if !["you", "users", "developers", "teams", "customers"].contains(recipient)
+        || !["a", "an"].contains(article)
+    {
+        return false;
+    }
+    let Some(option) = tail.iter().position(|word| *word == "option") else {
+        return false;
+    };
+    if option > 3
+        || !tail[..option]
+            .iter()
+            .all(|word| ["new", "additional", "powerful", "flexible", "another"].contains(word))
+    {
+        return false;
+    }
+    let Some(purpose) = tail[option + 1..].strip_prefix(&["for"]) else {
+        return false;
+    };
+    // Each conjunct is a complete, recognized nominal activity. The set is
+    // independent of product/provider identity. No arbitrary token wildcard
+    // or trailing material can be absorbed into a use case.
+    let mut count = 0;
+    for phrase in purpose.split(|word| *word == "and") {
+        count += 1;
+        if count > 4
+            || !matches!(
+                phrase,
+                ["coding" | "testing" | "development" | "research"]
+                    | ["agentic", "coding"]
+                    | ["data", "analysis"]
+                    | ["software", "engineering"]
+                    | ["software", "engineering", "work"]
+                    | ["long-horizon", "software", "engineering", "work"]
+            )
+        {
+            return false;
+        }
+    }
+    true
+}
+
 fn complete_platform_fact(raw: &str, target: &str, platform: &str) -> Option<PlatformPredicate> {
-    let words = raw.split_whitespace().collect::<Vec<_>>();
-    if let Some(rest) = strip_exact_words(&words, target) {
+    let (main, has_purpose) = match raw.split_once(',') {
+        Some((main, adjunct)) if platform_purpose_adjunct(adjunct.trim()) => (main, true),
+        Some(_) => return None,
+        None => (raw, false),
+    };
+    let words = main.split_whitespace().collect::<Vec<_>>();
+    if !has_purpose && let Some(rest) = strip_exact_words(&words, target) {
         let rest = if matches!(rest.first(), Some(&"by" | &"from")) {
             // Select a maker boundary only when the complete remainder is a
             // recognized platform predicate, not another subject or object.
