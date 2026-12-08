@@ -187,3 +187,60 @@ diagnostics, not independent acceptance data.
 Validation: 19 provider-free evaluation groups, 13 workflow governance
 groups, strict example Clippy and fmt. Complete and incomplete mock
 sessions exercise both wire versions. Actual v2 results remain unknown.
+
+## Second observation and source membership successor
+
+Run 48086622516 at ce3272a6: F01-binding completed with HTTP 200,
+586 input / 391 output / 977 total reported tokens. Relative to v1,
+the first-slot input decreased 13.1%; v1 was incomplete, so total
+or output-token efficiency is not comparable. v2 was structurally
+invalid: the source claim at index 1 was simultaneously assigned
+to assertion, global condition and governing references. The proposed
+global scope also included claim-specific platform scope. The scorer
+rejected the original reply; no repair, qualification or later slot.
+The archive is preserved at dca79da2. The raw v2 remains rejected.
+
+The separate v3 contract at e80682af assigns exactly one role per
+original part and a list of claim memberships. The decoder inverts
+memberships into the existing typed advice and derives global links
+by construction. It neither drops invalid links nor repairs previous
+replies. Global/local/claim distinctions, exact source bytes, full
+scopes, all claims, unknowns, and old validation/comparison are
+preserved. The role classification and proposed scopes remain model
+advice, not independently verified semantics. Shared scope aliases
+can still cause false agreement; the fixed gold control detects this
+and R12/R14/R15 remain open. v1/v2 request pins are unchanged.
+v3 uses the same cases and gold, new version-specific pins, and the
+same diagnostic 768 ceiling. Six serialized request bytes total
+28,053 -> 28,113 (+0.2%), scripted reply bytes 3,654 -> 3,962 (+8.4%).
+The clarity/redundancy tradeoff is intentional, not token savings.
+
+The fixed `scoped-feasibility-080-v3` manual target requires both prior
+failed runs and their exact archived manifests, one current first
+attempt, existing credential fingerprint and model revision. Old
+targets remain closed to replay. Maximum six new generations and one
+metadata request, no retry, no paid fallback. Cumulative maximum
+across three experiments: eight generation attempts, three metadata
+requests, including the two prior first slots. Use fresh #660
+free-tier management observation before dispatch.
+
+Only for this independent diagnostic, a fully accounted single-attempt
+HTTP-200 incomplete/invalid model output is recorded as a failed slot
+under the existing evaluation_failure_policy and the next distinct
+slot may run. Each stage is independently scored; no invalid reply
+is supplied to a later stage or used in a pair comparison. Any such
+failure holds the entire cohort, even if all other slots pass.
+Authentication, transport, billing/quota, unknown usage, unexpected
+finish reason, evidence or budget errors still stop. Operationally
+failed slots are recorded distinctly from undispatched slots.
+The prior v1/v2 stop behavior is unchanged. The offline loopback
+rehearsal remains fail-closed; the new continuation control is
+separately mocked with the actual local scorer.
+
+Validation: 32 provider-free evaluation test groups (including
+both complete and failed independent slot coverage, prior archive
+integrity, cross-version rejection, invalid membership and multi-claim
+controls), 13 workflow governance groups, Core 393, flat 20, grouped 14,
+related 29, identical 14 legacy rows, strict Clippy/fmt. No new provider
+calls during implementation. v3 must be observed before further
+wire redesign; no product integration or production budget change.

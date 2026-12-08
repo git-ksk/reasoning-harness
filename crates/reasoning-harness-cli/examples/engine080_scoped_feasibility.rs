@@ -136,7 +136,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let v3 = matches!(
         args.first().map(String::as_str),
-        Some("plan-v3" | "score-v3" | "loopback-v3")
+        Some("plan-v3" | "score-v3" | "score-stage-v3" | "loopback-v3" | "live-v3")
     );
     if matches!(
         args.first().map(String::as_str),
@@ -178,7 +178,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         return Ok(());
     }
-    if matches!(args.first().map(String::as_str), Some("live" | "live-v2")) {
+    if matches!(
+        args.first().map(String::as_str),
+        Some("live" | "live-v2" | "live-v3")
+    ) {
         if args.len() != 2 {
             return Err("live slot required".into());
         }
@@ -190,7 +193,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             ("GITHUB_RUN_ATTEMPT", "1"),
             (
                 "ENGINE080_TARGET",
-                if v2 {
+                if v3 {
+                    "scoped-feasibility-080-v3"
+                } else if v2 {
                     "scoped-feasibility-080-v2"
                 } else {
                     "scoped-feasibility-080"
@@ -208,7 +213,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Err("live telemetry missing".into());
         }
         let index: usize = args[1].parse()?;
-        let (limit, contract, pins) = if v2 {
+        let (limit, contract, pins) = if v3 {
+            (
+                V2_LIMIT,
+                SCOPED_GROUPED_COMPACT_ADVICE_V3_CONTRACT_ID,
+                include_str!("../../../evaluation/engine080-scoped-feasibility-v1/pins-v3.json"),
+            )
+        } else if v2 {
             (
                 V2_LIMIT,
                 SCOPED_GROUPED_COMPACT_ADVICE_V2_CONTRACT_ID,
@@ -272,7 +283,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             "{}",
             json!({"case_id":c.id,"input_sha256":if v3 {input.grouped_compact_v3_input_sha256()} else if v2 {input.grouped_compact_v2_input_sha256()} else {input.grouped_input_sha256()},"stages":rows})
         );
-    } else if matches!(args[0].as_str(), "score" | "score-v2" | "score-v3") {
+    } else if matches!(
+        args[0].as_str(),
+        "score" | "score-v2" | "score-v3" | "score-stage-v3"
+    ) {
         let positive = value["expected_agreement"]
             .as_bool()
             .ok_or("missing expectation")?;
@@ -280,9 +294,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         if responses.is_empty() || responses.len() > 2 {
             return Err("response count".into());
         }
+        let selected = if args[0] == "score-stage-v3" {
+            if responses.len() != 1 {
+                return Err("single stage response required".into());
+            }
+            Some(match value["stage"].as_str() {
+                Some("binding") => 0,
+                Some("qualification") => 1,
+                _ => return Err("unknown stage".into()),
+            })
+        } else {
+            None
+        };
         let mut rows = Vec::new();
         let mut actuals = Vec::new();
-        for ((name, stage, code), raw) in stages().into_iter().zip(responses) {
+        for ((name, stage, code), raw) in stages()
+            .into_iter()
+            .skip(selected.unwrap_or(0))
+            .zip(responses)
+        {
             let gold =
                 input.parse_grouped_compact(stage, &gold_raw(&input, &value["gold"], code))?;
             let raw = raw.as_str().ok_or("invalid response")?;

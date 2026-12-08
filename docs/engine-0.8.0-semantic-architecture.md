@@ -446,3 +446,28 @@ New protocol and v1/v2 offline tests pass (17 groups), Core 393, flat 20,
 grouped 14, related 29 and unchanged 14 legacy rows. No new model calls.
 Next: separately reviewed successor route for a bounded v2 real
 observation; no new semantic infrastructure before measuring.
+
+## Second observation and source-part ownership correction
+
+Run 48086622516 obtained a complete HTTP 200 first-stage response
+(586 input, 391 output, 977 total reported tokens), rejected by
+existing validation for incompatible source roles/references. The
+global scope was also overbroad. Immutable archive dca79da2.
+e80682af adds a separate v3 part-membership wire: one role per part,
+claim membership lists, locally derived global governing links,
+shared typed parser and comparator. No removal of failed semantic
+checks, no automatic normalization of arbitrary labels, and no
+runtime admission. All existing pins and cases remain unchanged;
+v3 is a separate prospective 768-token diagnostic. Serialized size
+is slightly larger than v2, not a claimed efficiency win.
+
+The new one-shot route uses the existing failure policy to record
+fully accounted model-output failures and continue only the other
+independent fixed slots; malformed advice cannot enter pair
+comparison or acceptance. Operational/accounting failures still
+stop, and any failed slot holds the cohort. This addresses the
+repeated first-slot information bottleneck without retrying prior
+requests. Exact prior observations and one current dispatch are
+required; old routes remain closed. 32 offline evaluation and 13
+governance groups, Core 393, flat 20, grouped 14, related 29 and
+unchanged 14 legacy replay rows pass. No new model observations yet.

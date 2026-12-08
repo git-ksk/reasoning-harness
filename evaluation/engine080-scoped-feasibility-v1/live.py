@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 import urllib.request
 
@@ -13,6 +14,8 @@ from run import (HERE, MODEL, MAX_SLOTS, MAX_TOTAL, OUTPUT_CAP, require,
                  sha, strict_json, encode, prepare, invoke)
 
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from evaluation_failure_policy import Action, Failure, Usage, action, coverage
 REPO = "git-ksk/reasoning-harness"
 BRANCH = "feat/engine-080-semantic-maturity"
 WORKFLOW = ".github/workflows/google-quota-single-probe.yml"
@@ -30,6 +33,12 @@ def git(*args):
 V2_TARGET = "scoped-feasibility-080-v2"
 V2_RUNTIME = "ed44bc4b622c1c2ad01f29bc2ad1ab887b25bdf3"
 V2_PIN_SHA = "9c4f07dfee74c1fc6b23dcf4f98ac4a9d2e392140a3268fa8a9b717cd8579456"
+V3_TARGET = "scoped-feasibility-080-v3"
+V3_RUNTIME = "e80682afba84087f4d3ce4ca4cec2638dbd97876"
+V3_PIN_SHA = "66d894a6ebd10eb2d6b4bc0729a5f727a19e6aee4a1b92243a3e9ecf3e5f0817"
+SECOND_RUN = 48086622516
+SECOND_HEAD = "ce3272a6f7d90c8a4e19a7cd1e5c491cf1c14666"
+SECOND_MANIFEST = "30f88d08d6d9f0650f651a504e44259e5c06ed3ad3ae2080b447c8333a17be30"
 FIRST_RUN = 48078792748
 FIRST_HEAD = "a6f28c20c826296055dd09abe0a069fbb30394a0"
 FIRST_MANIFEST = "bf578de3f4804af1783b44ce0abf6b2eb1fd01d949c59a509c323cff6c88922d"
@@ -41,7 +50,7 @@ def identity(env, head, *, version=1):
                 "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": ref,
                 "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": head,
                 "GITHUB_WORKFLOW_SHA": head, "GITHUB_WORKFLOW_REF": f"{REPO}/{WORKFLOW}@{ref}",
-                "ENGINE080_TARGET": TARGET if version == 1 else V2_TARGET}
+                "ENGINE080_TARGET": {1: TARGET, 2: V2_TARGET, 3: V3_TARGET}[version]}
     require(re.fullmatch(r"[0-9a-f]{40}", head) is not None
             and all(env.get(k) == v for k, v in expected.items()), "ci_identity")
     run = env.get("GITHUB_RUN_ID", "")
@@ -51,7 +60,7 @@ def identity(env, head, *, version=1):
 
 def history(current, head, data, *, version=1):
     rows = data["workflow_runs"]
-    expected_count = 1 if version == 1 else 2
+    expected_count = version
     require(data["total_count"] == len(rows) == expected_count, "prior_or_incomplete_dispatch")
     require(len({r["id"] for r in rows}) == expected_count, "duplicate_dispatch")
     for row in rows:
@@ -61,13 +70,18 @@ def history(current, head, data, *, version=1):
     active = [r for r in rows if r["id"] == current]
     require(len(active) == 1 and active[0]["head_sha"] == head
             and active[0]["status"] == "in_progress", "dispatch_identity")
-    if version == 2:
-        prior = [r for r in rows if r["id"] != current]
-        require(len(prior) == 1 and prior[0]["id"] == FIRST_RUN
-                and prior[0]["head_sha"] == FIRST_HEAD
-                and prior[0]["status"] == "completed"
-                and prior[0]["conclusion"] == "failure", "prior_observation_identity")
+    if version >= 2:
+        prior = {r["id"]: r for r in rows if r["id"] != current}
+        expected = {FIRST_RUN: FIRST_HEAD}
+        if version == 3:
+            expected[SECOND_RUN] = SECOND_HEAD
+        require(prior.keys() == expected.keys()
+                and all(prior[i]["head_sha"] == sha_ and prior[i]["status"] == "completed"
+                        and prior[i]["conclusion"] == "failure" for i,sha_ in expected.items()),
+                "prior_observation_identity")
         verify_first_observation()
+        if version == 3:
+            verify_second_observation()
 
 
 def verify_first_observation():
@@ -85,6 +99,22 @@ def verify_first_observation():
     result = strict_json((archive / "summary.json").read_bytes())
     require(result["reason"] == "incomplete_response" and result["pending_slot"] == "F01-binding"
             and result["attempted_generation_slots"] == 1, "prior_result")
+
+
+def verify_second_observation():
+    archive = HERE / f"live-observation-{SECOND_RUN}"
+    raw = (archive / "manifest.json").read_bytes()
+    require(sha(raw) == SECOND_MANIFEST, "second_manifest_drift")
+    manifest = strict_json(raw)
+    require(manifest["run_id"] == SECOND_RUN and manifest["head"] == SECOND_HEAD
+            and manifest["generation_attempts"] == 1 and manifest["metadata_attempts"] == 1
+            and manifest["known_total_tokens"] == 977 and manifest["undispatched_slots"] == 5,
+            "second_scope")
+    for name, digest in manifest["files"].items():
+        require(sha((archive / name).read_bytes()) == digest, "second_artifact_drift")
+    result = strict_json((archive / "summary.json").read_bytes())
+    require(result["reason"] == "invalid_advice" and result["pending_slot"] == "F01-binding"
+            and result["attempted_generation_slots"] == 1, "second_result")
 
 
 def key_bound(key, fingerprint):
@@ -148,10 +178,12 @@ def metadata(key, out):
 
 
 def run(binary, out, offline, *, version=1):
-    require(type(version) is int and version in (1, 2), "unknown_version")
-    runtime, pin_sha, pins_file, output_cap, suffix = (
-        (RUNTIME, PIN_SHA, "pins.json", OUTPUT_CAP, "") if version == 1 else
-        (V2_RUNTIME, V2_PIN_SHA, "pins-v2.json", 768, "-v2"))
+    require(type(version) is int and version in (1, 2, 3), "unknown_version")
+    runtime, pin_sha, pins_file, output_cap, suffix = {
+        1: (RUNTIME, PIN_SHA, "pins.json", OUTPUT_CAP, ""),
+        2: (V2_RUNTIME, V2_PIN_SHA, "pins-v2.json", 768, "-v2"),
+        3: (V3_RUNTIME, V3_PIN_SHA, "pins-v3.json", 768, "-v3"),
+    }[version]
     head = git("rev-parse", "HEAD")
     current = identity(os.environ, head, version=version)
     require(not git("status", "--porcelain", "--untracked-files=no"), "dirty_checkout")
@@ -179,8 +211,12 @@ def run(binary, out, offline, *, version=1):
     deadline = time.monotonic() + SESSION_SECONDS
     attempted = metadata_attempts = total = output = 0
     replies, scores = [], []
+    scored_slots, failed_slots = [], []
+    pair = {}
     seen = set()
     pending = None
+    pending_coordinate = None
+    pending_usage = None
     reason = "incomplete"
     status = "HOLD"
     try:
@@ -193,12 +229,14 @@ def run(binary, out, offline, *, version=1):
             reserve = stage["request_bytes"] + output_cap + 1024
             require(attempted < MAX_SLOTS and total + reserve <= MAX_TOTAL
                     and output + output_cap <= MAX_SLOTS * output_cap
-                    and time.monotonic() + 70 <= deadline, "prospective_budget")
+                    and time.monotonic() + (90 if version == 3 else 70) <= deadline, "prospective_budget")
             pending = slot
             http = out / (slot + ".http.jsonl")
             record(out / (slot + ".dispatch.json"), {"request_sha256": stage["request_sha256"],
                                                     "request": stage["request"], "index": index})
             attempted += 1
+            pending_coordinate = {"id":case["input"]["id"],"arm":stage["stage"]}
+            pending_usage = None
             env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "SYSTEMROOT", "GITHUB_ACTIONS",
                     "GITHUB_REPOSITORY", "GITHUB_EVENT_NAME", "GITHUB_REF", "GITHUB_RUN_ATTEMPT",
                     "ENGINE080_TARGET") if k in os.environ}
@@ -212,10 +250,61 @@ def run(binary, out, offline, *, version=1):
             record(out / (slot + ".result.json"), result)
             response = usage(result, output_cap=output_cap)
             u = response["usage"]
+            pending_usage = u
             total += u["total_tokens"]
             output += u["output_tokens"]
             require(total <= MAX_TOTAL and output <= MAX_SLOTS * output_cap, "observed_budget")
             verify_http(http, seen)
+            if version == 3:
+                # Independent, provider-accounted model-output failures are
+                # observations, not accepted advice or grounds to retry.
+                # All transport/budget/identity errors above still stop.
+                name = stage["stage"]
+                coordinate = {"id":case["input"]["id"], "arm":name}
+                finish = response["finish_reason"]
+                require(finish in ("completed","incomplete"), "unexpected_finish_reason")
+                problem = "incomplete_response" if finish == "incomplete" else None
+                if problem is None:
+                    stage_score = invoke(binary, "score-stage-v3",
+                                         dict(case, stage=name, responses=[response["text"]]))
+                    require(stage_score["case_id"] == coordinate["id"]
+                            and stage_score["comparison"] is None
+                            and stage_score["strict_gold_pass"] is False
+                            and len(stage_score["stages"]) == 1
+                            and stage_score["stages"][0]["stage"] == name
+                            and stage_score["stages"][0]["score"] in
+                                ("exact_gold","explicit_abstention","gold_mismatch","invalid"),
+                            "stage_score_identity")
+                    record(out / (slot + ".score.json"), {"score":stage_score,"usage":u})
+                    if stage_score["stages"][0]["score"] == "invalid":
+                        problem = "invalid_advice"
+                if problem is not None:
+                    decision = action(Failure.MODEL_OUTPUT, Usage(1,u["total_tokens"],u["output_tokens"]))
+                    require(decision == Action.CONTINUE, "model_output_policy")
+                    failure = dict(coordinate, failure=Failure.MODEL_OUTPUT.value,
+                                   reason=problem, decision=decision.value, usage=u)
+                    record(out / (slot + ".failure.json"), failure)
+                    failed_slots.append(failure)
+                else:
+                    scored_slots.append(dict(coordinate, score=stage_score["stages"][0]["score"], usage=u))
+                    pair[name] = response["text"]
+                if name == "qualification":
+                    if set(pair) == {"binding","qualification"}:
+                        paired = invoke(binary, "score-v3",
+                                        dict(case, responses=[pair["binding"],pair["qualification"]]))
+                        require(paired["case_id"] == coordinate["id"]
+                                and len(paired["stages"]) == 2
+                                and all(r["score"] != "invalid" for r in paired["stages"])
+                                and paired["comparison"] in ("agreed_unverified","unresolved"),
+                                "paired_score_identity")
+                        record(out / (coordinate["id"] + ".pair.json"), paired)
+                        scores.append(paired)
+                    pair.clear()
+                require(time.monotonic() <= deadline,"session_deadline")
+                pending = None
+                pending_coordinate = None
+                pending_usage = None
+                continue
             require(response["finish_reason"] == "completed", "incomplete_response")
             replies.append(response["text"])
             score = invoke(binary, "score" + suffix, dict(case, responses=replies))
@@ -227,17 +316,37 @@ def run(binary, out, offline, *, version=1):
                 scores.append(score)
                 replies = []
             pending = None
-        require(attempted == MAX_SLOTS and len(scores) == 3 and not replies, "incomplete_cohort")
-        status = "COMPLETE_FEASIBILITY" if all(s["strict_gold_pass"] for s in scores) else "HOLD_GOLD_MISMATCH"
+        if version == 3:
+            require(attempted == MAX_SLOTS and not pair
+                    and len(scored_slots) + len(failed_slots) == MAX_SLOTS, "incomplete_cohort")
+            if failed_slots:
+                status = "HOLD_MODEL_OUTPUT"
+            else:
+                require(len(scores) == 3,"incomplete_pairs")
+                status = "COMPLETE_FEASIBILITY" if all(s["strict_gold_pass"] for s in scores) else "HOLD_GOLD_MISMATCH"
+        else:
+            require(attempted == MAX_SLOTS and len(scores) == 3 and not replies, "incomplete_cohort")
+            status = "COMPLETE_FEASIBILITY" if all(s["strict_gold_pass"] for s in scores) else "HOLD_GOLD_MISMATCH"
         reason = None
     except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as exc:
         # Do not echo credentials, provider bodies or arbitrary exception strings.
         reason = str(exc) if type(exc) is ValueError and re.fullmatch(r"[a-z_]+", str(exc)) else type(exc).__name__
+    if version == 3 and pending_coordinate is not None:
+        if not any((r["id"],r["arm"]) == (pending_coordinate["id"],pending_coordinate["arm"])
+                   for r in scored_slots + failed_slots):
+            failure = dict(pending_coordinate, failure="operational_or_accounting",
+                           reason=reason, decision="stop", usage=pending_usage)
+            record(out / (pending + ".failure.json"), failure)
+            failed_slots.append(failure)
     summary = {"status": status, "reason": reason, "pending_slot": pending, "attempted_generation_slots": attempted,
                "metadata_attempts": metadata_attempts, "known_total_tokens": total, "known_output_tokens": output,
                "verified_http_completions": len(seen), "case_scores": scores,
                "undispatched_slots": MAX_SLOTS - attempted, "usage_may_be_incomplete": pending is not None, "no_retry_or_fallback": True,
                "not_release_acceptance": True}
+    if version == 3:
+        order = [(row["case"]["input"]["id"], row["stage"]["stage"]) for row in rows]
+        summary.update(scored_slots=scored_slots, failed_slots=failed_slots,
+                       coverage=coverage(order,scored_slots,failed_slots))
     record(out / "summary.json", summary)
     print(encode(summary))
     return int(status != "COMPLETE_FEASIBILITY")
@@ -248,7 +357,7 @@ if __name__ == "__main__":
     p.add_argument("--binary", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--offline", type=Path, required=True)
-    p.add_argument("--version", type=int, choices=(1, 2), default=1)
+    p.add_argument("--version", type=int, choices=(1, 2, 3), default=1)
     args = p.parse_args()
     try:
         raise SystemExit(run(args.binary.resolve(), args.out.resolve(), args.offline.resolve(), version=args.version))
