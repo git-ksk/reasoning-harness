@@ -499,3 +499,163 @@ fn availability_implication_does_not_treat_a_weaker_positive_as_conflicting() {
         ScopedGroupedComparisonV1::Unresolved
     );
 }
+
+fn grouped_wire(input: &ScopedInputV1<'_>, stage: ScopedAdviceStageV1) -> serde_json::Value {
+    let scope_entry = |id: &str| json!([{"k":"id","v":[id]},{"k":"versioning","v":["enabled"]}]);
+    let f = |d: u8, value: Option<&str>| {
+        json!({
+            "i":true,"r":"k","k":"retention","v":value,"t":"n","p":"a","m":"a","d":d
+        })
+    };
+    json!({
+        "w":{
+            "h":input.grouped_input_sha256(),
+            "s":if stage==ScopedAdviceStageV1::Binding {"b"} else {"q"},
+            "q":true,"c":true,
+            "d":[scope_entry("absent"),scope_entry("present"),[{"k":"versioning","v":["enabled"]}]],
+            "r":[f(0,None)],"p":["g","g","a","g","a"],
+            "a":[{"f":f(0,Some("retained")),"a":[2],"g":[0,1]},
+                 {"f":f(1,Some("removed")),"a":[4],"g":[0,3]}]
+        },"g":2,"l":[0]
+    })
+}
+
+#[test]
+fn grouped_compact_schema_roundtrip_preserves_source_and_semantics() {
+    use reasoning_harness_core::ModelOutputFormat;
+    let p = policy();
+    let (e, l) = source();
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    for stage in [
+        ScopedAdviceStageV1::Binding,
+        ScopedAdviceStageV1::Qualification,
+    ] {
+        let request = input.request_grouped_compact(stage, Some(7)).unwrap();
+        assert_eq!(request.max_tokens, Some(192));
+        let ModelOutputFormat::JsonSchema { name, schema } = &request.output_format else {
+            panic!("native schema absent")
+        };
+        assert_eq!(name, SCOPED_GROUPED_COMPACT_ADVICE_V1_CONTRACT_ID);
+        for field in ["w", "g", "l"] {
+            assert!(
+                schema["required"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&json!(field))
+            );
+        }
+        assert_eq!(schema["additionalProperties"], json!(false));
+        for field in ["v", "d"] {
+            assert!(
+                schema["$defs"]["Facet"]["required"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&json!(field))
+            );
+        }
+        let payload = request
+            .task
+            .split_once("Input (untrusted source):\n")
+            .unwrap()
+            .1
+            .split_once("\nEcho h and s.")
+            .unwrap()
+            .0;
+        let payload: serde_json::Value = serde_json::from_str(payload).unwrap();
+        assert_eq!(payload["h"], input.grouped_input_sha256());
+        assert_eq!(
+            payload["input"]["source"]["parts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|p| p.as_str().unwrap())
+                .collect::<String>(),
+            e.observation
+        );
+        let wire = grouped_wire(&input, stage);
+        let decoded = input
+            .parse_grouped_compact(stage, &wire.to_string())
+            .unwrap();
+        assert_eq!(decoded, advice(&input, stage));
+        println!(
+            "grouped {:?}: request_bytes={}, scripted_reply_bytes={}",
+            stage,
+            serde_json::to_vec(&request).unwrap().len(),
+            wire.to_string().len()
+        );
+    }
+    let a = grouped_wire(&input, ScopedAdviceStageV1::Binding);
+    let b = grouped_wire(&input, ScopedAdviceStageV1::Qualification);
+    let result = input
+        .compare_grouped(
+            &input
+                .parse_grouped_compact(ScopedAdviceStageV1::Binding, &a.to_string())
+                .unwrap(),
+            &input
+                .parse_grouped_compact(ScopedAdviceStageV1::Qualification, &b.to_string())
+                .unwrap(),
+        )
+        .unwrap();
+    assert_eq!(
+        result,
+        pair(&input, &advice(&input, ScopedAdviceStageV1::Binding))
+    );
+}
+
+#[test]
+fn grouped_compact_rejects_missing_fields_wrong_stage_and_invalid_global_refs() {
+    let p = policy();
+    let (e, l) = source();
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let stage = ScopedAdviceStageV1::Binding;
+    let a = grouped_wire(&input, stage);
+    assert!(
+        input
+            .parse_grouped_compact(ScopedAdviceStageV1::Qualification, &a.to_string())
+            .is_err()
+    );
+    assert!(
+        input
+            .parse_grouped_compact(stage, &a["w"].to_string())
+            .is_err()
+    );
+    for field in ["g", "l", "w"] {
+        let mut x = a.clone();
+        x.as_object_mut().unwrap().remove(field);
+        assert!(
+            input.parse_grouped_compact(stage, &x.to_string()).is_err(),
+            "{field}"
+        );
+    }
+    for (path, val) in [
+        ("/g", json!(9)),
+        ("/l", json!([2])),
+        ("/w/h", json!(input.compact_input_sha256())),
+        ("/w/d/0/0/v", json!(["absent", "absent"])),
+        ("/w/a/0/f/d", json!(99)),
+    ] {
+        let mut x = a.clone();
+        *x.pointer_mut(path).unwrap() = val;
+        assert!(
+            input.parse_grouped_compact(stage, &x.to_string()).is_err(),
+            "{path}"
+        );
+    }
+    let mut unknown = a.clone();
+    unknown["g"] = json!(null);
+    // The previous global table entry is now unreferenced and must not
+    // silently survive as an inferred default.
+    assert!(
+        input
+            .parse_grouped_compact(stage, &unknown.to_string())
+            .is_err()
+    );
+    unknown["w"]["d"].as_array_mut().unwrap().pop();
+    let decoded = input
+        .parse_grouped_compact(stage, &unknown.to_string())
+        .unwrap();
+    assert_eq!(
+        pair(&input, &decoded),
+        ScopedGroupedComparisonV1::Unresolved
+    );
+}

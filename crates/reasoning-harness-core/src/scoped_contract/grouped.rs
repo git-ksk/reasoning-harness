@@ -69,7 +69,7 @@ impl ScopedInputV1<'_> {
         digest(format!("reason-scoped-grouped-advice-v1:{}", self.input_sha256()).as_bytes())
     }
 
-    fn validate_grouped(
+    pub(super) fn validate_grouped(
         &self,
         stage: ScopedAdviceStageV1,
         grouped: &ScopedGroupedAdviceV1,

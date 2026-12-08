@@ -4,7 +4,9 @@
 
 mod compact;
 mod grouped;
-pub use compact::SCOPED_COMPACT_ADVICE_V2_CONTRACT_ID;
+pub use compact::{
+    SCOPED_COMPACT_ADVICE_V2_CONTRACT_ID, SCOPED_GROUPED_COMPACT_ADVICE_V1_CONTRACT_ID,
+};
 pub use grouped::*;
 
 use schemars::JsonSchema;
