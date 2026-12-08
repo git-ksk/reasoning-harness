@@ -91,3 +91,36 @@ delay, not a reservation, daily actual usage or live authorization.
 No change to old admission requirements. Fresh quota, exact-runtime
 and credential binding, one-shot admitted live transport, pacing and
 actual native provider compatibility remain required.
+
+## One-shot CI execution route
+
+The prospective execution route is now implemented as the mutually
+exclusive `scoped-feasibility-080` target of the existing manual
+`google-quota-single-probe` workflow, restricted to the 0.8.0 development
+branch and first run attempt. No historical route has been changed.
+Use the existing #660 operating procedure: immediately before dispatch,
+inspect free quota, billing, credential metadata, existing run history
+and concurrent work on the Mac. No new secret or credential is required.
+This local observation remains an operational prerequisite, not a
+cryptographic CI attestation or quota reservation.
+
+The job builds and runs the provider-free rehearsal before the credential
+step. The runner checks checkout/runtime identity, the pinned cohort,
+the rehearsal binary, first-dispatch history and the existing CI key
+fingerprint. It makes one metadata request for the fixed model revision,
+then at most six single-attempt generation requests with native schema,
+192 output tokens each, 30-second request pacing, 15-second active
+provider budget and 420-second session deadline. Unknown or failed
+usage, incomplete reply, malformed advice, HTTP evidence mismatch
+or budget exhaustion stops the remaining slots. A valid semantic
+mismatch is scored rather than repaired or retried. Journal records
+preserve the dispatch, raw adapter result, HTTP attempts and gold score.
+Any interrupted or unknown-usage slot stays explicitly unaccounted.
+The prior offline-only statement describes the earlier checkpoint;
+the new live mode is restricted by the reviewed CI route.
+
+13 provider-free evaluation test groups pass, including actual loopback
+and mocked live full-cohort and first-slot stop controls. Strict example
+Clippy/fmt and 13 workflow governance groups pass. This is not a live
+observation or formal release acceptance. Dispatch only after reviewing
+the exact candidate and confirming current free-only execution conditions.

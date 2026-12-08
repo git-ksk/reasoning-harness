@@ -1,4 +1,4 @@
-//! Evaluation only. The executable has no live-provider mode or credentials.
+//! Evaluation only. Live execution is restricted to the pinned first CI dispatch.
 use reasoning_harness_core::{
     Evidence, EvidenceRelevanceRelationKind, EvidenceRelevanceTargetPolicy, ModelAdapter,
     ModelOutputFormat, ModelRequest, SourceTextSpan, SuppliedContextState,
@@ -156,6 +156,59 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 json!({"failure":format!("{:?}",error.kind),"attempts":error.provider_attempts,"real_provider_calls":0})
             ),
             Err(_) => println!("{}", json!({"failure":"timeout","real_provider_calls":0})),
+        }
+        return Ok(());
+    }
+    if args.first().map(String::as_str) == Some("live") {
+        if args.len() != 2 {
+            return Err("live slot required".into());
+        }
+        for (key, expected) in [
+            ("GITHUB_ACTIONS", "true"),
+            ("GITHUB_REPOSITORY", "git-ksk/reasoning-harness"),
+            ("GITHUB_EVENT_NAME", "workflow_dispatch"),
+            ("GITHUB_REF", "refs/heads/feat/engine-080-semantic-maturity"),
+            ("GITHUB_RUN_ATTEMPT", "1"),
+            ("ENGINE080_TARGET", "scoped-feasibility-080"),
+            ("REASON_GOOGLE_MIN_REQUEST_INTERVAL_MS", "30000"),
+        ] {
+            if std::env::var(key).as_deref() != Ok(expected) {
+                return Err("live identity denied".into());
+            }
+        }
+        if std::env::var_os("REASON_GOOGLE_SHARED_PACER_PATH").is_none()
+            || std::env::var_os("REASON_GOOGLE_ATTEMPT_TELEMETRY_PATH").is_none()
+        {
+            return Err("live telemetry missing".into());
+        }
+        let index: usize = args[1].parse()?;
+        let pins: Value = serde_json::from_str(include_str!(
+            "../../../evaluation/engine080-scoped-feasibility-v1/pins.json"
+        ))?;
+        let pin = pins["slots"].get(index).ok_or("slot outside plan")?;
+        let request: ModelRequest = serde_json::from_str(&raw)?;
+        let bytes = serde_json::to_vec(&request)?;
+        if pin["request_sha256"] != sha(&bytes)
+            || pin["request_bytes"] != bytes.len()
+            || request.max_tokens != Some(LIMIT)
+            || !matches!(&request.output_format,ModelOutputFormat::JsonSchema{name,..} if name==SCOPED_GROUPED_COMPACT_ADVICE_V1_CONTRACT_ID)
+        {
+            return Err("live request pin mismatch".into());
+        }
+        let mut adapter = GoogleAdapter::from_env(MODEL).map_err(|_| "provider unavailable")?;
+        adapter.set_single_attempt(true);
+        adapter.configure_execution_budget(Some(reasoning_harness_core::ModelExecutionBudget {
+            max_active_ms: 15000,
+            max_wait_ms: 30000,
+            max_single_wait_ms: 30000,
+        }));
+        match tokio::time::timeout(Duration::from_secs(47), adapter.generate(request)).await {
+            Ok(Ok(response)) => println!("{}", json!({"response":response})),
+            Ok(Err(error)) => println!(
+                "{}",
+                json!({"failure":format!("{:?}",error.kind),"attempts":error.provider_attempts})
+            ),
+            Err(_) => println!("{}", json!({"failure":"timeout"})),
         }
         return Ok(());
     }
