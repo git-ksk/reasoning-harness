@@ -40,3 +40,54 @@ no_monitoring_observation for seven proposed requests. Empty monitoring
 data is not proof of zero usage, and does not authorize model requests.
 No generation or metadata requests were dispatched. Resolve monitoring
 and approved execution identity before live testing.
+
+## Offline rehearsal checkpoint
+
+At e8a7461460c39f1cf86ea17a8690bb0ce88739af the three cases and
+six request/reply digest pairs are fixed in cases.json and pins.json.
+The gold fixture is developer-authored, not an independent holdout.
+F02 distinguishes removal of the selected version from prior-version
+retention and distinguishes absence of marker insertion from the
+current-version role. The Rust example accepts only plan, score and
+numeric-port loopback modes. It cannot dispatch real provider requests.
+Gold is not included in either generated model request. Each decoded
+stage is compared to the fixed gold using exact typed equality of
+distinct facets/links (order-insensitive). Exact labels are intentionally
+strict; a different legitimate formulation needs manual semantic review
+rather than retrospective changes to gold. The negative case permits
+explicit empty abstention; the positive cases do not.
+
+Build and rehearse:
+```sh
+cargo build --locked --offline -p reasoning-harness-cli --example engine080_scoped_feasibility
+export SCOPED_FEASIBILITY_BINARY="${CARGO_TARGET_DIR:-target}/debug/examples/engine080_scoped_feasibility"
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-scoped-feasibility-v1 -p 'test_*.py' -v
+python3 evaluation/engine080-scoped-feasibility-v1/run.py --binary "$SCOPED_FEASIBILITY_BINARY" --out target/scoped-feasibility-offline
+```
+
+Actual Google adapter loopback: six requests, exact native schema
+and request body, three correct scripted comparison outcomes, seven
+test groups passing. Quota, malformed/incomplete reply, unknown usage
+and output overflow all stop after one attempted slot without retry.
+The shared lexical false-disjointness counterexample produces
+AgreedUnverified but fails both stage gold scores. Scripted usage
+(720 total, 120 output tokens) is synthetic, not measured provider
+usage. Durable exclusive journal and pinned requests are exercised
+locally; no live executable path or CI admission has been implemented.
+
+## Read-only quota observation
+
+At 078fa624 an explicit --conservative-week option was added to the
+existing management report, retaining default 25-hour behavior. The
+25-hour query still had no observed points. The same project/service
+query for 168 hours returned 138 observed requests across one complete
+page, and the full 168-hour total (not a prorated average) was used
+against the existing daily cap. 138 + 7 + 100 = 245 <= 500.
+The management check confirmed billing disabled, billing account
+unlinked, and the existing effective 500/day, 15/min, 250000 input
+tokens/min limits at 2026-12-08T11:07:50Z. 16 quota test groups pass.
+This is a conservative bound on observed counts, subject to monitoring
+delay, not a reservation, daily actual usage or live authorization.
+No change to old admission requirements. Fresh quota, exact-runtime
+and credential binding, one-shot admitted live transport, pacing and
+actual native provider compatibility remain required.

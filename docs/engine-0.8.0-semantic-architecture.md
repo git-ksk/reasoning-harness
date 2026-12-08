@@ -398,3 +398,28 @@ requests returned HOLD/no_monitoring_observation; no provider calls.
 Validation: Core 393/393, existing flat/compact 20/20, grouped 13/13,
 selected existing regressions 29/29, strict Clippy/fmt, identical 14
 legacy scored rows. No consuming-path change; old review remains 7/17.
+
+## Scoped feasibility rehearsal and quota observation checkpoint
+
+e8a74614 freezes three developer-authored cases and six exact request
+pins; adds a Rust plan/score/loopback-only example and bounded offline
+evaluation. Both stage outputs are independently scored against fixed
+typed gold, not merely compared for agreement. The R12 common-error
+counterexample is rejected by the scorer despite AgreedUnverified.
+Actual Google adapter native-schema transmission verified against the
+local fixture endpoint, all six slots and three cases pass. Seven
+runner test groups (including five fault classes) and example strict
+Clippy/fmt pass. No real provider calls. Runtime semantics unchanged.
+
+078fa624 adds an explicit conservative seven-day observation option
+without changing the default 25-hour report or live admission.
+25-hour monitoring had no observation; seven-day total 138, planned
+7, reserve 100, daily cap 500, billing disabled/unlinked confirmed.
+All 16 management-observation tests pass. Do not treat this report as
+a credential or run authorization. Next: narrowly scoped admitted
+live path using the pinned requests and independent scorer, fresh
+management and key binding and physical attempt accounting; then
+actual six-slot feasibility measurement. No further semantic expansion
+before that gate. Current output budget is not yet validated on a
+real model. R12/R14/R15 and unrestricted free-text semantics remain
+pre-integration concerns.
