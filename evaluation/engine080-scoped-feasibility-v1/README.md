@@ -166,3 +166,24 @@ Validation: old and new loopback cohorts 6/6 and 3/3 scripted scores;
 20 flat/compact plus 14 grouped contract tests, Core 393, selected
 regression 29, identical 14 legacy replay rows, strict Clippy/fmt.
 No real provider call during this change.
+
+## Successor execution admission
+
+The separate `scoped-feasibility-080-v2` manual target uses the
+same runner and provider adapter with fixed v2 request hashes and a
+768-token diagnostic ceiling. It requires the original failed run
+48078792748 at its exact head and the pinned archive manifest, plus
+exactly one current first-attempt dispatch. The original v1 admission
+continues to reject any further v1 execution. The v2 path cannot submit
+v1 requests, change the output ceiling, use a different slot, or admit
+a third dispatch. Maximum six new generations and one metadata request;
+cumulative ceiling across these two experiments is seven generations
+and two metadata requests, including the archived incomplete v1 slot.
+No change to semantic comparison or product budgets. No automatic
+retry or paid fallback. Fresh #660 management observation remains
+required before dispatch. The same prior cases are development
+diagnostics, not independent acceptance data.
+
+Validation: 19 provider-free evaluation groups, 13 workflow governance
+groups, strict example Clippy and fmt. Complete and incomplete mock
+sessions exercise both wire versions. Actual v2 results remain unknown.

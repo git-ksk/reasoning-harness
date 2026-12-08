@@ -45,6 +45,48 @@ class LiveTests(unittest.TestCase):
         self.assertTrue(live.key_bound("fixture", hashlib.sha256(b"fixture").hexdigest()))
         self.assertFalse(live.key_bound("fixture", "0" * 64))
 
+    def test_v2_requires_exact_prior_run_and_never_reopens_v1(self):
+        env = dict(self.env, ENGINE080_TARGET=live.V2_TARGET)
+        self.assertEqual(live.identity(env, self.head, version=2), 123)
+        with self.assertRaises(ValueError):
+            live.identity(env, self.head)
+        old = dict(self.history["workflow_runs"][0], id=live.FIRST_RUN,
+                   head_sha=live.FIRST_HEAD, status="completed", conclusion="failure")
+        history = {"total_count": 2, "workflow_runs": [self.history["workflow_runs"][0], old]}
+        live.history(123, self.head, history, version=2)
+        with self.assertRaises(ValueError):
+            live.history(123, self.head, history)
+        for change in ({"id":999}, {"head_sha":"b"*40}, {"run_attempt":2},
+                       {"status":"in_progress"}, {"conclusion":"success"}):
+            bad = dict(history, workflow_runs=[history["workflow_runs"][0],dict(old, **change)])
+            with self.assertRaises(ValueError):
+                live.history(123, self.head, bad, version=2)
+        with self.assertRaises(ValueError):
+            live.history(123, self.head, self.history, version=2)
+        with self.assertRaises(ValueError):
+            live.history(123, self.head, {"total_count":3,"workflow_runs":history["workflow_runs"]+[dict(old,id=999)]}, version=2)
+        with patch.object(live,"FIRST_MANIFEST","0"*64):
+            with self.assertRaises(ValueError):
+                live.history(123,self.head,history,version=2)
+
+    def test_v2_binary_rejects_cross_version_and_wrong_slot(self):
+        import subprocess
+        rows, _ = run.prepare(self.binary, version=2)
+        env = dict(self.env, ENGINE080_TARGET=live.V2_TARGET,
+                   REASON_GOOGLE_MIN_REQUEST_INTERVAL_MS="30000",
+                   REASON_GOOGLE_SHARED_PACER_PATH="/unused",
+                   REASON_GOOGLE_ATTEMPT_TELEMETRY_PATH="/unused")
+        for req in (self.rows[0]["stage"]["request"],rows[1]["stage"]["request"],
+                    dict(rows[0]["stage"]["request"],max_tokens=769)):
+            result=subprocess.run([str(self.binary),"live-v2","0"], input=run.encode(req),
+                                  text=True,capture_output=True,env=env,timeout=5)
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn("live request pin mismatch",result.stderr)
+        result=subprocess.run([str(self.binary),"live","0"],input=run.encode(rows[0]["stage"]["request"]),
+                              text=True,capture_output=True,env=env,timeout=5)
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn("live identity denied",result.stderr)
+
     def test_outside_ci_denied_before_any_external_call(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(live, "git", return_value=self.head), \
                 patch.object(live, "metadata") as meta, patch.object(live.subprocess, "check_output") as send:
@@ -94,20 +136,26 @@ class LiveTests(unittest.TestCase):
 
     def test_full_mocked_live_session_and_incomplete_response(self):
         import json
-        for incomplete in (False, True):
-            with self.subTest(incomplete=incomplete), tempfile.TemporaryDirectory() as tmp:
+        for version, incomplete in ((1,False),(1,True),(2,False),(2,True)):
+            with self.subTest(version=version,incomplete=incomplete), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 offline = root / "offline"
-                run.rehearse(self.binary, offline)
-                env = dict(self.env, GEMINI_API_KEY="fixture",
+                run.rehearse(self.binary, offline, version=version)
+                rows, plan = run.prepare(self.binary, version=version)
+                history=copy.deepcopy(self.history)
+                if version==2:
+                    history["total_count"]=2
+                    history["workflow_runs"].append(dict(history["workflow_runs"][0],id=live.FIRST_RUN,head_sha=live.FIRST_HEAD,status="completed",conclusion="failure"))
+                env = dict(self.env, ENGINE080_TARGET=live.TARGET if version==1 else live.V2_TARGET, GEMINI_API_KEY="fixture",
                            ENGINE620_GEMINI_KEY_SHA256=hashlib.sha256(b"fixture").hexdigest())
                 calls = []
                 def fake_send(args, **kwargs):
                     if args[:2] == ["gh", "api"]:
-                        return run.encode(self.history)
+                        return run.encode(history)
                     index = int(args[-1])
                     self.assertEqual(index, len(calls))
-                    row = self.rows[index]
+                    row = rows[index]
+                    self.assertEqual(args[1],"live" if version==1 else "live-v2")
                     self.assertEqual(kwargs["input"], row["stage"]["request_json"])
                     http = Path(kwargs["env"]["REASON_GOOGLE_ATTEMPT_TELEMETRY_PATH"])
                     self.assertEqual(kwargs["env"]["REASON_GOOGLE_MIN_REQUEST_INTERVAL_MS"], "30000")
@@ -124,15 +172,15 @@ class LiveTests(unittest.TestCase):
                 import subprocess
                 original_check = subprocess.check_output
                 def dispatch(args, **kwargs):
-                    if len(args) > 1 and args[1] == "score":
+                    if len(args) > 1 and args[1] in ("score","score-v2"):
                         return original_check(args, **kwargs)
                     return fake_send(args, **kwargs)
                 with patch.dict(os.environ, env, clear=True), \
                         patch.object(live, "git", side_effect=[self.head, "", ""]), \
-                        patch.object(live, "prepare", return_value=(self.rows,self.plan)), \
+                        patch.object(live, "prepare", return_value=(rows,plan)), \
                         patch.object(live, "metadata") as meta, patch.object(live.time, "sleep"), \
                         patch.object(live.subprocess, "check_output", side_effect=dispatch):
-                    self.assertEqual(live.run(self.binary,root/"live",offline), int(incomplete))
+                    self.assertEqual(live.run(self.binary,root/"live",offline,version=version), int(incomplete))
                     meta.assert_called_once()
                 result=json.loads((root/"live/summary.json").read_text())
                 self.assertEqual(calls,list(range(1 if incomplete else 6)))

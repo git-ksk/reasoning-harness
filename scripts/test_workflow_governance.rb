@@ -226,6 +226,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - scoped-feasibility-080-v2\n", '')
                      .sub("          - scoped-feasibility-080\n", '')
                      .sub("          - operation-076-captured-fresh-v1-remainder\n", '')
                      .sub("          - operation-076-captured-fresh-v1-continue\n", '')
@@ -247,7 +248,8 @@ end
 test('operation 076 accepts exact successor and rejects credential or route drift') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
-  remainder = current.split("\n  scoped-feasibility-080:\n", 2).first.sub("          - scoped-feasibility-080\n", '')
+  scoped_v1 = current.split("\n  scoped-feasibility-080-v2:\n", 2).first.sub("          - scoped-feasibility-080-v2\n", '')
+  remainder = scoped_v1.split("\n  scoped-feasibility-080:\n", 2).first.sub("          - scoped-feasibility-080\n", '')
   continuation = remainder.split("\n  operation-076-captured-fresh-v1-remainder:\n", 2).first.sub("          - operation-076-captured-fresh-v1-remainder\n", '')
   fresh = continuation.split("\n  operation-076-captured-fresh-v1-continue:\n", 2).first.sub("          - operation-076-captured-fresh-v1-continue\n", '')
   degeneration = fresh.split("\n  operation-076-captured-fresh-v1:\n", 2).first.sub("          - operation-076-captured-fresh-v1\n", '')
@@ -276,9 +278,12 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, fresh))
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
+  assert(W.verify_google_manual_route(original, scoped_v1))
   assert(W.verify_google_manual_route(original, current))
   rejects { W.verify_signed_numeric_route(original, current) }
   [
+    ["inputs.target == 'scoped-feasibility-080-v2' &&", "true &&"],
+    ['live.py --version 2 --binary','live.py --version 1 --binary'],
     ["inputs.target == 'scoped-feasibility-080' &&", "true &&"],
     ['--offline "$RUNNER_TEMP/scoped-feasibility-offline"', '--offline "$RUNNER_TEMP/other"'],
     ["inputs.target == 'operation-076' &&", "true &&"],

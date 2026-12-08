@@ -132,7 +132,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let v2 = matches!(
         args.first().map(String::as_str),
-        Some("plan-v2" | "score-v2" | "loopback-v2")
+        Some("plan-v2" | "score-v2" | "loopback-v2" | "live-v2")
     );
     if matches!(
         args.first().map(String::as_str),
@@ -172,7 +172,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         return Ok(());
     }
-    if args.first().map(String::as_str) == Some("live") {
+    if matches!(args.first().map(String::as_str), Some("live" | "live-v2")) {
         if args.len() != 2 {
             return Err("live slot required".into());
         }
@@ -182,7 +182,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             ("GITHUB_EVENT_NAME", "workflow_dispatch"),
             ("GITHUB_REF", "refs/heads/feat/engine-080-semantic-maturity"),
             ("GITHUB_RUN_ATTEMPT", "1"),
-            ("ENGINE080_TARGET", "scoped-feasibility-080"),
+            (
+                "ENGINE080_TARGET",
+                if v2 {
+                    "scoped-feasibility-080-v2"
+                } else {
+                    "scoped-feasibility-080"
+                },
+            ),
             ("REASON_GOOGLE_MIN_REQUEST_INTERVAL_MS", "30000"),
         ] {
             if std::env::var(key).as_deref() != Ok(expected) {
@@ -195,16 +202,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Err("live telemetry missing".into());
         }
         let index: usize = args[1].parse()?;
-        let pins: Value = serde_json::from_str(include_str!(
-            "../../../evaluation/engine080-scoped-feasibility-v1/pins.json"
-        ))?;
+        let (limit, contract, pins) = if v2 {
+            (
+                V2_LIMIT,
+                SCOPED_GROUPED_COMPACT_ADVICE_V2_CONTRACT_ID,
+                include_str!("../../../evaluation/engine080-scoped-feasibility-v1/pins-v2.json"),
+            )
+        } else {
+            (
+                LIMIT,
+                SCOPED_GROUPED_COMPACT_ADVICE_V1_CONTRACT_ID,
+                include_str!("../../../evaluation/engine080-scoped-feasibility-v1/pins.json"),
+            )
+        };
+        let pins: Value = serde_json::from_str(pins)?;
         let pin = pins["slots"].get(index).ok_or("slot outside plan")?;
         let request: ModelRequest = serde_json::from_str(&raw)?;
         let bytes = serde_json::to_vec(&request)?;
         if pin["request_sha256"] != sha(&bytes)
             || pin["request_bytes"] != bytes.len()
-            || request.max_tokens != Some(LIMIT)
-            || !matches!(&request.output_format,ModelOutputFormat::JsonSchema{name,..} if name==SCOPED_GROUPED_COMPACT_ADVICE_V1_CONTRACT_ID)
+            || request.max_tokens != Some(limit)
+            || !matches!(&request.output_format,ModelOutputFormat::JsonSchema{name,..} if name==contract)
         {
             return Err("live request pin mismatch".into());
         }

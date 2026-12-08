@@ -25,6 +25,7 @@ on:
           - operation-076-captured-fresh-v1-continue
           - operation-076-captured-fresh-v1-remainder
           - scoped-feasibility-080
+          - scoped-feasibility-080-v2
 
 permissions:
   contents: read
@@ -689,5 +690,57 @@ jobs:
           path: |
             ${{ runner.temp }}/scoped-feasibility-offline/
             ${{ runner.temp }}/scoped-feasibility-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  scoped-feasibility-080-v2:
+    if: inputs.target == 'scoped-feasibility-080-v2' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - uses: Swatinem/rust-cache@v2
+      - name: Rehearse exact scoped requests without credentials
+        run: |
+          set -euo pipefail
+          cargo fetch --locked --target "$(rustc -vV | sed -n 's/^host: //p')"
+          cargo build --locked --offline -p reasoning-harness-cli --example engine080_scoped_feasibility
+          export SCOPED_FEASIBILITY_BINARY="$(pwd)/target/debug/examples/engine080_scoped_feasibility"
+          python3 -m unittest discover -s evaluation/engine080-scoped-feasibility-v1 -p 'test_*.py' -v
+          python3 evaluation/engine080-scoped-feasibility-v1/run.py --version 2 --binary "$SCOPED_FEASIBILITY_BINARY" --out "$RUNNER_TEMP/scoped-feasibility-v2-offline"
+      - name: Observe the pinned successor scoped cohort once
+        timeout-minutes: 9
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-scoped-feasibility-v1/live.py --version 2 --binary target/debug/examples/engine080_scoped_feasibility --offline "$RUNNER_TEMP/scoped-feasibility-v2-offline" --out "$RUNNER_TEMP/scoped-feasibility-v2-live"
+      - name: Preserve scoped feasibility evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-scoped-feasibility-v2-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/scoped-feasibility-v2-offline/
+            ${{ runner.temp }}/scoped-feasibility-v2-live/
           if-no-files-found: warn
           retention-days: 30

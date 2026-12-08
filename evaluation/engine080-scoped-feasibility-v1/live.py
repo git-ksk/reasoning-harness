@@ -27,13 +27,21 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
-def identity(env, head):
+V2_TARGET = "scoped-feasibility-080-v2"
+V2_RUNTIME = "ed44bc4b622c1c2ad01f29bc2ad1ab887b25bdf3"
+V2_PIN_SHA = "9c4f07dfee74c1fc6b23dcf4f98ac4a9d2e392140a3268fa8a9b717cd8579456"
+FIRST_RUN = 48078792748
+FIRST_HEAD = "a6f28c20c826296055dd09abe0a069fbb30394a0"
+FIRST_MANIFEST = "bf578de3f4804af1783b44ce0abf6b2eb1fd01d949c59a509c323cff6c88922d"
+
+
+def identity(env, head, *, version=1):
     ref = "refs/heads/" + BRANCH
     expected = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": REPO,
                 "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": ref,
                 "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": head,
                 "GITHUB_WORKFLOW_SHA": head, "GITHUB_WORKFLOW_REF": f"{REPO}/{WORKFLOW}@{ref}",
-                "ENGINE080_TARGET": TARGET}
+                "ENGINE080_TARGET": TARGET if version == 1 else V2_TARGET}
     require(re.fullmatch(r"[0-9a-f]{40}", head) is not None
             and all(env.get(k) == v for k, v in expected.items()), "ci_identity")
     run = env.get("GITHUB_RUN_ID", "")
@@ -41,14 +49,42 @@ def identity(env, head):
     return int(run)
 
 
-def history(current, head, data):
+def history(current, head, data, *, version=1):
     rows = data["workflow_runs"]
-    require(data["total_count"] == len(rows) == 1, "prior_or_incomplete_dispatch")
-    row = rows[0]
-    require(row["id"] == current and row["head_sha"] == head and row["run_attempt"] == 1
-            and row["head_branch"] == BRANCH and row["event"] == "workflow_dispatch"
-            and row["path"].split("@", 1)[0] == WORKFLOW
-            and row["status"] == "in_progress", "dispatch_identity")
+    expected_count = 1 if version == 1 else 2
+    require(data["total_count"] == len(rows) == expected_count, "prior_or_incomplete_dispatch")
+    require(len({r["id"] for r in rows}) == expected_count, "duplicate_dispatch")
+    for row in rows:
+        require(row["run_attempt"] == 1 and row["head_branch"] == BRANCH
+                and row["event"] == "workflow_dispatch"
+                and row["path"].split("@", 1)[0] == WORKFLOW, "dispatch_identity")
+    active = [r for r in rows if r["id"] == current]
+    require(len(active) == 1 and active[0]["head_sha"] == head
+            and active[0]["status"] == "in_progress", "dispatch_identity")
+    if version == 2:
+        prior = [r for r in rows if r["id"] != current]
+        require(len(prior) == 1 and prior[0]["id"] == FIRST_RUN
+                and prior[0]["head_sha"] == FIRST_HEAD
+                and prior[0]["status"] == "completed"
+                and prior[0]["conclusion"] == "failure", "prior_observation_identity")
+        verify_first_observation()
+
+
+def verify_first_observation():
+    archive = HERE / f"live-observation-{FIRST_RUN}"
+    raw = (archive / "manifest.json").read_bytes()
+    require(sha(raw) == FIRST_MANIFEST, "prior_manifest_drift")
+    manifest = strict_json(raw)
+    require(manifest["run_id"] == FIRST_RUN and manifest["head"] == FIRST_HEAD
+            and manifest["generation_attempts"] == 1
+            and manifest["metadata_attempts"] == 1
+            and manifest["known_total_tokens"] == 850
+            and manifest["undispatched_slots"] == 5, "prior_scope")
+    for name, digest in manifest["files"].items():
+        require(sha((archive / name).read_bytes()) == digest, "prior_artifact_drift")
+    result = strict_json((archive / "summary.json").read_bytes())
+    require(result["reason"] == "incomplete_response" and result["pending_slot"] == "F01-binding"
+            and result["attempted_generation_slots"] == 1, "prior_result")
 
 
 def key_bound(key, fingerprint):
@@ -69,7 +105,7 @@ def verify_http(path, seen):
     seen.add(rows[0]["call_id"])
 
 
-def usage(result):
+def usage(result, *, output_cap=OUTPUT_CAP):
     require("failure" not in result, "adapter_failure")
     r = result["response"]
     u = r["usage"]
@@ -77,7 +113,7 @@ def usage(result):
     require(all(type(u.get(k)) is int and u[k] >= 0
                 for k in ("input_tokens", "output_tokens", "total_tokens")), "unknown_usage")
     require(u["input_tokens"] + u["output_tokens"] <= u["total_tokens"]
-            and u["output_tokens"] <= OUTPUT_CAP, "usage_bounds")
+            and u["output_tokens"] <= output_cap, "usage_bounds")
     return r
 
 
@@ -111,15 +147,19 @@ def metadata(key, out):
     record(out / "metadata.json", {"model": MODEL, "revision": REVISION})
 
 
-def run(binary, out, offline):
+def run(binary, out, offline, *, version=1):
+    require(type(version) is int and version in (1, 2), "unknown_version")
+    runtime, pin_sha, pins_file, output_cap, suffix = (
+        (RUNTIME, PIN_SHA, "pins.json", OUTPUT_CAP, "") if version == 1 else
+        (V2_RUNTIME, V2_PIN_SHA, "pins-v2.json", 768, "-v2"))
     head = git("rev-parse", "HEAD")
-    current = identity(os.environ, head)
+    current = identity(os.environ, head, version=version)
     require(not git("status", "--porcelain", "--untracked-files=no"), "dirty_checkout")
-    require(not git("diff", RUNTIME, head, "--", "crates/reasoning-harness-core/src",
+    require(not git("diff", runtime, head, "--", "crates/reasoning-harness-core/src",
                     "crates/reasoning-harness-providers/src", "Cargo.toml", "Cargo.lock"), "runtime_drift")
-    require(sha((HERE / "pins.json").read_bytes()) == PIN_SHA, "pin_digest")
-    rows, plan = prepare(binary)
-    require(plan == strict_json((HERE / "pins.json").read_bytes()), "plan_drift")
+    require(sha((HERE / pins_file).read_bytes()) == pin_sha, "pin_digest")
+    rows, plan = prepare(binary, version=version)
+    require(plan == strict_json((HERE / pins_file).read_bytes()), "plan_drift")
     rehearsal = strict_json((offline / "result.json").read_bytes())
     header = strict_json((offline / "journal.jsonl").read_bytes().splitlines()[0])
     require(rehearsal["strict_gold_pass"] is True and rehearsal["attempts"] == rehearsal["completed"] == MAX_SLOTS
@@ -130,9 +170,9 @@ def run(binary, out, offline):
     require(key_bound(key, fingerprint), "credential_binding")
     endpoint = f"repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch=feat%2Fengine-080-semantic-maturity&event=workflow_dispatch&per_page=100"
     data = strict_json(subprocess.check_output(["gh", "api", endpoint], timeout=30))
-    history(current, head, data)
+    history(current, head, data, version=version)
     out.mkdir(parents=True, exist_ok=False)
-    record(out / "execution.json", {"head": head, "run_id": current, "model": MODEL, "pins_sha256": PIN_SHA,
+    record(out / "execution.json", {"head": head, "run_id": current, "model": MODEL, "pins_sha256": pin_sha, "wire_version": version, "output_cap": output_cap,
                                    "binary_sha256": sha(binary.read_bytes()), "credential_binding": True,
                                    "max_generation_attempts": MAX_SLOTS, "max_metadata_attempts": 1,
                                    "no_retry_or_fallback": True})
@@ -150,9 +190,9 @@ def run(binary, out, offline):
         for index, row in enumerate(rows):
             stage, case = row["stage"], row["case"]
             slot = case["input"]["id"] + "-" + stage["stage"]
-            reserve = stage["request_bytes"] + OUTPUT_CAP + 1024
+            reserve = stage["request_bytes"] + output_cap + 1024
             require(attempted < MAX_SLOTS and total + reserve <= MAX_TOTAL
-                    and output + OUTPUT_CAP <= MAX_SLOTS * OUTPUT_CAP
+                    and output + output_cap <= MAX_SLOTS * output_cap
                     and time.monotonic() + 70 <= deadline, "prospective_budget")
             pending = slot
             http = out / (slot + ".http.jsonl")
@@ -166,19 +206,19 @@ def run(binary, out, offline):
                        REASON_GOOGLE_SHARED_PACER_PATH=str(out / "pacer"),
                        REASON_GOOGLE_ATTEMPT_TELEMETRY_PATH=str(http))
             started = time.monotonic()
-            result = strict_json(subprocess.check_output([str(binary), "live", str(index)],
+            result = strict_json(subprocess.check_output([str(binary), "live" + suffix, str(index)],
                                 input=stage["request_json"], text=True, env=env,
                                 stderr=subprocess.DEVNULL, timeout=49))
             record(out / (slot + ".result.json"), result)
-            response = usage(result)
+            response = usage(result, output_cap=output_cap)
             u = response["usage"]
             total += u["total_tokens"]
             output += u["output_tokens"]
-            require(total <= MAX_TOTAL and output <= MAX_SLOTS * OUTPUT_CAP, "observed_budget")
+            require(total <= MAX_TOTAL and output <= MAX_SLOTS * output_cap, "observed_budget")
             verify_http(http, seen)
             require(response["finish_reason"] == "completed", "incomplete_response")
             replies.append(response["text"])
-            score = invoke(binary, "score", dict(case, responses=replies))
+            score = invoke(binary, "score" + suffix, dict(case, responses=replies))
             record(out / (slot + ".score.json"), {"score": score, "usage": u,
                                                  "elapsed_ms": int((time.monotonic()-started)*1000)})
             require(time.monotonic() <= deadline, "session_deadline")
@@ -208,9 +248,10 @@ if __name__ == "__main__":
     p.add_argument("--binary", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--offline", type=Path, required=True)
+    p.add_argument("--version", type=int, choices=(1, 2), default=1)
     args = p.parse_args()
     try:
-        raise SystemExit(run(args.binary.resolve(), args.out.resolve(), args.offline.resolve()))
+        raise SystemExit(run(args.binary.resolve(), args.out.resolve(), args.offline.resolve(), version=args.version))
     except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError):
         print("HOLD: scoped feasibility admission failed; no automatic retry")
         raise SystemExit(1)
