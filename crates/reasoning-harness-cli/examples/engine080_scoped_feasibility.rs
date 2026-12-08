@@ -16,6 +16,7 @@ use std::{
 
 const MODEL: &str = "gemini-3.5-flash-lite";
 const LIMIT: u32 = 192;
+const V2_LIMIT: u32 = 768;
 const SEED: u64 = 80001;
 
 #[derive(Deserialize)]
@@ -35,12 +36,12 @@ fn sha(bytes: &[u8]) -> String {
         .collect()
 }
 
-fn context(c: &Case) -> (EvidenceRelevanceTargetPolicy, Evidence, SourceScopeLayoutV1) {
+fn context(c: &Case, limit: u32) -> (EvidenceRelevanceTargetPolicy, Evidence, SourceScopeLayoutV1) {
     let policy = serde_json::from_value(json!({
         "policy_id":"scoped-feasibility-v1","target_id":c.id,"target_question":c.question,
         "entity":{"canonical_id":c.entity,"canonical_name":c.entity,"aliases":[]},
         "relation":c.relation,"identity_requirement":"allow_semantic_equivalent",
-        "assessment_budget":{"max_model_attempts":2,"max_tokens":LIMIT,"max_elapsed_ms":15000}
+        "assessment_budget":{"max_model_attempts":2,"max_tokens":limit,"max_elapsed_ms":15000}
     }))
     .unwrap();
     let e = Evidence {
@@ -129,15 +130,27 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if raw.len() > 131072 {
         return Err("input bound".into());
     }
-    if args.first().map(String::as_str) == Some("loopback") {
+    let v2 = matches!(
+        args.first().map(String::as_str),
+        Some("plan-v2" | "score-v2" | "loopback-v2")
+    );
+    if matches!(
+        args.first().map(String::as_str),
+        Some("loopback" | "loopback-v2")
+    ) {
         // Only a numeric port on loopback, fixed fake key, never external URLs.
         if args.len() != 2 {
             return Err("loopback port required".into());
         }
         let port: u16 = args[1].parse()?;
         let request: ModelRequest = serde_json::from_str(&raw)?;
-        if request.max_tokens != Some(LIMIT)
-            || !matches!(&request.output_format,ModelOutputFormat::JsonSchema{name,..} if name==SCOPED_GROUPED_COMPACT_ADVICE_V1_CONTRACT_ID)
+        let (limit, contract) = if v2 {
+            (V2_LIMIT, SCOPED_GROUPED_COMPACT_ADVICE_V2_CONTRACT_ID)
+        } else {
+            (LIMIT, SCOPED_GROUPED_COMPACT_ADVICE_V1_CONTRACT_ID)
+        };
+        if request.max_tokens != Some(limit)
+            || !matches!(&request.output_format,ModelOutputFormat::JsonSchema{name,..} if name==contract)
         {
             return Err("request policy".into());
         }
@@ -216,24 +229,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("plan | score | loopback PORT".into());
     }
     let value: Value = serde_json::from_str(&raw)?;
-    let c: Case = serde_json::from_value(if args[0] == "plan" {
+    let c: Case = serde_json::from_value(if matches!(args[0].as_str(), "plan" | "plan-v2") {
         value.clone()
     } else {
         value["input"].clone()
     })?;
-    let (p, e, l) = context(&c);
+    let (p, e, l) = context(&c, if v2 { V2_LIMIT } else { LIMIT });
     let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None)?;
-    if args[0] == "plan" {
+    if matches!(args[0].as_str(), "plan" | "plan-v2") {
         let rows=stages().into_iter().map(|(name,stage,code)| {
-            let request=input.request_grouped_compact(stage,Some(SEED))?;
+            let request=if v2 {input.request_grouped_compact_v2(stage,Some(SEED))?} else {input.request_grouped_compact(stage,Some(SEED))?};
             let bytes=serde_json::to_vec(&request)?;
             Ok::<_,ScopedContractError>(json!({"stage":name,"code":code,"request":request,"request_json":String::from_utf8(bytes.clone()).unwrap(),"request_bytes":bytes.len(),"request_sha256":sha(&bytes)}))
         }).collect::<Result<Vec<_>,_>>()?;
         println!(
             "{}",
-            json!({"case_id":c.id,"input_sha256":input.grouped_input_sha256(),"stages":rows})
+            json!({"case_id":c.id,"input_sha256":if v2 {input.grouped_compact_v2_input_sha256()} else {input.grouped_input_sha256()},"stages":rows})
         );
-    } else if args[0] == "score" {
+    } else if matches!(args[0].as_str(), "score" | "score-v2") {
         let positive = value["expected_agreement"]
             .as_bool()
             .ok_or("missing expectation")?;
@@ -246,8 +259,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         for ((name, stage, code), raw) in stages().into_iter().zip(responses) {
             let gold =
                 input.parse_grouped_compact(stage, &gold_raw(&input, &value["gold"], code))?;
-            let actual =
-                input.parse_grouped_compact(stage, raw.as_str().ok_or("invalid response")?);
+            let raw = raw.as_str().ok_or("invalid response")?;
+            let actual = if v2 {
+                input.parse_grouped_compact_v2(stage, raw)
+            } else {
+                input.parse_grouped_compact(stage, raw)
+            };
             match actual {
                 Ok(a) => {
                     rows.push(json!({"stage":name,"score":score(&a,&gold,positive)}));

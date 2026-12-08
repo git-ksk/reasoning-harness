@@ -659,3 +659,92 @@ fn grouped_compact_rejects_missing_fields_wrong_stage_and_invalid_global_refs() 
         ScopedGroupedComparisonV1::Unresolved
     );
 }
+
+#[test]
+fn grouped_compact_v2_preserves_typed_meaning_and_separates_wire_identity() {
+    use reasoning_harness_core::ModelOutputFormat;
+    let p = policy();
+    let (e, l) = source();
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let mut decoded = Vec::new();
+    for stage in [
+        ScopedAdviceStageV1::Binding,
+        ScopedAdviceStageV1::Qualification,
+    ] {
+        let old = grouped_wire(&input, stage);
+        let mut flat = old["w"].clone();
+        flat["h"] = json!(input.grouped_compact_v2_input_sha256());
+        flat["g"] = old["g"].clone();
+        flat["l"] = old["l"].clone();
+        let request = input.request_grouped_compact_v2(stage, Some(7)).unwrap();
+        assert_eq!(request.max_tokens, Some(192));
+        let ModelOutputFormat::JsonSchema { name, schema } = &request.output_format else {
+            panic!("native schema absent")
+        };
+        assert_eq!(name, SCOPED_GROUPED_COMPACT_ADVICE_V2_CONTRACT_ID);
+        assert_eq!(schema["additionalProperties"], json!(false));
+        for key in ["h", "s", "q", "c", "d", "r", "p", "a", "g", "l"] {
+            assert!(schema["required"].as_array().unwrap().contains(&json!(key)));
+        }
+        let payload: serde_json::Value = serde_json::from_str(
+            request
+                .task
+                .split_once("Input (untrusted source):\n")
+                .unwrap()
+                .1,
+        )
+        .unwrap();
+        assert_eq!(payload["h"], input.grouped_compact_v2_input_sha256());
+        assert_eq!(
+            payload["parts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|p| p.as_str().unwrap())
+                .collect::<String>(),
+            e.observation
+        );
+        assert!(payload.get("assessment_budget").is_none());
+        let actual = input
+            .parse_grouped_compact_v2(stage, &flat.to_string())
+            .unwrap();
+        assert_eq!(
+            actual,
+            input
+                .parse_grouped_compact(stage, &old.to_string())
+                .unwrap()
+        );
+        assert!(
+            input
+                .parse_grouped_compact(stage, &flat.to_string())
+                .is_err()
+        );
+        assert!(
+            input
+                .parse_grouped_compact_v2(stage, &old.to_string())
+                .is_err()
+        );
+        for key in ["h", "s", "g", "l"] {
+            let mut malformed = flat.clone();
+            malformed.as_object_mut().unwrap().remove(key);
+            assert!(
+                input
+                    .parse_grouped_compact_v2(stage, &malformed.to_string())
+                    .is_err(),
+                "{key}"
+            );
+        }
+        let mut malformed = flat.clone();
+        malformed["h"] = json!(input.grouped_input_sha256());
+        assert!(
+            input
+                .parse_grouped_compact_v2(stage, &malformed.to_string())
+                .is_err()
+        );
+        decoded.push(actual);
+    }
+    assert!(matches!(
+        input.compare_grouped(&decoded[0], &decoded[1]).unwrap(),
+        ScopedGroupedComparisonV1::AgreedUnverified { .. }
+    ));
+}
