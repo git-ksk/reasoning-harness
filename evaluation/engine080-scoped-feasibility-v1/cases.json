@@ -219,7 +219,7 @@
               "p": "a",
               "m": "a",
               "d": 1,
-              "k": "retention"
+              "k": "selected_version"
             },
             "a": [
               5
@@ -233,12 +233,12 @@
             "f": {
               "i": true,
               "r": "k",
-              "v": "no_delete_marker",
+              "v": "none",
               "t": "n",
               "p": "a",
               "m": "a",
               "d": 1,
-              "k": "current_version"
+              "k": "marker_insertion"
             },
             "a": [
               5
