@@ -236,3 +236,80 @@ source/condition binding, deterministic authority floors and canonical
 finalization. A consistent advisory result is not sufficient authority.
 Prior d842ea60 CI had 21 success, one cancelled, one in progress at
 initial inspection. Exact new-head CI remains pending.
+
+## Trust-boundary review and next integration contract (R06–R11)
+
+Review of 68f52360 reproduced shared scope erasure, invented atomic
+relation/value, relabeled governing parts, duplicate assertions, order
+sensitivity and a one-token request accepted by the builder. No live
+requests or answers were generated. R06/R07 are integration blockers;
+R08 is a feasibility-runner blocker. R09/R10 are local comparator defects.
+
+83bb1713 changes the experimental, unreleased comparison outcome to
+AgreedUnverified. It never means semantically verified or admissible.
+Known Harness-owned evidence scope limits every proposed requirement
+and assertion on those dimensions; missing or expanded dimensions
+fail closed. Explicit caller-owned required facets must all survive.
+An optional independently established source constraint set binds
+previously known roles on the exact source partition and known
+assertions (including their governing references) before either
+advisory request. It is not deserializable as a model response, is
+bound to the input digest, and is not exposed to the advisors. This
+reuses existing layout and assertion types rather than inventing a
+second semantic vocabulary. The consumer is responsible for establishing
+these constraints independently; neither the type nor the hash proves
+that provenance. Unknown/partial anchors do not prove completeness.
+Known scope metadata is a conservative ceiling, not evidence of
+truth or arbitrary authority. The legacy API and its runtime remain
+unchanged. Exact unordered comparison of distinct requirements and
+assertions resolves R09; duplicate assertions are rejected (R10).
+Source-part order and link identities remain exact.
+
+A counterexample deliberately retains AgreedUnverified when BOTH
+advisors omit all constraints in the absence of independent anchors.
+Do not convert it to relevance, a receipt, a claim or a final answer.
+R06/R07 are mitigated only where genuine owned constraints exist.
+The free-text problem remains open; requiring callers to hand-author
+all correct assertions is not an acceptable general runtime solution.
+
+### R11: scoped groups and heterogeneous context
+
+Do not treat the entire source as governed by one condition, or merely
+remove the contrast/unclassified guard. Preserve the lossless partition.
+The next interpretation contract must represent:
+- global source restrictions and local operation/condition groups,
+  including their exact governing and assertion part references;
+- independently bound target facets, polarity, time role, and condition
+  coverage per group; explicit exception or alternative applicability;
+- coverage of every nonblank part, including non-supporting assertions;
+- the supporting original-byte spans PLUS all necessary governing
+  restrictions for each proposed claim. Do not cite an isolated span
+  when dropping its condition changes the meaning.
+
+Each group must satisfy the applicable global restrictions. Competing
+groups may be excluded only by a demonstrated scope mismatch, not a
+model-declared contrast label. Unknown coverage, overlapping conflicting
+values, unresolved exception precedence, or missing upstream context
+remain unresolved. No claim promotion on model consensus. Use the
+existing downstream authority and source-attribution machinery rather
+than a separate answer path. Validate this design on heterogeneous
+sections before deciding on a successor wire contract. This is design,
+not implemented group support.
+
+### R08: feasibility measurement gate
+
+Use a new bounded evaluator, not a retired executable workflow.
+Before dispatch, pin exact runtime, requests, cohort, model and approved
+free-only transport. Use the existing provider single-attempt controls,
+timeouts, cumulative reservation and durable dispatch/outcome accounting.
+No paid fallback, schema downgrade or retries. Fail closed on quota,
+unknown usage, malformed/truncated output, or deadline. Compare semantic
+interpretations against independently fixed expected facets and source
+constraints, not agreement alone. Preserve per-stage output and
+failure evidence. Begin with a minimal representative cohort; only
+extend if native schema and budget are demonstrated. The new runner is
+not implemented, and actual token feasibility is still unmeasured.
+
+Validation at 83bb1713: 393 Core, 20 scoped contract, 29 existing
+selected regressions, strict Clippy/fmt, and identical 14 legacy scored
+rows. No live calls. Known legacy review remains 7/17.
