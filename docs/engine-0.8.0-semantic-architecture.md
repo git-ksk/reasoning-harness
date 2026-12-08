@@ -423,3 +423,26 @@ actual six-slot feasibility measurement. No further semantic expansion
 before that gate. Current output budget is not yet validated on a
 real model. R12/R14/R15 and unrestricted free-text semantics remain
 pre-integration concerns.
+
+## First real scoped feasibility observation and targeted correction
+
+Run 48078792748: metadata identity and one HTTP 200 generation
+succeeded; F01-binding incomplete at 674 input, 176 output, 850 total
+reported tokens. Remaining five slots withheld, no complete gold score.
+The initial 192 ceiling is not feasible for that observed response.
+The exact partial response also shows wrong role/condition/value
+extraction; truncation alone cannot explain all of the observed issues.
+Preserved original artifacts at 13d39a0f.
+
+ed44bc4b introduces grouped compact v2 with flat envelope and clearer
+instructions, reduced redundant input (not reduced evidence or
+ownership constraints), shared typed decoding/comparison. Distinct
+version digest; old six request pins unchanged. The same three cases
+are pinned with a diagnostic-only 768 ceiling to observe complete
+response behavior. Aggregate serialized request bytes -9.2%, scripted
+reply bytes -1.0%; actual token reduction unproven. The 768 cap is not
+a production decision. The first cohort remains immutable and held.
+New protocol and v1/v2 offline tests pass (17 groups), Core 393, flat 20,
+grouped 14, related 29 and unchanged 14 legacy rows. No new model calls.
+Next: separately reviewed successor route for a bounded v2 real
+observation; no new semantic infrastructure before measuring.

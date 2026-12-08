@@ -124,3 +124,45 @@ and mocked live full-cohort and first-slot stop controls. Strict example
 Clippy/fmt and 13 workflow governance groups pass. This is not a live
 observation or formal release acceptance. Dispatch only after reviewing
 the exact candidate and confirming current free-only execution conditions.
+
+## First real observation and prospective v2 transport
+
+Run 48078792748 at a6f28c20 obtained the pinned model revision and
+one HTTP 200 generation for F01-binding. Its finish reason was
+incomplete, with provider-reported 674 input / 176 output / 850 total
+tokens. No complete advice or quality score was obtained. The partial
+output also misrepresented the condition as an availability value and
+did not preserve assertion/governing roles. The remaining five slots
+were not dispatched. Preserve the seven original evidence files and
+their manifest in live-observation-48078792748; no v1 retry or rescore.
+
+ed44bc4b adds a separate grouped compact v2 wire version: flat envelope,
+version-specific digest, concise semantic input, clearer ownership,
+availability versus atomic-value instructions, explicit restriction
+handling and canonical abstention. A known restriction is not missing
+context. Existing scope/role/facet decoder and grouped comparison remain
+unchanged. The original requests and gold are byte-identical to their
+v1 pins. The v2 requests and scripted replies have distinct pins in
+pins-v2.json; gold meaning and fixture bytes remain fixed. No special
+cases for the observed model or fixture. Aggregate request bytes across
+six slots 30,891 -> 28,053 (-9.2%); scripted response bytes 3,690 ->
+3,654 (-1.0%). These are serialized bytes, not measured tokens.
+
+For the next transport diagnostic only, allow 768 output tokens per
+request, at most six generation attempts and one metadata request.
+This is a prospective new experiment (wire and ceiling both change),
+not a retry or continuation of v1, proof of a 192-token solution, or a
+permanent production budget. Determine the actual complete response
+cost and semantic errors before optimizing further. A lower output cap
+cannot be certified from scripted bytes. No higher budget fallback,
+automatic retry or release acceptance. The new protocol is offline-only
+until a separately pinned one-shot CI successor route is reviewed.
+The existing live runner remains bound to the original v1 runtime,
+pins and one-shot history. R12/R14/R15 and runtime integration remain
+open.
+
+Validation: old and new loopback cohorts 6/6 and 3/3 scripted scores;
+17 evaluation test groups (including archive and shared-error controls),
+20 flat/compact plus 14 grouped contract tests, Core 393, selected
+regression 29, identical 14 legacy replay rows, strict Clippy/fmt.
+No real provider call during this change.
