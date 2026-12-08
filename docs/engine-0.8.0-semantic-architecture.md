@@ -313,3 +313,54 @@ not implemented, and actual token feasibility is still unmeasured.
 Validation at 83bb1713: 393 Core, 20 scoped contract, 29 existing
 selected regressions, strict Clippy/fmt, and identical 14 legacy scored
 rows. No live calls. Known legacy review remains 7/17.
+
+## R11 grouped scope comparison checkpoint
+
+073308f21c2e6959ad243f9ec152e276d5434699 adds the offline
+ScopedGroupedAdviceV1 comparison in scoped_contract/grouped.rs.
+It reuses ScopedAdviceV1, original part indices, finite scope coverage
+and the same agreement/owned-constraint and facet comparison functions.
+The two interpretations must agree on explicit global scope and
+global governing parts. Local group membership derives from complete
+effective assertion scope and governing links, not a second mutable
+group registry. A separate digest domain prevents old flat responses
+from being consumed as grouped advice.
+
+Every nonblank part must be accounted for. All assertions must include
+the global governing parts and preserve global applicability. A local
+part cannot be assigned incompatible scopes; shared broader conditions
+must be global or remain unresolved. Alternative claims are excluded
+from a requested facet only when finite conjunctions on identical
+dimension sets have a demonstrably disjoint value set. This is
+disjointness of proposed typed scopes, not independent semantic proof.
+Missing dimensions, unknown scope, overlapping competing values,
+unresolved contrast, unlinked context and missing requested results
+remain unresolved. Broad required scope is not inferred from an
+unproven union of partial alternatives. A relevant assertion must serve
+at least one requested facet. The diagnostic result carries per-facet
+original assertion and governing byte spans in original order, including
+global restrictions. These spans are not a citation and cannot be used
+to authorize concatenating fragments or exposing an answer. Full source
+and conflicting alternatives must remain available.
+
+This bounded slice does not interpret neutral headings, nested exceptions,
+arbitrary Boolean conditions, shared partial local scopes or temporal
+freshness. No grouped model wire, real document extraction, execution
+or downstream admission/attribution integration yet. Both advisors can
+still share an erroneous interpretation; AgreedUnverified deliberately
+does not certify truth. Known independent anchors constrain but do not
+solve unrestricted free-text semantics. Do not solve the remaining
+limitations by deleting guards or adding provider-specific exceptions.
+
+Ten grouped control groups pass, including ID-present/absent operations,
+separate requested results, global and local link omission, overlap,
+broad-scope coverage, stale stage/digest, owned constraints and Japanese
+UTF-8 spans. Core 393/393, existing flat/compact contract 20/20,
+selected existing regressions 29/29, strict Clippy/fmt pass. Original
+14-case legacy scored rows remain identical. No provider calls.
+R11 typed comparison is implemented for the bounded cases; R06/R07
+free-text validation and R08 measurement runner remain open.
+Next gate: review this representation and derive the smallest grouped
+transport extension with a bounded feasibility runner, before live
+measurement or admission integration. Do not reimplement the comparator
+in the transport. Old runtime review remains 7/17.
