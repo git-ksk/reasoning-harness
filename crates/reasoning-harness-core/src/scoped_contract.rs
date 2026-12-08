@@ -3,7 +3,9 @@
 //! In particular, model agreement cannot establish upstream completeness.
 
 mod compact;
+mod grouped;
 pub use compact::SCOPED_COMPACT_ADVICE_V2_CONTRACT_ID;
+pub use grouped::*;
 
 use schemars::JsonSchema;
 use serde::{
@@ -219,19 +221,21 @@ fn valid_facet(f: &ScopedFacetV1, assertion: bool) -> bool {
                     }
             }
         }
-        && f.scope.as_ref().is_none_or(|scope| {
-            scope.len() <= MAX_DIMENSIONS
-                && scope.iter().all(|(key, coverage)| {
-                    bounded_text(key)
-                        && match coverage {
-                            ScopeCoverage::Any => true,
-                            ScopeCoverage::Values { values } => {
-                                !values.is_empty()
-                                    && values.len() <= MAX_VALUES
-                                    && values.iter().all(|v| bounded_text(v))
-                            }
-                        }
-                })
+        && f.scope.as_ref().is_none_or(valid_scope)
+}
+
+fn valid_scope(scope: &ApplicabilityScope) -> bool {
+    scope.len() <= MAX_DIMENSIONS
+        && scope.iter().all(|(key, coverage)| {
+            bounded_text(key)
+                && match coverage {
+                    ScopeCoverage::Any => true,
+                    ScopeCoverage::Values { values } => {
+                        !values.is_empty()
+                            && values.len() <= MAX_VALUES
+                            && values.iter().all(|v| bounded_text(v))
+                    }
+                }
         })
 }
 
@@ -482,7 +486,16 @@ impl<'a> ScopedInputV1<'a> {
         stage: ScopedAdviceStageV1,
         advice: &ScopedAdviceV1,
     ) -> Result<(), ScopedContractError> {
-        if advice.input_sha256 != self.input_sha256 || advice.stage != stage {
+        self.validate_bound(stage, advice, &self.input_sha256)
+    }
+
+    fn validate_bound(
+        &self,
+        stage: ScopedAdviceStageV1,
+        advice: &ScopedAdviceV1,
+        input_sha256: &str,
+    ) -> Result<(), ScopedContractError> {
+        if advice.input_sha256 != input_sha256 || advice.stage != stage {
             return Err(ScopedContractError::BindingMismatch);
         }
         let count = self.layout.validate(self.evidence)?.parts().count();
@@ -512,17 +525,14 @@ impl<'a> ScopedInputV1<'a> {
         Ok(())
     }
 
-    /// Deliberately limited conservative local comparison. Mixed contrast,
-    /// unknown parts, partially related assertions or multiple governing
-    /// scopes need a later contract; no selection drops those bytes.
-    pub fn compare(
+    // Shared trust and agreement checks for the flat and grouped prototypes.
+    // Both public entry points validate their own versioned input identities
+    // and structural constraints before reaching this helper.
+    fn agreement_and_owned_constraints(
         &self,
         binding: &ScopedAdviceV1,
         qualification: &ScopedAdviceV1,
-    ) -> Result<ScopedConsistencyV1, ScopedContractError> {
-        use ScopedConsistencyV1::{AgreedUnverified, Unresolved};
-        self.validate(ScopedAdviceStageV1::Binding, binding)?;
-        self.validate(ScopedAdviceStageV1::Qualification, qualification)?;
+    ) -> Result<bool, ScopedContractError> {
         if self.context != SuppliedContextState::Complete
             || !binding.question_complete
             || !qualification.question_complete
@@ -537,7 +547,7 @@ impl<'a> ScopedInputV1<'a> {
                 .owned_requirements
                 .is_some_and(|owned| !same_unique_set(owned, &binding.requirements))
         {
-            return Ok(Unresolved);
+            return Ok(false);
         }
         if let Some(owned) = &self.owned_source {
             let known = owned.layout.validate(self.evidence)?;
@@ -552,7 +562,7 @@ impl<'a> ScopedInputV1<'a> {
                     .iter()
                     .any(|a| !binding.assertions.contains(a))
             {
-                return Ok(Unresolved);
+                return Ok(false);
             }
         }
         // Check independently supplied constraints rather than accepting a
@@ -573,6 +583,23 @@ impl<'a> ScopedInputV1<'a> {
                         .any(|a| !within_owned_scope(&a.facet, ceiling))
             })
         {
+            return Ok(false);
+        }
+        Ok(true)
+    }
+
+    /// Deliberately limited conservative local comparison. Mixed contrast,
+    /// unknown parts, partially related assertions or multiple governing
+    /// scopes need a later contract; no selection drops those bytes.
+    pub fn compare(
+        &self,
+        binding: &ScopedAdviceV1,
+        qualification: &ScopedAdviceV1,
+    ) -> Result<ScopedConsistencyV1, ScopedContractError> {
+        use ScopedConsistencyV1::{AgreedUnverified, Unresolved};
+        self.validate(ScopedAdviceStageV1::Binding, binding)?;
+        self.validate(ScopedAdviceStageV1::Qualification, qualification)?;
+        if !self.agreement_and_owned_constraints(binding, qualification)? {
             return Ok(Unresolved);
         }
         let entity = self
