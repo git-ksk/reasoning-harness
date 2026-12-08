@@ -811,3 +811,61 @@ fn compact_schema_requires_identity_roles_and_explicit_unknown_scope() {
         }
     }
 }
+
+#[test]
+fn owned_scope_ceiling_cannot_be_erased_or_expanded_by_matching_advice() {
+    let (p,mut e)=(policy(),evidence());
+    e.metadata.scope=Some(scope("jp"));
+    let l=layout(&e);
+    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
+    let a=compact_sample(&input,ScopedAdviceStageV1::Binding);
+    let mut b=a.clone();b["s"]=json!("q");
+    assert_eq!(input.compare_compact(&a.to_string(),&b.to_string()).unwrap(),ScopedConsistencyV1::AgreedUnverified);
+    for table in [json!([[]]),json!([[{"k":"platform","v":["nimbus"]}]]),
+        json!([[{"k":"platform","v":["nimbus"]},{"k":"region","v":null}]]),
+        json!([[{"k":"platform","v":["nimbus"]},{"k":"region","v":["us"]}]])] {
+        let mut x=a.clone();x["d"]=table;
+        let mut y=x.clone();y["s"]=json!("q");
+        assert_eq!(input.compare_compact(&x.to_string(),&y.to_string()).unwrap(),ScopedConsistencyV1::Unresolved);
+    }
+}
+
+#[test]
+fn unordered_distinct_facets_and_assertions_compare_but_duplicates_are_invalid() {
+    let (p,e)=(policy(),evidence());let l=layout(&e);
+    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
+    let mut a=advice(&input,ScopedAdviceStageV1::Binding);
+    a.requirements.push(facet(AvailabilityRelation::Supported));
+    let mut assertion=a.assertions[0].clone();
+    assertion.facet.relation=ScopedRelationV1::Availability{relation:AvailabilityRelation::Available};
+    a.assertions.push(assertion);
+    let mut b=a.clone();b.stage=ScopedAdviceStageV1::Qualification;
+    b.requirements.reverse();b.assertions.reverse();
+    assert_eq!(input.compare(&a,&b).unwrap(),ScopedConsistencyV1::AgreedUnverified);
+    let mut dup=a.clone();dup.assertions.push(a.assertions[0].clone());
+    assert!(input.compare(&dup,&b).is_err());
+}
+
+#[test]
+fn structured_caller_requirements_remain_an_independent_constraint() {
+    let (p,e)=(policy(),evidence());let l=layout(&e);
+    let req=[facet(AvailabilityRelation::Available),facet(AvailabilityRelation::Supported)];
+    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,Some(&req)).unwrap();
+    let mut a=advice(&input,ScopedAdviceStageV1::Binding);a.requirements=req.iter().cloned().rev().collect();
+    let mut b=a.clone();b.stage=ScopedAdviceStageV1::Qualification;b.requirements.reverse();
+    assert_eq!(input.compare(&a,&b).unwrap(),ScopedConsistencyV1::AgreedUnverified);
+    a.requirements.pop();b.requirements=a.requirements.clone();
+    assert_eq!(input.compare(&a,&b).unwrap(),ScopedConsistencyV1::Unresolved);
+}
+
+#[test]
+fn matching_unanchored_misinterpretation_is_explicitly_unverified() {
+    let (p,e)=(policy(),evidence());let l=layout(&e);
+    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
+    let mut a=compact_sample(&input,ScopedAdviceStageV1::Binding);
+    a["d"]=json!([[]]);
+    let mut b=a.clone();b["s"]=json!("q");
+    // Both advisors lie in exactly the same way. This comparison has no
+    // independent semantics; never interpret this outcome as authorization.
+    assert_eq!(input.compare_compact(&a.to_string(),&b.to_string()).unwrap(),ScopedConsistencyV1::AgreedUnverified);
+}
