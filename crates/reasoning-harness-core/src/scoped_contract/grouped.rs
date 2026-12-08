@@ -241,7 +241,20 @@ impl ScopedInputV1<'_> {
                     // Distinct requested facets can coexist, but an
                     // overlapping competing interpretation of this facet
                     // must not be ignored.
-                    if same_relation_family(f, req) {
+                    // A weaker affirmative availability statement in
+                    // the exact same scope is not a contradiction. The
+                    // reverse implication must already be defined by the
+                    // shared comparator. It still has to support another
+                    // requested facet, and cannot satisfy this one.
+                    let weaker_availability = matches!(
+                        (&f.relation, &req.relation),
+                        (
+                            ScopedRelationV1::Availability { .. },
+                            ScopedRelationV1::Availability { .. }
+                        )
+                    ) && f.scope == req.scope
+                        && supports(req, f);
+                    if same_relation_family(f, req) && !weaker_availability {
                         return Ok(Unresolved);
                     }
                     continue;
