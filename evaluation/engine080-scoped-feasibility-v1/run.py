@@ -51,10 +51,33 @@ def invoke(binary, mode, data, *args, timeout=CALL_SECONDS):
                        input=encode(data), text=True, env=env, timeout=timeout))
 
 
+def part_membership_gold(original):
+    """Lossless inversion of the fixed original gold, not a model repair."""
+    w = original["w"]
+    links = []
+    for i, role in enumerate(w["p"]):
+        claim_ids = [j for j,a in enumerate(w["a"]) if i in a["a"]]
+        condition_ids = [j for j,a in enumerate(w["a"]) if i in a["g"]]
+        if i in original["l"]:
+            require(role == "g" and not claim_ids and condition_ids == list(range(len(w["a"]))), "gold_global")
+            link = {"role": "global", "claims": []}
+        elif role == "g":
+            require(not claim_ids and condition_ids, "gold_local")
+            link = {"role": "local", "claims": condition_ids}
+        elif role == "a":
+            require(claim_ids and not condition_ids, "gold_claim")
+            link = {"role": "claim", "claims": claim_ids}
+        else:
+            require(not claim_ids and not condition_ids and role in ("c","u"), "gold_unknown")
+            link = {"role": "contrast" if role == "c" else "unknown", "claims": []}
+        links.append(link)
+    return {**w, "p": links, "a": [a["f"] for a in w["a"]], "g": original["g"]}
+
+
 def prepare(binary, *, version=1):
-    require(version in (1, 2), "unsupported_version")
+    require(version in (1, 2, 3), "unsupported_version")
     output_cap = OUTPUT_CAP if version == 1 else 768
-    suffix = "" if version == 1 else "-v2"
+    suffix = "" if version == 1 else f"-v{version}"
     cases_raw = (HERE / "cases.json").read_bytes()
     cases = strict_json(cases_raw)
     require([c["input"]["id"] for c in cases] == ["F01", "F02", "F03"], "case_identity")
@@ -77,6 +100,8 @@ def prepare(binary, *, version=1):
             gold["w"]["s"] = stage["code"]
             if version == 2:
                 gold = {**gold["w"], "g": gold["g"], "l": gold["l"]}
+            elif version == 3:
+                gold = part_membership_gold(gold)
             rows.append({"case": c, "stage": stage, "scripted_reply": encode(gold)})
     require(len(rows) == MAX_SLOTS, "slot_count")
     return rows, {"case_sha256": sha(cases_raw), "model": MODEL, "output_cap": output_cap,
@@ -140,7 +165,8 @@ def exchange(binary, row, *, fault=None):
         thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
         thread.start()
         try:
-            mode = "loopback-v2" if request["output_format"]["name"].endswith("-v2") else "loopback"
+            version = request["output_format"]["name"].rsplit("-", 1)[-1]
+            mode = "loopback" if version == "v1" else f"loopback-{version}"
             result = invoke(binary, mode, request, str(server.server_port))
         finally:
             server.shutdown()
@@ -165,8 +191,8 @@ def validate_response(result, limit):
 def rehearse(binary, destination, *, fault=None, version=1):
     rows, plan = prepare(binary, version=version)
     output_cap = plan["output_cap"]
-    suffix = "" if version == 1 else "-v2"
-    pins = HERE / ("pins.json" if version == 1 else "pins-v2.json")
+    suffix = "" if version == 1 else f"-v{version}"
+    pins = HERE / ("pins.json" if version == 1 else f"pins-v{version}.json")
     require(plan == strict_json(pins.read_bytes()), "plan_drift")
     destination.mkdir(parents=True, exist_ok=False)
     counts = {"attempts": 0, "completed": 0, "scripted_total_tokens": 0, "scripted_output_tokens": 0}
@@ -235,7 +261,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--binary", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--version", type=int, choices=(1, 2), default=1)
+    p.add_argument("--version", type=int, choices=(1, 2, 3), default=1)
     args = p.parse_args()
     report = rehearse(args.binary.resolve(), args.out, version=args.version)
     print(encode(report))

@@ -134,9 +134,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         args.first().map(String::as_str),
         Some("plan-v2" | "score-v2" | "loopback-v2" | "live-v2")
     );
+    let v3 = matches!(
+        args.first().map(String::as_str),
+        Some("plan-v3" | "score-v3" | "loopback-v3")
+    );
     if matches!(
         args.first().map(String::as_str),
-        Some("loopback" | "loopback-v2")
+        Some("loopback" | "loopback-v2" | "loopback-v3")
     ) {
         // Only a numeric port on loopback, fixed fake key, never external URLs.
         if args.len() != 2 {
@@ -144,7 +148,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let port: u16 = args[1].parse()?;
         let request: ModelRequest = serde_json::from_str(&raw)?;
-        let (limit, contract) = if v2 {
+        let (limit, contract) = if v3 {
+            (V2_LIMIT, SCOPED_GROUPED_COMPACT_ADVICE_V3_CONTRACT_ID)
+        } else if v2 {
             (V2_LIMIT, SCOPED_GROUPED_COMPACT_ADVICE_V2_CONTRACT_ID)
         } else {
             (LIMIT, SCOPED_GROUPED_COMPACT_ADVICE_V1_CONTRACT_ID)
@@ -247,24 +253,26 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("plan | score | loopback PORT".into());
     }
     let value: Value = serde_json::from_str(&raw)?;
-    let c: Case = serde_json::from_value(if matches!(args[0].as_str(), "plan" | "plan-v2") {
-        value.clone()
-    } else {
-        value["input"].clone()
-    })?;
-    let (p, e, l) = context(&c, if v2 { V2_LIMIT } else { LIMIT });
+    let c: Case = serde_json::from_value(
+        if matches!(args[0].as_str(), "plan" | "plan-v2" | "plan-v3") {
+            value.clone()
+        } else {
+            value["input"].clone()
+        },
+    )?;
+    let (p, e, l) = context(&c, if v2 || v3 { V2_LIMIT } else { LIMIT });
     let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None)?;
-    if matches!(args[0].as_str(), "plan" | "plan-v2") {
+    if matches!(args[0].as_str(), "plan" | "plan-v2" | "plan-v3") {
         let rows=stages().into_iter().map(|(name,stage,code)| {
-            let request=if v2 {input.request_grouped_compact_v2(stage,Some(SEED))?} else {input.request_grouped_compact(stage,Some(SEED))?};
+            let request=if v3 {input.request_grouped_compact_v3(stage,Some(SEED))?} else if v2 {input.request_grouped_compact_v2(stage,Some(SEED))?} else {input.request_grouped_compact(stage,Some(SEED))?};
             let bytes=serde_json::to_vec(&request)?;
             Ok::<_,ScopedContractError>(json!({"stage":name,"code":code,"request":request,"request_json":String::from_utf8(bytes.clone()).unwrap(),"request_bytes":bytes.len(),"request_sha256":sha(&bytes)}))
         }).collect::<Result<Vec<_>,_>>()?;
         println!(
             "{}",
-            json!({"case_id":c.id,"input_sha256":if v2 {input.grouped_compact_v2_input_sha256()} else {input.grouped_input_sha256()},"stages":rows})
+            json!({"case_id":c.id,"input_sha256":if v3 {input.grouped_compact_v3_input_sha256()} else if v2 {input.grouped_compact_v2_input_sha256()} else {input.grouped_input_sha256()},"stages":rows})
         );
-    } else if matches!(args[0].as_str(), "score" | "score-v2") {
+    } else if matches!(args[0].as_str(), "score" | "score-v2" | "score-v3") {
         let positive = value["expected_agreement"]
             .as_bool()
             .ok_or("missing expectation")?;
@@ -278,7 +286,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let gold =
                 input.parse_grouped_compact(stage, &gold_raw(&input, &value["gold"], code))?;
             let raw = raw.as_str().ok_or("invalid response")?;
-            let actual = if v2 {
+            let actual = if v3 {
+                input.parse_grouped_compact_v3(stage, raw)
+            } else if v2 {
                 input.parse_grouped_compact_v2(stage, raw)
             } else {
                 input.parse_grouped_compact(stage, raw)
