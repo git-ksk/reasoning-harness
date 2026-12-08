@@ -364,3 +364,37 @@ Next gate: review this representation and derive the smallest grouped
 transport extension with a bounded feasibility runner, before live
 measurement or admission integration. Do not reimplement the comparator
 in the transport. Old runtime review remains 7/17.
+
+## R13 regression correction and grouped compact transport
+
+Review of 81ab839e found R12 lexical false disjointness (e.g. absent
+versus omitted), R13 directional availability regression, R14 detached
+diagnostics, and R15 whole-section partition/neutral context limitations.
+R13 is corrected in 8d726fb2: a weaker positive availability assertion
+in the same scope is not a contradiction when the shared implication
+relation establishes the reverse direction. It must still serve another
+requested facet; it cannot prove the stronger claim. Negative polarity,
+event mismatch and absent stronger evidence remain unresolved.
+
+f994885a adds the minimal grouped compact wire wrapper around the
+existing compact schema and decoder, sharing the scope table. Global
+scope index and global part links are explicit. Grouped responses have
+a separate digest domain; missing fields, invalid references and old
+protocol/stage identities are rejected. Original ordered source parts
+remain unchanged. No additional mandatory model requests or new
+comparison algorithm. Sample grouped operation fixture: serialized
+requests 5057 + 5144 bytes, scripted replies 607 + 607 bytes; 192 output
+tokens per call remains unmeasured. These are byte counts, not tokens.
+
+R12 remains a real semantic risk; the prompt requires consistent
+condition meanings but cannot establish canonical disjointness. Measure
+against fixed semantic gold before considering integration. R14 and R15
+remain pre-integration work. Do not expand rules based only on scripted
+examples. Proposed minimal feasibility cohort and limits are recorded
+in evaluation/engine080-scoped-feasibility-v1/README.md. Exact live
+runner and admission are pending. Local read-only quota report for seven
+requests returned HOLD/no_monitoring_observation; no provider calls.
+
+Validation: Core 393/393, existing flat/compact 20/20, grouped 13/13,
+selected existing regressions 29/29, strict Clippy/fmt, identical 14
+legacy scored rows. No consuming-path change; old review remains 7/17.
