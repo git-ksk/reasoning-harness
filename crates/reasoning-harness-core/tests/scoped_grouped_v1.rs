@@ -403,3 +403,99 @@ fn positive_diagnostic_never_attests_common_semantic_error() {
         ScopedGroupedComparisonV1::AgreedUnverified { .. }
     ));
 }
+
+#[test]
+fn availability_implication_does_not_treat_a_weaker_positive_as_conflicting() {
+    let mut p = policy();
+    p.target_question = "Is Store generally available and supported in Japan?".into();
+    let texts = [
+        "Japan only.\n",
+        "Store is generally available.\n",
+        "Store is supported.",
+    ];
+    let e = Evidence {
+        id: "ga".into(),
+        source: "synthetic:ga".into(),
+        observation: texts.concat(),
+        facts: Default::default(),
+        metadata: Default::default(),
+    };
+    let mut start = 0;
+    let l = SourceScopeLayoutV1::capture(
+        &e,
+        texts
+            .iter()
+            .map(|s| {
+                let end = start + s.len();
+                let part = SourceScopePartV1 {
+                    span: SourceTextSpan {
+                        start_byte: start,
+                        end_byte: end,
+                    },
+                    role: Role::Unclassified,
+                };
+                start = end;
+                part
+            })
+            .collect(),
+    )
+    .unwrap();
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let sc: ApplicabilityScope = [("region".into(), values("jp"))].into_iter().collect();
+    let availability = |relation| ScopedFacetV1 {
+        relation: ScopedRelationV1::Availability { relation },
+        value: None,
+        temporal_role: TemporalRole::State,
+        scope: Some(sc.clone()),
+        ..facet("absent", None)
+    };
+    let ga = availability(AvailabilityRelation::GenerallyAvailable);
+    let support = availability(AvailabilityRelation::Supported);
+    let a = ScopedGroupedAdviceV1 {
+        global_scope: Some(sc),
+        global_parts: vec![0],
+        advice: ScopedAdviceV1 {
+            input_sha256: input.grouped_input_sha256(),
+            stage: ScopedAdviceStageV1::Binding,
+            question_complete: true,
+            context_complete: true,
+            requirements: vec![ga.clone(), support.clone()],
+            part_roles: vec![Role::GoverningContext, Role::Assertion, Role::Assertion],
+            assertions: vec![
+                ScopedAssertionV1 {
+                    facet: ga,
+                    assertion_parts: vec![1],
+                    governing_parts: vec![0],
+                },
+                ScopedAssertionV1 {
+                    facet: support,
+                    assertion_parts: vec![2],
+                    governing_parts: vec![0],
+                },
+            ],
+        },
+    };
+    assert!(matches!(
+        pair(&input, &a),
+        ScopedGroupedComparisonV1::AgreedUnverified { .. }
+    ));
+    let mut contradictory = a.clone();
+    contradictory.advice.assertions[1].facet.polarity = ScopedPolarityV1::Negative;
+    assert_eq!(
+        pair(&input, &contradictory),
+        ScopedGroupedComparisonV1::Unresolved
+    );
+    let mut wrong_time = a.clone();
+    wrong_time.advice.assertions[1].facet.temporal_role = TemporalRole::Event;
+    assert_eq!(
+        pair(&input, &wrong_time),
+        ScopedGroupedComparisonV1::Unresolved
+    );
+    let mut insufficient = a.clone();
+    insufficient.advice.assertions.remove(0);
+    insufficient.advice.assertions[0].assertion_parts = vec![1, 2];
+    assert_eq!(
+        pair(&input, &insufficient),
+        ScopedGroupedComparisonV1::Unresolved
+    );
+}
