@@ -1,0 +1,18 @@
+{
+  "run_id": 48078792748,
+  "head": "a6f28c20c826296055dd09abe0a069fbb30394a0",
+  "generation_attempts": 1,
+  "metadata_attempts": 1,
+  "known_total_tokens": 850,
+  "known_output_tokens": 176,
+  "undispatched_slots": 5,
+  "files": {
+    "F01-binding.dispatch.json": "074f639f55a26f2df2b3b65af9edac236722f03a82ba1514abaac42c10bc823a",
+    "F01-binding.http.jsonl": "e5338a858a74a3a306e679c322fb9af33149cae99fba2d685b9bc1c219703f12",
+    "F01-binding.result.json": "6ebc0467f0b987667d88a766c89105ec0d51d1732d7430c1bded710704bde214",
+    "execution.json": "5555a4f36eade873fb72a56fd6c3f8ee7f4b5aef54f921f95eefc75ada15ca07",
+    "metadata-dispatch.json": "63c96bb18848f000dcf309950f7b8ccf7761ea04e039b7d2a34a772ae90325ad",
+    "metadata.json": "fb82b2fc5c30dc3246df61333816ec4dd02e12fd74e6b07450e8078a5c0c8616",
+    "summary.json": "f3c0b4074b432460a8fd4f6c62cdcce38e34b382e0ca103c61be5317a619e4c1"
+  }
+}
