@@ -142,7 +142,7 @@ fn independent_requests_bind_same_complete_input_but_different_stages() {
     assert_eq!(input.parse(ScopedAdviceStageV1::Binding, &raw).unwrap(), x);
     assert_eq!(
         assess(&input, &x, &y),
-        ScopedConsistencyV1::ConsistentAdvisorySupport
+        ScopedConsistencyV1::AgreedUnverified
     );
     assert!(
         input
@@ -232,7 +232,7 @@ fn missing_or_unclassified_governing_parts_and_stale_advice_fail_closed() {
         assert!(
             !matches!(
                 input.compare(&a, &b),
-                Ok(ScopedConsistencyV1::ConsistentAdvisorySupport)
+                Ok(ScopedConsistencyV1::AgreedUnverified)
             ),
             "{change}"
         );
@@ -360,7 +360,7 @@ fn atomic_multi_facet_requires_all_results_and_rejects_conflicting_values() {
     b.stage = ScopedAdviceStageV1::Qualification;
     assert_eq!(
         assess(&input, &a, &b),
-        ScopedConsistencyV1::ConsistentAdvisorySupport
+        ScopedConsistencyV1::AgreedUnverified
     );
     let mut missing = a.clone();
     missing.assertions.pop();
@@ -527,7 +527,7 @@ fn compact_wire_reuses_semantics_without_scope_or_authority_expansion() {
         input
             .compare_compact(&a.to_string(), &b.to_string())
             .unwrap(),
-        ScopedConsistencyV1::ConsistentAdvisorySupport
+        ScopedConsistencyV1::AgreedUnverified
     );
     for (path, value) in [
         ("/r/0/d", json!(null)),
@@ -546,7 +546,7 @@ fn compact_wire_reuses_semantics_without_scope_or_authority_expansion() {
         assert!(
             !matches!(
                 input.compare_compact(&x.to_string(), &y.to_string()),
-                Ok(ScopedConsistencyV1::ConsistentAdvisorySupport)
+                Ok(ScopedConsistencyV1::AgreedUnverified)
             ),
             "{path}"
         );
@@ -673,7 +673,7 @@ fn compact_table_order_is_not_semantic_and_unreferenced_entries_fail() {
         input
             .compare_compact(&a.to_string(), &b.to_string())
             .unwrap(),
-        ScopedConsistencyV1::ConsistentAdvisorySupport
+        ScopedConsistencyV1::AgreedUnverified
     );
     let mut unused = a.clone();
     unused["d"].as_array_mut().unwrap().push(json!([]));
@@ -741,7 +741,7 @@ fn compact_atomic_results_preserve_values_and_require_all_facets() {
         input
             .compare_compact(&a.to_string(), &b.to_string())
             .unwrap(),
-        ScopedConsistencyV1::ConsistentAdvisorySupport
+        ScopedConsistencyV1::AgreedUnverified
     );
     let mut missing = a.clone();
     missing["a"].as_array_mut().unwrap().pop();
@@ -814,58 +814,201 @@ fn compact_schema_requires_identity_roles_and_explicit_unknown_scope() {
 
 #[test]
 fn owned_scope_ceiling_cannot_be_erased_or_expanded_by_matching_advice() {
-    let (p,mut e)=(policy(),evidence());
-    e.metadata.scope=Some(scope("jp"));
-    let l=layout(&e);
-    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
-    let a=compact_sample(&input,ScopedAdviceStageV1::Binding);
-    let mut b=a.clone();b["s"]=json!("q");
-    assert_eq!(input.compare_compact(&a.to_string(),&b.to_string()).unwrap(),ScopedConsistencyV1::AgreedUnverified);
-    for table in [json!([[]]),json!([[{"k":"platform","v":["nimbus"]}]]),
+    let (p, mut e) = (policy(), evidence());
+    e.metadata.scope = Some(scope("jp"));
+    let l = layout(&e);
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let a = compact_sample(&input, ScopedAdviceStageV1::Binding);
+    let mut b = a.clone();
+    b["s"] = json!("q");
+    assert_eq!(
+        input
+            .compare_compact(&a.to_string(), &b.to_string())
+            .unwrap(),
+        ScopedConsistencyV1::AgreedUnverified
+    );
+    for table in [
+        json!([[]]),
+        json!([[{"k":"platform","v":["nimbus"]}]]),
         json!([[{"k":"platform","v":["nimbus"]},{"k":"region","v":null}]]),
-        json!([[{"k":"platform","v":["nimbus"]},{"k":"region","v":["us"]}]])] {
-        let mut x=a.clone();x["d"]=table;
-        let mut y=x.clone();y["s"]=json!("q");
-        assert_eq!(input.compare_compact(&x.to_string(),&y.to_string()).unwrap(),ScopedConsistencyV1::Unresolved);
+        json!([[{"k":"platform","v":["nimbus"]},{"k":"region","v":["us"]}]]),
+    ] {
+        let mut x = a.clone();
+        x["d"] = table;
+        let mut y = x.clone();
+        y["s"] = json!("q");
+        assert_eq!(
+            input
+                .compare_compact(&x.to_string(), &y.to_string())
+                .unwrap(),
+            ScopedConsistencyV1::Unresolved
+        );
     }
 }
 
 #[test]
 fn unordered_distinct_facets_and_assertions_compare_but_duplicates_are_invalid() {
-    let (p,e)=(policy(),evidence());let l=layout(&e);
-    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
-    let mut a=advice(&input,ScopedAdviceStageV1::Binding);
+    let (p, e) = (policy(), evidence());
+    let l = layout(&e);
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let mut a = advice(&input, ScopedAdviceStageV1::Binding);
     a.requirements.push(facet(AvailabilityRelation::Supported));
-    let mut assertion=a.assertions[0].clone();
-    assertion.facet.relation=ScopedRelationV1::Availability{relation:AvailabilityRelation::Available};
+    let mut assertion = a.assertions[0].clone();
+    assertion.facet.relation = ScopedRelationV1::Availability {
+        relation: AvailabilityRelation::Available,
+    };
     a.assertions.push(assertion);
-    let mut b=a.clone();b.stage=ScopedAdviceStageV1::Qualification;
-    b.requirements.reverse();b.assertions.reverse();
-    assert_eq!(input.compare(&a,&b).unwrap(),ScopedConsistencyV1::AgreedUnverified);
-    let mut dup=a.clone();dup.assertions.push(a.assertions[0].clone());
-    assert!(input.compare(&dup,&b).is_err());
+    let mut b = a.clone();
+    b.stage = ScopedAdviceStageV1::Qualification;
+    b.requirements.reverse();
+    b.assertions.reverse();
+    assert_eq!(
+        input.compare(&a, &b).unwrap(),
+        ScopedConsistencyV1::AgreedUnverified
+    );
+    let mut dup = a.clone();
+    dup.assertions.push(a.assertions[0].clone());
+    assert!(input.compare(&dup, &b).is_err());
 }
 
 #[test]
 fn structured_caller_requirements_remain_an_independent_constraint() {
-    let (p,e)=(policy(),evidence());let l=layout(&e);
-    let req=[facet(AvailabilityRelation::Available),facet(AvailabilityRelation::Supported)];
-    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,Some(&req)).unwrap();
-    let mut a=advice(&input,ScopedAdviceStageV1::Binding);a.requirements=req.iter().cloned().rev().collect();
-    let mut b=a.clone();b.stage=ScopedAdviceStageV1::Qualification;b.requirements.reverse();
-    assert_eq!(input.compare(&a,&b).unwrap(),ScopedConsistencyV1::AgreedUnverified);
-    a.requirements.pop();b.requirements=a.requirements.clone();
-    assert_eq!(input.compare(&a,&b).unwrap(),ScopedConsistencyV1::Unresolved);
+    let (p, e) = (policy(), evidence());
+    let l = layout(&e);
+    let req = [
+        facet(AvailabilityRelation::Available),
+        facet(AvailabilityRelation::Supported),
+    ];
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, Some(&req)).unwrap();
+    let mut a = advice(&input, ScopedAdviceStageV1::Binding);
+    a.requirements = req.iter().cloned().rev().collect();
+    let mut b = a.clone();
+    b.stage = ScopedAdviceStageV1::Qualification;
+    b.requirements.reverse();
+    assert_eq!(
+        input.compare(&a, &b).unwrap(),
+        ScopedConsistencyV1::AgreedUnverified
+    );
+    a.requirements.pop();
+    b.requirements = a.requirements.clone();
+    assert_eq!(
+        input.compare(&a, &b).unwrap(),
+        ScopedConsistencyV1::Unresolved
+    );
 }
 
 #[test]
 fn matching_unanchored_misinterpretation_is_explicitly_unverified() {
-    let (p,e)=(policy(),evidence());let l=layout(&e);
-    let input=ScopedInputV1::new(&p,&e,&l,SuppliedContextState::Complete,None).unwrap();
-    let mut a=compact_sample(&input,ScopedAdviceStageV1::Binding);
-    a["d"]=json!([[]]);
-    let mut b=a.clone();b["s"]=json!("q");
+    let (p, e) = (policy(), evidence());
+    let l = layout(&e);
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let mut a = compact_sample(&input, ScopedAdviceStageV1::Binding);
+    a["d"] = json!([[]]);
+    let mut b = a.clone();
+    b["s"] = json!("q");
     // Both advisors lie in exactly the same way. This comparison has no
     // independent semantics; never interpret this outcome as authorization.
-    assert_eq!(input.compare_compact(&a.to_string(),&b.to_string()).unwrap(),ScopedConsistencyV1::AgreedUnverified);
+    assert_eq!(
+        input
+            .compare_compact(&a.to_string(), &b.to_string())
+            .unwrap(),
+        ScopedConsistencyV1::AgreedUnverified
+    );
+}
+
+#[test]
+fn independently_owned_source_roles_and_assertions_cannot_be_reinterpreted() {
+    let (p, e) = (policy(), evidence());
+    let l = layout(&e);
+    let split = "Japan only.\n".len();
+    let known = SourceScopeLayoutV1::capture(
+        &e,
+        vec![
+            SourceScopePartV1 {
+                span: SourceTextSpan {
+                    start_byte: 0,
+                    end_byte: split,
+                },
+                role: SourceScopeRoleV1::GoverningContext,
+            },
+            SourceScopePartV1 {
+                span: SourceTextSpan {
+                    start_byte: split,
+                    end_byte: e.observation.len(),
+                },
+                role: SourceScopeRoleV1::Assertion,
+            },
+        ],
+    )
+    .unwrap();
+    let unanchored = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None).unwrap();
+    let req = [facet(AvailabilityRelation::Available)];
+    let expected = [ScopedAssertionV1 {
+        facet: facet(AvailabilityRelation::GenerallyAvailable),
+        assertion_parts: vec![1],
+        governing_parts: vec![0],
+    }];
+    let input = ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, Some(&req))
+        .unwrap()
+        .with_owned_source(ScopedOwnedSourceConstraintsV1 {
+            layout: &known,
+            assertions: &expected,
+        })
+        .unwrap();
+    assert_ne!(input.input_sha256(), unanchored.input_sha256());
+    let a = compact_sample(&input, ScopedAdviceStageV1::Binding);
+    let mut b = a.clone();
+    b["s"] = json!("q");
+    assert_eq!(
+        input
+            .compare_compact(&a.to_string(), &b.to_string())
+            .unwrap(),
+        ScopedConsistencyV1::AgreedUnverified
+    );
+    for change in 0..3 {
+        let mut x = a.clone();
+        match change {
+            0 => {
+                x["p"] = json!(["a", "a"]);
+                x["a"][0]["a"] = json!([0, 1]);
+                x["a"][0]["g"] = json!([]);
+            }
+            1 => {
+                x["d"] = json!([[],[{"k":"platform","v":["nimbus"]},{"k":"region","v":["jp"]}]]);
+                x["r"][0]["d"] = json!(1);
+            }
+            _ => {
+                x["a"][0]["f"]["r"] = json!("a");
+            }
+        }
+        let mut y = x.clone();
+        y["s"] = json!("q");
+        assert_eq!(
+            input
+                .compare_compact(&x.to_string(), &y.to_string())
+                .unwrap(),
+            ScopedConsistencyV1::Unresolved,
+            "{change}"
+        );
+    }
+    let stale = compact_sample(&unanchored, ScopedAdviceStageV1::Binding);
+    assert!(
+        input
+            .compare_compact(&stale.to_string(), &b.to_string())
+            .is_err()
+    );
+    let request = input
+        .request_compact(ScopedAdviceStageV1::Binding, None)
+        .unwrap();
+    assert!(!request.task.contains("owned_source"));
+    let other = SourceScopeLayoutV1::unclassified(&e).unwrap();
+    assert!(
+        ScopedInputV1::new(&p, &e, &l, SuppliedContextState::Complete, None)
+            .unwrap()
+            .with_owned_source(ScopedOwnedSourceConstraintsV1 {
+                layout: &other,
+                assertions: &expected
+            })
+            .is_err()
+    );
 }

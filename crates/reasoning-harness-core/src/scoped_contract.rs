@@ -107,8 +107,9 @@ pub struct ScopedAdviceV1 {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScopedConsistencyV1 {
     Unresolved,
-    /// Agreement within this finite local comparison, never admission authority.
-    ConsistentAdvisorySupport,
+    /// Both advisors agree and pass the available structural/owned constraints.
+    /// They may share the same semantic error. Never evidence or admission authority.
+    AgreedUnverified,
 }
 
 #[derive(Debug, Error)]
@@ -129,6 +130,15 @@ pub enum ScopedContractError {
     Layout(#[from] crate::source_scope::SourceScopeError),
 }
 
+/// Previously established, host-owned constraints on exact source bytes.
+/// This is not a deserializable model response or a verification receipt.
+/// A consumer must establish these constraints independently of both advisors.
+/// It may supply a partial set of known facts; absence proves nothing.
+pub struct ScopedOwnedSourceConstraintsV1<'a> {
+    pub layout: &'a SourceScopeLayoutV1,
+    pub assertions: &'a [ScopedAssertionV1],
+}
+
 /// Immutable borrowed input and locally generated digest. The caller supplies
 /// context completeness from acquisition; no model can change that value.
 pub struct ScopedInputV1<'a> {
@@ -137,6 +147,7 @@ pub struct ScopedInputV1<'a> {
     layout: &'a SourceScopeLayoutV1,
     context: SuppliedContextState,
     owned_requirements: Option<&'a [ScopedFacetV1]>,
+    owned_source: Option<ScopedOwnedSourceConstraintsV1<'a>>,
     input_sha256: String,
 }
 
@@ -224,6 +235,31 @@ fn valid_facet(f: &ScopedFacetV1, assertion: bool) -> bool {
         })
 }
 
+// Callers validate uniqueness before comparing. Exact typed equality only:
+// no text normalization, value guessing, fuzzy matching or sorting by a
+// lossy serialization. Small bounded collections make this inexpensive.
+fn same_unique_set<T: PartialEq>(a: &[T], b: &[T]) -> bool {
+    a.len() == b.len() && a.iter().all(|x| b.contains(x))
+}
+
+/// Existing Harness-owned scope metadata is a ceiling, not proof of the
+/// claim. Every known dimension must survive advisory extraction and not
+/// expand beyond its trusted coverage. Additional proposed dimensions are
+/// not certified here. Absent metadata supplies no independent anchor.
+fn within_owned_scope(facet: &ScopedFacetV1, ceiling: &ApplicabilityScope) -> bool {
+    let Some(proposed) = &facet.scope else {
+        return false;
+    };
+    let Some(projected) = ceiling
+        .keys()
+        .map(|key| proposed.get(key).map(|v| (key.clone(), v.clone())))
+        .collect::<Option<ApplicabilityScope>>()
+    else {
+        return false;
+    };
+    compare_closed_scopes(ceiling, &projected) == ScopeComparison::Covers
+}
+
 fn valid_facets(facets: &[ScopedFacetV1]) -> bool {
     facets.len() <= MAX_REQUIREMENTS
         && facets
@@ -300,6 +336,7 @@ impl<'a> ScopedInputV1<'a> {
             layout,
             context,
             owned_requirements,
+            owned_source: None,
             input_sha256: String::new(),
         };
         // Include trusted metadata in the local identity, but do not expose
@@ -316,6 +353,60 @@ impl<'a> ScopedInputV1<'a> {
         }
         input.input_sha256 = digest(&bound);
         Ok(input)
+    }
+
+    /// Bind independently established source constraints before either
+    /// advisor is called. Never construct these from either model response.
+    /// Known source roles must refer to the SAME exact partition; an
+    /// unclassified owned role does not impose a restriction. Known asserted
+    /// facets must be retained exactly, not merely inferred from labels.
+    /// This does not establish independent provenance or authorize admission.
+    pub fn with_owned_source(
+        mut self,
+        owned: ScopedOwnedSourceConstraintsV1<'a>,
+    ) -> Result<Self, ScopedContractError> {
+        if self.owned_source.is_some() {
+            return Err(ScopedContractError::InvalidInput);
+        }
+        let expected = self.layout.validate(self.evidence)?;
+        let known = owned.layout.validate(self.evidence)?;
+        let parts = known.parts().collect::<Vec<_>>();
+        if !expected
+            .parts()
+            .map(|(p, _)| &p.span)
+            .eq(parts.iter().map(|(p, _)| &p.span))
+            || owned.assertions.len() > MAX_ASSERTIONS
+            || owned.assertions.iter().enumerate().any(|(i, a)| {
+                !valid_facet(&a.facet, true)
+                    || owned.assertions[..i].contains(a)
+                    || a.assertion_parts.is_empty()
+                    || !valid_indices(&a.assertion_parts, parts.len())
+                    || !valid_indices(&a.governing_parts, parts.len())
+                    || a.assertion_parts
+                        .iter()
+                        .any(|n| parts[usize::from(*n)].0.role != SourceScopeRoleV1::Assertion)
+                    || a.governing_parts.iter().any(|n| {
+                        parts[usize::from(*n)].0.role != SourceScopeRoleV1::GoverningContext
+                    })
+            })
+        {
+            return Err(ScopedContractError::InvalidInput);
+        }
+        // The existing unanchored input hash stays unchanged. Bind the
+        // independent constraint set in a separate hash domain; do not
+        // reveal it to the two model requests.
+        let bound = serde_json::to_vec(&(
+            "scoped-owned-source-constraints-v1",
+            &self.input_sha256,
+            owned.layout,
+            owned.assertions,
+        ))?;
+        if bound.len() > MAX_INPUT_BYTES {
+            return Err(ScopedContractError::BoundExceeded);
+        }
+        self.input_sha256 = digest(&bound);
+        self.owned_source = Some(owned);
+        Ok(self)
     }
 
     pub fn input_sha256(&self) -> &str {
@@ -398,6 +489,11 @@ impl<'a> ScopedInputV1<'a> {
         if advice.part_roles.len() != count
             || !valid_facets(&advice.requirements)
             || advice.assertions.len() > MAX_ASSERTIONS
+            || advice
+                .assertions
+                .iter()
+                .enumerate()
+                .any(|(i, a)| advice.assertions[..i].contains(a))
             || advice.assertions.iter().any(|a| {
                 !valid_facet(&a.facet, true)
                     || a.assertion_parts.is_empty()
@@ -424,7 +520,7 @@ impl<'a> ScopedInputV1<'a> {
         binding: &ScopedAdviceV1,
         qualification: &ScopedAdviceV1,
     ) -> Result<ScopedConsistencyV1, ScopedContractError> {
-        use ScopedConsistencyV1::{ConsistentAdvisorySupport, Unresolved};
+        use ScopedConsistencyV1::{AgreedUnverified, Unresolved};
         self.validate(ScopedAdviceStageV1::Binding, binding)?;
         self.validate(ScopedAdviceStageV1::Qualification, qualification)?;
         if self.context != SuppliedContextState::Complete
@@ -432,14 +528,50 @@ impl<'a> ScopedInputV1<'a> {
             || !qualification.question_complete
             || !binding.context_complete
             || !qualification.context_complete
-            || binding.requirements != qualification.requirements
+            || !same_unique_set(&binding.requirements, &qualification.requirements)
             || binding.part_roles != qualification.part_roles
-            || binding.assertions != qualification.assertions
+            || !same_unique_set(&binding.assertions, &qualification.assertions)
             || binding.requirements.is_empty()
             || binding.assertions.is_empty()
             || self
                 .owned_requirements
-                .is_some_and(|owned| owned != binding.requirements.as_slice())
+                .is_some_and(|owned| !same_unique_set(owned, &binding.requirements))
+        {
+            return Ok(Unresolved);
+        }
+        if let Some(owned) = &self.owned_source {
+            let known = owned.layout.validate(self.evidence)?;
+            if known
+                .parts()
+                .zip(&binding.part_roles)
+                .any(|((part, _), proposed)| {
+                    part.role != SourceScopeRoleV1::Unclassified && part.role != *proposed
+                })
+                || owned
+                    .assertions
+                    .iter()
+                    .any(|a| !binding.assertions.contains(a))
+            {
+                return Ok(Unresolved);
+            }
+        }
+        // Check independently supplied constraints rather than accepting a
+        // shared model interpretation as a substitute for known metadata.
+        if self
+            .evidence
+            .metadata
+            .scope
+            .as_ref()
+            .is_some_and(|ceiling| {
+                binding
+                    .requirements
+                    .iter()
+                    .any(|f| !within_owned_scope(f, ceiling))
+                    || binding
+                        .assertions
+                        .iter()
+                        .any(|a| !within_owned_scope(&a.facet, ceiling))
+            })
         {
             return Ok(Unresolved);
         }
@@ -516,7 +648,7 @@ impl<'a> ScopedInputV1<'a> {
                 return Ok(Unresolved);
             }
         }
-        Ok(ConsistentAdvisorySupport)
+        Ok(AgreedUnverified)
     }
 }
 
