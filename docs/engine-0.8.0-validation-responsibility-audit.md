@@ -64,3 +64,64 @@ No product code changes, provider calls, new issue closure or claims of
 improved accuracy from this inventory. The last full-document case remains
 unresolved. The broader inventory is a review worklist, not a commitment to
 implement every possible change in 0.8.0.
+
+## P1 — exact boundary diagnosis (2026-12-10)
+
+At runtime `e33eea6c4452bf76cff3787646c208705e4df1eb`, inspect the
+active v17/v30 path and inherited v11/v23 authority floor. Using the
+previously captured complete document and matching full-file/section
+digests, with identical fixed hypothetical positive coarse advice:
+
+- v9/v10: ExactTarget / RequestedRelation / None.
+- v11: ExactTarget / Unresolved / None.
+- v16/v17: the same Unresolved result.
+- v22: Relevant; v23/v30: Ambiguous.
+
+The first loss of relation authority is the v11 positive floor, not
+source authority, retrieval time, or hard verification. The General
+relation has no semantic frame in that historical matcher and uses
+question-token overlap instead; v17 can recover only a locally proven
+complete operation form. v30 chooses v22 only with a successor proof,
+otherwise v23 applies the inherited floor again. No general semantic
+implication follows from such lexical proof failure.
+
+The new provider-free test `p1_relevance_boundary` compares the existing
+materializers on the unchanged 14+17 known developer cases, under the
+same fixed positive coarse advice. Of 31 cases, 9 are supporting and 22
+are non-supporting. v22 admits all 31 (22 false admissions); v23 admits
+5 supporting and 17 non-supporting (4 missed positives); v30 admits all
+9 supporting and withholds all 22 non-supporting. These are materializer
+results with intentionally fixed hypothetical labels, not a live model
+accuracy estimate, full-answer acceptance, or evidence that the entire
+current path is optimal. Blanket fallback to v22 is rejected.
+
+### Existing-interface alternative to evaluate, not adopted
+
+Binding-v5 and qualification-v8 explicitly classify coarse relation;
+identical positive labels do not establish the exact question's
+conditions and required results. Do not silently redefine their frozen
+contracts, treat their agreement as sufficient, or delete the guard
+without a demonstrated replacement. The existing `EvidenceSufficiencyRequest`
+and `build_evidence_sufficiency_model_request` already accept a task,
+target, required information, and selected evidence; they return the
+compact `sufficient / insufficient / mixed` advisory decision. Unlike
+coarse relevance, this contract expressly asks about decision-critical
+coverage without asserting truth. Investigate its existing use and
+whether a source-local applicability assessment can replace an existing
+semantic call, rather than adding a mandatory call. The required
+information and candidate identity must be bound to the actual question;
+no invented trusted metadata, evidence admission, or hard receipt.
+The source-attribution assessment remains independently bound to the
+original excerpts and proposed answer; fidelity alone is not question
+coverage. Exact quotes also require a safe applicability boundary.
+
+Before any such substitution: check the actual two-call contract and
+independence, fix a small prospective matched question/condition cohort
+with positives and negatives (including wrong target, missing facet,
+conflict, stale/untrusted metadata, adversarial text), preserve the
+known 31 controls and original citations, and plan a bounded free-only
+measurement. Reuse the existing decision schema; do not revive a
+structured extraction protocol. If the existing contract cannot safely
+replace the stage within the budget/authority constraints, leave the
+real-document case unresolved. No product behavior, new live dispatch,
+or release policy changed by this diagnostic.
