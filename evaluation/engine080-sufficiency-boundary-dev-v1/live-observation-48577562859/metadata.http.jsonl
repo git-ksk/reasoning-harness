@@ -1,0 +1,3 @@
+{"event":"attempt_start","call_id":"df8a7eef76ca4907a237250e67d595d2","model":"gemini-4-hydrogen","attempt":1,"elapsed_ms":0}
+{"event":"http_headers","call_id":"df8a7eef76ca4907a237250e67d595d2","model":"gemini-4-hydrogen","attempt":1,"elapsed_ms":81,"status_code":200}
+{"event":"http_response","call_id":"df8a7eef76ca4907a237250e67d595d2","model":"gemini-4-hydrogen","attempt":1,"elapsed_ms":82,"status_code":200}

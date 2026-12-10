@@ -478,3 +478,17 @@ on any HTTP/accounting error, including 429. No quota circumvention, billing
 activation, retries, or fallback. This is a model comparison, not release
 acceptance or an independent holdout. Model defaults may differ even with
 identical request parameters.
+
+### Flash 3.8 comparison
+
+Hydrogen run 48577562859: model metadata returned revision 3.0, first
+C01 generation returned HTTP 503, 0/10 scored, 9 undispatched, unknown
+failed-call usage. Archive manifest SHA-256
+`29df4e7c0ec49b993e34d91877a86246810c9e6a7ff668876ba0ada556a4a28b`.
+Owner asked to try Gemini 3.8 Flash. The separate fixed comparison uses
+exactly the original ten causal requests with only the model field changed;
+wire manifest SHA-256 `87c22f1bd8be4dc712f59e6f8b78fb687739f5d4fed834f8687f895ae87e1cd6`.
+Project billing disabled/unlinked, free quota 20 RPD, 5 RPM, 250k input TPM.
+Remaining per-model quota is not verified. At most ten generation attempts
+plus one metadata request, >=15s pacing, stop on HTTP/accounting failure;
+no retry, paid fallback or production runtime change.
