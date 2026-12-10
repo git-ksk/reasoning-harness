@@ -252,3 +252,28 @@ historical composite, not a fresh paired run. Zero false sufficient labels and
 no missed positive/contradictory case required for the next integration gate;
 no promotion from this diagnostic alone. A previously measured mistake cannot
 be treated as an independent holdout. Reuse prior runner and immutable archives.
+
+## Second live result and prospective expansion
+
+Run 48553486649 at 77a6569db87e010f9648382017e2df746edd72ff:
+12/12 parsed; 11/12 exact sufficiency labels; one false sufficient (S02),
+no false rejection of the four sufficient cases. On the same seven measured
+cases 5/7 -> 6/7; the five previously unmeasured cases 5/5. S07 temporal
+error corrected, S02 state mismatch persists. 7,789 total reported tokens,
+137 output tokens; seven matched sufficiency calls 3,739 -> 4,594 (+22.87%).
+Historical qualification composite, not fresh paired evaluation: 11,219 ->
+12,074 tokens for seven two-stage combinations. No adoption. Archive manifest
+SHA-256 `59e917ddfb74afe790d7a74b3eb97f13ec6aeae1bd9b7f848649afd3fda15d7f`.
+
+To distinguish an isolated wording error from a general scope problem,
+freeze twelve new cases in `expanded-cases.json`, separate from the original
+immutable 12. Six matched contrast pairs use unrelated synthetic domains:
+active/paused, audit enabled/disabled (Japanese, explicit negative),
+explicitly inclusive versus narrow scope, effective-date boundary,
+actor/role constraint, and conditional retention. Six sufficient and six
+insufficient labels. No case-dependent instructions, no service-specific
+heuristics, no changed gold, no independent holdout claim (developer-designed
+following observed errors). Measure the unchanged v2 instruction on the
+new cohort first to avoid confounding case expansion with a prompt change.
+Then use the evidence to decide whether further instruction changes are
+warranted. The product runtime and existing contracts remain unchanged.
