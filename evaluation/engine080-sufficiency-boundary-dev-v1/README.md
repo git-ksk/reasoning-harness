@@ -351,3 +351,22 @@ operational/accounting failure; retain all attempted and undispatched slots.
 Measure exact labels and false sufficient cases separately. This revised
 input/rubric cohort must not be reported as a same-input accuracy gain over
 previous cohorts. No final-answer or production admission acceptance.
+
+## Audited partial result and bounded continuation
+
+Run 48563337458 at ee78959fb287a0748ed5f8df11e1b7dd5944feed:
+15 parsed, all 15 correct; A-X04 HTTP 503 with unknown usage, 32
+undispatched; 9,910 known total tokens, 172 output tokens. Previously
+problematic S02 correct on the revised input/rubric. Not a same-input
+improvement claim. Exact archive manifest SHA-256
+`a45bed92ee5331ca60388339eee01ccf3d967ef8a7ee7d60ea9c1f388c8f6e7c`.
+Owner requested continuation. Verify the frozen archive and raw replies;
+execute only A-X05 through A-Y24 (32 undispatched slots), with unchanged
+request bytes, model, rubric, schema, pacing and caps. Maximum 33 new API
+attempts including metadata, no retry of A-X04 or fallback. Retain all
+original observations, report integrated counts and known usage separately
+from unknown failed-call usage. For local budget accounting retain the
+existing 16,000-token conservative allowance for unknown failed-call use;
+this is not measured usage or a provider guarantee. Stop on a new operational
+failure. Even if all remaining cases pass, A-X04 remains unscored and the
+48-case diagnostic is incomplete; no production acceptance.

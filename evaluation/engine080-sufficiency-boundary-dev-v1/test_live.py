@@ -119,3 +119,37 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(sum(r['previously_measured'] for r in rows),0)
         self.assertEqual(sum(r['decision'] is not None for r in rows),1)
         self.assertTrue(rows[0]['label_correct'])
+
+    def test_audited_remainder_admission_and_immutable_slots(self):
+        from live import AUDITED, AUDITED_REMAINDER, AUDITED_RUN, AUDITED_HEAD, V2_RUN, V2_HEAD, EXPANDED_RUN, EXPANDED_HEAD, COMPLEX_RUN, COMPLEX_HEAD, REMAINDER_RUN, REMAINDER_HEAD, audited_first_observation, score_revised
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        head='e'*40; ref='refs/heads/'+BRANCH; current=90000000005
+        env={'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':AUDITED_REMAINDER,'GITHUB_RUN_ID':str(current)}
+        def row(id,sha,status,conclusion): return {'id':id,'head_sha':sha,'status':status,'conclusion':conclusion,'run_attempt':1,'head_branch':BRANCH,'event':'workflow_dispatch','path':WORKFLOW}
+        prior=dict(PRIOR);prior.update({FIRST_RUN:FIRST_HEAD,REMAINDER_RUN:REMAINDER_HEAD,V2_RUN:V2_HEAD,EXPANDED_RUN:EXPANDED_HEAD,COMPLEX_RUN:COMPLEX_HEAD,AUDITED_RUN:AUDITED_HEAD})
+        h={'total_count':len(prior)+1,'workflow_runs':[row(current,head,'in_progress',None)]+[row(i,s,'completed','success' if i==EXPANDED_RUN else 'failure') for i,s in prior.items()]}
+        self.assertEqual(admit(env,head,h,audited=True,audited_remainder=True),current)
+        with self.assertRaises(ValueError): admit(env,head,h,audited_remainder=True)
+        with self.assertRaises(ValueError): admit(dict(env,ENGINE080_TARGET=AUDITED),head,h,audited=True)
+        with self.assertRaises(ValueError): admit(env,head,dict(h,total_count=1),audited=True,audited_remainder=True)
+        archive=HERE/f'live-observation-{AUDITED_RUN}'
+        pins=json.loads((HERE/'audited-pins-v1.json').read_text())['slots']
+        manifest=json.loads((archive/'manifest.json').read_text())
+        self.assertEqual(len(manifest['files']),67)
+        self.assertEqual({p.name for p in archive.iterdir()},set(manifest['files'])|{'manifest.json'})
+        for name,digest in manifest['files'].items(): self.assertEqual(hashlib.sha256((archive/name).read_bytes()).hexdigest(),digest)
+        summary=json.loads((archive/'summary.json').read_text())
+        self.assertEqual([x['slot'] for x in summary['slots']],[x['slot'] for x in pins[:16]])
+        self.assertEqual(pins[15]['slot'],'A-X04-sufficiency')
+        self.assertEqual(pins[16]['slot'],'A-X05-sufficiency')
+        self.assertEqual(len(pins[16:]),32)
+        self.assertFalse(any((archive/(x['slot']+'.dispatch.json')).exists() for x in pins[16:]))
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d); (p/'manifest.json').write_text('{}')
+            with self.assertRaises(ValueError): audited_first_observation([],p)
+        rows=score_revised({'A-S01-sufficiency':'{"decision":"sufficient"}','A-X05-sufficiency':'{"decision":"insufficient"}'},[],audited=True)['rows']
+        self.assertEqual(len(rows),48)
+        self.assertEqual(sum(r['decision'] is not None for r in rows),2)
+        self.assertIsNone(next(r for r in rows if r['id']=='A-X04')['decision'])

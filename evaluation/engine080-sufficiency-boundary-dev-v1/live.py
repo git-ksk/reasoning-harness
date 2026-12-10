@@ -26,6 +26,10 @@ REVISED = TARGET + '-v2'
 EXPANDED = TARGET + '-expanded'
 COMPLEX = TARGET + '-complex'
 AUDITED = TARGET + '-audited'
+AUDITED_REMAINDER = AUDITED + '-remainder'
+AUDITED_RUN = 48563337458
+AUDITED_HEAD = 'ee78959fb287a0748ed5f8df11e1b7dd5944feed'
+AUDITED_MANIFEST = 'a45bed92ee5331ca60388339eee01ccf3d967ef8a7ee7d60ea9c1f388c8f6e7c'
 COMPLEX_RUN = 48558500019
 COMPLEX_HEAD = '313e163c010ce8f7cf5b18ae144425c199e28514'
 COMPLEX_MANIFEST = '0ecb9e7b03c026e05c5d8f4c1d8748a0e09a510bbd353e7a2f4f91b8e915552d'
@@ -77,16 +81,17 @@ def pinned(wire):
         rows.append((s,raw))
     return rows
 
-def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False):
-    need(sum((continuation,revised,expanded,complex,audited))<=1,'exclusive_mode')
+def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False):
+    need(sum((continuation,revised,expanded,complex,audited))<=1 and (not audited_remainder or audited),'exclusive_mode')
     prior = dict(PRIOR)
     if continuation or revised or expanded or complex or audited: prior[FIRST_RUN] = FIRST_HEAD
     if revised or expanded or complex or audited: prior[REMAINDER_RUN] = REMAINDER_HEAD
     if expanded or complex or audited: prior[V2_RUN] = V2_HEAD
     if complex or audited: prior[EXPANDED_RUN] = EXPANDED_HEAD
     if audited: prior[COMPLEX_RUN] = COMPLEX_HEAD
+    if audited_remainder: prior[AUDITED_RUN] = AUDITED_HEAD
     ref='refs/heads/'+BRANCH
-    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
+    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
     current=int(env['GITHUB_RUN_ID']); runs=history['workflow_runs']
     need(history['total_count']==len(runs)==len(prior)+1 and len({r['id'] for r in runs})==len(runs),'dispatch_history')
     for r in runs:
@@ -185,20 +190,45 @@ def score_revised(replies,previous,*,expanded=False,complex=False,audited=False)
         result.append({'id':c['id'],'expected':c['expected'],'previous_decision':old.get('sufficiency'),'decision':decision,'label_correct':decision==c['expected'] if decision is not None else None,'eligibility_with_archived_qualification':eligible,'previously_measured':old.get('sufficiency') is not None})
     return {'rows':result,'diagnostic_only':True,'fresh_qualification_calls':0,'final_answer_acceptance':False}
 
-def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False,audited=False):
-    need(sum((continuation,revised,expanded,complex,audited))<=1 and (revised or expanded or complex or audited or scorer is not None),'exclusive_mode')
+def audited_first_observation(rows, archive=None):
+    archive=archive or HERE/f'live-observation-{AUDITED_RUN}'
+    raw=(archive/'manifest.json').read_bytes(); need(sha(raw)==AUDITED_MANIFEST,'audited_first_manifest')
+    m=strict_json(raw); need(m['run_id']==AUDITED_RUN and m['head']==AUDITED_HEAD and {p.name for p in archive.iterdir()}==set(m['files'])|{'manifest.json'},'audited_first_identity')
+    for name,digest in m['files'].items(): need(sha((archive/name).read_bytes())==digest,'audited_first_drift')
+    e=strict_json((archive/'execution.json').read_bytes()); summary=strict_json((archive/'summary.json').read_bytes())
+    need(e['run_id']==AUDITED_RUN and e['head']==AUDITED_HEAD and e['wire_sha256']==e['plan_sha256']==AUDITED_PINS_SHA and e['audited_diagnostic'] is True and e['no_retry_or_fallback'] is True,'audited_first_execution')
+    need(summary['status']=='HOLD' and summary['reason']=='http_status_or_size' and summary['generation_attempts']==16 and summary['unattempted']==32 and summary['metadata_attempts']==1 and summary['usage_may_be_incomplete'] is True,'audited_first_summary')
+    need(len(rows)==48 and len(summary['slots'])==16 and strict_json((archive/'metadata.raw.json').read_bytes())['version']==REVISION,'audited_first_slots')
+    replies={}; total=output=0; call_ids=set()
+    for i,((slot,body),t) in enumerate(zip(rows,summary['slots'])):
+        n=slot['slot']; need(n==t['slot'] and strict_json((archive/(n+'.dispatch.json')).read_bytes())=={'slot':slot,'wire_sha256':sha(body)},'audited_first_dispatch')
+        events=[strict_json(line) for line in (archive/(n+'.http.jsonl')).read_bytes().splitlines()]
+        need([x['event'] for x in events]==['attempt_start','http_headers','http_response'] and len({x['call_id'] for x in events})==1 and events[0]['call_id'] not in call_ids and all(x['attempt']==1 and x['model']==MODEL for x in events),'audited_first_http'); call_ids.add(events[0]['call_id'])
+        if i==15:
+            need(n=='A-X04-sufficiency' and t['state']=='failed' and t['usage_unknown'] is True and events[-1]['status_code']==events[-2]['status_code']==503,'audited_first_failure'); continue
+        need(t['state']=='parsed' and events[-1]['status_code']==events[-2]['status_code']==200,'audited_first_status')
+        u,reply,problem=parse_reply(strict_json((archive/(n+'.raw.json')).read_bytes()),'sufficiency')
+        need(problem is None and reply is not None and u.total_tokens==t['total_tokens'] and u.output_tokens==t['output_tokens'],'audited_first_reply'); replies[n]=reply;total+=u.total_tokens;output+=u.output_tokens
+    need(len(replies)==15 and total==summary['known_total_tokens']==9910 and output==summary['known_output_tokens']==172,'audited_first_usage')
+    need(not any((archive/(slot['slot']+'.dispatch.json')).exists() for slot,_ in rows[16:]),'audited_first_undispatched')
+    scores=score_revised(replies,[],audited=True); need(scores==summary['scores']==strict_json((archive/'scores.json').read_bytes()) and sum(r['label_correct'] is True for r in scores['rows'])==15,'audited_first_score')
+    return replies,summary
+
+def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False):
+    need(sum((continuation,revised,expanded,complex,audited))<=1 and (not audited_remainder or audited) and (revised or expanded or complex or audited or scorer is not None),'exclusive_mode')
     rows=revised_pinned(wire,expanded=expanded,complex=complex,audited=audited) if (revised or expanded or complex or audited) else pinned(wire); head=git('rev-parse','HEAD')
     prior_scores=archived_scores(expanded=expanded,complex=complex,audited=audited) if (revised or expanded or complex or audited) else None
-    previous, first = first_observation(rows) if continuation else ({}, None)
+    previous, first = first_observation(rows) if continuation else audited_first_observation(rows) if audited_remainder else ({}, None)
     if continuation: rows=rows[11:]
+    if audited_remainder: rows=rows[16:]
     need(not git('status','--porcelain','--untracked-files=no'),'dirty_checkout')
     need(not git('diff',RUNTIME,head,'--','crates/reasoning-harness-core/src','crates/reasoning-harness-providers/src','crates/reasoning-harness-cli/src','Cargo.toml','Cargo.lock'),'runtime_drift')
     history=strict_json(subprocess.check_output(['gh','api',f'repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch=feat%2Fengine-080-semantic-maturity&event=workflow_dispatch&per_page=100'],timeout=30))
-    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex,audited=audited)
+    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex,audited=audited,audited_remainder=audited_remainder)
     key=os.environ.pop('GEMINI_API_KEY',''); fingerprint=os.environ.pop('ENGINE620_GEMINI_KEY_SHA256','')
     need(key_matches(key,fingerprint),'credential_binding')
     out.mkdir(parents=True,exist_ok=False)
-    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited})
+    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else AUDITED_RUN if audited_remainder else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited,'audited_remainder':audited_remainder})
     start=time.monotonic(); last=start; attempted=metadata=total=output=0; replies=dict(previous); terminal=[]; reason=None; pending=None
     def send(slot,method,path,body):
         raw,events=exchange(key,method,path,body,lambda e:write(out/(slot+'.http.jsonl'),e,append=True))
@@ -242,10 +272,10 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
     except Exception: reason='scoring_failure'
     result={'status':status,'reason':reason,'metadata_attempts':metadata,'generation_attempts':attempted,'unattempted':len(rows)-attempted,'known_total_tokens':total,'known_output_tokens':output,'usage_may_be_incomplete':pending is not None,'slots':terminal,'scores':scores,'release_accepted':False}
     if first:
-        result['integrated']={'generation_attempts':11+attempted,'metadata_attempts':1+metadata,'parsed':len(replies),'unattempted':len(rows)-attempted,'known_total_tokens':first['known_total_tokens']+total,'known_output_tokens':first['known_output_tokens']+output,'usage_may_be_incomplete':True,'retained_failed_slot':'S06-binding','status':'HOLD_UNPAIRED'}
+        result['integrated']={'generation_attempts':first['generation_attempts']+attempted,'metadata_attempts':first['metadata_attempts']+metadata,'parsed':len(replies),'unattempted':len(rows)-attempted,'known_total_tokens':first['known_total_tokens']+total,'known_output_tokens':first['known_output_tokens']+output,'usage_may_be_incomplete':True,'retained_failed_slot':'A-X04-sufficiency' if audited_remainder else 'S06-binding','status':'HOLD_INCOMPLETE' if audited_remainder else 'HOLD_UNPAIRED'}
     write(out/'summary.json',result);print(json.dumps(result));return int(status!='COMPLETE_DIAGNOSTIC')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');p.add_argument('--audited',action='store_true');a=p.parse_args()
-    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex,audited=a.audited))
+    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');p.add_argument('--audited',action='store_true');p.add_argument('--audited-remainder',action='store_true');a=p.parse_args()
+    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex,audited=a.audited or a.audited_remainder,audited_remainder=a.audited_remainder))
     except Exception: print('HOLD: exact CI admission failed; no retry');raise SystemExit(1)
