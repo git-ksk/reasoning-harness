@@ -191,3 +191,40 @@ the runner reserves an additional 16,000 tokens against the remaining
 local diagnostic budget, not an assertion of measured consumption.
 Integrated status remains HOLD_UNPAIRED even if all ten remaining
 requests succeed. No change to product runtime or evaluation labels.
+
+## Integrated measured result — hold adoption
+
+Remainder run 48549059862 at 326ccebefee28b1d1972af965907f56d3eba9faa:
+all ten remaining generation requests parsed, no new dispatch failure.
+Integrated 21 generation attempts, 20 parsed, one retained 503 with unknown
+usage, zero undispatched, two metadata attempts, 16,038 known total tokens
+and 475 known output tokens. Both archives preserve original observations.
+Offline typed scorer replay agrees exactly with the integrated scores.
+
+Six paired cases: current relevance matches the desired eligibility on 2/6;
+proposed eligibility 4/6; candidate alone 5/7. Current relevance and new
+eligibility are distinct intermediate decisions; no answer-quality claim.
+Two observed false eligible cases (S02 wrong operation state and S07 future
+effective time); S04 conflict and S09 multi-facet question improve. S06
+candidate is correct but unpaired. Paired arm tokens 11,246 versus 9,652
+(-14.17%); summed physical generation latency 13,752 versus 18,937 ms
+(+37.70%), excluding pacing, with the measured common qualification charged
+to both arms. No release acceptance or adoption. Do not repeat S06 merely
+to fill the denominator or change existing labels.
+
+Next decision: retain the objective scope/time/authority constraints where
+trusted structured metadata actually exists. EvidenceQualificationInspector
+already compares host-owned EvidenceRequirement against EvidenceMetadata,
+but selects candidates using a structured fact key. The synthetic source-local
+carrier deliberately has no facts or trusted metadata. Neither fabricating a
+fact nor treating a model's inferred date or state as trusted metadata is a
+valid reuse. Missing metadata remains unknown. For unstructured prose the
+remaining semantic scope error requires a question-specific assessment; a
+compact three-way sufficiency label alone does not expose which conditions
+were compared. Prefer a narrowly bounded revision of the existing assessment
+instructions, with explicit state and as-of checks, then actual adverse-case
+measurement using unchanged call count. No new phrase dictionaries, public
+protocol, or blanket admission. Preserve all 31 historical controls and
+existing authority/citation floors. A further candidate must demonstrate
+zero false eligibility on adverse controls before any integration decision.
+The full real-document question remains unresolved. Product runtime unchanged.

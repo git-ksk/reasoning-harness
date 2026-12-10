@@ -138,3 +138,17 @@ meta-proposition is not an answer or trusted fact. Actual semantic
 performance and safe integration are unproven; no change to public APIs,
 materialization, live routes or product behavior. See the preflight README
 for results, limitations and prospective free-only measurement gate.
+
+### P1 — measured substitution result and decision
+
+The existing sufficiency diagnostic improved paired intermediate eligibility
+from 2/6 to 4/6, with 14.17% lower reported paired tokens but 37.70% greater
+summed generation latency. Candidate-only 5/7; 20/21 valid generation outputs,
+one provider 503 retained. Two false eligible results (wrong operation state
+and future effective date) prohibit adoption. See the frozen integrated
+observations and next decision in the sufficiency-boundary evaluation README.
+Existing trusted structured scope and temporal qualification should be reused
+where applicable; its structured-fact requirement cannot be satisfied by
+invented facts or by promoting natural-language model advice to metadata.
+Unstructured conditions need question-specific semantic assessment. No product
+change or additional provider dispatch in this checkpoint.
