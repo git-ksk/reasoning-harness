@@ -1,0 +1,3 @@
+{"event":"attempt_start","call_id":"e3fbcbcf78ba4daebd0ac6a1102b77d1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":0}
+{"event":"http_headers","call_id":"e3fbcbcf78ba4daebd0ac6a1102b77d1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":608,"status_code":200}
+{"event":"http_response","call_id":"e3fbcbcf78ba4daebd0ac6a1102b77d1","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":613,"status_code":200}

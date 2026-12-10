@@ -164,3 +164,30 @@ and deadline, immutable terminal slot evidence, and no retries or fallback.
 An adapter-returned model identity alone is not a raw provider metadata
 proof. Preserve the retired research archives and existing workflow
 behavior. No changes to runtime, shared workflow, secrets or deployment.
+
+## First live observation and bounded remainder (2026-12-10)
+
+Run 48539782411 at b93a467ac84bb8cc2557b38673e0943570f33d14:
+10 parsed generation slots, one HTTP 503 (S06-binding; unknown usage),
+10 undispatched slots, one metadata request, 7,843 known total tokens.
+The three complete paired cases are S01/S02/S04. Current relevance
+matches the desired eligibility on 1/3, proposed eligibility on 2/3;
+these intermediate decisions are not final-answer acceptance. S02 is
+an observed false eligibility for the proposed method. Paired reported
+usage 5,682 versus 4,890 tokens, -13.94%; summed request latencies
+4,514 versus 5,033 ms. Preserve all failures and denominators.
+
+The immutable first observation manifest SHA-256 is
+`0574d9d36219096e78600d6d205ddbed9a824e2585dfbd7edbb2a066cef3c740`.
+Owner-requested continuation is restricted to the ten previously
+undispatched slots, starting S06-qualification. The failed S06-binding
+is never replayed or counted as a successful response. A separate
+first-attempt-only remainder selector reuses the same transport,
+wire pins, scorer and accounting. It verifies the exact original
+archive, dispatch history and runtime before reading credentials.
+The extra metadata check makes the combined ceiling 21 generation
+attempts and two metadata requests. Unknown usage remains unknown;
+the runner reserves an additional 16,000 tokens against the remaining
+local diagnostic budget, not an assertion of measured consumption.
+Integrated status remains HOLD_UNPAIRED even if all ten remaining
+requests succeed. No change to product runtime or evaluation labels.

@@ -1,7 +1,7 @@
 import copy
 import json
 import unittest
-from live import admit, parse_reply, PRIOR, REPO, BRANCH, WORKFLOW, TARGET, MODEL
+from live import admit, parse_reply, PRIOR, REPO, BRANCH, WORKFLOW, TARGET, MODEL, CONTINUATION, FIRST_RUN, FIRST_HEAD, HERE, first_observation, WIRE_SHA
 
 class LiveTests(unittest.TestCase):
     def test_identity_and_history_deny(self):
@@ -10,6 +10,12 @@ class LiveTests(unittest.TestCase):
         def row(id,sha,status,conclusion): return {'id':id,'head_sha':sha,'status':status,'conclusion':conclusion,'run_attempt':1,'head_branch':BRANCH,'event':'workflow_dispatch','path':WORKFLOW}
         history={'total_count':4,'workflow_runs':[row(current,head,'in_progress',None)]+[row(i,s,'completed','failure') for i,s in PRIOR.items()]}
         self.assertEqual(admit(env,head,history),current)
+        successor=copy.deepcopy(history)
+        successor['workflow_runs'].append(row(FIRST_RUN,FIRST_HEAD,'completed','failure'))
+        successor['total_count']+=1
+        self.assertEqual(admit(dict(env,ENGINE080_TARGET=CONTINUATION),head,successor,continuation=True),current)
+        with self.assertRaises(ValueError): admit(env,head,successor)
+        with self.assertRaises(ValueError): admit(dict(env,ENGINE080_TARGET=CONTINUATION),head,history,continuation=True)
         for k in ('GITHUB_RUN_ATTEMPT','GITHUB_WORKFLOW_SHA','ENGINE080_TARGET','GITHUB_REF'):
             with self.assertRaises(ValueError): admit(dict(env,**{k:'wrong'}),head,history)
         for mutation in ('duplicate','incomplete','prior'):
@@ -29,3 +35,20 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(parse_reply(response('{"identity_scope":"wrong","relation_scope":"requested_relation","scope_risk":"none"}'),'qualification')[2],'invalid_output')
         for mutate in ({'model':'other'},{'usage':{}},{'usage':{'total_input_tokens':100,'total_output_tokens':193,'total_tokens':293}}):
             with self.assertRaises(ValueError):parse_reply(dict(d,**mutate),'sufficiency')
+
+    def test_first_archive_immutable_and_remainder_scope(self):
+        import hashlib
+        from pathlib import Path
+        archive=HERE/f'live-observation-{FIRST_RUN}'
+        manifest=json.loads((archive/'manifest.json').read_text())
+        self.assertEqual(len(manifest['files']),47)
+        self.assertEqual({p.name for p in archive.iterdir()},set(manifest['files'])|{'manifest.json'})
+        for name,digest in manifest['files'].items():
+            self.assertEqual(hashlib.sha256((archive/name).read_bytes()).hexdigest(),digest)
+        pins=json.loads((HERE/'paired-pins.json').read_text())['slots']
+        summary=json.loads((archive/'summary.json').read_text())
+        self.assertEqual([s['slot'] for s in summary['slots']],[s['slot'] for s in pins[:11]])
+        self.assertEqual(summary['slots'][-1]['slot'],'S06-binding')
+        self.assertEqual(pins[11]['slot'],'S06-qualification')
+        self.assertEqual(len(pins[11:]),10)
+        self.assertFalse(any((archive/(s['slot']+'.dispatch.json')).exists() for s in pins[11:]))

@@ -21,6 +21,10 @@ REPO = 'git-ksk/reasoning-harness'
 BRANCH = 'feat/engine-080-semantic-maturity'
 WORKFLOW = '.github/workflows/google-quota-single-probe.yml'
 TARGET = 'existing-sufficiency-080'
+CONTINUATION = TARGET + '-remainder'
+FIRST_RUN = 48539782411
+FIRST_HEAD = 'b93a467ac84bb8cc2557b38673e0943570f33d14'
+FIRST_MANIFEST = '0574d9d36219096e78600d6d205ddbed9a824e2585dfbd7edbb2a066cef3c740'
 RUNTIME = 'ec1ee29f53ae4d9dcca6525cfde4ed68696355af'
 PINS_SHA = '94c7c065178b2021dddb4b77f046105dceaf0eb2c45aaf1e6a1e024f6061e500'
 WIRE_SHA = '07d2a304f6a4faae1d53c8b2615505984cf4c74a799657a36647a046e397cad3'
@@ -50,16 +54,18 @@ def pinned(wire):
         rows.append((s,raw))
     return rows
 
-def admit(env,head,history):
+def admit(env,head,history,*,continuation=False):
+    prior = dict(PRIOR)
+    if continuation: prior[FIRST_RUN] = FIRST_HEAD
     ref='refs/heads/'+BRANCH
-    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':TARGET}.items()),'ci_identity')
+    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':CONTINUATION if continuation else TARGET}.items()),'ci_identity')
     current=int(env['GITHUB_RUN_ID']); runs=history['workflow_runs']
-    need(history['total_count']==len(runs)==len(PRIOR)+1 and len({r['id'] for r in runs})==len(runs),'dispatch_history')
+    need(history['total_count']==len(runs)==len(prior)+1 and len({r['id'] for r in runs})==len(runs),'dispatch_history')
     for r in runs:
         need(r['run_attempt']==1 and r['head_branch']==BRANCH and r['event']=='workflow_dispatch' and r['path'].split('@',1)[0]==WORKFLOW,'run_identity')
         if r['id']==current: need(r['head_sha']==head and r['status']=='in_progress','current_identity')
-        else: need(PRIOR.get(r['id'])==r['head_sha'] and r['status']=='completed' and r['conclusion']=='failure','prior_identity')
-    need(current not in PRIOR and any(r['id']==current for r in runs),'current_missing')
+        else: need(prior.get(r['id'])==r['head_sha'] and r['status']=='completed' and r['conclusion']=='failure','prior_identity')
+    need(current not in prior and any(r['id']==current for r in runs),'current_missing')
     return current
 
 def parse_reply(data,stage):
@@ -80,17 +86,50 @@ def parse_reply(data,stage):
         return u,text,None
     except (ValueError,KeyError,TypeError): return u,None,'invalid_output'
 
-def run(out,wire,scorer):
+def first_observation(rows, archive=None):
+    archive = archive or HERE / f'live-observation-{FIRST_RUN}'
+    raw = (archive/'manifest.json').read_bytes()
+    need(sha(raw)==FIRST_MANIFEST,'first_manifest')
+    manifest=strict_json(raw)
+    need(manifest['run_id']==FIRST_RUN and manifest['head']==FIRST_HEAD,'first_identity')
+    need({p.name for p in archive.iterdir()}==set(manifest['files'])|{'manifest.json'},'first_file_set')
+    for name,digest in manifest['files'].items():
+        need(sha((archive/name).read_bytes())==digest,'first_artifact_drift')
+    summary=strict_json((archive/'summary.json').read_bytes())
+    execution=strict_json((archive/'execution.json').read_bytes())
+    need(execution['run_id']==FIRST_RUN and execution['head']==FIRST_HEAD and execution['wire_sha256']==WIRE_SHA and execution['plan_sha256']==PINS_SHA,'first_execution')
+    need(summary['generation_attempts']==11 and summary['metadata_attempts']==1 and summary['unattempted']==10 and summary['status']=='HOLD' and summary['reason']=='http_status_or_size','first_summary')
+    need(len(rows)==21 and [x['slot'] for x in summary['slots']]==[s['slot'] for s,_ in rows[:11]],'first_slot_order')
+    replies={};total=output=0
+    for index,(slot,body) in enumerate(rows[:11]):
+        name=slot['slot']; dispatch=strict_json((archive/(name+'.dispatch.json')).read_bytes())
+        need(dispatch=={'slot':slot,'wire_sha256':sha(body)},'first_dispatch_pin')
+        events=[strict_json(line) for line in (archive/(name+'.http.jsonl')).read_bytes().splitlines()]
+        need([e['event'] for e in events]==['attempt_start','http_headers','http_response'] and len({e['call_id'] for e in events})==1,'first_http')
+        if index==10:
+            need(name=='S06-binding' and events[-1]['status_code']==503 and summary['slots'][index]['usage_unknown'] is True,'first_failure')
+            continue
+        need(events[-1]['status_code']==200,'first_http_status')
+        u,text,problem=parse_reply(strict_json((archive/(name+'.raw.json')).read_bytes()),slot['stage'])
+        need(problem is None and text is not None and summary['slots'][index]['state']=='parsed','first_reply')
+        total+=u.total_tokens;output+=u.output_tokens;replies[name]=text
+    need(total==summary['known_total_tokens']==7843 and output==summary['known_output_tokens']==224,'first_usage')
+    need(not any((archive/(s['slot']+'.dispatch.json')).exists() for s,_ in rows[11:]),'first_remaining')
+    return replies,summary
+
+def run(out,wire,scorer,*,continuation=False):
     rows=pinned(wire); head=git('rev-parse','HEAD')
+    previous, first = first_observation(rows) if continuation else ({}, None)
+    if continuation: rows=rows[11:]
     need(not git('status','--porcelain','--untracked-files=no'),'dirty_checkout')
     need(not git('diff',RUNTIME,head,'--','crates/reasoning-harness-core/src','crates/reasoning-harness-providers/src','crates/reasoning-harness-cli/src','Cargo.toml','Cargo.lock'),'runtime_drift')
     history=strict_json(subprocess.check_output(['gh','api',f'repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch=feat%2Fengine-080-semantic-maturity&event=workflow_dispatch&per_page=100'],timeout=30))
-    current=admit(os.environ,head,history)
+    current=admit(os.environ,head,history,continuation=continuation)
     key=os.environ.pop('GEMINI_API_KEY',''); fingerprint=os.environ.pop('ENGINE620_GEMINI_KEY_SHA256','')
     need(key_matches(key,fingerprint),'credential_binding')
     out.mkdir(parents=True,exist_ok=False)
-    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':WIRE_SHA,'plan_sha256':PINS_SHA,'credential_binding':True,'max_attempts':22,'no_retry_or_fallback':True})
-    start=time.monotonic(); last=start; attempted=metadata=total=output=0; replies={}; terminal=[]; reason=None; pending=None
+    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':WIRE_SHA,'plan_sha256':PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else None})
+    start=time.monotonic(); last=start; attempted=metadata=total=output=0; replies=dict(previous); terminal=[]; reason=None; pending=None
     def send(slot,method,path,body):
         raw,events=exchange(key,method,path,body,lambda e:write(out/(slot+'.http.jsonl'),e,append=True))
         need([e['event'] for e in events]==['attempt_start','http_headers','http_response'] and len({e['call_id'] for e in events})==1,'http_evidence')
@@ -103,12 +142,12 @@ def run(out,wire,scorer):
         for slot,body in rows:
             delay=max(0,INTERVAL-(time.monotonic()-last));time.sleep(delay)
             need(time.monotonic()-last>=INTERVAL and time.monotonic()-start+305<=MAX_SECONDS,'deadline_or_pacing')
-            need(attempted<MAX_SLOTS and total+len(body)+2048<=MAX_TOTAL and output+CAP<=MAX_SLOTS*CAP,'prospective_budget')
+            need(attempted<len(rows) and total+len(body)+2048+(first['known_total_tokens']+16000 if first else 0)<=MAX_TOTAL and output+CAP<=(len(rows)*CAP),'prospective_budget')
             pending=slot['slot']; write(out/(pending+'.dispatch.json'),{'slot':slot,'wire_sha256':sha(body)})
             attempted+=1;last=time.monotonic()
             data=send(pending,'POST','/v1beta/interactions',body)
             u,text,problem=parse_reply(data,slot['stage']);total+=u.total_tokens;output+=u.output_tokens
-            need(total<=MAX_TOTAL and output<=MAX_SLOTS*CAP,'observed_budget')
+            need(total+(first['known_total_tokens']+16000 if first else 0)<=MAX_TOTAL and output<=len(rows)*CAP,'observed_budget')
             if problem:
                 need(action(Failure.MODEL_OUTPUT,u)==Action.CONTINUE,'failure_policy')
             else: replies[pending]=text
@@ -126,10 +165,12 @@ def run(out,wire,scorer):
         complete=attempted==MAX_SLOTS and len(replies)==MAX_SLOTS and all(r['old_relevant'] is not None and r['new_eligible'] is not None and r['sufficiency'] is not None for r in scores['rows'])
         if complete and reason is None: status='COMPLETE_DIAGNOSTIC' if all(r['new_eligible']==r['expected_eligible'] and r['sufficiency']==r['expected'] for r in scores['rows']) else 'HOLD_QUALITY'
     except Exception: reason='scoring_failure'
-    result={'status':status,'reason':reason,'metadata_attempts':metadata,'generation_attempts':attempted,'unattempted':MAX_SLOTS-attempted,'known_total_tokens':total,'known_output_tokens':output,'usage_may_be_incomplete':pending is not None,'slots':terminal,'scores':scores,'release_accepted':False}
+    result={'status':status,'reason':reason,'metadata_attempts':metadata,'generation_attempts':attempted,'unattempted':len(rows)-attempted,'known_total_tokens':total,'known_output_tokens':output,'usage_may_be_incomplete':pending is not None,'slots':terminal,'scores':scores,'release_accepted':False}
+    if first:
+        result['integrated']={'generation_attempts':11+attempted,'metadata_attempts':1+metadata,'parsed':len(replies),'unattempted':len(rows)-attempted,'known_total_tokens':first['known_total_tokens']+total,'known_output_tokens':first['known_output_tokens']+output,'usage_may_be_incomplete':True,'retained_failed_slot':'S06-binding','status':'HOLD_UNPAIRED'}
     write(out/'summary.json',result);print(json.dumps(result));return int(status!='COMPLETE_DIAGNOSTIC')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path,required=True);a=p.parse_args()
-    try: raise SystemExit(run(a.out,a.wire,a.scorer))
+    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path,required=True);p.add_argument('--remainder',action='store_true');a=p.parse_args()
+    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder))
     except Exception: print('HOLD: exact CI admission failed; no retry');raise SystemExit(1)
