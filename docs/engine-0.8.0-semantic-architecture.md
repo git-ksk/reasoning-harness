@@ -1,6 +1,6 @@
 # Engine 0.8.0 — scoped semantic architecture (#634, #665, #666, #635)
 
-Status: approved development direction; staged implementation, not acceptance.
+Status: historical staged design; product integration of the scoped advisory prototype is frozen by the owner-approved 2026-12-10 scope decision below. Not acceptance.
 Baseline: released engine-v0.7.6 (741b7b37). Earlier APIs and observations
 remain immutable as historical contracts. Current branch is a draft.
 
@@ -471,3 +471,77 @@ requests. Exact prior observations and one current dispatch are
 required; old routes remain closed. 32 offline evaluation and 13
 governance groups, Core 393, flat 20, grouped 14, related 29 and
 unchanged 14 legacy replay rows pass. No new model observations yet.
+
+## 2026-12-10 — owner-approved scope freeze after v3 measurement
+
+Decision: continue Engine 0.8.0 as an incremental successor of the released
+0.7.6 architecture. Do not integrate or extend the experimental scoped
+advisory transport (verbose/compact/grouped v1–v3) into the product path.
+Do not dispatch another feasibility variant or increase output ceilings to
+rescue it under this scope. Historical observations and exact runtime
+coordinates remain immutable. This supersedes the earlier prospective
+integration plan; it does not retroactively change its experimental results.
+
+Evidence: [run 48438802823](https://github.com/git-ksk/reasoning-harness/actions/runs/48438802823)
+at cc5588e25924c55355041138c6447bb4521f2387, attempt 1. Six generation
+slots and one metadata request, six HTTP 200 completions, zero scored
+slots, five invalid-advice slots and one incomplete response. 3,787 input,
+2,735 output and 6,522 total reported generation tokens, no retry/fallback
+or unattempted slots, complete usage accounting. Diagnostic 768-token
+ceiling; not a production budget. The original live and offline JSON/JSONL
+records are preserved with SHA-256 manifest in
+`evaluation/engine080-scoped-feasibility-v1/live-observation-48438802823`
+(transient pacer file excluded). The raw outputs show duplicate or
+incompatible facets and role/membership errors; precise rejection-path
+attribution still requires offline review. No new release or live
+authorization. The v3 one-shot dispatch is consumed.
+
+### Frozen product requirements
+
+- #634: preserve existing public APIs, provider-neutral advisory stages,
+  deterministic authority, exact original evidence/conditions/citations,
+  qualification, verification, finalization and budget guards. Retain
+  behavior-preserving responsibility separation, source-span integrity and
+  demonstrably useful typed helpers. Do not replace the architecture.
+- #665/#666: address reproduced launch/platform and real-document
+  operation-scope residuals with minimal composable changes, not
+  service-specific exceptions, guessed semantic equivalence or relaxed
+  evidence gates. Preserve negatives, unknowns, conflicts and multilingual
+  coverage. Unresolved cases must remain unresolved when support cannot
+  be demonstrated.
+- #635: retain measured stage-cost audit. No mandatory extra model stage,
+  no weakening independent judgment and no speculative cost optimization.
+  Compare equal-outcome calls/tokens/latency separately from newly
+  recovered answers; defer changes when no redundancy is established.
+- #488/#489/#491 remain conditional, #531/#620 and CLI #637 gates unchanged.
+  No changes to released tags or historical gold, no acceptance by
+  agreement alone, no paid fallback.
+
+### Execution order and acceptance gates
+
+1. Pin 0.7.6 and current candidate; evaluate the same three feasibility
+   scenarios through the existing product path with independently frozen
+   answer/withholding/citation criteria. First use offline controls and
+   identify exact residual gates; any live comparison must be a separate
+   bounded free-only prospective plan under #660, not replay of v1–v3.
+   Do not compare experimental wire scores with final-answer scores as if
+   equivalent. Retain the 14-case and 17-case diagnostics separately.
+2. Separate unadopted experimental APIs, transport, comparator-specific
+   code and evaluation routes from the release surface, preserving exact
+   historical code/observations via immutable revisions and manifests.
+   Review actual dependencies before removal; retain shared helpers used
+   by the existing path. Keep existing one-shot guards and historical
+   workflows/evidence intact until a reviewed archival plan is accepted.
+3. Fix only evidenced residuals with small independent changes,
+   prospective positive/adversarial negatives, full source/authority
+   checks and no regression. No new universal semantic grammar.
+4. Compare the actual affected product path on identical pinned inputs
+   and provider conditions, measure quality, physical usage and latency,
+   preserve failed slots. Require full locked CI/Clippy, exact citations,
+   no unsupported exposure, appropriate L3/L4 and independent acceptance
+   before merge/release. No claim of general superiority from known cases.
+
+Freeze is a scope decision, not completion or a waiver. #634/#635/#665/
+#666 remain open; the current PR remains Draft. Any substantial extension
+requires a separate reviewed scope decision. No runtime changes are
+authorized by this documentation checkpoint alone.

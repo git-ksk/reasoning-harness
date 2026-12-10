@@ -1,0 +1,1 @@
+{"id":"F02","arm":"qualification","failure":"model_output","reason":"invalid_advice","decision":"continue","usage":{"input_tokens":653,"output_tokens":329,"total_tokens":982}}

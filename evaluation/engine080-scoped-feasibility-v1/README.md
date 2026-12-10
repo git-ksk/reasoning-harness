@@ -1,5 +1,9 @@
 # Grouped compact transport feasibility (proposed; NOT admitted)
 
+## Historical record — scope frozen 2026-12-10
+
+The owner-approved [product scope decision](../../docs/engine-0.8.0-semantic-architecture.md#2026-12-10--owner-approved-scope-freeze-after-v3-measurement) supersedes prospective dispatch/integration text below. v1–v3 are frozen research evidence; the v3 route was consumed by run 48438802823 (6/6 attempted, 0/6 scored, HOLD_MODEL_OUTPUT, 6,522 known total tokens). Do not replay or extend these experiments under the 0.8.0 product scope. Preserve original observations and guards. No release acceptance.
+
 This is a bounded development probe, not release acceptance, a live
 runner or proof of semantic validity. Freeze exact source parts, target
 question and expected semantic assertions before dispatch. Keep gold

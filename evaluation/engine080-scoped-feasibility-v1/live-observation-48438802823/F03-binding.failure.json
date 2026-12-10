@@ -1,0 +1,1 @@
+{"id":"F03","arm":"binding","failure":"model_output","reason":"invalid_advice","decision":"continue","usage":{"input_tokens":623,"output_tokens":460,"total_tokens":1083}}

@@ -1,0 +1,1 @@
+{"score":{"case_id":"F01","comparison":null,"live_authorized":false,"stages":[{"error":"malformed scoped advice","score":"invalid","stage":"binding"}],"strict_gold_pass":false},"usage":{"input_tokens":615,"output_tokens":495,"total_tokens":1110}}
