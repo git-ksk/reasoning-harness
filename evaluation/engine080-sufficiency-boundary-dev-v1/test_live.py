@@ -87,3 +87,19 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(sum(r['previously_measured'] for r in rows),0)
         self.assertEqual(sum(r['decision'] is not None for r in rows),1)
         self.assertTrue(rows[0]['label_correct'])
+
+    def test_complex_scope_and_partial_scoring(self):
+        from live import COMPLEX, V2_RUN, V2_HEAD, EXPANDED_RUN, EXPANDED_HEAD, REMAINDER_RUN, REMAINDER_HEAD, archived_scores, score_revised
+        head='c'*40; ref='refs/heads/'+BRANCH; current=90000000003
+        env={'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':COMPLEX,'GITHUB_RUN_ID':str(current)}
+        def row(id,sha,status,conclusion): return {'id':id,'head_sha':sha,'status':status,'conclusion':conclusion,'run_attempt':1,'head_branch':BRANCH,'event':'workflow_dispatch','path':WORKFLOW}
+        prior=dict(PRIOR);prior.update({FIRST_RUN:FIRST_HEAD,REMAINDER_RUN:REMAINDER_HEAD,V2_RUN:V2_HEAD,EXPANDED_RUN:EXPANDED_HEAD})
+        h={'total_count':len(prior)+1,'workflow_runs':[row(current,head,'in_progress',None)]+[row(i,s,'completed','success' if i==EXPANDED_RUN else 'failure') for i,s in prior.items()]}
+        self.assertEqual(admit(env,head,h,complex=True),current)
+        with self.assertRaises(ValueError): admit(env,head,h,complex=True,expanded=True)
+        with self.assertRaises(ValueError): admit(env,head,dict(h,total_count=1),complex=True)
+        rows=score_revised({'Y01-sufficiency':'{"decision":"sufficient"}'},archived_scores(complex=True),complex=True)['rows']
+        self.assertEqual(len(rows),24)
+        self.assertEqual(sum(r['previously_measured'] for r in rows),0)
+        self.assertEqual(sum(r['decision'] is not None for r in rows),1)
+        self.assertTrue(rows[0]['label_correct'])

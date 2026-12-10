@@ -277,3 +277,28 @@ following observed errors). Measure the unchanged v2 instruction on the
 new cohort first to avoid confounding case expansion with a prompt change.
 Then use the evidence to decide whether further instruction changes are
 warranted. The product runtime and existing contracts remain unchanged.
+
+## Expanded result and harder cohort
+
+The first twelve contrast cases all passed under the unchanged v2 prompt
+(run 48556223632 at 2688638c4644bc8059fee6f62dc3131a750017a5).
+12/12 parsed, 12/12 exact labels, 7,338 reported total tokens, 138 output
+tokens. Combined original and expanded cohorts: 23/24 exact labels. S02
+remains a false sufficient. Expanded observation verified against exact
+wire pins and replayed scoring; manifest SHA-256
+`36f1d4052abb1b4cad1e9e378c3565e6eb81a75a2b64ebf015e80f576e701939`.
+
+Freeze 24 additional synthetic developer cases, Y01–Y24, in
+`complex-cases.json`: 10 sufficient, 11 insufficient, three mixed.
+Cases cover longer contextual passages, different governing clauses,
+cross-condition joins, conflicting same-scope rules, exceptions, actor/plan
+and numeric thresholds, publication versus effective dates, explicit negative
+answers, injection and bilingual examples. Original and expanded cohorts
+remain unchanged. No independent holdout or real official-document claim.
+Use exactly the same v2 instruction, model, seed, schema and cap. The fixed
+new wire manifest SHA-256 is
+`4c2180b7b7aae54dcbe3a4c4f4e48ffd0498bed751f5647d276d17c39e980349`.
+One measurement of the 24 new slots plus metadata, no retries or fallback;
+reuse the original runner and scorer. The result is a diagnostic, not a
+product integration or release gate. Keep the existing one failed label in
+the denominator; additional successful cases cannot waive it.

@@ -257,22 +257,30 @@ async fn malformed_incomplete_and_unaccounted_outputs_are_not_eligible() {
 // extracted metadata supplied to the classifier. All 12 frozen cases are used.
 #[tokio::test]
 async fn revised_applicability_instruction_wire() {
-    revised_applicability_wire(false).await;
+    revised_applicability_wire("revised").await;
 }
 
 #[tokio::test]
 async fn expanded_applicability_instruction_wire() {
-    revised_applicability_wire(true).await;
+    revised_applicability_wire("expanded").await;
 }
 
-async fn revised_applicability_wire(expanded: bool) {
+#[tokio::test]
+async fn complex_applicability_instruction_wire() {
+    revised_applicability_wire("complex").await;
+}
+
+async fn revised_applicability_wire(cohort: &str) {
     let mut pins = Vec::new();
-    let case_text = if expanded {
-        include_str!(
+    let case_text = match cohort {
+        "expanded" => include_str!(
             "../../../evaluation/engine080-sufficiency-boundary-dev-v1/expanded-cases.json"
-        )
-    } else {
-        fixture::CASES
+        ),
+        "complex" => include_str!(
+            "../../../evaluation/engine080-sufficiency-boundary-dev-v1/complex-cases.json"
+        ),
+        "revised" => fixture::CASES,
+        _ => panic!("unknown cohort"),
     };
     let rows: Vec<fixture::Case> = serde_json::from_str(case_text).unwrap();
     for c in rows {
@@ -317,10 +325,10 @@ async fn revised_applicability_wire(expanded: bool) {
         );
         let slot = format!("{}-sufficiency", c.id);
         pins.push(json!({"slot":slot,"case_id":c.id,"stage":"sufficiency","max_output_tokens":CAP,"seed":74001,"model_request_sha256":digest(&serde_json::to_vec(&request).unwrap()),"wire_sha256":digest(&raw),"wire_bytes":raw.len()}));
-        if let Some(dir) = std::env::var_os(if expanded {
-            "ENGINE080_P1_EXPANDED_WIRE_EXPORT"
-        } else {
-            "ENGINE080_P1_REVISED_WIRE_EXPORT"
+        if let Some(dir) = std::env::var_os(match cohort {
+            "expanded" => "ENGINE080_P1_EXPANDED_WIRE_EXPORT",
+            "complex" => "ENGINE080_P1_COMPLEX_WIRE_EXPORT",
+            _ => "ENGINE080_P1_REVISED_WIRE_EXPORT",
         }) {
             let mut file = std::fs::OpenOptions::new()
                 .write(true)
@@ -331,11 +339,17 @@ async fn revised_applicability_wire(expanded: bool) {
             file.sync_all().unwrap();
         }
     }
-    assert_eq!(pins.len(), 12);
-    let expected: Value = serde_json::from_str(if expanded {
-        include_str!("../../../evaluation/engine080-sufficiency-boundary-dev-v1/expanded-pins.json")
-    } else {
-        include_str!("../../../evaluation/engine080-sufficiency-boundary-dev-v1/revised-pins.json")
+    assert_eq!(pins.len(), if cohort == "complex" { 24 } else { 12 });
+    let expected: Value = serde_json::from_str(match cohort {
+        "complex" => include_str!(
+            "../../../evaluation/engine080-sufficiency-boundary-dev-v1/complex-pins.json"
+        ),
+        "expanded" => include_str!(
+            "../../../evaluation/engine080-sufficiency-boundary-dev-v1/expanded-pins.json"
+        ),
+        _ => include_str!(
+            "../../../evaluation/engine080-sufficiency-boundary-dev-v1/revised-pins.json"
+        ),
     })
     .unwrap();
     assert_eq!(
