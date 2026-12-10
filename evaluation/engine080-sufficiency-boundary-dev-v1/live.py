@@ -25,6 +25,12 @@ CONTINUATION = TARGET + '-remainder'
 REVISED = TARGET + '-v2'
 EXPANDED = TARGET + '-expanded'
 COMPLEX = TARGET + '-complex'
+AUDITED = TARGET + '-audited'
+COMPLEX_RUN = 48558500019
+COMPLEX_HEAD = '313e163c010ce8f7cf5b18ae144425c199e28514'
+COMPLEX_MANIFEST = '0ecb9e7b03c026e05c5d8f4c1d8748a0e09a510bbd353e7a2f4f91b8e915552d'
+AUDITED_PINS_SHA = '2435fd7770e5ae0ce5e4e3a15e742801f325d13967eb06275e495aa3593afb6b'
+AUDITED_CASES_SHA = 'ae5ebceebd3e1a0616acb6ba1b6bb1e9b687c00a047cfbde534b0cf57e7adaae'
 EXPANDED_RUN = 48556223632
 EXPANDED_HEAD = '2688638c4644bc8059fee6f62dc3131a750017a5'
 EXPANDED_MANIFEST = '36f1d4052abb1b4cad1e9e378c3565e6eb81a75a2b64ebf015e80f576e701939'
@@ -71,15 +77,16 @@ def pinned(wire):
         rows.append((s,raw))
     return rows
 
-def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False):
-    need(sum((continuation,revised,expanded,complex))<=1,'exclusive_mode')
+def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False):
+    need(sum((continuation,revised,expanded,complex,audited))<=1,'exclusive_mode')
     prior = dict(PRIOR)
-    if continuation or revised or expanded or complex: prior[FIRST_RUN] = FIRST_HEAD
-    if revised or expanded or complex: prior[REMAINDER_RUN] = REMAINDER_HEAD
-    if expanded or complex: prior[V2_RUN] = V2_HEAD
-    if complex: prior[EXPANDED_RUN] = EXPANDED_HEAD
+    if continuation or revised or expanded or complex or audited: prior[FIRST_RUN] = FIRST_HEAD
+    if revised or expanded or complex or audited: prior[REMAINDER_RUN] = REMAINDER_HEAD
+    if expanded or complex or audited: prior[V2_RUN] = V2_HEAD
+    if complex or audited: prior[EXPANDED_RUN] = EXPANDED_HEAD
+    if audited: prior[COMPLEX_RUN] = COMPLEX_HEAD
     ref='refs/heads/'+BRANCH
-    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
+    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
     current=int(env['GITHUB_RUN_ID']); runs=history['workflow_runs']
     need(history['total_count']==len(runs)==len(prior)+1 and len({r['id'] for r in runs})==len(runs),'dispatch_history')
     for r in runs:
@@ -138,14 +145,14 @@ def first_observation(rows, archive=None):
     need(not any((archive/(s['slot']+'.dispatch.json')).exists() for s,_ in rows[11:]),'first_remaining')
     return replies,summary
 
-def revised_pinned(wire,*,expanded=False,complex=False):
-    need(not (expanded and complex),'exclusive_cohort')
-    case_file='complex-cases.json' if complex else 'expanded-cases.json' if expanded else 'cases.json'
-    cases_sha=COMPLEX_CASES_SHA if complex else EXPANDED_CASES_SHA if expanded else CASES_SHA
-    raw=(HERE/('complex-pins.json' if complex else 'expanded-pins.json' if expanded else 'revised-pins.json')).read_bytes()
-    need(sha(raw)==(COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA) and sha((HERE/case_file).read_bytes())==cases_sha,'revised_pin_digest')
+def revised_pinned(wire,*,expanded=False,complex=False,audited=False):
+    need(sum((expanded,complex,audited))<=1,'exclusive_cohort')
+    case_file='audited-cases-v1.json' if audited else 'complex-cases.json' if complex else 'expanded-cases.json' if expanded else 'cases.json'
+    cases_sha=AUDITED_CASES_SHA if audited else COMPLEX_CASES_SHA if complex else EXPANDED_CASES_SHA if expanded else CASES_SHA
+    raw=(HERE/('audited-pins-v1.json' if audited else 'complex-pins.json' if complex else 'expanded-pins.json' if expanded else 'revised-pins.json')).read_bytes()
+    need(sha(raw)==(AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA) and sha((HERE/case_file).read_bytes())==cases_sha,'revised_pin_digest')
     plan=strict_json(raw); slots=plan['slots']; cases=strict_json((HERE/case_file).read_bytes())
-    need(plan['model']==MODEL and plan['cases_sha256']==cases_sha and plan['diagnostic_only'] is True and len(slots)==len(cases)==(24 if complex else 12),'revised_plan')
+    need(plan['model']==MODEL and plan['cases_sha256']==cases_sha and plan['diagnostic_only'] is True and len(slots)==len(cases)==(48 if audited else 24 if complex else 12),'revised_plan')
     need({p.name for p in wire.iterdir()}=={s['slot']+'.json' for s in slots},'revised_wire_set')
     rows=[]
     for slot,c in zip(slots,cases):
@@ -156,10 +163,11 @@ def revised_pinned(wire,*,expanded=False,complex=False):
         rows.append((slot,body))
     return rows
 
-def archived_scores(*,expanded=False,complex=False):
+def archived_scores(*,expanded=False,complex=False,audited=False):
     archives=[(FIRST_RUN,FIRST_HEAD,FIRST_MANIFEST),(REMAINDER_RUN,REMAINDER_HEAD,REMAINDER_MANIFEST)]
-    if expanded or complex: archives.append((V2_RUN,V2_HEAD,V2_MANIFEST))
-    if complex: archives.append((EXPANDED_RUN,EXPANDED_HEAD,EXPANDED_MANIFEST))
+    if expanded or complex or audited: archives.append((V2_RUN,V2_HEAD,V2_MANIFEST))
+    if complex or audited: archives.append((EXPANDED_RUN,EXPANDED_HEAD,EXPANDED_MANIFEST))
+    if audited: archives.append((COMPLEX_RUN,COMPLEX_HEAD,COMPLEX_MANIFEST))
     for run,head,manifest_sha in archives:
         archive=HERE/f'live-observation-{run}'; raw=(archive/'manifest.json').read_bytes()
         need(sha(raw)==manifest_sha,'prior_manifest'); m=strict_json(raw)
@@ -167,8 +175,8 @@ def archived_scores(*,expanded=False,complex=False):
         for name,digest in m['files'].items(): need(sha((archive/name).read_bytes())==digest,'prior_drift')
     return strict_json((HERE/f'live-observation-{REMAINDER_RUN}'/'scores.json').read_bytes())['rows']
 
-def score_revised(replies,previous,*,expanded=False,complex=False):
-    earlier={r['id']:r for r in previous}; cases=strict_json((HERE/('complex-cases.json' if complex else 'expanded-cases.json' if expanded else 'cases.json')).read_bytes()); result=[]
+def score_revised(replies,previous,*,expanded=False,complex=False,audited=False):
+    earlier={r['id']:r for r in previous}; cases=strict_json((HERE/('audited-cases-v1.json' if audited else 'complex-cases.json' if complex else 'expanded-cases.json' if expanded else 'cases.json')).read_bytes()); result=[]
     for c in cases:
         old=earlier.get(c['id'],{}); raw=replies.get(c['id']+'-sufficiency')
         decision=strict_json(raw)['decision'] if raw is not None else None
@@ -177,20 +185,20 @@ def score_revised(replies,previous,*,expanded=False,complex=False):
         result.append({'id':c['id'],'expected':c['expected'],'previous_decision':old.get('sufficiency'),'decision':decision,'label_correct':decision==c['expected'] if decision is not None else None,'eligibility_with_archived_qualification':eligible,'previously_measured':old.get('sufficiency') is not None})
     return {'rows':result,'diagnostic_only':True,'fresh_qualification_calls':0,'final_answer_acceptance':False}
 
-def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False):
-    need(sum((continuation,revised,expanded,complex))<=1 and (revised or expanded or complex or scorer is not None),'exclusive_mode')
-    rows=revised_pinned(wire,expanded=expanded,complex=complex) if (revised or expanded or complex) else pinned(wire); head=git('rev-parse','HEAD')
-    prior_scores=archived_scores(expanded=expanded,complex=complex) if (revised or expanded or complex) else None
+def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False,audited=False):
+    need(sum((continuation,revised,expanded,complex,audited))<=1 and (revised or expanded or complex or audited or scorer is not None),'exclusive_mode')
+    rows=revised_pinned(wire,expanded=expanded,complex=complex,audited=audited) if (revised or expanded or complex or audited) else pinned(wire); head=git('rev-parse','HEAD')
+    prior_scores=archived_scores(expanded=expanded,complex=complex,audited=audited) if (revised or expanded or complex or audited) else None
     previous, first = first_observation(rows) if continuation else ({}, None)
     if continuation: rows=rows[11:]
     need(not git('status','--porcelain','--untracked-files=no'),'dirty_checkout')
     need(not git('diff',RUNTIME,head,'--','crates/reasoning-harness-core/src','crates/reasoning-harness-providers/src','crates/reasoning-harness-cli/src','Cargo.toml','Cargo.lock'),'runtime_drift')
     history=strict_json(subprocess.check_output(['gh','api',f'repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch=feat%2Fengine-080-semantic-maturity&event=workflow_dispatch&per_page=100'],timeout=30))
-    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex)
+    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex,audited=audited)
     key=os.environ.pop('GEMINI_API_KEY',''); fingerprint=os.environ.pop('ENGINE620_GEMINI_KEY_SHA256','')
     need(key_matches(key,fingerprint),'credential_binding')
     out.mkdir(parents=True,exist_ok=False)
-    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex})
+    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited})
     start=time.monotonic(); last=start; attempted=metadata=total=output=0; replies=dict(previous); terminal=[]; reason=None; pending=None
     def send(slot,method,path,body):
         raw,events=exchange(key,method,path,body,lambda e:write(out/(slot+'.http.jsonl'),e,append=True))
@@ -222,8 +230,8 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
         terminal.append({'slot':pending,'state':'failed','reason':'operational_or_accounting','usage_unknown':True})
     status='HOLD';scores=None
     try:
-        if revised or expanded or complex:
-            scores=score_revised(replies,prior_scores,expanded=expanded,complex=complex)
+        if revised or expanded or complex or audited:
+            scores=score_revised(replies,prior_scores,expanded=expanded,complex=complex,audited=audited)
             complete=attempted==len(rows) and len(replies)==len(rows) and all(r['decision'] is not None for r in scores['rows'])
             if complete and reason is None: status='COMPLETE_DIAGNOSTIC' if all(r['label_correct'] is True for r in scores['rows']) else 'HOLD_QUALITY'
         else:
@@ -238,6 +246,6 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
     write(out/'summary.json',result);print(json.dumps(result));return int(status!='COMPLETE_DIAGNOSTIC')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');a=p.parse_args()
-    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex))
+    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');p.add_argument('--audited',action='store_true');a=p.parse_args()
+    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex,audited=a.audited))
     except Exception: print('HOLD: exact CI admission failed; no retry');raise SystemExit(1)

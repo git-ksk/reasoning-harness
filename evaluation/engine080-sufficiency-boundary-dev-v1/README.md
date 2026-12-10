@@ -332,3 +332,22 @@ experiment must reconcile it explicitly without modifying old request pins.
 The old S02 and Y03/Y09 observations remain in their own historical results.
 Audit is developer self-review, not independent validation or real source
 accuracy. No additional generation, no runtime change at this checkpoint.
+
+## Audited-case prospective measurement
+
+The owner waived a separate independent review of the synthetic cases and
+requested continuation. Use the reviewed 48-case version with the explicit
+mutually exclusive sufficient/insufficient/mixed rubric. Reconcile the generic
+builder's partial-coverage mixed wording in the diagnostic request only;
+production builder, schema, provider, source metadata and historical requests
+remain unchanged. Exact audited wire pins SHA-256
+`2435fd7770e5ae0ce5e4e3a15e742801f325d13967eb06275e495aa3593afb6b`.
+One bounded run: 48 generation slots + 1 metadata call, 192 output tokens
+per slot, 6 seconds minimum between request starts, existing 140,000 known
+aggregate token budget and 1,200-second session budget, no retries/fallback.
+The prospective budget check reserves the next wire byte length plus 2,048
+against observed token use, not the sum of every wire byte length. Stop on
+operational/accounting failure; retain all attempted and undispatched slots.
+Measure exact labels and false sufficient cases separately. This revised
+input/rubric cohort must not be reported as a same-input accuracy gain over
+previous cohorts. No final-answer or production admission acceptance.
