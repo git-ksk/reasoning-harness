@@ -27,6 +27,7 @@ on:
           - existing-sufficiency-080
           - existing-sufficiency-080-remainder
           - existing-sufficiency-080-v2
+          - existing-sufficiency-080-expanded
 
 permissions:
   contents: read
@@ -769,6 +770,50 @@ jobs:
         run: |
           set -euo pipefail
           python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --revised --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-expanded:
+    if: inputs.target == 'existing-sufficiency-080-expanded' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_EXPANDED_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport expanded_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Execute unchanged v2 on twelve new contrast cases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --expanded --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
       - name: Preserve first observation
         if: always()
         uses: actions/upload-artifact@v7

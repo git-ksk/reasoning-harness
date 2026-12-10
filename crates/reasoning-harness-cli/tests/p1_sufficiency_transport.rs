@@ -257,8 +257,25 @@ async fn malformed_incomplete_and_unaccounted_outputs_are_not_eligible() {
 // extracted metadata supplied to the classifier. All 12 frozen cases are used.
 #[tokio::test]
 async fn revised_applicability_instruction_wire() {
+    revised_applicability_wire(false).await;
+}
+
+#[tokio::test]
+async fn expanded_applicability_instruction_wire() {
+    revised_applicability_wire(true).await;
+}
+
+async fn revised_applicability_wire(expanded: bool) {
     let mut pins = Vec::new();
-    for c in cases() {
+    let case_text = if expanded {
+        include_str!(
+            "../../../evaluation/engine080-sufficiency-boundary-dev-v1/expanded-cases.json"
+        )
+    } else {
+        fixture::CASES
+    };
+    let rows: Vec<fixture::Case> = serde_json::from_str(case_text).unwrap();
+    for c in rows {
         let (_, _, artifact, mut coverage) = prepare(&c);
         let old = reasoning_harness_core::build_evidence_sufficiency_model_request(
             &coverage,
@@ -300,7 +317,11 @@ async fn revised_applicability_instruction_wire() {
         );
         let slot = format!("{}-sufficiency", c.id);
         pins.push(json!({"slot":slot,"case_id":c.id,"stage":"sufficiency","max_output_tokens":CAP,"seed":74001,"model_request_sha256":digest(&serde_json::to_vec(&request).unwrap()),"wire_sha256":digest(&raw),"wire_bytes":raw.len()}));
-        if let Some(dir) = std::env::var_os("ENGINE080_P1_REVISED_WIRE_EXPORT") {
+        if let Some(dir) = std::env::var_os(if expanded {
+            "ENGINE080_P1_EXPANDED_WIRE_EXPORT"
+        } else {
+            "ENGINE080_P1_REVISED_WIRE_EXPORT"
+        }) {
             let mut file = std::fs::OpenOptions::new()
                 .write(true)
                 .create_new(true)
@@ -311,12 +332,14 @@ async fn revised_applicability_instruction_wire() {
         }
     }
     assert_eq!(pins.len(), 12);
-    let expected: Value = serde_json::from_str(include_str!(
-        "../../../evaluation/engine080-sufficiency-boundary-dev-v1/revised-pins.json"
-    ))
+    let expected: Value = serde_json::from_str(if expanded {
+        include_str!("../../../evaluation/engine080-sufficiency-boundary-dev-v1/expanded-pins.json")
+    } else {
+        include_str!("../../../evaluation/engine080-sufficiency-boundary-dev-v1/revised-pins.json")
+    })
     .unwrap();
     assert_eq!(
         expected,
-        json!({"model":MODEL,"slots":pins,"diagnostic_only":true,"cases_sha256":digest(fixture::CASES.as_bytes())})
+        json!({"model":MODEL,"slots":pins,"diagnostic_only":true,"cases_sha256":digest(case_text.as_bytes())})
     );
 }

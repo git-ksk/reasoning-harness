@@ -761,7 +761,11 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == '582563521256e4f9458ed89a316e50c77dd7fa31736c4704f42253c6807076df'
+    if Digest::SHA256.hexdigest(successor) == '8a742c8c802d851d96addfe7c3b559394634bd508ce3d28bb775c3369da88585'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-expanded:\n", 2)
+      need(!appended.nil?, 'expanded sufficiency job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-expanded\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '582563521256e4f9458ed89a316e50c77dd7fa31736c4704f42253c6807076df'
       predecessor, appended = successor.split("\n  existing-sufficiency-080-v2:\n", 2)
       need(!appended.nil?, 'existing sufficiency v2 job missing')
       verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-v2\n", ''))
