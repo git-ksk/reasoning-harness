@@ -186,7 +186,7 @@ test('historical explicit routes pinned and have no retained consumers') do
 end
 test('engine080 reviewed archives permit exact bytes only') do
   review = W.engine080_cost_non_route_references(W::ROOT)
-  assert(review.values.map(&:size).sort == [2, 6])
+  assert(review.values.map(&:size).sort == [2, 7])
   Dir.mktmpdir do |dir|
     paths = [W::ENGINE080_COST_REFERENCES] + review.values.flat_map(&:keys)
     paths.each do |path|

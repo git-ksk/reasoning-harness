@@ -35,6 +35,10 @@
       "evaluation/engine080-source-scope-dev-v1/test_score.py": {
         "file_sha256": "0d8d2a6e6aa48501b8101dd5888e58840be779757a2eab75ef3130269766f67f",
         "reference_sha256": "623b477f9cda7043a0a2de51f38c56fb0f9b9c7432c511b31a689ed608b1c581"
+      },
+      "evaluation/engine080-scoped-review-v1/candidate-783c5e76.json": {
+        "file_sha256": "2babf87ce5a8b1e7aada528b954d3d9cf2abb277e8b420aee0cca6e2b1cda9c3",
+        "reference_sha256": "581bde5b8bac711dd8974f3e4d231fa1ed2c15ff34af93600528650a1f918d07"
       }
     }
   }

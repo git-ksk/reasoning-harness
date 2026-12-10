@@ -488,7 +488,7 @@ module WorkflowGovernance
   # Reviewed offline-only observations and cost reader. Pin every byte;
   # never exempt a directory or restore a retired executable route.
   ENGINE080_COST_REFERENCES = 'docs/ci-engine080-cost-non-route-references-v1.json'
-  ENGINE080_COST_REFERENCES_SHA256 = '28d992ab0787f425aa83bacab86129f6de89250c6077706f206aab845bc235de'
+  ENGINE080_COST_REFERENCES_SHA256 = 'aec817ccebe41669e9da11c234b6f17ab906870ee6fb6af5a1c017547c371206'
   def self.engine080_cost_non_route_references(root)
     raw = File.binread(File.join(root, ENGINE080_COST_REFERENCES))
     need(Digest::SHA256.hexdigest(raw) == ENGINE080_COST_REFERENCES_SHA256,
@@ -500,7 +500,7 @@ module WorkflowGovernance
     scope_paths = %w[baseline candidate-first candidate-second candidate-third].map do |name|
       "evaluation/engine080-source-scope-dev-v1/#{name}.json"
     end
-    scope_paths += %w[evaluation/engine080-source-scope-dev-v1/score.py evaluation/engine080-source-scope-dev-v1/test_score.py]
+    scope_paths += %w[evaluation/engine080-source-scope-dev-v1/score.py evaluation/engine080-source-scope-dev-v1/test_score.py evaluation/engine080-scoped-review-v1/candidate-783c5e76.json]
     need(audit.keys.sort == %w[references schema] &&
          audit['schema'] == 'engine080-reviewed-archive-references-v1' &&
          audit['references'].keys.sort == [cost_term, scope_term].sort &&
