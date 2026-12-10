@@ -542,3 +542,21 @@ observed free-limit-compatible RPD/TPM headers required for continuation,
 remaining request and token checks, >=15s pacing, stop on first HTTP
 failure/429, no retries. Not a proof of full daily headroom or current
 billing status. No production runtime changes.
+
+### GPT-OSS 120B strict-schema follow-up
+
+Run 48590498414 returned HTTP 400 on C01, nine undispatched, no scored
+labels, unknown failed-call token usage. Archived manifest
+`8954ef288a7d3b693e28274174a3f5b7c820c78f754326c38c754f5e4fbfb634`.
+Observed headers 1000 RPD / 8000 TPM, remaining 999 / 6995. Exact error
+body was not retained, so root cause remains unknown. Follow-up uses
+Groq's documented strict schema mode (inline equivalent enum, closed
+object), medium reasoning, and 1024 completion tokens instead of 192
+because GPT-OSS completion accounting includes reasoning. Same ten
+inputs/system instruction, seed, temperature, semantic labels and scoring.
+This changes provider settings, not a matched token-budget comparison.
+Pin `92fbac3f62e81e5a2ec88c3a57fca5337853d30e22f9e22d4c4400270201fa43`.
+Retain sanitized error category, no raw provider error message. Stop on
+HTTP failure, unexpected rate headers, first invalid output or budget
+limit. No automatic retries, paid fallback, billing changes or runtime
+changes. Actual current billing state and daily token balance unverified.

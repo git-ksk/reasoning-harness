@@ -1,0 +1,11 @@
+{
+  "run_id": 48590498414,
+  "head": "93c5cf75b14af4b832b53e26bbdf8e8c279091f4",
+  "files": {
+    "C01-sufficiency.dispatch.json": "53c671e4777b1097b2eb04bd98000815e6cb822ded3e651f5a47f253c5f46c42",
+    "C01-sufficiency.http.jsonl": "cea34c49e55cb20d6381807a7b41db81201767f0ffdf4d97cb8d63cb3ba74482",
+    "C01-sufficiency.result.json": "f16f3ec27e4db2d15487177bf1ef3a6786a08ac6bb61dd583b31c5a08520c4fc",
+    "execution.json": "f3c5fd747b3d70fdbe6f977d39e9d0e6ba413caf7acf77ac5e82333120887407",
+    "summary.json": "af2ccb090dcce0930e296f0f542dc5a3f0bbf4c46d42628589e806da3df3ac15"
+  }
+}
