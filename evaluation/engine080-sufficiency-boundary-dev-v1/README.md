@@ -302,3 +302,33 @@ One measurement of the 24 new slots plus metadata, no retries or fallback;
 reuse the original runner and scorer. The result is a diagnostic, not a
 product integration or release gate. Keep the existing one failed label in
 the denominator; additional successful cases cannot waive it.
+
+## Complex partial observation and case-quality checkpoint
+
+Run 48558500019 at 313e163c010ce8f7cf5b18ae144425c199e28514:
+9 parsed of 10 attempted generation slots; Y10 HTTP 503, unknown usage;
+14 undispatched, 5,965 known total tokens, 101 known output tokens. The
+original gold comparison gives 7/9 exact labels; Y03 and Y09 false
+sufficient against the original labels. Do not interpret these as a
+validated error rate: the complex source-local passages omit the product
+identity and the rubric has a partial-coverage overlap. Retain the original
+observations and original labels; no retry or completion of the flawed
+cohort. Manifest SHA-256
+`0ecb9e7b03c026e05c5d8f4c1d8748a0e09a510bbd353e7a2f4f91b8e915552d`.
+
+Owner-approved case-quality checkpoint: `audited-cases-v1.json` and
+`audited-cases-v1-review.json` are a separate prospective version, not a
+rewrite or retroactive rescore of S/X/Y. All 48 questions, source passages
+and labels were reread. The audit anchors product identity in all Y headings,
+clarifies S02 governing state, defines uninvited customer scope, removes
+Y10's ambiguous end-date implication, asks for the actual procedure in
+Y17–Y19 rather than whether a described rule is applicable, and clarifies
+unknown restricted permissions and explicit negative wording. Labels are
+unchanged; changed questions/passages have new A- identifiers. Clarify the
+label taxonomy: missing facets alone are insufficient; mixed is unresolved
+same-scope material conflict. This prospective rubric is narrower than the
+existing generic classifier's partially-complete mixed wording; next
+experiment must reconcile it explicitly without modifying old request pins.
+The old S02 and Y03/Y09 observations remain in their own historical results.
+Audit is developer self-review, not independent validation or real source
+accuracy. No additional generation, no runtime change at this checkpoint.
