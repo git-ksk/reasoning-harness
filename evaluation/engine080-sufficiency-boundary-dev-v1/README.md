@@ -523,3 +523,22 @@ Project billing disabled/unlinked, free limits 20 RPD, 5 RPM, 250k TPM;
 remaining model-specific usage unavailable. First C01 must parse before
 remaining nine requests. Max ten generation attempts plus metadata, >=15s
 pacing, no retry/fallback or product runtime changes.
+
+### Groq GPT-OSS 120B comparison
+
+Flash 3.6 run 48582348673 ended HOLD at C01 (CI log confirms one failed
+first generation and nine undispatched; raw HTTP artifact retrieval timed
+out). The precise status is not established. Owner requested Groq
+`openai/gpt-oss-120b` on the frozen ten causal cases. Preserve system and
+user text, schema, seed 74001, temperature 1.0 and cap 192; map to Chat
+Completions best-effort schema mode and hide reasoning text. Provider token
+accounting/defaults may differ; this is diagnostic only, not runtime acceptance.
+Pin SHA-256 `e57ad30ba73b7cb56691b63a7fc570bd1f44d256083badf2f3ad25696938fec3`.
+Existing historically free Groq credential only, no plan change or paid
+fallback. The October 15 exhausted-window observation is historical, not
+current quota evidence. Current billing tier and remaining TPD cannot be
+independently verified. Bound to ten requests, first parsed reply and
+observed free-limit-compatible RPD/TPM headers required for continuation,
+remaining request and token checks, >=15s pacing, stop on first HTTP
+failure/429, no retries. Not a proof of full daily headroom or current
+billing status. No production runtime changes.

@@ -37,6 +37,7 @@ on:
           - existing-sufficiency-080-causal-flash38
           - existing-sufficiency-080-causal-generate-probe
           - existing-sufficiency-080-causal-flash36
+          - existing-sufficiency-080-causal-groq120b
 
 permissions:
   contents: read
@@ -1219,6 +1220,49 @@ jobs:
         run: |
           set -euo pipefail
           python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --flash36 --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-causal-groq120b:
+    if: inputs.target == 'existing-sufficiency-080-causal-groq120b' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_CAUSAL_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport causal_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Compare Groq GPT-OSS 120B with first-call and observed-limit gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/groq_compare.py --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
       - name: Preserve first observation
         if: always()
         uses: actions/upload-artifact@v7
