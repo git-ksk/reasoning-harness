@@ -350,6 +350,45 @@ fn enabled_versioning_action<'a>(
     .map(EnabledVersioningAction::DeleteWithoutVersionId)
 }
 
+// Two complementary, independently scoped outcomes in the same factual
+// unit may establish the requested result together. Each statement must
+// repeat the exact feature, enabled state and omitted-ID action. No
+// cross-signal inheritance, unknown sentence skipping or citation rewrite.
+fn complementary_delete_outcomes(name: &str, sentences: &[&str]) -> bool {
+    let [first, second] = sentences else {
+        return false;
+    };
+    let facet = |sentence| {
+        let EnabledVersioningAction::DeleteWithoutVersionId(result) =
+            enabled_versioning_action(name, sentence)?
+        else {
+            return None;
+        };
+        match result {
+            "retains all object versions"
+            | "retains earlier object versions"
+            | "retains previous versions of the object"
+            | "preserves earlier object versions"
+            | "retains previous object versions" => Some(DeleteOutcomeState::Retention),
+            "inserts a delete marker as the current version"
+            | "creates a delete marker as the current version" => {
+                Some(DeleteOutcomeState::CurrentMarker)
+            }
+            _ => None,
+        }
+    };
+    matches!(
+        (facet(first), facet(second)),
+        (
+            Some(DeleteOutcomeState::Retention),
+            Some(DeleteOutcomeState::CurrentMarker)
+        ) | (
+            Some(DeleteOutcomeState::CurrentMarker),
+            Some(DeleteOutcomeState::Retention)
+        )
+    )
+}
+
 // Recognize only the exact operation/parameter identifiers written as
 // single Markdown inline-code tokens. Never strip arbitrary markup or
 // code spans: that could erase qualifications, negation or token boundaries.
@@ -451,7 +490,9 @@ fn local_operation_source_v17(
                 let EnabledVersioningAction::DeleteWithoutVersionId(result) = action else {
                     continue;
                 };
-                if adjacent_delete_outcome_v17(owner, result, &sentences[1..]) {
+                if complementary_delete_outcomes(&name, sentences)
+                    || adjacent_delete_outcome_v17(owner, result, &sentences[1..])
+                {
                     return true;
                 }
                 let marker = [
