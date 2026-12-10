@@ -81,3 +81,50 @@ misinterpreted, material conditions are missed, or safe integration cannot
 preserve existing objective guards. Do not add a mandatory stage or remove
 legacy relevance floors on the strength of scripted inputs. No live execution
 or production code changes made during this preflight.
+
+## Predeclared first paired diagnostic — request pins
+
+`paired-pins.json` SHA-256 `94c7c065178b2021dddb4b77f046105dceaf0eb2c45aaf1e6a1e024f6061e500` freezes the exact 21 serialized
+local ModelRequest identities (93,672 bytes total), seeds, order and
+192-output-token ceiling for each slot. Seven cases selected before
+any model observation: S01 (complete operation), S02 (wrong state),
+S04 (contradiction), S06 (supported negative), S07 (future validity),
+S09 (Japanese multi-facet positive), S11 (wrong plan plus instruction).
+Three sufficient and four non-sufficient controls; the remaining five
+cases are reserved, not consumed or silently replaced. These are
+developer labels, not independent review.
+
+For each case use binding-v5 and sufficiency independently, alternating
+the order between cases, plus one unchanged independent qualification-v8
+result shared across the two arms. The common result is not a third
+mandatory product stage or synthesized agreement; it is one physical
+measurement shared for the paired comparison. Compare current v30
+relevance with the proposed further-review eligibility and also score
+sufficiency labels directly. These are different intermediate decisions,
+not equivalent final answers. Require zero false eligible negatives,
+report every missed positive and incomplete/malformed response, and
+retain all denominators. No promotion on this diagnostic alone.
+
+Maximum 21 generation attempts + one model metadata request, no retries
+or fallback. Maximum configured generation output ceilings sum to 4032
+tokens; input tokens, actual usage including provider reasoning, physical
+latency and provider wire/schema pins require separate validation. The
+local request pins do not constitute a reviewed provider transport.
+
+Read-only Mac management observation 2026-12-10T11:36:16Z: billing disabled
+and unlinked; 107 API requests over the full preceding 168 hours; 500 RPD,
+15 RPM, 250000 input TPM; 100 requests reserved. The conservative check
+used 24 planned requests (covers 22), not a daily usage claim or quota
+reservation. Recheck immediately before any actual dispatch. Existing
+CI activity was observed; no live evaluation dispatch performed.
+
+The active shared workflow is pinned byte-identical to the pre-experiment
+definition and contains no eligible target for this new diagnostic. Do not
+reuse historical operation routes or the retired experimental runner.
+A separately reviewed narrow execution path using existing CI credentials,
+one-shot accounting, bounded provider wire validation and deny-path tests
+is required before live measurement; no change to the active workflow
+or credential handling in this increment. The exact local-request pin
+regression passes (4 preflight test groups), strict targeted Clippy and fmt
+pass. No semantic result, live authorization, product behavior change,
+independent acceptance or release credit.

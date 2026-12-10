@@ -250,3 +250,64 @@ fn fixed_advice_composition_cannot_override_risk_disagreement_or_hard_verificati
         artifact.source_attribution.claims.is_empty() && artifact.verification_receipts.is_empty()
     );
 }
+
+// The predeclared first diagnostic is deliberately smaller than the full
+// developer cohort. One independent qualification request is common to
+// both arms; its actual result is shared, never synthesized from either vote.
+fn paired_request_manifest() -> Value {
+    let selected = ["S01", "S02", "S04", "S06", "S07", "S09", "S11"];
+    let cases = cases();
+    let mut slots = Vec::new();
+    for (index, id) in selected.iter().enumerate() {
+        let c = cases.iter().find(|c| c.id == *id).unwrap();
+        let (policy, candidate, artifact, coverage) = prepare(c);
+        let binding =
+            build_evidence_relevance_binding_proposal_v5_request(&policy, &candidate, Some(74001))
+                .unwrap();
+        let sufficiency =
+            build_evidence_sufficiency_model_request(&coverage, &artifact, CAP, Some(74001))
+                .unwrap();
+        let qualification =
+            build_evidence_local_qualification_v8_request(&policy, &candidate, Some(74002))
+                .unwrap();
+        let pair = if index % 2 == 0 {
+            [("binding", binding), ("sufficiency", sufficiency)]
+        } else {
+            [("sufficiency", sufficiency), ("binding", binding)]
+        };
+        for (stage, request) in pair.into_iter().chain([("qualification", qualification)]) {
+            let bytes = serde_json::to_vec(&request).unwrap();
+            slots.push(json!({
+                "slot":format!("{}-{}", id, stage), "case_id":id, "stage":stage,
+                "model_request_sha256":Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect::<String>(),
+                "model_request_bytes":bytes.len(),"max_output_tokens":request.max_tokens,"seed":request.random_seed,
+            }));
+        }
+    }
+    json!({
+        "schema":"engine080-existing-sufficiency-paired-plan-v1",
+        "status":"offline_request_pins_only",
+        "parent":"534f0da24f95afdb2d1e11b0c59434b900617d07",
+        "cases_sha256":Sha256::digest(CASES.as_bytes()).iter().map(|b| format!("{b:02x}")).collect::<String>(),
+        "selected_cases":selected,"provider_model":"gemini-3.5-flash-lite",
+        "generation_slots":slots.len(),"planned_metadata_requests":1,
+        "max_provider_attempts":22,"max_retries":0,"fallback":false,
+        "live_authorized":false,"slots":slots,
+    })
+}
+
+#[test]
+fn paired_plan_matches_frozen_request_coordinates_without_dispatch() {
+    let expected: Value = serde_json::from_str(include_str!(
+        "../../../evaluation/engine080-sufficiency-boundary-dev-v1/paired-pins.json"
+    ))
+    .unwrap();
+    assert_eq!(paired_request_manifest(), expected);
+    let slots = expected["slots"].as_array().unwrap();
+    assert_eq!(slots.len(), 21);
+    let ids: std::collections::BTreeSet<_> =
+        slots.iter().map(|s| s["slot"].as_str().unwrap()).collect();
+    assert_eq!(ids.len(), 21);
+    assert!(slots.iter().all(|s| s["max_output_tokens"] == CAP));
+    assert_eq!(expected["live_authorized"], false);
+}
