@@ -226,6 +226,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - existing-sufficiency-080-audited-groq120b\n", '')
                      .sub("          - existing-sufficiency-080-causal-groq120b-strict\n", '')
                      .sub("          - existing-sufficiency-080-causal-groq120b\n", '')
                      .sub("          - existing-sufficiency-080-causal-flash36\n", '')
@@ -297,7 +298,10 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
   assert(W.verify_google_manual_route(original, active))
-  strict_predecessor = active.split("\n  existing-sufficiency-080-causal-groq120b-strict:\n", 2).first.sub("          - existing-sufficiency-080-causal-groq120b-strict\n", '')
+  audited_groq_predecessor = active.split("\n  existing-sufficiency-080-audited-groq120b:\n", 2).first.sub("          - existing-sufficiency-080-audited-groq120b\n", '')
+  assert(W.verify_google_manual_route(original, audited_groq_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-audited-groq120b' &&", "true &&")) }
+  strict_predecessor = audited_groq_predecessor.split("\n  existing-sufficiency-080-causal-groq120b-strict:\n", 2).first.sub("          - existing-sufficiency-080-causal-groq120b-strict\n", '')
   assert(W.verify_google_manual_route(original, strict_predecessor))
   rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-causal-groq120b-strict' &&", "true &&")) }
   groq_predecessor = strict_predecessor.split("\n  existing-sufficiency-080-causal-groq120b:\n", 2).first.sub("          - existing-sufficiency-080-causal-groq120b\n", '')

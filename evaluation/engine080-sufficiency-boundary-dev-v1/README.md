@@ -560,3 +560,22 @@ Retain sanitized error category, no raw provider error message. Stop on
 HTTP failure, unexpected rate headers, first invalid output or budget
 limit. No automatic retries, paid fallback, billing changes or runtime
 changes. Actual current billing state and daily token balance unverified.
+
+### GPT-OSS 120B audited regression
+
+Strict-schema causal run 48594625909: 10/10 parsed and correct, all four
+previous false-sufficient labels corrected, 10353 total tokens, 10 HTTP
+200 responses. Raw outputs, dispatch pins, HTTP journals, unique call IDs,
+usage and independent scoring verified; manifest
+`a4d2bdf97728c90206bf31757bafdf33f17a55a2cb97648cbfcab676dad220b2`.
+Owner requested full 48-case regression and real-source E2E. Reuse the
+successful strict request mapping, medium reasoning, 1024 completion cap,
+seed and temperature on the existing frozen audited 48 cases. Pin
+`d77de74c9d6fb3420615ac3e63d37613b051e674f7335bcef75825949d1c0da8`.
+48 generation attempts maximum, 110000 observed-token session guard,
+>=15s pacing, observed 1000 RPD/8000 TPM headers and remaining-limit
+checks; stop on HTTP/auth/quota error, no automatic retry/fallback. Prior
+10-case success establishes operational access, not current daily token
+balance or billing tier. Existing free-use credential only; no billing
+changes. Diagnostic labels are not end-to-end answer acceptance. Real-source
+E2E remains a separate release gate; no production runtime changes.

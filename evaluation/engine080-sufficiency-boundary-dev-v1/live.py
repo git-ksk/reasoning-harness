@@ -113,8 +113,8 @@ def pinned(wire):
         rows.append((s,raw))
     return rows
 
-def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False,hydrogen=False,flash38=False,generate_probe=False,flash36=False,groq=False,groq_strict=False):
-    need((not groq_strict or groq) and (not groq or flash36) and (not flash36 or generate_probe) and (not generate_probe or (flash38 and causal)) and (not (hydrogen or flash38) or causal) and not (hydrogen and flash38) and sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery),'exclusive_mode')
+def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False,hydrogen=False,flash38=False,generate_probe=False,flash36=False,groq=False,groq_strict=False,groq_regression=False):
+    need((not groq_regression or groq_strict) and (not groq_strict or groq) and (not groq or flash36) and (not flash36 or generate_probe) and (not generate_probe or (flash38 and causal)) and (not (hydrogen or flash38) or causal) and not (hydrogen and flash38) and sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery),'exclusive_mode')
     prior = dict(PRIOR)
     if continuation or revised or expanded or complex or audited or causal: prior[FIRST_RUN] = FIRST_HEAD
     if revised or expanded or complex or audited or causal: prior[REMAINDER_RUN] = REMAINDER_HEAD
@@ -130,14 +130,15 @@ def admit(env,head,history,*,continuation=False,revised=False,expanded=False,com
     if flash36: prior[GENERATE_RUN] = GENERATE_HEAD
     if groq: prior[48582348673] = '438bee0f7c3028925d986c2eef7ed473e68c5b1b'
     if groq_strict: prior[48590498414] = '93c5cf75b14af4b832b53e26bbdf8e8c279091f4'
+    if groq_regression: prior[48594625909] = '3a33b9df2bff94fa0318455fb4c5a98876a825b9'
     ref='refs/heads/'+BRANCH
-    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':CAUSAL+'-groq120b-strict' if groq_strict else CAUSAL+'-groq120b' if groq else FLASH36 if flash36 else GENERATE_PROBE if generate_probe else FLASH38 if flash38 else HYDROGEN if hydrogen else CAUSAL if causal else AUDITED_RECOVERY if audited_recovery else AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
+    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':AUDITED+'-groq120b' if groq_regression else CAUSAL+'-groq120b-strict' if groq_strict else CAUSAL+'-groq120b' if groq else FLASH36 if flash36 else GENERATE_PROBE if generate_probe else FLASH38 if flash38 else HYDROGEN if hydrogen else CAUSAL if causal else AUDITED_RECOVERY if audited_recovery else AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
     current=int(env['GITHUB_RUN_ID']); runs=history['workflow_runs']
     need(history['total_count']==len(runs)==len(prior)+1 and len({r['id'] for r in runs})==len(runs),'dispatch_history')
     for r in runs:
         need(r['run_attempt']==1 and r['head_branch']==BRANCH and r['event']=='workflow_dispatch' and r['path'].split('@',1)[0]==WORKFLOW,'run_identity')
         if r['id']==current: need(r['head_sha']==head and r['status']=='in_progress','current_identity')
-        else: need(prior.get(r['id'])==r['head_sha'] and r['status']=='completed' and r['conclusion']==('success' if r['id']==EXPANDED_RUN else 'failure'),'prior_identity')
+        else: need(prior.get(r['id'])==r['head_sha'] and r['status']=='completed' and r['conclusion']==('success' if r['id'] in (EXPANDED_RUN,48594625909) else 'failure'),'prior_identity')
     need(current not in prior and any(r['id']==current for r in runs),'current_missing')
     return current
 
