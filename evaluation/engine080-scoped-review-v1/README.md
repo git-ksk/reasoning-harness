@@ -23,3 +23,31 @@ retains the scored projection and raw observation digests; full raw
 records were not archived, and elapsed-dependent raw digests may differ
 on rerun. All stable projected fields reproduced. This is a diagnostic
 checkpoint, not release acceptance.
+
+## 2026-12-10 — limited platform scope correction
+
+Runtime `783c5e76f04c65a88e41869e5bf995b314373a2a`: candidate-only
+replay of the already frozen known controls, using the unchanged legacy
+reference client and scorer. All 17/17 rows pass (prior baseline 3/17,
+prior candidate 7/17); exact initial request hashes match the archived
+baseline, citation integrity 17/17. All 14/14 older source-scope rows
+remain byte-equivalent as scored JSON values to candidate-third.json.
+No fresh baseline discovery, changed gold or provider call.
+
+The correction distinguishes unrecognized explicit scoped questions
+from ordinary generic launch questions; unknown platform, extra
+constraints or an unsupported scoped date request cannot borrow an
+unqualified launch fact. Known English preposition and Japanese
+question variants share the existing platform proof path. Documentary
+context must be established, not assumed unrestricted; only exact
+neutral section labels are supported in this narrow path. This may
+withhold valid sources with other headings or metadata, and the guard
+is bounded to existing platform-attributed alias/question shapes. It
+does not solve arbitrary multilingual/paraphrased scope, real-document
+operation interpretation, or establish a population accuracy result.
+
+Local Core library 393/393, platform controls 8/8, operation controls
+3/3, launch frame controls 84/84, strict Core Clippy/fmt passed. The
+full local Core suite was interrupted by the 120-second tool deadline
+after the above groups passed; full exact-head CI and prospective
+real-model acceptance remain required. #665/#666 stay open.
