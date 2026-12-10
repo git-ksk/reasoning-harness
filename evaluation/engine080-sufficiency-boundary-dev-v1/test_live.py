@@ -153,3 +153,25 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(len(rows),48)
         self.assertEqual(sum(r['decision'] is not None for r in rows),2)
         self.assertIsNone(next(r for r in rows if r['id']=='A-X04')['decision'])
+
+    def test_audited_recovery_exact_pending_and_admission(self):
+        from live import AUDITED_RECOVERY, AUDITED_RUN, AUDITED_HEAD, AUDITED_REMAINDER_RUN, AUDITED_REMAINDER_HEAD, V2_RUN, V2_HEAD, EXPANDED_RUN, EXPANDED_HEAD, COMPLEX_RUN, COMPLEX_HEAD, REMAINDER_RUN, REMAINDER_HEAD, audited_recovery_observations
+        import tempfile
+        from pathlib import Path
+        head='f'*40; ref='refs/heads/'+BRANCH; current=90000000006
+        env={'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':AUDITED_RECOVERY,'GITHUB_RUN_ID':str(current)}
+        def row(id,sha,status,conclusion): return {'id':id,'head_sha':sha,'status':status,'conclusion':conclusion,'run_attempt':1,'head_branch':BRANCH,'event':'workflow_dispatch','path':WORKFLOW}
+        prior=dict(PRIOR);prior.update({FIRST_RUN:FIRST_HEAD,REMAINDER_RUN:REMAINDER_HEAD,V2_RUN:V2_HEAD,EXPANDED_RUN:EXPANDED_HEAD,COMPLEX_RUN:COMPLEX_HEAD,AUDITED_RUN:AUDITED_HEAD,AUDITED_REMAINDER_RUN:AUDITED_REMAINDER_HEAD})
+        h={'total_count':len(prior)+1,'workflow_runs':[row(current,head,'in_progress',None)]+[row(i,s,'completed','success' if i==EXPANDED_RUN else 'failure') for i,s in prior.items()]}
+        self.assertEqual(admit(env,head,h,audited=True,audited_recovery=True),current)
+        with self.assertRaises(ValueError): admit(env,head,h,audited=True,audited_recovery=True,audited_remainder=True)
+        with self.assertRaises(ValueError): admit(env,head,h,audited=True,audited_remainder=True)
+        with self.assertRaises(ValueError): admit(env,head,dict(h,total_count=1),audited=True,audited_recovery=True)
+        pins=json.loads((HERE/'audited-pins-v1.json').read_text())['slots']
+        a=HERE/f'live-observation-{AUDITED_REMAINDER_RUN}'
+        s=json.loads((a/'summary.json').read_text())
+        self.assertEqual([x['slot'] for x in s['slots']],[x['slot'] for x in pins[16:22]])
+        self.assertEqual(pins[21]['slot'],'A-X10-sufficiency')
+        self.assertEqual(len([pins[15],pins[21],*pins[22:]]),28)
+        self.assertFalse(any((a/(x['slot']+'.dispatch.json')).exists() for x in pins[22:]))
+        self.assertEqual(sum(r['label_correct'] is True for r in s['scores']['rows']),19)

@@ -27,6 +27,10 @@ EXPANDED = TARGET + '-expanded'
 COMPLEX = TARGET + '-complex'
 AUDITED = TARGET + '-audited'
 AUDITED_REMAINDER = AUDITED + '-remainder'
+AUDITED_RECOVERY = AUDITED + '-recovery'
+AUDITED_REMAINDER_RUN = 48566138057
+AUDITED_REMAINDER_HEAD = '78dd60e0a7d9c48b528101224c1936fa6da627ba'
+AUDITED_REMAINDER_MANIFEST = 'eac36ffc7b69b5833804b66a7ab43aa313d5726a0ce3942b58459a5f042f5256'
 AUDITED_RUN = 48563337458
 AUDITED_HEAD = 'ee78959fb287a0748ed5f8df11e1b7dd5944feed'
 AUDITED_MANIFEST = 'a45bed92ee5331ca60388339eee01ccf3d967ef8a7ee7d60ea9c1f388c8f6e7c'
@@ -81,17 +85,18 @@ def pinned(wire):
         rows.append((s,raw))
     return rows
 
-def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False):
-    need(sum((continuation,revised,expanded,complex,audited))<=1 and (not audited_remainder or audited),'exclusive_mode')
+def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False):
+    need(sum((continuation,revised,expanded,complex,audited))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery),'exclusive_mode')
     prior = dict(PRIOR)
     if continuation or revised or expanded or complex or audited: prior[FIRST_RUN] = FIRST_HEAD
     if revised or expanded or complex or audited: prior[REMAINDER_RUN] = REMAINDER_HEAD
     if expanded or complex or audited: prior[V2_RUN] = V2_HEAD
     if complex or audited: prior[EXPANDED_RUN] = EXPANDED_HEAD
     if audited: prior[COMPLEX_RUN] = COMPLEX_HEAD
-    if audited_remainder: prior[AUDITED_RUN] = AUDITED_HEAD
+    if audited_remainder or audited_recovery: prior[AUDITED_RUN] = AUDITED_HEAD
+    if audited_recovery: prior[AUDITED_REMAINDER_RUN] = AUDITED_REMAINDER_HEAD
     ref='refs/heads/'+BRANCH
-    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
+    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':AUDITED_RECOVERY if audited_recovery else AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
     current=int(env['GITHUB_RUN_ID']); runs=history['workflow_runs']
     need(history['total_count']==len(runs)==len(prior)+1 and len({r['id'] for r in runs})==len(runs),'dispatch_history')
     for r in runs:
@@ -214,21 +219,49 @@ def audited_first_observation(rows, archive=None):
     scores=score_revised(replies,[],audited=True); need(scores==summary['scores']==strict_json((archive/'scores.json').read_bytes()) and sum(r['label_correct'] is True for r in scores['rows'])==15,'audited_first_score')
     return replies,summary
 
-def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False):
-    need(sum((continuation,revised,expanded,complex,audited))<=1 and (not audited_remainder or audited) and (revised or expanded or complex or audited or scorer is not None),'exclusive_mode')
+def audited_recovery_observations(rows, archive=None):
+    replies, first=audited_first_observation(rows)
+    archive=archive or HERE/f'live-observation-{AUDITED_REMAINDER_RUN}'
+    raw=(archive/'manifest.json').read_bytes(); need(sha(raw)==AUDITED_REMAINDER_MANIFEST,'recovery_manifest')
+    m=strict_json(raw); need(m['run_id']==AUDITED_REMAINDER_RUN and m['head']==AUDITED_REMAINDER_HEAD and {p.name for p in archive.iterdir()}==set(m['files'])|{'manifest.json'},'recovery_identity')
+    for name,digest in m['files'].items(): need(sha((archive/name).read_bytes())==digest,'recovery_drift')
+    e=strict_json((archive/'execution.json').read_bytes()); summary=strict_json((archive/'summary.json').read_bytes())
+    need(e['run_id']==AUDITED_REMAINDER_RUN and e['head']==AUDITED_REMAINDER_HEAD and e['wire_sha256']==e['plan_sha256']==AUDITED_PINS_SHA and e['audited_remainder'] is True and e['continuation_of']==AUDITED_RUN,'recovery_execution')
+    need(summary['status']=='HOLD' and summary['reason']=='http_status_or_size' and summary['generation_attempts']==6 and summary['unattempted']==26 and summary['metadata_attempts']==1 and summary['usage_may_be_incomplete'] is True,'recovery_summary')
+    need(len(summary['slots'])==6 and strict_json((archive/'metadata.raw.json').read_bytes())['version']==REVISION,'recovery_slots')
+    total=output=0; call_ids=set()
+    for i,((slot,body),t) in enumerate(zip(rows[16:],summary['slots'])):
+        n=slot['slot']; need(n==t['slot'] and n not in replies and strict_json((archive/(n+'.dispatch.json')).read_bytes())=={'slot':slot,'wire_sha256':sha(body)},'recovery_dispatch')
+        events=[strict_json(line) for line in (archive/(n+'.http.jsonl')).read_bytes().splitlines()]
+        need([x['event'] for x in events]==['attempt_start','http_headers','http_response'] and len({x['call_id'] for x in events})==1 and events[0]['call_id'] not in call_ids and all(x['attempt']==1 and x['model']==MODEL for x in events),'recovery_http'); call_ids.add(events[0]['call_id'])
+        if i==5:
+            need(n=='A-X10-sufficiency' and t['state']=='failed' and t['usage_unknown'] is True and events[-1]['status_code']==events[-2]['status_code']==503,'recovery_failure'); continue
+        need(t['state']=='parsed' and events[-1]['status_code']==events[-2]['status_code']==200,'recovery_status')
+        u,reply,problem=parse_reply(strict_json((archive/(n+'.raw.json')).read_bytes()),'sufficiency')
+        need(problem is None and reply is not None and u.total_tokens==t['total_tokens'] and u.output_tokens==t['output_tokens'],'recovery_reply'); replies[n]=reply;total+=u.total_tokens;output+=u.output_tokens
+    need(len(replies)==20 and total==summary['known_total_tokens']==3115 and output==summary['known_output_tokens']==59,'recovery_usage')
+    need(not any((archive/(slot['slot']+'.dispatch.json')).exists() for slot,_ in rows[22:]),'recovery_undispatched')
+    scores=score_revised(replies,[],audited=True); need(scores==summary['scores']==strict_json((archive/'scores.json').read_bytes()) and sum(r['label_correct'] is True for r in scores['rows'])==19,'recovery_score')
+    pending=[rows[15],rows[21],*rows[22:]]
+    need(len(pending)==28 and len({slot['slot'] for slot,_ in pending})==28 and all(slot['slot'] not in replies for slot,_ in pending),'recovery_exact_pending')
+    return replies, {'generation_attempts':22,'metadata_attempts':2,'known_total_tokens':13025,'known_output_tokens':231},pending
+
+def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False):
+    need(sum((continuation,revised,expanded,complex,audited))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery) and (revised or expanded or complex or audited or scorer is not None),'exclusive_mode')
     rows=revised_pinned(wire,expanded=expanded,complex=complex,audited=audited) if (revised or expanded or complex or audited) else pinned(wire); head=git('rev-parse','HEAD')
     prior_scores=archived_scores(expanded=expanded,complex=complex,audited=audited) if (revised or expanded or complex or audited) else None
     previous, first = first_observation(rows) if continuation else audited_first_observation(rows) if audited_remainder else ({}, None)
     if continuation: rows=rows[11:]
     if audited_remainder: rows=rows[16:]
+    if audited_recovery: previous,first,rows=audited_recovery_observations(rows)
     need(not git('status','--porcelain','--untracked-files=no'),'dirty_checkout')
     need(not git('diff',RUNTIME,head,'--','crates/reasoning-harness-core/src','crates/reasoning-harness-providers/src','crates/reasoning-harness-cli/src','Cargo.toml','Cargo.lock'),'runtime_drift')
     history=strict_json(subprocess.check_output(['gh','api',f'repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch=feat%2Fengine-080-semantic-maturity&event=workflow_dispatch&per_page=100'],timeout=30))
-    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex,audited=audited,audited_remainder=audited_remainder)
+    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex,audited=audited,audited_remainder=audited_remainder,audited_recovery=audited_recovery)
     key=os.environ.pop('GEMINI_API_KEY',''); fingerprint=os.environ.pop('ENGINE620_GEMINI_KEY_SHA256','')
     need(key_matches(key,fingerprint),'credential_binding')
     out.mkdir(parents=True,exist_ok=False)
-    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else AUDITED_RUN if audited_remainder else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited,'audited_remainder':audited_remainder})
+    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else AUDITED_REMAINDER_RUN if audited_recovery else AUDITED_RUN if audited_remainder else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited,'audited_remainder':audited_remainder,'audited_recovery':audited_recovery,'explicit_replay_slots':['A-X04-sufficiency','A-X10-sufficiency'] if audited_recovery else []})
     start=time.monotonic(); last=start; attempted=metadata=total=output=0; replies=dict(previous); terminal=[]; reason=None; pending=None
     def send(slot,method,path,body):
         raw,events=exchange(key,method,path,body,lambda e:write(out/(slot+'.http.jsonl'),e,append=True))
@@ -242,12 +275,12 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
         for slot,body in rows:
             delay=max(0,INTERVAL-(time.monotonic()-last));time.sleep(delay)
             need(time.monotonic()-last>=INTERVAL and time.monotonic()-start+305<=MAX_SECONDS,'deadline_or_pacing')
-            need(attempted<len(rows) and total+len(body)+2048+(first['known_total_tokens']+16000 if first else 0)<=MAX_TOTAL and output+CAP<=(len(rows)*CAP),'prospective_budget')
+            need(attempted<len(rows) and total+len(body)+2048+(first['known_total_tokens']+(32000 if audited_recovery else 16000) if first else 0)<=MAX_TOTAL and output+CAP<=(len(rows)*CAP),'prospective_budget')
             pending=slot['slot']; write(out/(pending+'.dispatch.json'),{'slot':slot,'wire_sha256':sha(body)})
             attempted+=1;last=time.monotonic()
             data=send(pending,'POST','/v1beta/interactions',body)
             u,text,problem=parse_reply(data,slot['stage']);total+=u.total_tokens;output+=u.output_tokens
-            need(total+(first['known_total_tokens']+16000 if first else 0)<=MAX_TOTAL and output<=len(rows)*CAP,'observed_budget')
+            need(total+(first['known_total_tokens']+(32000 if audited_recovery else 16000) if first else 0)<=MAX_TOTAL and output<=len(rows)*CAP,'observed_budget')
             if problem:
                 need(action(Failure.MODEL_OUTPUT,u)==Action.CONTINUE,'failure_policy')
             else: replies[pending]=text
@@ -262,7 +295,7 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
     try:
         if revised or expanded or complex or audited:
             scores=score_revised(replies,prior_scores,expanded=expanded,complex=complex,audited=audited)
-            complete=attempted==len(rows) and len(replies)==len(rows) and all(r['decision'] is not None for r in scores['rows'])
+            complete=attempted==len(rows) and len(replies)==len(scores['rows']) and all(r['decision'] is not None for r in scores['rows'])
             if complete and reason is None: status='COMPLETE_DIAGNOSTIC' if all(r['label_correct'] is True for r in scores['rows']) else 'HOLD_QUALITY'
         else:
             scores=strict_json(subprocess.check_output([str(scorer)],input=json.dumps(replies).encode(),timeout=30))
@@ -273,9 +306,12 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
     result={'status':status,'reason':reason,'metadata_attempts':metadata,'generation_attempts':attempted,'unattempted':len(rows)-attempted,'known_total_tokens':total,'known_output_tokens':output,'usage_may_be_incomplete':pending is not None,'slots':terminal,'scores':scores,'release_accepted':False}
     if first:
         result['integrated']={'generation_attempts':first['generation_attempts']+attempted,'metadata_attempts':first['metadata_attempts']+metadata,'parsed':len(replies),'unattempted':len(rows)-attempted,'known_total_tokens':first['known_total_tokens']+total,'known_output_tokens':first['known_output_tokens']+output,'usage_may_be_incomplete':True,'retained_failed_slot':'A-X04-sufficiency' if audited_remainder else 'S06-binding','status':'HOLD_INCOMPLETE' if audited_remainder else 'HOLD_UNPAIRED'}
+    if audited_recovery:
+        result['integrated'].pop('retained_failed_slot',None)
+        result['integrated'].update({'historical_failed_slots':['A-X04-sufficiency','A-X10-sufficiency'],'unique_scored_cases':len(replies),'unscored_cases':48-len(replies),'status':'COMPLETE_DIAGNOSTIC_WITH_REPLAY' if status=='COMPLETE_DIAGNOSTIC' else status})
     write(out/'summary.json',result);print(json.dumps(result));return int(status!='COMPLETE_DIAGNOSTIC')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');p.add_argument('--audited',action='store_true');p.add_argument('--audited-remainder',action='store_true');a=p.parse_args()
-    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex,audited=a.audited or a.audited_remainder,audited_remainder=a.audited_remainder))
+    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');p.add_argument('--audited',action='store_true');p.add_argument('--audited-remainder',action='store_true');p.add_argument('--audited-recovery',action='store_true');a=p.parse_args()
+    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex,audited=a.audited or a.audited_remainder or a.audited_recovery,audited_remainder=a.audited_remainder,audited_recovery=a.audited_recovery))
     except Exception: print('HOLD: exact CI admission failed; no retry');raise SystemExit(1)

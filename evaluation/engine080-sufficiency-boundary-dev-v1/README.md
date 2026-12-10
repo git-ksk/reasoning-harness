@@ -370,3 +370,21 @@ existing 16,000-token conservative allowance for unknown failed-call use;
 this is not measured usage or a provider guarantee. Stop on a new operational
 failure. Even if all remaining cases pass, A-X04 remains unscored and the
 48-case diagnostic is incomplete; no production acceptance.
+
+## Audited recovery with explicit replay authorization
+
+Continuation run 48566138057 (78dd60e0a7d9c48b528101224c1936fa6da627ba)
+produced five more parsed replies and one HTTP 503 (A-X10); 26 slots remain
+undispatched. Integrated result: 20 unique scored, 19 exact, A-X07 false
+insufficient, zero false sufficient observed; 13,025 known tokens and 231
+output tokens, unknown usage for two failed calls. Archive manifest SHA-256
+`eac36ffc7b69b5833804b66a7ab43aa313d5726a0ce3942b58459a5f042f5256`.
+The owner explicitly requested replay of failed cases. A separate bounded
+recovery run dispatches A-X04 and A-X10 once each, followed by the 26
+previously undispatched cases, without changing model, prompt, case or wire.
+No within-run retry/fallback, and no rerun of any scored case. Preserve both
+prior failed attempts, distinguish unique-case coverage from physical calls,
+and account for both unknown uses via the existing conservative 16,000-token
+allowance per failure (not measured usage). Stop on a new operational or
+accounting failure. The known quality miss remains in the integrated score;
+no claim of full acceptance even if all 28 new labels are correct.

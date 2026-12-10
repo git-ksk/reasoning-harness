@@ -226,6 +226,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - existing-sufficiency-080-audited-recovery\n", '')
                      .sub("          - existing-sufficiency-080-audited-remainder\n", '')
                      .sub("          - existing-sufficiency-080-audited\n", '')
                      .sub("          - existing-sufficiency-080-complex\n", '')
@@ -289,7 +290,10 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
   assert(W.verify_google_manual_route(original, active))
-  remainder_predecessor = active.split("\n  existing-sufficiency-080-audited-remainder:\n", 2).first.sub("          - existing-sufficiency-080-audited-remainder\n", '')
+  recovery_predecessor = active.split("\n  existing-sufficiency-080-audited-recovery:\n", 2).first.sub("          - existing-sufficiency-080-audited-recovery\n", '')
+  assert(W.verify_google_manual_route(original, recovery_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-audited-recovery' &&", "true &&")) }
+  remainder_predecessor = recovery_predecessor.split("\n  existing-sufficiency-080-audited-remainder:\n", 2).first.sub("          - existing-sufficiency-080-audited-remainder\n", '')
   assert(W.verify_google_manual_route(original, remainder_predecessor))
   rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-audited-remainder' &&", "true &&")) }
   audited_predecessor = remainder_predecessor.split("\n  existing-sufficiency-080-audited:\n", 2).first.sub("          - existing-sufficiency-080-audited\n", '')
