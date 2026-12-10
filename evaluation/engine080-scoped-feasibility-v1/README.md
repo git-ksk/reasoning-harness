@@ -248,3 +248,18 @@ controls), 13 workflow governance groups, Core 393, flat 20, grouped 14,
 related 29, identical 14 legacy rows, strict Clippy/fmt. No new provider
 calls during implementation. v3 must be observed before further
 wire redesign; no product integration or production budget change.
+
+## Frozen research source and active-route retirement
+
+Original executable research, tests and exact workflow are retained in Git
+at `d2a8a7fea156faa8ba75284cbf1d3adebc76aeb2` (measured runtime
+`cc5588e25924c55355041138c6447bb4521f2387`). The current product tree
+no longer exposes or builds the experimental scoped advisory module,
+example or its executable evaluation scripts. The exact v3 workflow is
+retained as non-executable `frozen-workflow.txt`. The active shared
+workflow returns byte-for-byte to the released 0.7.6 definition, without
+any scoped v1–v3 dispatch choice or job. Existing unrelated routes remain
+unchanged. All cases, request pins and original observations stay here.
+Historical commands above describe the frozen revision only; no live
+replay is authorized. Current CI verifies the archived hashes and absence
+of the retired workflow routes instead of rebuilding rejected research.

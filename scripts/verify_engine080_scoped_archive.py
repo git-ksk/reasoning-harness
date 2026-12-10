@@ -1,0 +1,51 @@
+"""Verify the retired research evidence and exact active workflow, without provider access."""
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVE = ROOT / 'evaluation/engine080-scoped-feasibility-v1'
+MANIFESTS = {
+    48078792748: 'bf578de3f4804af1783b44ce0abf6b2eb1fd01d949c59a509c323cff6c88922d',
+    48086622516: '30f88d08d6d9f0650f651a504e44259e5c06ed3ad3ae2080b447c8333a17be30',
+    48438802823: '9a112c387d7224805a5c7b7186cc3075f0add1f1294a1e41e9dbc323dbfed77c',
+}
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def verify(root=ROOT):
+    archive = root / ARCHIVE.relative_to(ROOT)
+    for run, expected in MANIFESTS.items():
+        directory = archive / f'live-observation-{run}'
+        raw = (directory / 'manifest.json').read_bytes()
+        require(sha(raw) == expected, f'{run}: manifest changed')
+        data = json.loads(raw)
+        require(data['run_id'] == run, f'{run}: wrong run identity')
+        actual = {str(p.relative_to(directory)) for p in directory.rglob('*')
+                  if p.is_file()} - {'manifest.json'}
+        require(actual == set(data['files']), f'{run}: archive file set changed')
+        for name, digest in data['files'].items():
+            require(sha((directory / name).read_bytes()) == digest, f'{run}: {name} changed')
+    for name, expected in {
+        'cases.json': 'c026a82d0cf1312856d3a2b9e4a001286a0159057b33f5f9258d8fceaade2b5c',
+        'pins.json': '573d8d9b958850403a6bd95d69ac8a9d0d159540431c46873f3affbfc4343ea4',
+        'pins-v2.json': '9c4f07dfee74c1fc6b23dcf4f98ac4a9d2e392140a3268fa8a9b717cd8579456',
+        'pins-v3.json': '66d894a6ebd10eb2d6b4bc0729a5f727a19e6aee4a1b92243a3e9ecf3e5f0817',
+    }.items():
+        require(sha((archive / name).read_bytes()) == expected, f'{name} changed')
+    frozen = (archive / 'frozen-workflow.txt').read_bytes()
+    require(sha(frozen) == '1692b189db13fd64041f11411f30cacba2cb6424c1f9c9ba8aea2b28a9e3aa57', 'frozen workflow changed')
+    active = (root / '.github/workflows/google-quota-single-probe.yml').read_bytes()
+    require(sha(active) == 'e28ee79c5b8318286ddcd381125354c4836cd385ad670a14781903181e93c782', 'active workflow differs from reviewed pre-experiment definition')
+    require(not (root / 'crates/reasoning-harness-core/src/scoped_contract.rs').exists(), 'experimental API restored')
+    require(not (root / 'crates/reasoning-harness-cli/examples/engine080_scoped_feasibility.rs').exists(), 'experimental executable restored')
+    require(not (archive / 'live.py').exists(), 'retired live runner restored')
+
+if __name__ == '__main__':
+    verify()
+    print('Verified all three scoped observation archives and retired routes')

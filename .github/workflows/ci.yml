@@ -58,11 +58,8 @@ jobs:
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_checkpoint.py -v
       - name: Test archived quality delta projection (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_archived_quality_delta.py -v
-      - name: Rehearse scoped feasibility admission (provider-free)
-        run: |
-          set -euo pipefail
-          cargo build --locked -p reasoning-harness-cli --example engine080_scoped_feasibility
-          SCOPED_FEASIBILITY_BINARY="$(pwd)/target/debug/examples/engine080_scoped_feasibility" PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-scoped-feasibility-v1 -p 'test_*.py' -v
+      - name: Verify frozen scoped feasibility evidence (provider-free)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_engine080_scoped_archive.py
       - name: Test local quota observations (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_local_google_quota_report.py -v
       - name: Test Engine evaluation failure policy (provider-free)

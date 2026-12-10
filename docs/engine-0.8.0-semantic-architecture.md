@@ -519,19 +519,18 @@ authorization. The v3 one-shot dispatch is consumed.
 
 ### Execution order and acceptance gates
 
-1. Pin 0.7.6 and current candidate; evaluate the same three feasibility
-   scenarios through the existing product path with independently frozen
-   answer/withholding/citation criteria. First use offline controls and
-   identify exact residual gates; any live comparison must be a separate
-   bounded free-only prospective plan under #660, not replay of v1–v3.
-   Do not compare experimental wire scores with final-answer scores as if
-   equivalent. Retain the 14-case and 17-case diagnostics separately.
+1. Reuse the already reproduced 0.7.6 residuals and pinned #665/#666
+   observations; do not repeat baseline discovery or the three failed
+   feasibility scenarios merely to rediscover them. Keep 0.7.6 as the
+   final matched evaluation baseline. Retain the 14-case and 17-case
+   diagnostics separately.
 2. Separate unadopted experimental APIs, transport, comparator-specific
-   code and evaluation routes from the release surface, preserving exact
-   historical code/observations via immutable revisions and manifests.
-   Review actual dependencies before removal; retain shared helpers used
-   by the existing path. Keep existing one-shot guards and historical
-   workflows/evidence intact until a reviewed archival plan is accepted.
+   code and evaluation routes from the release surface. Preserve original
+   research source at immutable revision d2a8a7fea156faa8ba75284cbf1d3adebc76aeb2
+   and retain all manifests, cases, pins and observations. Restore the
+   exact pre-experiment manual workflow; its unrelated routes and gates
+   must remain byte-identical. Verify archived evidence in existing CI.
+   Retain shared helpers used by the existing product path.
 3. Fix only evidenced residuals with small independent changes,
    prospective positive/adversarial negatives, full source/authority
    checks and no regression. No new universal semantic grammar.
@@ -543,5 +542,6 @@ authorization. The v3 one-shot dispatch is consumed.
 
 Freeze is a scope decision, not completion or a waiver. #634/#635/#665/
 #666 remain open; the current PR remains Draft. Any substantial extension
-requires a separate reviewed scope decision. No runtime changes are
-authorized by this documentation checkpoint alone.
+requires a separate reviewed scope decision. The owner subsequently
+approved the simplified sequence and separation; no release or new model
+dispatch is authorized by this checkpoint alone.

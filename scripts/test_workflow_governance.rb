@@ -248,7 +248,8 @@ test('signed numeric reuses exact mutually exclusive manual route') do
 end
 test('operation 076 accepts exact successor and rejects credential or route drift') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
-  current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
+  active = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
+  current = File.binread(File.join(W::ROOT, 'evaluation/engine080-scoped-feasibility-v1/frozen-workflow.txt'))
   scoped_v2 = current.split("\n  scoped-feasibility-080-v3:\n", 2).first.sub("          - scoped-feasibility-080-v3\n", '')
   scoped_v1 = scoped_v2.split("\n  scoped-feasibility-080-v2:\n", 2).first.sub("          - scoped-feasibility-080-v2\n", '')
   remainder = scoped_v1.split("\n  scoped-feasibility-080:\n", 2).first.sub("          - scoped-feasibility-080\n", '')
@@ -280,6 +281,7 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, fresh))
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
+  assert(active == remainder)
   assert(W.verify_google_manual_route(original, scoped_v1))
   assert(W.verify_google_manual_route(original, scoped_v2))
   assert(W.verify_google_manual_route(original, current))
