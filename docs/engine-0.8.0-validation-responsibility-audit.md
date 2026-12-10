@@ -125,3 +125,16 @@ structured extraction protocol. If the existing contract cannot safely
 replace the stage within the budget/authority constraints, leave the
 real-document case unresolved. No product behavior, new live dispatch,
 or release policy changed by this diagnostic.
+
+### P1 — existing sufficiency request preflight
+
+The candidate uses the existing qualification-v8 plus existing sufficiency
+request (substituting binding-v5 for the diagnostic only). Twelve fresh
+developer cases and provider-free request/strict parsing/composition
+controls are frozen in `evaluation/engine080-sufficiency-boundary-dev-v1`.
+The historical sufficiency parser and fallback runner cannot be reused
+unmodified for a strict two-slot measurement. The test-only coverage
+meta-proposition is not an answer or trusted fact. Actual semantic
+performance and safe integration are unproven; no change to public APIs,
+materialization, live routes or product behavior. See the preflight README
+for results, limitations and prospective free-only measurement gate.
