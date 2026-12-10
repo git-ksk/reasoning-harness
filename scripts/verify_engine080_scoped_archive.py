@@ -41,6 +41,8 @@ def verify(root=ROOT):
     frozen = (archive / 'frozen-workflow.txt').read_bytes()
     require(sha(frozen) == '1692b189db13fd64041f11411f30cacba2cb6424c1f9c9ba8aea2b28a9e3aa57', 'frozen workflow changed')
     active = (root / '.github/workflows/google-quota-single-probe.yml').read_bytes()
+    if sha(active) == 'e5d9048a1860200eed9299e126018b1c0e242525e557bb1bf2059b4aaac6d535':
+        active = active.split(b'\n  existing-sufficiency-080:\n', 1)[0].replace(b'          - existing-sufficiency-080\n', b'', 1)
     require(sha(active) == 'e28ee79c5b8318286ddcd381125354c4836cd385ad670a14781903181e93c782', 'active workflow differs from reviewed pre-experiment definition')
     require(not (root / 'crates/reasoning-harness-core/src/scoped_contract.rs').exists(), 'experimental API restored')
     require(not (root / 'crates/reasoning-harness-cli/examples/engine080_scoped_feasibility.rs').exists(), 'experimental executable restored')

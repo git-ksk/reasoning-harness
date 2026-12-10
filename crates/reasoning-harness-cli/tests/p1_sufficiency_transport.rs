@@ -45,6 +45,7 @@ fn exchange_server(
                 Err(e) => panic!("{e}"),
             }
         };
+        conn.set_nonblocking(false).unwrap();
         conn.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
         conn.set_write_timeout(Some(Duration::from_secs(5)))
             .unwrap();
@@ -174,6 +175,19 @@ async fn frozen_paired_requests_pass_actual_adapter_and_preserve_wire_schema() {
         assert_eq!(result, text);
         assert!(observed.insert((id.clone(), stage), result).is_none());
         wire.push(json!({"slot":format!("{id}-{stage}"),"wire_sha256":digest(&raw),"wire_bytes":raw.len()}));
+        // Export only the captured synthetic request bodies for the fixed CI
+        // comparison; exact wire pins are still checked below. No credential.
+        if let Some(dir) = std::env::var_os("ENGINE080_P1_WIRE_EXPORT") {
+            let path = std::path::PathBuf::from(dir).join(format!("{id}-{stage}.json"));
+            use std::io::Write;
+            let mut file = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(path)
+                .unwrap();
+            file.write_all(&raw).unwrap();
+            file.sync_all().unwrap();
+        }
     }
     assert_eq!(observed.len(), 21);
     let mut eligible = 0;
