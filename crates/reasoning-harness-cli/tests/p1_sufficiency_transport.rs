@@ -275,9 +275,17 @@ async fn audited_applicability_instruction_wire() {
     revised_applicability_wire("audited").await;
 }
 
+#[tokio::test]
+async fn causal_applicability_instruction_wire() {
+    revised_applicability_wire("causal").await;
+}
+
 async fn revised_applicability_wire(cohort: &str) {
     let mut pins = Vec::new();
     let case_text = match cohort {
+        "causal" => include_str!(
+            "../../../evaluation/engine080-sufficiency-boundary-dev-v1/causal-cases-v1.json"
+        ),
         "audited" => include_str!(
             "../../../evaluation/engine080-sufficiency-boundary-dev-v1/audited-cases-v1.json"
         ),
@@ -301,7 +309,7 @@ async fn revised_applicability_wire(cohort: &str) {
         )
         .unwrap();
         coverage.required_information[1] = "Check applicability before completeness. Compare each material condition in the question with the conditions governing the actual supporting assertions, including state, version, region, plan, actor, operation parameters, and effective time whenever specified. Evidence for a different or unknown condition cannot support the requested condition. When the question asks as of a time, compare that time with the applicable effective interval; a later start alone establishes neither availability nor unavailability at the earlier time. Do not transfer an assertion across conditions or assume that an omitted condition matches. A heading alone is not enough; consider the governing text. Return sufficient only if all requested effects or an explicitly supported negative answer are established together for the requested conditions. Use insufficient for missing or inapplicable support; mixed for unresolved conflicting support or materially split evidence. Preserve exceptions and contradictions.".into();
-        if cohort == "audited" {
+        if matches!(cohort, "audited" | "causal") {
             coverage.required_information[1] = "Check applicability before completeness. Match every material question condition to the governing conditions of the supporting assertions, including state, version, region, plan, actor, operation parameters and effective time. Do not transfer an effect across different or unknown conditions. Do not infer an earlier yes or no from a later effective start alone. Preserve exceptions. For this task use the following mutually exclusive labels: sufficient = all requested material facets are established for the requested conditions, including an explicitly supported negative answer; insufficient = any material facet or applicability condition lacks support, including partial coverage without a material conflict; mixed = unresolved material conflict between applicable assertions for the same requested conditions, with no stated precedence. A missing facet alone is insufficient, not mixed. Consider the governing text, not a heading alone.".into();
         }
         let request = reasoning_harness_core::build_evidence_sufficiency_model_request(
@@ -315,7 +323,7 @@ async fn revised_applicability_wire(cohort: &str) {
         // The generic builder permits partial-coverage mixed. For the audited
         // diagnostic only, replace that sentence with the same explicit rubric.
         // Keep the existing schema and transport; never change historical pins.
-        let request = if cohort == "audited" {
+        let request = if matches!(cohort, "audited" | "causal") {
             let mut revised = request;
             let generic = "return `mixed` when material evidence is split, conflicting, or only partially complete such that a single sufficient judgment would be unsafe.";
             assert_eq!(revised.task.matches(generic).count(), 1);
@@ -352,6 +360,7 @@ async fn revised_applicability_wire(cohort: &str) {
             "expanded" => "ENGINE080_P1_EXPANDED_WIRE_EXPORT",
             "complex" => "ENGINE080_P1_COMPLEX_WIRE_EXPORT",
             "audited" => "ENGINE080_P1_AUDITED_WIRE_EXPORT",
+            "causal" => "ENGINE080_P1_CAUSAL_WIRE_EXPORT",
             _ => "ENGINE080_P1_REVISED_WIRE_EXPORT",
         }) {
             let mut file = std::fs::OpenOptions::new()
@@ -367,11 +376,15 @@ async fn revised_applicability_wire(cohort: &str) {
         pins.len(),
         match cohort {
             "audited" => 48,
+            "causal" => 10,
             "complex" => 24,
             _ => 12,
         }
     );
     let expected: Value = serde_json::from_str(match cohort {
+        "causal" => include_str!(
+            "../../../evaluation/engine080-sufficiency-boundary-dev-v1/causal-pins-v1.json"
+        ),
         "audited" => include_str!(
             "../../../evaluation/engine080-sufficiency-boundary-dev-v1/audited-pins-v1.json"
         ),

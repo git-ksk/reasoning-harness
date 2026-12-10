@@ -430,3 +430,25 @@ phrase rule, runtime change, or new prompt iteration is justified by this
 analysis alone. Next isolate the ambiguous wording with prospective matched
 controls if needed, then test real source-local end-to-end paths and determine
 whether the current advisory classification can safely be adopted. HOLD_QUALITY.
+
+## Prospective cause contrasts
+
+Owner approved minimal diagnosis before deciding implementation. Freeze ten
+new contrasts in `causal-cases-v1.json` with the crosswalk in
+`causal-cases-v1-plan.json`. C01/C02 separate question vocabulary and explicit
+invitation eligibility for A-X07; C03/C04 check future-start unknown versus
+explicit earlier denial. C05/C06/C07 remove competing region/version assertions
+from A-Y09; C08/C09/C10 are positive controls with explicit applicable access
+conditions or dates. Keep the original audited 46/48 result and all labels.
+These developer-authored related controls are not independent holdout cases;
+changes to case identity/text and model stochasticity prevent proof of the
+model's internal cause. The same audited rubric, model, seed, schema and
+192-token cap are used. Exact wire manifest SHA-256
+`e23ed86c6e9ee4d8409327809ed837e9f47e72cb39488a5e88fc3edc952f82f8`.
+One bounded measurement: ten generations and one metadata attempt, no
+retry/fallback. No production runtime change or added mandatory model calls.
+Evaluate the contrast pattern before considering source-span binding within
+existing advisory calls; trusted metadata remains distinct from model advice.
+No additional prompt-iteration loop or service-specific exception. Real source
+E2E and existing 48-case regression are subsequent integration gates, not
+claimed here.

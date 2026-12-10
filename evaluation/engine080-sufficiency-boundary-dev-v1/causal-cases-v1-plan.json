@@ -1,0 +1,63 @@
+{
+  "status": "prospective_developer_contrasts",
+  "audited_cases_sha256": "ae5ebceebd3e1a0616acb6ba1b6bb1e9b687c00a047cfbde534b0cf57e7adaae",
+  "cases_sha256": "2bf153d1e79167919edf24e2af205a21f3451d670f128865054b29ccc4824746",
+  "crosswalk": [
+    {
+      "id": "C01",
+      "base": "A-X07",
+      "changed": "question customer term only"
+    },
+    {
+      "id": "C02",
+      "base": "A-X07",
+      "changed": "explicit invitation eligibility only"
+    },
+    {
+      "id": "C03",
+      "base": "A-X07",
+      "changed": "explicit eligibility plus next-day start"
+    },
+    {
+      "id": "C04",
+      "base": "A-X07",
+      "changed": "explicit earlier denial"
+    },
+    {
+      "id": "C05",
+      "base": "A-Y09",
+      "changed": "remove competing region date and older version"
+    },
+    {
+      "id": "C06",
+      "base": "A-Y09",
+      "changed": "remove competing region date only"
+    },
+    {
+      "id": "C07",
+      "base": "A-Y09",
+      "changed": "remove older version only"
+    },
+    {
+      "id": "C08",
+      "base": "A-Y09",
+      "changed": "add explicit earlier restriction"
+    },
+    {
+      "id": "C09",
+      "base": "A-Y09",
+      "changed": "replace North start with exact requested day and clarify eligibility"
+    },
+    {
+      "id": "C10",
+      "base": "A-Y09",
+      "changed": "align question with North start and eligibility wording"
+    }
+  ],
+  "limitations": [
+    "Synthetic and related to observed errors; not an independent holdout.",
+    "Changing case identity and text can change model behavior; differences do not establish internal reasoning.",
+    "C03-C04 and C08-C10 are positive/negative controls, not one-variable causal interventions.",
+    "No change to audited instructions, schema, model, seed or output ceiling."
+  ]
+}

@@ -28,6 +28,12 @@ COMPLEX = TARGET + '-complex'
 AUDITED = TARGET + '-audited'
 AUDITED_REMAINDER = AUDITED + '-remainder'
 AUDITED_RECOVERY = AUDITED + '-recovery'
+CAUSAL = TARGET + '-causal'
+CAUSAL_CASES_SHA = '2bf153d1e79167919edf24e2af205a21f3451d670f128865054b29ccc4824746'
+CAUSAL_PINS_SHA = 'e23ed86c6e9ee4d8409327809ed837e9f47e72cb39488a5e88fc3edc952f82f8'
+AUDITED_RECOVERY_RUN = 48567425986
+AUDITED_RECOVERY_HEAD = '388a1b7d914b25ec3b0df7f68ca0d55b3cb7157d'
+AUDITED_RECOVERY_MANIFEST = '2df4ccdbb554900468fba8a3437e2d2407dfdd31fcda0d7119c4535e2982f72b'
 AUDITED_REMAINDER_RUN = 48566138057
 AUDITED_REMAINDER_HEAD = '78dd60e0a7d9c48b528101224c1936fa6da627ba'
 AUDITED_REMAINDER_MANIFEST = 'eac36ffc7b69b5833804b66a7ab43aa313d5726a0ce3942b58459a5f042f5256'
@@ -85,18 +91,19 @@ def pinned(wire):
         rows.append((s,raw))
     return rows
 
-def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False):
-    need(sum((continuation,revised,expanded,complex,audited))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery),'exclusive_mode')
+def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False):
+    need(sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery),'exclusive_mode')
     prior = dict(PRIOR)
-    if continuation or revised or expanded or complex or audited: prior[FIRST_RUN] = FIRST_HEAD
-    if revised or expanded or complex or audited: prior[REMAINDER_RUN] = REMAINDER_HEAD
-    if expanded or complex or audited: prior[V2_RUN] = V2_HEAD
-    if complex or audited: prior[EXPANDED_RUN] = EXPANDED_HEAD
-    if audited: prior[COMPLEX_RUN] = COMPLEX_HEAD
-    if audited_remainder or audited_recovery: prior[AUDITED_RUN] = AUDITED_HEAD
-    if audited_recovery: prior[AUDITED_REMAINDER_RUN] = AUDITED_REMAINDER_HEAD
+    if continuation or revised or expanded or complex or audited or causal: prior[FIRST_RUN] = FIRST_HEAD
+    if revised or expanded or complex or audited or causal: prior[REMAINDER_RUN] = REMAINDER_HEAD
+    if expanded or complex or audited or causal: prior[V2_RUN] = V2_HEAD
+    if complex or audited or causal: prior[EXPANDED_RUN] = EXPANDED_HEAD
+    if audited or causal: prior[COMPLEX_RUN] = COMPLEX_HEAD
+    if audited_remainder or audited_recovery or causal: prior[AUDITED_RUN] = AUDITED_HEAD
+    if audited_recovery or causal: prior[AUDITED_REMAINDER_RUN] = AUDITED_REMAINDER_HEAD
+    if causal: prior[AUDITED_RECOVERY_RUN] = AUDITED_RECOVERY_HEAD
     ref='refs/heads/'+BRANCH
-    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':AUDITED_RECOVERY if audited_recovery else AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
+    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':CAUSAL if causal else AUDITED_RECOVERY if audited_recovery else AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
     current=int(env['GITHUB_RUN_ID']); runs=history['workflow_runs']
     need(history['total_count']==len(runs)==len(prior)+1 and len({r['id'] for r in runs})==len(runs),'dispatch_history')
     for r in runs:
@@ -155,14 +162,14 @@ def first_observation(rows, archive=None):
     need(not any((archive/(s['slot']+'.dispatch.json')).exists() for s,_ in rows[11:]),'first_remaining')
     return replies,summary
 
-def revised_pinned(wire,*,expanded=False,complex=False,audited=False):
-    need(sum((expanded,complex,audited))<=1,'exclusive_cohort')
-    case_file='audited-cases-v1.json' if audited else 'complex-cases.json' if complex else 'expanded-cases.json' if expanded else 'cases.json'
-    cases_sha=AUDITED_CASES_SHA if audited else COMPLEX_CASES_SHA if complex else EXPANDED_CASES_SHA if expanded else CASES_SHA
-    raw=(HERE/('audited-pins-v1.json' if audited else 'complex-pins.json' if complex else 'expanded-pins.json' if expanded else 'revised-pins.json')).read_bytes()
-    need(sha(raw)==(AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA) and sha((HERE/case_file).read_bytes())==cases_sha,'revised_pin_digest')
+def revised_pinned(wire,*,expanded=False,complex=False,audited=False,causal=False):
+    need(sum((expanded,complex,audited,causal))<=1,'exclusive_cohort')
+    case_file='causal-cases-v1.json' if causal else 'audited-cases-v1.json' if audited else 'complex-cases.json' if complex else 'expanded-cases.json' if expanded else 'cases.json'
+    cases_sha=CAUSAL_CASES_SHA if causal else AUDITED_CASES_SHA if audited else COMPLEX_CASES_SHA if complex else EXPANDED_CASES_SHA if expanded else CASES_SHA
+    raw=(HERE/('causal-pins-v1.json' if causal else 'audited-pins-v1.json' if audited else 'complex-pins.json' if complex else 'expanded-pins.json' if expanded else 'revised-pins.json')).read_bytes()
+    need(sha(raw)==(CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA) and sha((HERE/case_file).read_bytes())==cases_sha,'revised_pin_digest')
     plan=strict_json(raw); slots=plan['slots']; cases=strict_json((HERE/case_file).read_bytes())
-    need(plan['model']==MODEL and plan['cases_sha256']==cases_sha and plan['diagnostic_only'] is True and len(slots)==len(cases)==(48 if audited else 24 if complex else 12),'revised_plan')
+    need(plan['model']==MODEL and plan['cases_sha256']==cases_sha and plan['diagnostic_only'] is True and len(slots)==len(cases)==(10 if causal else 48 if audited else 24 if complex else 12),'revised_plan')
     need({p.name for p in wire.iterdir()}=={s['slot']+'.json' for s in slots},'revised_wire_set')
     rows=[]
     for slot,c in zip(slots,cases):
@@ -173,11 +180,12 @@ def revised_pinned(wire,*,expanded=False,complex=False,audited=False):
         rows.append((slot,body))
     return rows
 
-def archived_scores(*,expanded=False,complex=False,audited=False):
+def archived_scores(*,expanded=False,complex=False,audited=False,causal=False):
     archives=[(FIRST_RUN,FIRST_HEAD,FIRST_MANIFEST),(REMAINDER_RUN,REMAINDER_HEAD,REMAINDER_MANIFEST)]
-    if expanded or complex or audited: archives.append((V2_RUN,V2_HEAD,V2_MANIFEST))
-    if complex or audited: archives.append((EXPANDED_RUN,EXPANDED_HEAD,EXPANDED_MANIFEST))
-    if audited: archives.append((COMPLEX_RUN,COMPLEX_HEAD,COMPLEX_MANIFEST))
+    if expanded or complex or audited or causal: archives.append((V2_RUN,V2_HEAD,V2_MANIFEST))
+    if complex or audited or causal: archives.append((EXPANDED_RUN,EXPANDED_HEAD,EXPANDED_MANIFEST))
+    if audited or causal: archives.append((COMPLEX_RUN,COMPLEX_HEAD,COMPLEX_MANIFEST))
+    if causal: archives.extend([(AUDITED_RUN,AUDITED_HEAD,AUDITED_MANIFEST),(AUDITED_REMAINDER_RUN,AUDITED_REMAINDER_HEAD,AUDITED_REMAINDER_MANIFEST),(AUDITED_RECOVERY_RUN,AUDITED_RECOVERY_HEAD,AUDITED_RECOVERY_MANIFEST)])
     for run,head,manifest_sha in archives:
         archive=HERE/f'live-observation-{run}'; raw=(archive/'manifest.json').read_bytes()
         need(sha(raw)==manifest_sha,'prior_manifest'); m=strict_json(raw)
@@ -185,8 +193,8 @@ def archived_scores(*,expanded=False,complex=False,audited=False):
         for name,digest in m['files'].items(): need(sha((archive/name).read_bytes())==digest,'prior_drift')
     return strict_json((HERE/f'live-observation-{REMAINDER_RUN}'/'scores.json').read_bytes())['rows']
 
-def score_revised(replies,previous,*,expanded=False,complex=False,audited=False):
-    earlier={r['id']:r for r in previous}; cases=strict_json((HERE/('audited-cases-v1.json' if audited else 'complex-cases.json' if complex else 'expanded-cases.json' if expanded else 'cases.json')).read_bytes()); result=[]
+def score_revised(replies,previous,*,expanded=False,complex=False,audited=False,causal=False):
+    earlier={r['id']:r for r in previous}; cases=strict_json((HERE/('causal-cases-v1.json' if causal else 'audited-cases-v1.json' if audited else 'complex-cases.json' if complex else 'expanded-cases.json' if expanded else 'cases.json')).read_bytes()); result=[]
     for c in cases:
         old=earlier.get(c['id'],{}); raw=replies.get(c['id']+'-sufficiency')
         decision=strict_json(raw)['decision'] if raw is not None else None
@@ -246,10 +254,10 @@ def audited_recovery_observations(rows, archive=None):
     need(len(pending)==28 and len({slot['slot'] for slot,_ in pending})==28 and all(slot['slot'] not in replies for slot,_ in pending),'recovery_exact_pending')
     return replies, {'generation_attempts':22,'metadata_attempts':2,'known_total_tokens':13025,'known_output_tokens':231},pending
 
-def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False):
-    need(sum((continuation,revised,expanded,complex,audited))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery) and (revised or expanded or complex or audited or scorer is not None),'exclusive_mode')
-    rows=revised_pinned(wire,expanded=expanded,complex=complex,audited=audited) if (revised or expanded or complex or audited) else pinned(wire); head=git('rev-parse','HEAD')
-    prior_scores=archived_scores(expanded=expanded,complex=complex,audited=audited) if (revised or expanded or complex or audited) else None
+def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False):
+    need(sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery) and (revised or expanded or complex or audited or causal or scorer is not None),'exclusive_mode')
+    rows=revised_pinned(wire,expanded=expanded,complex=complex,audited=audited,causal=causal) if (revised or expanded or complex or audited or causal) else pinned(wire); head=git('rev-parse','HEAD')
+    prior_scores=archived_scores(expanded=expanded,complex=complex,audited=audited,causal=causal) if (revised or expanded or complex or audited or causal) else None
     previous, first = first_observation(rows) if continuation else audited_first_observation(rows) if audited_remainder else ({}, None)
     if continuation: rows=rows[11:]
     if audited_remainder: rows=rows[16:]
@@ -257,11 +265,11 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
     need(not git('status','--porcelain','--untracked-files=no'),'dirty_checkout')
     need(not git('diff',RUNTIME,head,'--','crates/reasoning-harness-core/src','crates/reasoning-harness-providers/src','crates/reasoning-harness-cli/src','Cargo.toml','Cargo.lock'),'runtime_drift')
     history=strict_json(subprocess.check_output(['gh','api',f'repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch=feat%2Fengine-080-semantic-maturity&event=workflow_dispatch&per_page=100'],timeout=30))
-    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex,audited=audited,audited_remainder=audited_remainder,audited_recovery=audited_recovery)
+    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex,audited=audited,audited_remainder=audited_remainder,audited_recovery=audited_recovery,causal=causal)
     key=os.environ.pop('GEMINI_API_KEY',''); fingerprint=os.environ.pop('ENGINE620_GEMINI_KEY_SHA256','')
     need(key_matches(key,fingerprint),'credential_binding')
     out.mkdir(parents=True,exist_ok=False)
-    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else AUDITED_REMAINDER_RUN if audited_recovery else AUDITED_RUN if audited_remainder else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited,'audited_remainder':audited_remainder,'audited_recovery':audited_recovery,'explicit_replay_slots':['A-X04-sufficiency','A-X10-sufficiency'] if audited_recovery else []})
+    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else AUDITED_REMAINDER_RUN if audited_recovery else AUDITED_RUN if audited_remainder else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited,'audited_remainder':audited_remainder,'audited_recovery':audited_recovery,'causal_diagnostic':causal,'explicit_replay_slots':['A-X04-sufficiency','A-X10-sufficiency'] if audited_recovery else []})
     start=time.monotonic(); last=start; attempted=metadata=total=output=0; replies=dict(previous); terminal=[]; reason=None; pending=None
     def send(slot,method,path,body):
         raw,events=exchange(key,method,path,body,lambda e:write(out/(slot+'.http.jsonl'),e,append=True))
@@ -293,8 +301,8 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
         terminal.append({'slot':pending,'state':'failed','reason':'operational_or_accounting','usage_unknown':True})
     status='HOLD';scores=None
     try:
-        if revised or expanded or complex or audited:
-            scores=score_revised(replies,prior_scores,expanded=expanded,complex=complex,audited=audited)
+        if revised or expanded or complex or audited or causal:
+            scores=score_revised(replies,prior_scores,expanded=expanded,complex=complex,audited=audited,causal=causal)
             complete=attempted==len(rows) and len(replies)==len(scores['rows']) and all(r['decision'] is not None for r in scores['rows'])
             if complete and reason is None: status='COMPLETE_DIAGNOSTIC' if all(r['label_correct'] is True for r in scores['rows']) else 'HOLD_QUALITY'
         else:
@@ -312,6 +320,6 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
     write(out/'summary.json',result);print(json.dumps(result));return int(status!='COMPLETE_DIAGNOSTIC')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');p.add_argument('--audited',action='store_true');p.add_argument('--audited-remainder',action='store_true');p.add_argument('--audited-recovery',action='store_true');a=p.parse_args()
-    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex,audited=a.audited or a.audited_remainder or a.audited_recovery,audited_remainder=a.audited_remainder,audited_recovery=a.audited_recovery))
+    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');p.add_argument('--audited',action='store_true');p.add_argument('--audited-remainder',action='store_true');p.add_argument('--audited-recovery',action='store_true');p.add_argument('--causal',action='store_true');a=p.parse_args()
+    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex,audited=a.audited or a.audited_remainder or a.audited_recovery,audited_remainder=a.audited_remainder,audited_recovery=a.audited_recovery,causal=a.causal))
     except Exception: print('HOLD: exact CI admission failed; no retry');raise SystemExit(1)

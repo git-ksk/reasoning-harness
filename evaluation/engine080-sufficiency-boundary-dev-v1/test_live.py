@@ -175,3 +175,18 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(len([pins[15],pins[21],*pins[22:]]),28)
         self.assertFalse(any((a/(x['slot']+'.dispatch.json')).exists() for x in pins[22:]))
         self.assertEqual(sum(r['label_correct'] is True for r in s['scores']['rows']),19)
+
+    def test_causal_contrasts_and_admission(self):
+        from live import CAUSAL, CAUSAL_CASES_SHA, AUDITED_RUN, AUDITED_HEAD, AUDITED_REMAINDER_RUN, AUDITED_REMAINDER_HEAD, AUDITED_RECOVERY_RUN, AUDITED_RECOVERY_HEAD, V2_RUN, V2_HEAD, EXPANDED_RUN, EXPANDED_HEAD, COMPLEX_RUN, COMPLEX_HEAD, REMAINDER_RUN, REMAINDER_HEAD, archived_scores, score_revised, sha
+        head='a'*40; ref='refs/heads/'+BRANCH; current=90000000007
+        env={'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':CAUSAL,'GITHUB_RUN_ID':str(current)}
+        def row(id,sha,status,conclusion): return {'id':id,'head_sha':sha,'status':status,'conclusion':conclusion,'run_attempt':1,'head_branch':BRANCH,'event':'workflow_dispatch','path':WORKFLOW}
+        prior=dict(PRIOR);prior.update({FIRST_RUN:FIRST_HEAD,REMAINDER_RUN:REMAINDER_HEAD,V2_RUN:V2_HEAD,EXPANDED_RUN:EXPANDED_HEAD,COMPLEX_RUN:COMPLEX_HEAD,AUDITED_RUN:AUDITED_HEAD,AUDITED_REMAINDER_RUN:AUDITED_REMAINDER_HEAD,AUDITED_RECOVERY_RUN:AUDITED_RECOVERY_HEAD})
+        h={'total_count':len(prior)+1,'workflow_runs':[row(current,head,'in_progress',None)]+[row(i,s,'completed','success' if i==EXPANDED_RUN else 'failure') for i,s in prior.items()]}
+        self.assertEqual(admit(env,head,h,causal=True),current)
+        with self.assertRaises(ValueError): admit(env,head,h,causal=True,audited=True)
+        with self.assertRaises(ValueError): admit(env,head,dict(h,total_count=1),causal=True)
+        c=json.loads((HERE/'causal-cases-v1.json').read_text());p=json.loads((HERE/'causal-cases-v1-plan.json').read_text());self.assertEqual(sha((HERE/'causal-cases-v1.json').read_bytes()),CAUSAL_CASES_SHA);self.assertEqual(p['cases_sha256'],CAUSAL_CASES_SHA)
+        self.assertEqual(len(c),10);self.assertEqual([x['expected'] for x in c],['sufficient','sufficient','insufficient','sufficient','insufficient','insufficient','insufficient','sufficient','sufficient','sufficient'])
+        rows=score_revised({'C01-sufficiency':'{"decision":"sufficient"}'},archived_scores(causal=True),causal=True)['rows']
+        self.assertEqual(len(rows),10);self.assertEqual(sum(r['decision'] is not None for r in rows),1);self.assertTrue(rows[0]['label_correct'])
