@@ -274,7 +274,10 @@ fn requested_platform_predicate(
         let ga = [
             format!("is {target} generally available on {platform}"),
             format!("is {target} now generally available on {platform}"),
+            format!("is {target} generally available in {platform}"),
+            format!("is {target} now generally available in {platform}"),
             format!("{platform}で{target}は一般提供されていますか"),
+            format!("{platform}で{target}は一般提供されている"),
         ];
         let support = [
             format!("does {platform} support {target}"),
@@ -283,6 +286,7 @@ fn requested_platform_predicate(
         ];
         let available = [
             format!("is {target} available on {platform}"),
+            format!("is {target} available in {platform}"),
             format!("{platform}で{target}は利用可能ですか"),
         ];
         let predicate = if ga.contains(&question) {
@@ -298,6 +302,63 @@ fn requested_platform_predicate(
     });
     let matched = matches.next()?;
     matches.all(|other| other == matched).then_some(matched)
+}
+
+// Recognize explicit scope-bearing question shapes separately from the
+// affirmative proof grammar. An unhandled platform, extra condition, or
+// date request must not fall through to the unscoped launch matcher.
+// Restrict this guard to platform-attributed entities (an existing
+// platform + canonical-name alias); it does not reinterpret generic dates.
+fn explicit_platform_question(policy: &EvidenceRelevanceTargetPolicy) -> bool {
+    let Some(entity) = &policy.entity else {
+        return false;
+    };
+    let fold = |text: &str| {
+        text.split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_ascii_lowercase()
+    };
+    let target = fold(&entity.canonical_name);
+    if target.is_empty()
+        || !entity.aliases.iter().any(|alias| {
+            fold(alias)
+                .strip_suffix(&format!(" {target}"))
+                .is_some_and(|prefix| !prefix.is_empty())
+        })
+    {
+        return false;
+    }
+    let q = fold(&policy.target_question);
+    let scoped_availability = q
+        .strip_prefix(&format!("is {target} "))
+        .is_some_and(|tail| {
+            [
+                "generally available",
+                "now generally available",
+                "available",
+                "now available",
+            ]
+            .iter()
+            .any(|predicate| {
+                tail.strip_prefix(predicate)
+                    .is_some_and(|scope| !scope.trim_matches([' ', '?', '？', '。']).is_empty())
+            })
+        });
+    let scoped_date = q
+        .strip_prefix(&format!("when was {target} launched "))
+        .is_some_and(|tail| tail.starts_with("on ") || tail.starts_with("in "));
+    let scoped_support = q.starts_with("does ")
+        && (q.contains(&format!(" support {target}"))
+            || q.contains(&format!(" now support {target}")));
+    let scoped_japanese = q
+        .split_once(&format!("で{target}は"))
+        .is_some_and(|(platform, tail)| {
+            !platform.is_empty() && (tail.contains("一般提供") || tail.contains("利用可能"))
+        })
+        || q.split_once(&format!("は{target}に対応"))
+            .is_some_and(|(platform, _)| !platform.is_empty());
+    scoped_availability || scoped_date || scoped_support || scoped_japanese
 }
 
 fn strip_exact_words<'a>(words: &'a [&'a str], phrase: &str) -> Option<&'a [&'a str]> {
@@ -450,10 +511,14 @@ pub(super) fn platform_launch_relation_v17(
     policy: &EvidenceRelevanceTargetPolicy,
     candidate: &EvidenceRelevanceCandidate,
 ) -> Option<bool> {
-    let (target, platform, requested) = requested_platform_predicate(policy)?;
-    // Documentary restrictions can govern a factual excerpt without supplying
-    // any affirmative proposition. Do not allow a preview-only heading or a
-    // denial marker to become GA through normalization.
+    let Some((target, platform, requested)) = requested_platform_predicate(policy) else {
+        return explicit_platform_question(policy).then_some(false);
+    };
+    // A documentary context must be independently understood before a
+    // scoped proposition can be used. Recognize only exact neutral section
+    // labels here; unknown context is not unrestricted availability. Do not
+    // attempt to enumerate restriction words across languages. Metadata is
+    // not a neutral section label, and never supplies positive authority.
     for signal in candidate.signals.iter().filter(|signal| {
         matches!(
             signal.kind,
@@ -462,32 +527,10 @@ pub(super) fn platform_launch_relation_v17(
                 | EvidenceRelevanceSignalKind::StructuredMetadata
         )
     }) {
-        if launch_factual_segments_v17(policy, &signal.text)
-            .iter()
-            .any(|segment| {
-                segment.denied
-                    || segment.text.split_whitespace().any(|word| {
-                        [
-                            "preview",
-                            "beta",
-                            "alpha",
-                            "draft",
-                            "fictional",
-                            "hypothetical",
-                            "rumor",
-                            "rumour",
-                            "withdrawn",
-                            "retracted",
-                            "conditional",
-                            "proposed",
-                            "not",
-                            "never",
-                            "unavailable",
-                        ]
-                        .contains(&word)
-                    })
-            })
-        {
+        let neutral = signal.kind != EvidenceRelevanceSignalKind::StructuredMetadata
+            && ["release notes", "availability"]
+                .contains(&signal.text.trim().to_ascii_lowercase().as_str());
+        if !neutral {
             return Some(false);
         }
     }

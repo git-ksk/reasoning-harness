@@ -217,3 +217,56 @@ fn present_ga_support_implication_is_bounded_and_directional() {
     ));
     assert!(errors.is_empty(), "{}", errors.join("\n"));
 }
+
+#[test]
+fn explicit_platform_question_never_falls_back_to_unscoped_launch() {
+    let generic = "Quartz 5.3 was launched in June 2026.";
+    let scoped = "Quartz 5.3 is now generally available on Nimbus Cloud.";
+    let mut errors = Vec::new();
+    for question in [
+        "Is Quartz 5.3 generally available in Nimbus Cloud?",
+        "Nimbus CloudでQuartz 5.3は一般提供されている？",
+    ] {
+        errors.extend(check(question, &[("excerpt", generic)], false));
+        errors.extend(check(question, &[("excerpt", scoped)], true));
+    }
+    for question in [
+        "Is Quartz 5.3 generally available on Harbor Cloud?",
+        "Is Quartz 5.3 generally available on Nimbus Cloud in Canada?",
+        "When was Quartz 5.3 launched on Nimbus Cloud?",
+        "Harbor CloudでQuartz 5.3は一般提供されている？",
+        "Is Quartz 5.3 available on Nimbus Cloud for invited customers?",
+    ] {
+        errors.extend(check(question, &[("excerpt", generic)], false));
+        errors.extend(check(question, &[("excerpt", scoped)], false));
+    }
+    errors.extend(check(
+        "When was Quartz 5.3 launched?",
+        &[("excerpt", generic)],
+        true,
+    ));
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+}
+
+#[test]
+fn scoped_launch_does_not_ignore_unresolved_documentary_context() {
+    let fact = "Quartz 5.3 is now generally available on Nimbus Cloud.";
+    let mut errors = Vec::new();
+    for kind in ["heading", "source_title", "structured_metadata"] {
+        for heading in [
+            "プレビュー限定",
+            "Restricted to invited customers",
+            "Example only",
+            "Internal test environment",
+            "Availability planned",
+            "Disponibilité prévue",
+            "Canada only",
+        ] {
+            errors.extend(check(GA, &[(kind, heading), ("excerpt", fact)], false));
+        }
+    }
+    for heading in ["Release notes", "Availability"] {
+        errors.extend(check(GA, &[("heading", heading), ("excerpt", fact)], true));
+    }
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+}
