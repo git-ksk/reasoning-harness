@@ -89,3 +89,29 @@ remains open: complete source-unit/context attribution and matched live
 acceptance are unresolved. Prefer a bounded source-local proof using
 existing evidence/citation machinery; do not add another model protocol
 or a service-specific answer rule.
+
+## 2026-12-10 — complementary explicit operation outcomes
+
+Runtime `b7191f0afb429bcf8c6b21b06ac2584ca5237663` composes two
+complementary outcomes only within the same factual signal when each
+statement independently binds the same feature, enabled state and
+no-version-ID operation. No inference from separate signals, no skipped
+unrecognized material, no changed source bytes or model protocol. The
+positive split-paragraph form and reversed order pass; incompatible
+owner/state/action/modality, missing outcome and cross-signal controls
+withhold. Core 393/393, platform 8/8, operation 6/6, source scope 8/8,
+Clippy/fmt PASS. Existing 14+17 scored rows are identical to the frozen
+candidate observations. Three additional developer reference-client
+controls (complete, contradictory, incomplete) pass with exact citation
+integrity, using scripted advice/translation and no provider calls.
+See `complementary-b7191f0a.json` for recorded runtime, request hashes
+and source identity. These are development controls, not an independent
+holdout.
+
+The exact captured complete real document remains Ambiguous/Unresolved
+with zero claims/bindings. This is intentional: separate unrelated
+operations, unbound conditions, markup and additional constraints cannot
+be discarded or joined merely because some local phrases match. The
+remaining real-document issue requires source-unit context/attribution
+through the existing evidence path, not more phrase variants, and is
+not claimed fixed. No release acceptance.

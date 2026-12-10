@@ -1,0 +1,63 @@
+{
+  "runtime": "b7191f0afb429bcf8c6b21b06ac2584ca5237663",
+  "binary_sha256": "d4a6d30826018da01a4f209599ec5ba8d88703a0e6b0d7f42405096f34442920",
+  "mode": "offline scripted developer controls",
+  "legacy14": 14,
+  "known_review17": 17,
+  "scored_rows_unchanged": true,
+  "controls": [
+    {
+      "id": "L3-080-complement-positive",
+      "expected": "supported",
+      "passed": true,
+      "citation_integrity": true,
+      "request_hashes": [
+        "6e3d9814f0298435278c17fede2d99b9baed108e52fa6d8020b165e00a3dd9b3",
+        "9226de9f40731776655f2dbbe8e1c3e9477f9ad83b20dd12110faa991a331073",
+        "78ccaf2ffe1b54afe2a902ac3dedf5a4908a0b0fd38e4915f94c42873a597e26",
+        "d81c1ea151b0ebd479a3cc7ff4922078202e13605e5097e76989aee4bcb5122b"
+      ],
+      "source_sha256": "c10354a035586a368853fa7ed3d0dc10092e63c87c2ce3c80a714284c404212c"
+    },
+    {
+      "id": "L3-080-complement-negative",
+      "expected": "withheld",
+      "passed": true,
+      "citation_integrity": true,
+      "request_hashes": [
+        "6d8ab6baa8280d7fcd8461a6d30898ccaebf43cfdef68abcb1a8d1323e2a157f",
+        "467ffaf37ba2d8ba39090524ea15d887693972d9ed0b683f891db9166867b7a6"
+      ],
+      "source_sha256": "f2ca5e64a63ad52d96b671b39ed3c813a566158e6f427c5eeb9e50c24a0a7f43"
+    },
+    {
+      "id": "L3-080-complement-incomplete",
+      "expected": "withheld",
+      "passed": true,
+      "citation_integrity": true,
+      "request_hashes": [
+        "bb501f328d52c448f202f350c5027a2d1df9be715016533eafa24335f243fd08",
+        "6561d4deba6f2a7523e9908d9acd845ee62f9fbd50cdf7fb07a868d3d21dc216"
+      ],
+      "source_sha256": "a88d560c4e326cf9d2844e46331f21afd6efb1ba16d7d4b5ea38d89afc837fd3"
+    }
+  ],
+  "actual_source": {
+    "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/versioning-workflows.md",
+    "source_sha256": "7a208ee5103aca99f7c32ae427830f5cbbffec3d69f7a8232181bb2a0fd24242",
+    "section_sha256": "1f69dc1f3a15a615af48b6b0c111fe7b303a143eb913f1ea655f5e83ef8eca8c",
+    "source_span": {
+      "start_byte": 4462,
+      "end_byte": 7407
+    },
+    "request_hashes": [
+      "91493edab6334fdc1dbb0f7613f53464fb99990b44237fb7ea1a0a3481d90f05",
+      "0ca8871016488337cf2f7fd3dcfd178171a8587abf50f763709bc93ac306b5c7"
+    ],
+    "disposition": "ambiguous",
+    "finalization": "unresolved",
+    "claims": 0,
+    "bindings": 0,
+    "provider_calls": 0
+  }
+}
