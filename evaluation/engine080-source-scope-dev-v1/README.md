@@ -56,3 +56,36 @@ development on the same known cases, not a fresh independent sample.
 The purpose grammar is intentionally finite; no generic semantic
 equivalence or complete document support is claimed. Real-source
 diagnostics remain a separate unresolved gate.
+
+## 2026-12-10 — limited existing-path operation prose correction
+
+Runtime `53d63bd81109a72f59b7ffbe87811e573f838462`: the existing
+operation matcher now recognizes a complete enabled/no-version-ID
+condition and compound retention/marker result in a bounded natural
+prose form. Single inline code tokens for known operation/parameter
+identifiers are interpreted only at exact token boundaries; unknown,
+malformed or broader markup is not stripped. Original candidate and
+citation bytes stay unchanged. The existing adjacent outcome and
+contrast checks remain in force. New synthetic positive/negative
+controls pass; no provider-specific names or model requests added.
+
+Local Core 393/393, platform 8/8, operation 4/4, source layout 8/8,
+strict Core Clippy/fmt PASS. All previously scored 14 source-scope
+rows and 17 known review rows remain identical, including request
+hashes and finalization (excluding nonstable raw observation hashes).
+No model calls.
+
+Rechecked the already captured Versioning workflows document section
+against its original full-file and section digests and exact first two
+request hashes. The section still returns Unresolved/Ambiguous, with
+no claims or citation bindings. See `real-source-53d63bd8.json`.
+This is a known-source candidate-only diagnostic, not baseline discovery
+or an acceptance pass. The actual section combines PUT, DELETE, GET,
+explicit-ID contrast, image/anchor markup and additional MFA conditions.
+Its enabled condition and no-ID operation are not self-contained in a
+single complete existing proof frame. Do not remove governing material
+or admit the whole section based on one affirmative fragment. #666
+remains open: complete source-unit/context attribution and matched live
+acceptance are unresolved. Prefer a bounded source-local proof using
+existing evidence/citation machinery; do not add another model protocol
+or a service-specific answer rule.
