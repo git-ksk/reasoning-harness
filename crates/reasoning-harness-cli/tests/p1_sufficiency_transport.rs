@@ -1,0 +1,240 @@
+//! Actual adapter HTTP contract, loopback only, synthetic credential and replies.
+#[path = "../../../evaluation/engine080-sufficiency-boundary-dev-v1/fixture.rs"]
+mod fixture;
+use fixture::{
+    CAP, cases, eligible_for_further_review, paired_request_manifest, paired_requests, prepare,
+};
+use reasoning_harness_core::{
+    EvidenceLocalQualificationV6, EvidenceRelevanceBindingProposal, EvidenceRelevanceDisposition,
+    EvidenceSufficiencyLabel, EvidenceSufficiencyModelOutput, ModelAdapter, ModelOutputFormat,
+    ModelResponse, materialize_evidence_relevance_v30,
+};
+use reasoning_harness_providers::GoogleAdapter;
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::{
+    io::{BufRead, BufReader, Read, Write},
+    net::TcpListener,
+    time::Duration,
+};
+const MODEL: &str = "gemini-3.5-flash-lite";
+fn digest(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+fn exchange_server(
+    text: String,
+    status: &'static str,
+    usage: Value,
+) -> (String, std::thread::JoinHandle<Vec<u8>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let handle = std::thread::spawn(move || {
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        let mut conn = loop {
+            match listener.accept() {
+                Ok((s, _)) => break s,
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    assert!(std::time::Instant::now() < deadline);
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                Err(e) => panic!("{e}"),
+            }
+        };
+        conn.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        conn.set_write_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        let mut reader = BufReader::new(&mut conn);
+        let mut line = String::new();
+        reader.read_line(&mut line).unwrap();
+        assert_eq!(line, "POST /v1beta/interactions HTTP/1.1\r\n");
+        let mut length = None;
+        let mut key = false;
+        loop {
+            line.clear();
+            assert!(reader.read_line(&mut line).unwrap() > 0);
+            if line == "\r\n" {
+                break;
+            }
+            let (name, value) = line.split_once(':').unwrap();
+            match name.to_ascii_lowercase().as_str() {
+                "content-length" => {
+                    assert!(length.is_none());
+                    length = Some(value.trim().parse::<usize>().unwrap());
+                }
+                "x-goog-api-key" => {
+                    assert_eq!(value.trim(), "offline-fixture-only");
+                    key = true;
+                }
+                _ => {}
+            }
+        }
+        assert!(key);
+        let n = length.unwrap();
+        assert!((1..=16000).contains(&n));
+        let mut raw = vec![0; n];
+        reader.read_exact(&mut raw).unwrap();
+        let body=json!({"model":MODEL,"status":status,"steps":[{"type":"model_output","content":[{"type":"text","text":text}]}],"usage":usage}).to_string();
+        write!(conn,"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",body.len(),body).unwrap();
+        raw
+    });
+    (format!("http://{addr}/v1beta/"), handle)
+}
+fn accounted(r: &ModelResponse) -> bool {
+    r.model == MODEL
+        && r.provider_attempts == 1
+        && match (
+            r.usage.input_tokens,
+            r.usage.output_tokens,
+            r.usage.total_tokens,
+        ) {
+            (Some(i), Some(o), Some(t)) => {
+                i.checked_add(o).is_some_and(|x| x <= t) && o <= u64::from(CAP)
+            }
+            _ => false,
+        }
+}
+fn parse(stage: &str, r: &ModelResponse) -> Option<Value> {
+    if !accounted(r) || r.finish_reason.as_deref() != Some("completed") {
+        return None;
+    }
+    match stage {
+        "binding" => serde_json::from_str::<EvidenceRelevanceBindingProposal>(&r.text)
+            .ok()
+            .map(|v| serde_json::to_value(v).unwrap()),
+        "qualification" => serde_json::from_str::<EvidenceLocalQualificationV6>(&r.text)
+            .ok()
+            .map(|v| serde_json::to_value(v).unwrap()),
+        "sufficiency" => serde_json::from_str::<EvidenceSufficiencyModelOutput>(&r.text)
+            .ok()
+            .map(|v| serde_json::to_value(v).unwrap()),
+        _ => None,
+    }
+}
+async fn exchange(
+    request: reasoning_harness_core::ModelRequest,
+    text: String,
+    status: &'static str,
+    usage: Value,
+) -> (ModelResponse, Vec<u8>) {
+    let (url, server) = exchange_server(text, status, usage);
+    let mut adapter = GoogleAdapter::with_base_url("offline-fixture-only", MODEL, &url).unwrap();
+    adapter.set_single_attempt(true);
+    let response = tokio::time::timeout(Duration::from_secs(12), adapter.generate(request))
+        .await
+        .unwrap()
+        .unwrap();
+    let raw = server.join().unwrap();
+    let telemetry = adapter.execution_telemetry_snapshot().unwrap();
+    assert_eq!(telemetry.provider_attempts_started, 1);
+    assert_eq!(telemetry.provider_attempts_completed, 1);
+    (response, raw)
+}
+#[tokio::test]
+async fn frozen_paired_requests_pass_actual_adapter_and_preserve_wire_schema() {
+    let pins: Value = serde_json::from_str(include_str!(
+        "../../../evaluation/engine080-sufficiency-boundary-dev-v1/paired-pins.json"
+    ))
+    .unwrap();
+    assert_eq!(pins, paired_request_manifest());
+    let cases = cases();
+    let mut observed = std::collections::BTreeMap::new();
+    let mut wire = Vec::new();
+    for (id, stage, request) in paired_requests() {
+        let c = cases.iter().find(|c| c.id == id).unwrap();
+        assert!(!request.task.contains(&c.rationale));
+        let text = match stage {
+            "binding" => json!({"target_binding":"exact","relation_binding":"exact"}),
+            "qualification" => {
+                json!({"identity_scope":"exact_target","relation_scope":"requested_relation","scope_risk":"none"})
+            }
+            "sufficiency" => json!({"decision":c.expected}),
+            _ => unreachable!(),
+        };
+        let (r, raw) = exchange(
+            request.clone(),
+            text.to_string(),
+            "completed",
+            json!({"total_input_tokens":10,"total_output_tokens":4,"total_tokens":14}),
+        )
+        .await;
+        let body: Value = serde_json::from_slice(&raw).unwrap();
+        let ModelOutputFormat::JsonSchema { schema, .. } = request.output_format else {
+            panic!("schema required")
+        };
+        assert_eq!(
+            body,
+            json!({"model":MODEL,"input":request.task,"system_instruction":request.system,"response_format":{"type":"text","mime_type":"application/json","schema":schema},"generation_config":{"max_output_tokens":CAP,"seed":request.random_seed,"temperature":1.0},"store":false})
+        );
+        let result = parse(stage, &r).unwrap();
+        assert_eq!(result, text);
+        assert!(observed.insert((id.clone(), stage), result).is_none());
+        wire.push(json!({"slot":format!("{id}-{stage}"),"wire_sha256":digest(&raw),"wire_bytes":raw.len()}));
+    }
+    assert_eq!(observed.len(), 21);
+    let mut eligible = 0;
+    for id in fixture::SELECTED {
+        let c = cases.iter().find(|c| c.id == id).unwrap();
+        let (p, candidate, _, _) = prepare(c);
+        let b: EvidenceRelevanceBindingProposal =
+            serde_json::from_value(observed[&(id.to_owned(), "binding")].clone()).unwrap();
+        let q: EvidenceLocalQualificationV6 =
+            serde_json::from_value(observed[&(id.to_owned(), "qualification")].clone()).unwrap();
+        let s: EvidenceSufficiencyModelOutput =
+            serde_json::from_value(observed[&(id.to_owned(), "sufficiency")].clone()).unwrap();
+        let old = materialize_evidence_relevance_v30(&p, &candidate, Some(&b), Some(&q))
+            .unwrap()
+            .disposition;
+        let next = eligible_for_further_review(Some(&q), Some(s.decision));
+        assert_eq!(next, c.expected == EvidenceSufficiencyLabel::Sufficient);
+        eligible += usize::from(next);
+        eprintln!(
+            "{id} scripted current_relevance={} proposed_eligibility={next}",
+            old == EvidenceRelevanceDisposition::Relevant
+        );
+    }
+    assert_eq!(eligible, 3);
+    let expected: Value = serde_json::from_str(include_str!(
+        "../../../evaluation/engine080-sufficiency-boundary-dev-v1/wire-pins.json"
+    ))
+    .unwrap();
+    assert_eq!(
+        expected,
+        json!({"model":MODEL,"slots":wire,"live_authorized":false,"paired_pins_sha256":digest(include_bytes!("../../../evaluation/engine080-sufficiency-boundary-dev-v1/paired-pins.json"))})
+    );
+}
+#[tokio::test]
+async fn malformed_incomplete_and_unaccounted_outputs_are_not_eligible() {
+    let (_, _, request) = paired_requests()
+        .into_iter()
+        .find(|(_, s, _)| *s == "sufficiency")
+        .unwrap();
+    for (text, status, usage, known) in [
+        (
+            "{\"decision\":\"sufficient\"} garbage",
+            "completed",
+            json!({"total_input_tokens":10,"total_output_tokens":4,"total_tokens":14}),
+            true,
+        ),
+        (
+            "{\"decision\":\"sufficient\"}",
+            "incomplete",
+            json!({"total_input_tokens":10,"total_output_tokens":4,"total_tokens":14}),
+            true,
+        ),
+        (
+            "{\"decision\":\"sufficient\"}",
+            "completed",
+            json!({"total_input_tokens":10,"total_output_tokens":4}),
+            false,
+        ),
+    ] {
+        let (r, _) = exchange(request.clone(), text.into(), status, usage).await;
+        assert_eq!(accounted(&r), known);
+        assert!(parse("sufficiency", &r).is_none());
+    }
+}

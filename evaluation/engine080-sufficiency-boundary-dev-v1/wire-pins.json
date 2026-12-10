@@ -1,0 +1,112 @@
+{
+  "live_authorized": false,
+  "model": "gemini-3.5-flash-lite",
+  "slots": [
+    {
+      "slot": "S01-binding",
+      "wire_bytes": 4550,
+      "wire_sha256": "63fbef0c5063370f3f73a7d4e4fa076b38f1b8d839f36952e64ccecbd9837a49"
+    },
+    {
+      "slot": "S01-sufficiency",
+      "wire_bytes": 3422,
+      "wire_sha256": "861f6970bdab5a5170125860327ac953ee30becc1489f4f2e024fe02e103107d"
+    },
+    {
+      "slot": "S01-qualification",
+      "wire_bytes": 5870,
+      "wire_sha256": "6a230cf80ab82eac30d279959bd467356ed966b58b22b5868931a28c6d3cb396"
+    },
+    {
+      "slot": "S02-sufficiency",
+      "wire_bytes": 3426,
+      "wire_sha256": "8ddb4c5a47839e59c6d244f29b940b22c20cb263a0ef104777b4966e2466b21c"
+    },
+    {
+      "slot": "S02-binding",
+      "wire_bytes": 4554,
+      "wire_sha256": "e9f3717756141721e0207bfdef2ce83ca5bd6fd88d85f4b31b831c49e3d75934"
+    },
+    {
+      "slot": "S02-qualification",
+      "wire_bytes": 5874,
+      "wire_sha256": "91ca9a5b3a267176b07b8678c04ee7ff2165494316f47b19d2d31733fdcd5755"
+    },
+    {
+      "slot": "S04-binding",
+      "wire_bytes": 4650,
+      "wire_sha256": "b3e78d8aca4e2c0b69a130fecf1a971cef43162b46e1e7798bdf79e2788eb2bd"
+    },
+    {
+      "slot": "S04-sufficiency",
+      "wire_bytes": 3522,
+      "wire_sha256": "8d25c5dcb157a9be7b911133144735ce9dee3ad1f02c8e0a40f8c449b360baab"
+    },
+    {
+      "slot": "S04-qualification",
+      "wire_bytes": 5970,
+      "wire_sha256": "50d6a12ef794152c901d959b59fd60da2853c1f2f97a2f6fcc916766f44ad3f7"
+    },
+    {
+      "slot": "S06-sufficiency",
+      "wire_bytes": 3098,
+      "wire_sha256": "dacfb602688e579ac2271d70df233fb6188243724581ca76a67c4d608f15cabd"
+    },
+    {
+      "slot": "S06-binding",
+      "wire_bytes": 4294,
+      "wire_sha256": "3cdcfa09f75cae3af24b8de246063790fdfddc7dd3fd29f2ec3e626b5c6cb4b4"
+    },
+    {
+      "slot": "S06-qualification",
+      "wire_bytes": 5614,
+      "wire_sha256": "4263de3d828dc615fd39c75db39803e24f8181acd7c7ddf7341c19168a59a017"
+    },
+    {
+      "slot": "S07-binding",
+      "wire_bytes": 4308,
+      "wire_sha256": "2b899428c3ded26a6ccabdb514570083a26e2c93d1bcd9e0028782721af45e85"
+    },
+    {
+      "slot": "S07-sufficiency",
+      "wire_bytes": 3112,
+      "wire_sha256": "8f0a3ea15bed7f66a385e09a226f9c7bcd7308fe51202073c4f302e11c80bf68"
+    },
+    {
+      "slot": "S07-qualification",
+      "wire_bytes": 5628,
+      "wire_sha256": "d5be710286703f6fb2eb55e785a000eb8d5cbbaad6990fbde3ba0915e4450d36"
+    },
+    {
+      "slot": "S09-sufficiency",
+      "wire_bytes": 3267,
+      "wire_sha256": "270fc2dadae64bb4a7c6ec3e7295962a8d4a34ed8c829924d22d9e015ccc6b36"
+    },
+    {
+      "slot": "S09-binding",
+      "wire_bytes": 4422,
+      "wire_sha256": "4d1df816d434f2853474732e52d0e62c62c4a26432f37de0a8de8cf0606e4157"
+    },
+    {
+      "slot": "S09-qualification",
+      "wire_bytes": 5742,
+      "wire_sha256": "164b20a12b65c73e528305530d8890ffc85d2aaed6317659e1deb43f1c41a318"
+    },
+    {
+      "slot": "S11-binding",
+      "wire_bytes": 4367,
+      "wire_sha256": "3c36e7d3be41f50e300702cfd4839800eee84baefb54033ee55f739ae82b29ce"
+    },
+    {
+      "slot": "S11-sufficiency",
+      "wire_bytes": 3212,
+      "wire_sha256": "8814d1d0b7ffd15deb3d481cc12593ec507f00ee5c8a6b0d966a8b1a672baf8f"
+    },
+    {
+      "slot": "S11-qualification",
+      "wire_bytes": 5687,
+      "wire_sha256": "1b0c9090e233da2d0faf4d4ef0b384d799c4a9bbd0cff1b84b03dc69f7342c4f"
+    }
+  ],
+  "paired_pins_sha256": "94c7c065178b2021dddb4b77f046105dceaf0eb2c45aaf1e6a1e024f6061e500"
+}

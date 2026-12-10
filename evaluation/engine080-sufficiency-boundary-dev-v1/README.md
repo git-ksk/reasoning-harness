@@ -128,3 +128,39 @@ or credential handling in this increment. The exact local-request pin
 regression passes (4 preflight test groups), strict targeted Clippy and fmt
 pass. No semantic result, live authorization, product behavior change,
 independent acceptance or release credit.
+
+## Actual adapter loopback rehearsal
+
+Shared the frozen request fixture between Core preflight and CLI integration
+controls without changing any of the 21 ModelRequest pins. The existing
+GoogleAdapter, with single-attempt mode and a literal loopback endpoint,
+sent all 21 requests to a synthetic HTTP server using a dummy credential.
+The server captured the complete raw request bodies and checked the endpoint,
+model, system/task text, native JSON schema, output limit, seed, temperature
+and `store: false`. `wire-pins.json` fixes all 21 raw body hashes and lengths
+(94,589 bytes total; SHA-256
+`07d2a304f6a4faae1d53c8b2615505984cf4c74a799657a36647a046e397cad3`).
+The regression checks the exact manifest against the captured wire, not an
+independently reconstructed approximation of the adapter's request.
+
+Each exchange used exactly one local HTTP attempt according to adapter
+telemetry. Three additional loopback exchanges checked rejection of trailing
+invalid output, an incomplete response, and absent total usage. Shared
+eligibility composition retains the independent qualification condition;
+scripted labels do not create evidence or a claim. With intentionally fixed
+positive coarse advice and gold sufficiency replies, the v30 relevance
+comparison admitted two of three supporting cases and three of four
+non-supporting cases; candidate further-review eligibility selected all three
+supporting cases and none of the four negatives. This is scripted plumbing
+verification only, not model quality, calibrated prediction or final-answer
+acceptance. No actual provider calls occurred. Four Core preflight groups and
+two CLI integration groups, strict targeted Clippy and fmt passed.
+
+The approved live execution path is still missing: wire pins and loopback
+checks are prerequisites, not a CI admission or a credential binding. A
+narrow route must enforce the fixed run identity, first-attempt history,
+credential fingerprint, pinned runtime, free-tier recheck, physical usage
+and deadline, immutable terminal slot evidence, and no retries or fallback.
+An adapter-returned model identity alone is not a raw provider metadata
+proof. Preserve the retired research archives and existing workflow
+behavior. No changes to runtime, shared workflow, secrets or deployment.
