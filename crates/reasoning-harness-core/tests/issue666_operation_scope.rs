@@ -136,3 +136,46 @@ fn complete_distinct_operation_context_does_not_supply_delete_facets() {
         false,
     );
 }
+
+#[test]
+fn explicit_operation_prose_with_inline_code_preserves_all_conditions() {
+    let scoped = "With Nimbus Vault Versioning enabled, if you `DELETE` an object without specifying a version ID, all versions remain in the bucket, and Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object.";
+    scenario(scoped, true);
+    scenario(&scoped.replace("`DELETE`", "DELETE"), true);
+    scenario(&scoped.replace("version ID", "`versionId`"), true);
+    scenario(&format!("{scoped} {CONTRAST}"), true);
+    for (old, new) in [
+        ("enabled", "suspended"),
+        ("without specifying", "when specifying"),
+        ("all versions remain", "some versions remain"),
+        ("Nimbus Vault inserts", "Harbor Vault inserts"),
+        ("inserts a delete marker", "might insert a delete marker"),
+        (
+            "becomes the current version",
+            "does not become the current version",
+        ),
+        ("`DELETE`", "`DELETE`ed"),
+        ("`DELETE`", "``DELETE``"),
+        ("`DELETE`", "`DELETE an object`"),
+        ("`DELETE`", "`DELETE"),
+        ("`DELETE`", "~~`DELETE`~~"),
+    ] {
+        scenario(&scoped.replace(old, new), false);
+    }
+    scenario(
+        &format!("{scoped} All versions are permanently deleted."),
+        false,
+    );
+    scenario(
+        &format!("{scoped} ![diagram](https://example.invalid/figure.png)"),
+        false,
+    );
+    scenario(
+        &scoped.replace("With Nimbus Vault Versioning enabled, ", ""),
+        false,
+    );
+    scenario(
+        &scoped.replace("without specifying a version ID, ", ""),
+        false,
+    );
+}

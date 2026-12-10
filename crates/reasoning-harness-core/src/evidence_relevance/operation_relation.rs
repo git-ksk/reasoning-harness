@@ -255,7 +255,7 @@ enum DeleteOutcomeState {
 }
 
 fn adjacent_delete_outcome_v17(owner: &str, first_result: &str, rest: &[&str]) -> bool {
-    if ![
+    let mut state = if [
         "retains all object versions",
         "retains earlier object versions",
         "retains previous versions of the object",
@@ -264,9 +264,16 @@ fn adjacent_delete_outcome_v17(owner: &str, first_result: &str, rest: &[&str]) -
     ]
     .contains(&first_result)
     {
+        DeleteOutcomeState::Retention
+    } else if first_result
+        == format!("all versions remain in the bucket, and {owner} inserts a delete marker")
+    {
+        // The complete compound outcome explicitly binds retention and
+        // marker insertion to the same already established operation.
+        DeleteOutcomeState::Marker
+    } else {
         return false;
-    }
-    let mut state = DeleteOutcomeState::Retention;
+    };
     for sentence in rest {
         state = match state {
             DeleteOutcomeState::Retention
@@ -335,10 +342,51 @@ fn enabled_versioning_action<'a>(
     [
         "a delete request without a version id ",
         "a delete request with no version id ",
+        "if you delete an object without specifying a version id, ",
+        "if you delete an object without specifying a versionid, ",
     ]
     .iter()
     .find_map(|prefix| rest.strip_prefix(prefix))
     .map(EnabledVersioningAction::DeleteWithoutVersionId)
+}
+
+// Recognize only the exact operation/parameter identifiers written as
+// single Markdown inline-code tokens. Never strip arbitrary markup or
+// code spans: that could erase qualifications, negation or token boundaries.
+// This is a private matching view; original candidate and citation bytes
+// remain untouched.
+fn operation_matching_text(text: &str) -> Option<String> {
+    let mut output = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some((before, code)) = rest.split_once('`') {
+        if !(before.chars().last().is_some_and(char::is_whitespace)
+            || output.is_empty() && before.is_empty())
+        {
+            return None;
+        }
+        let (token, after) = code.split_once('`')?;
+        let identifier = if token.eq_ignore_ascii_case("delete") {
+            "delete"
+        } else if token.eq_ignore_ascii_case("put") {
+            "put"
+        } else if token.eq_ignore_ascii_case("versionid") {
+            "version id"
+        } else {
+            return None;
+        };
+        if !after
+            .chars()
+            .next()
+            .is_none_or(|c| c.is_whitespace() || [',', '.'].contains(&c))
+        {
+            return None;
+        }
+        output.push_str(before);
+        output.push_str(identifier);
+        rest = after;
+    }
+    output.push_str(rest);
+    Some(output)
 }
 
 // The source grammar binds a complete condition, exact target, action and
@@ -349,13 +397,19 @@ fn local_operation_source_v17(
     text: &str,
     operation: LocalOperationRelationV17,
 ) -> bool {
-    if text_has_untrusted_instruction_marker_v15(text)
-        || text
-            .chars()
-            .any(|c| !c.is_ascii_alphanumeric() && !c.is_whitespace() && ![',', '.'].contains(&c))
+    if text_has_untrusted_instruction_marker_v15(text) {
+        return false;
+    }
+    let Some(matching_text) = operation_matching_text(text) else {
+        return false;
+    };
+    if matching_text
+        .chars()
+        .any(|c| !c.is_ascii_alphanumeric() && !c.is_whitespace() && ![',', '.'].contains(&c))
     {
         return false;
     }
+    let text = matching_text.as_str();
     let Some(entity) = &policy.entity else {
         return false;
     };
