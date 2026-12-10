@@ -40,6 +40,7 @@ on:
           - existing-sufficiency-080-causal-groq120b
           - existing-sufficiency-080-causal-groq120b-strict
           - existing-sufficiency-080-audited-groq120b
+          - engine080-version-paired
 
 permissions:
   contents: read
@@ -1357,5 +1358,71 @@ jobs:
         with:
           name: engine080-sufficiency-${{ github.run_id }}
           path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  engine080-version-paired:
+    if: inputs.target == 'engine080-version-paired' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [google, groq]
+    concurrency:
+      group: reasoning-harness-${{ matrix.provider }}-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build identical bridge against released and candidate Engine
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse engine-v0.7.6)" = 741b7b37aa5bf3e5b23ec28472e8637887546ec2
+          git diff --exit-code 67ae565683667052b608ee5693f2ae448dd337a3 HEAD -- crates Cargo.toml Cargo.lock
+          git worktree add --detach "$RUNNER_TEMP/engine076" 741b7b37aa5bf3e5b23ec28472e8637887546ec2
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/paired-target"
+          python3 evaluation/engine080-version-paired-v1/make_client.py "$RUNNER_TEMP/engine076"
+          (cd "$RUNNER_TEMP/engine076" && cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge)
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/baseline"
+          python3 evaluation/engine080-version-paired-v1/make_client.py .
+          cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/candidate"
+          rm crates/reasoning-harness-cli/examples/engine080_paired_bridge.rs
+      - name: Check fixed advice path and exact inputs before live execution
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-version-paired-v1/run.py --provider '${{ matrix.provider }}' --baseline "$RUNNER_TEMP/baseline" --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/paired-offline"
+          python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["arms"]["baseline"]["passed_structure"]==7 and x["arms"]["candidate"]["passed_structure"]==14' "$RUNNER_TEMP/paired-offline/summary.json"
+      - name: Measure same frozen cases on both Engine versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ matrix.provider == 'google' && secrets.GEMINI_API_KEY || '' }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ matrix.provider == 'google' && secrets.ENGINE620_GEMINI_KEY_SHA256 || '' }}
+          GROQ_API_KEY: ${{ matrix.provider == 'groq' && secrets.GROQ_API_KEY || '' }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-version-paired-v1/run.py --live --provider '${{ matrix.provider }}' --baseline "$RUNNER_TEMP/baseline" --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/paired-live"
+      - name: Preserve both version observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-version-paired-${{ matrix.provider }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/paired-live/
+            ${{ runner.temp }}/paired-offline/
           if-no-files-found: warn
           retention-days: 30

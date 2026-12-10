@@ -41,6 +41,8 @@ def verify(root=ROOT):
     frozen = (archive / 'frozen-workflow.txt').read_bytes()
     require(sha(frozen) == '1692b189db13fd64041f11411f30cacba2cb6424c1f9c9ba8aea2b28a9e3aa57', 'frozen workflow changed')
     active = (root / '.github/workflows/google-quota-single-probe.yml').read_bytes()
+    if sha(active) == '17793136bd9a8a9b71c048d3fb15ca2d87d8113eba54051f2c5f40d37f0a332e':
+        active = active.split(b'\n  engine080-version-paired:\n', 1)[0].replace(b'          - engine080-version-paired\n', b'', 1)
     if sha(active) == '78f562decdeee9c464a25f230bfcb3a6a437a181506105e7f680127fd9983f02':
         active = active.split(b'\n  existing-sufficiency-080-audited-groq120b:\n', 1)[0].replace(b'          - existing-sufficiency-080-audited-groq120b\n', b'', 1)
     if sha(active) == 'bf111912e262ea63aeca1103bdd3a884e1b83ff178e16e16954323bce9fe338c':

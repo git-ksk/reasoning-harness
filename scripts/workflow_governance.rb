@@ -761,7 +761,11 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == '78f562decdeee9c464a25f230bfcb3a6a437a181506105e7f680127fd9983f02'
+    if Digest::SHA256.hexdigest(successor) == '17793136bd9a8a9b71c048d3fb15ca2d87d8113eba54051f2c5f40d37f0a332e'
+      predecessor, appended = successor.split("\n  engine080-version-paired:\n", 2)
+      need(!appended.nil?, 'version paired job missing')
+      verify_google_manual_route(original, predecessor.sub("          - engine080-version-paired\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '78f562decdeee9c464a25f230bfcb3a6a437a181506105e7f680127fd9983f02'
       predecessor, appended = successor.split("\n  existing-sufficiency-080-audited-groq120b:\n", 2)
       need(!appended.nil?, 'groq audited regression job missing')
       verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-audited-groq120b\n", ''))

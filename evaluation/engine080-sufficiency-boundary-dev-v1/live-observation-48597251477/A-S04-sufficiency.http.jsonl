@@ -1,0 +1,3 @@
+{"event":"attempt_start","call_id":"f908d1ab3691457992f12e387d493150","model":"openai/gpt-oss-120b","attempt":1,"elapsed_ms":0}
+{"event":"http_headers","call_id":"f908d1ab3691457992f12e387d493150","model":"openai/gpt-oss-120b","attempt":1,"elapsed_ms":1841,"status_code":200,"rate_headers":{"x-ratelimit-limit-requests":"1000","x-ratelimit-limit-tokens":"8000","x-ratelimit-remaining-requests":"993","x-ratelimit-remaining-tokens":"6959"}}
+{"event":"http_response","call_id":"f908d1ab3691457992f12e387d493150","model":"openai/gpt-oss-120b","attempt":1,"elapsed_ms":1842,"status_code":200,"body_bytes":692}
