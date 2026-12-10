@@ -388,3 +388,45 @@ and account for both unknown uses via the existing conservative 16,000-token
 allowance per failure (not measured usage). Stop on a new operational or
 accounting failure. The known quality miss remains in the integrated score;
 no claim of full acceptance even if all 28 new labels are correct.
+
+## Audited final diagnostic and cause analysis
+
+Recovery run 48567425986 (388a1b7d914b25ec3b0df7f68ca0d55b3cb7157d)
+returned all 28 remaining labels, including successful replays of A-X04 and
+A-X10. All 48 unique responses independently replayed against exact wire
+pins and original frozen labels: 46/48 exact; sufficient 19/20, insufficient
+22/23, mixed 5/5. 50 physical generation attempts plus 3 metadata calls;
+31,655 known total tokens, 546 known output tokens, two historical failed
+calls with unknown usage. No final-answer acceptance. Archive manifest SHA-256
+`2df4ccdbb554900468fba8a3437e2d2407dfdd31fcda0d7119c4535e2982f72b`.
+
+A-X07 (false insufficient against frozen label): original X07 passed with
+ordinary-customer wording; audited question changed to customers without an
+invitation while evidence still says generally available. The explicit
+inclusive start date matches. Customer eligibility implication is not explicit
+in the fictional product source; the revised instruction and question both
+changed, so the reason cannot be isolated to date arithmetic. Treat this as a
+case-interpretation ambiguity; retain the original score, do not retroactively
+change gold or infer a model-internal explanation.
+
+A-Y09 (false sufficient): original Y09 and audited A-Y09 both failed. The
+requested North-region date precedes the stated effective start and earlier
+access arrangements are explicitly unspecified. South-region date and v2
+availability are separate assertions. Under the frozen rubric, no earlier
+positive or negative is established. Future-start inference or cross-scope
+binding are plausible explanations, not observed reasoning. The label-only
+response contains no rationale. The other date-related controls passed,
+including explicit earlier negative and inclusive start, so a general date
+comparison defect is not established.
+
+The diagnostic passes prose with empty facts and metadata, no structured
+as-of requirement. Existing EvidenceQualificationInspector already checks
+trusted applicability and effective intervals (inclusive boundaries) for
+structured proposition-keyed evidence. It cannot be applied to these prose
+cases by inventing facts or treating a document publication date as an
+assertion's validity. Prefer existing trusted metadata qualification where
+available; unknown remains unknown. No additional model call, service-specific
+phrase rule, runtime change, or new prompt iteration is justified by this
+analysis alone. Next isolate the ambiguous wording with prospective matched
+controls if needed, then test real source-local end-to-end paths and determine
+whether the current advisory classification can safely be adopted. HOLD_QUALITY.
