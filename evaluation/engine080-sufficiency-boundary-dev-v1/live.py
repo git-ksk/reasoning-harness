@@ -29,6 +29,12 @@ AUDITED = TARGET + '-audited'
 AUDITED_REMAINDER = AUDITED + '-remainder'
 AUDITED_RECOVERY = AUDITED + '-recovery'
 CAUSAL = TARGET + '-causal'
+HYDROGEN = CAUSAL + '-hydrogen'
+HYDROGEN_MODEL = 'gemini-4-hydrogen'
+CAUSAL_RUN = 48574992558
+CAUSAL_HEAD = 'ef06680c03d0eebb55cc962e9742590dc4a3a057'
+CAUSAL_MANIFEST = '9f9bcd826d65675068bfcdb32ca115c94b2a3370279dbe3fa12659c82feeb5f6'
+HYDROGEN_PINS_SHA = '32b9d7c25623f1c0503d4a29976ce98fba80ff6b2a068abc2e5e531739b2b464'
 CAUSAL_CASES_SHA = '2bf153d1e79167919edf24e2af205a21f3451d670f128865054b29ccc4824746'
 CAUSAL_PINS_SHA = 'e23ed86c6e9ee4d8409327809ed837e9f47e72cb39488a5e88fc3edc952f82f8'
 AUDITED_RECOVERY_RUN = 48567425986
@@ -91,8 +97,8 @@ def pinned(wire):
         rows.append((s,raw))
     return rows
 
-def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False):
-    need(sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery),'exclusive_mode')
+def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False,hydrogen=False):
+    need((not hydrogen or causal) and sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery),'exclusive_mode')
     prior = dict(PRIOR)
     if continuation or revised or expanded or complex or audited or causal: prior[FIRST_RUN] = FIRST_HEAD
     if revised or expanded or complex or audited or causal: prior[REMAINDER_RUN] = REMAINDER_HEAD
@@ -102,8 +108,9 @@ def admit(env,head,history,*,continuation=False,revised=False,expanded=False,com
     if audited_remainder or audited_recovery or causal: prior[AUDITED_RUN] = AUDITED_HEAD
     if audited_recovery or causal: prior[AUDITED_REMAINDER_RUN] = AUDITED_REMAINDER_HEAD
     if causal: prior[AUDITED_RECOVERY_RUN] = AUDITED_RECOVERY_HEAD
+    if hydrogen: prior[CAUSAL_RUN] = CAUSAL_HEAD
     ref='refs/heads/'+BRANCH
-    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':CAUSAL if causal else AUDITED_RECOVERY if audited_recovery else AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
+    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':HYDROGEN if hydrogen else CAUSAL if causal else AUDITED_RECOVERY if audited_recovery else AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
     current=int(env['GITHUB_RUN_ID']); runs=history['workflow_runs']
     need(history['total_count']==len(runs)==len(prior)+1 and len({r['id'] for r in runs})==len(runs),'dispatch_history')
     for r in runs:
@@ -113,8 +120,8 @@ def admit(env,head,history,*,continuation=False,revised=False,expanded=False,com
     need(current not in prior and any(r['id']==current for r in runs),'current_missing')
     return current
 
-def parse_reply(data,stage):
-    need(data.get('model')==MODEL,'model_identity')
+def parse_reply(data,stage,*,model=MODEL):
+    need(data.get('model')==model,'model_identity')
     usage=data['usage']; i,o,t=(usage.get(k) for k in ('total_input_tokens','total_output_tokens','total_tokens'))
     need(all(type(v) is int and v>=0 for v in (i,o,t)) and i+o<=t and o<=CAP,'unknown_or_excess_usage')
     u=Usage(1,t,o)
@@ -254,40 +261,57 @@ def audited_recovery_observations(rows, archive=None):
     need(len(pending)==28 and len({slot['slot'] for slot,_ in pending})==28 and all(slot['slot'] not in replies for slot,_ in pending),'recovery_exact_pending')
     return replies, {'generation_attempts':22,'metadata_attempts':2,'known_total_tokens':13025,'known_output_tokens':231},pending
 
-def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False):
-    need(sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery) and (revised or expanded or complex or audited or causal or scorer is not None),'exclusive_mode')
+def hydrogen_rows(rows):
+    raw=(HERE/'causal-hydrogen-pins-v1.json').read_bytes(); need(sha(raw)==HYDROGEN_PINS_SHA,'hydrogen_pins')
+    plan=strict_json(raw); need(plan['model']==HYDROGEN_MODEL and plan['source_pins_sha256']==CAUSAL_PINS_SHA and plan['cases_sha256']==CAUSAL_CASES_SHA and plan['diagnostic_only'] is True and len(rows)==len(plan['slots'])==10,'hydrogen_plan')
+    archive=HERE/f'live-observation-{CAUSAL_RUN}'; manifest=(archive/'manifest.json').read_bytes(); need(sha(manifest)==CAUSAL_MANIFEST,'causal_manifest')
+    m=strict_json(manifest); need(m['run_id']==CAUSAL_RUN and m['head']==CAUSAL_HEAD and {p.name for p in archive.iterdir()}==set(m['files'])|{'manifest.json'},'causal_archive')
+    for name,digest in m['files'].items(): need(sha((archive/name).read_bytes())==digest,'causal_archive_drift')
+    result=[]
+    for (slot,body),pin in zip(rows,plan['slots']):
+        need(body.count(b'"model":"gemini-3.5-flash-lite"')==1,'model_field')
+        changed=body.replace(b'"model":"gemini-3.5-flash-lite"',b'"model":"gemini-4-hydrogen"')
+        need(pin==dict(slot,base_wire_sha256=sha(body),wire_sha256=sha(changed),wire_bytes=len(changed)),'hydrogen_wire_pin')
+        a=strict_json(body); b=strict_json(changed); need(a.pop('model')==MODEL and b.pop('model')==HYDROGEN_MODEL and a==b,'model_only_change');result.append((pin,changed))
+    return result
+
+def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False,hydrogen=False):
+    need((not hydrogen or causal) and sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery) and (revised or expanded or complex or audited or causal or scorer is not None),'exclusive_mode')
     rows=revised_pinned(wire,expanded=expanded,complex=complex,audited=audited,causal=causal) if (revised or expanded or complex or audited or causal) else pinned(wire); head=git('rev-parse','HEAD')
     prior_scores=archived_scores(expanded=expanded,complex=complex,audited=audited,causal=causal) if (revised or expanded or complex or audited or causal) else None
     previous, first = first_observation(rows) if continuation else audited_first_observation(rows) if audited_remainder else ({}, None)
     if continuation: rows=rows[11:]
     if audited_remainder: rows=rows[16:]
     if audited_recovery: previous,first,rows=audited_recovery_observations(rows)
+    if hydrogen: rows=hydrogen_rows(rows)
+    model=HYDROGEN_MODEL if hydrogen else MODEL
+    interval=15 if hydrogen else INTERVAL
     need(not git('status','--porcelain','--untracked-files=no'),'dirty_checkout')
     need(not git('diff',RUNTIME,head,'--','crates/reasoning-harness-core/src','crates/reasoning-harness-providers/src','crates/reasoning-harness-cli/src','Cargo.toml','Cargo.lock'),'runtime_drift')
     history=strict_json(subprocess.check_output(['gh','api',f'repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch=feat%2Fengine-080-semantic-maturity&event=workflow_dispatch&per_page=100'],timeout=30))
-    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex,audited=audited,audited_remainder=audited_remainder,audited_recovery=audited_recovery,causal=causal)
+    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex,audited=audited,audited_remainder=audited_remainder,audited_recovery=audited_recovery,causal=causal,hydrogen=hydrogen)
     key=os.environ.pop('GEMINI_API_KEY',''); fingerprint=os.environ.pop('ENGINE620_GEMINI_KEY_SHA256','')
     need(key_matches(key,fingerprint),'credential_binding')
     out.mkdir(parents=True,exist_ok=False)
-    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else AUDITED_REMAINDER_RUN if audited_recovery else AUDITED_RUN if audited_remainder else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited,'audited_remainder':audited_remainder,'audited_recovery':audited_recovery,'causal_diagnostic':causal,'explicit_replay_slots':['A-X04-sufficiency','A-X10-sufficiency'] if audited_recovery else []})
+    write(out/'execution.json',{'run_id':current,'head':head,'model':model,'revision':None if hydrogen else REVISION,'wire_sha256':HYDROGEN_PINS_SHA if hydrogen else CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':HYDROGEN_PINS_SHA if hydrogen else CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else AUDITED_REMAINDER_RUN if audited_recovery else AUDITED_RUN if audited_remainder else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited,'audited_remainder':audited_remainder,'audited_recovery':audited_recovery,'causal_diagnostic':causal,'hydrogen_comparison':hydrogen,'explicit_replay_slots':['A-X04-sufficiency','A-X10-sufficiency'] if audited_recovery else []})
     start=time.monotonic(); last=start; attempted=metadata=total=output=0; replies=dict(previous); terminal=[]; reason=None; pending=None
     def send(slot,method,path,body):
-        raw,events=exchange(key,method,path,body,lambda e:write(out/(slot+'.http.jsonl'),e,append=True))
+        raw,events=exchange(key,method,path,body,lambda e:write(out/(slot+'.http.jsonl'),e,append=True),model=model)
         need([e['event'] for e in events]==['attempt_start','http_headers','http_response'] and len({e['call_id'] for e in events})==1,'http_evidence')
         with (out/(slot+'.raw.json')).open('xb') as f: f.write(raw);f.flush();os.fsync(f.fileno())
         return strict_json(raw)
     try:
         metadata=1
-        m=send('metadata','GET','/v1beta/models/'+MODEL,None)
-        need(m['name']=='models/'+MODEL and m['version']==REVISION,'model_revision')
+        m=send('metadata','GET','/v1beta/models/'+model,None)
+        need(m['name']=='models/'+model and (isinstance(m.get('version'),str) and bool(m['version']) if hydrogen else m['version']==REVISION),'model_revision')
         for slot,body in rows:
-            delay=max(0,INTERVAL-(time.monotonic()-last));time.sleep(delay)
-            need(time.monotonic()-last>=INTERVAL and time.monotonic()-start+305<=MAX_SECONDS,'deadline_or_pacing')
+            delay=max(0,interval-(time.monotonic()-last));time.sleep(delay)
+            need(time.monotonic()-last>=interval and time.monotonic()-start+305<=MAX_SECONDS,'deadline_or_pacing')
             need(attempted<len(rows) and total+len(body)+2048+(first['known_total_tokens']+(32000 if audited_recovery else 16000) if first else 0)<=MAX_TOTAL and output+CAP<=(len(rows)*CAP),'prospective_budget')
             pending=slot['slot']; write(out/(pending+'.dispatch.json'),{'slot':slot,'wire_sha256':sha(body)})
             attempted+=1;last=time.monotonic()
             data=send(pending,'POST','/v1beta/interactions',body)
-            u,text,problem=parse_reply(data,slot['stage']);total+=u.total_tokens;output+=u.output_tokens
+            u,text,problem=parse_reply(data,slot['stage'],model=model);total+=u.total_tokens;output+=u.output_tokens
             need(total+(first['known_total_tokens']+(32000 if audited_recovery else 16000) if first else 0)<=MAX_TOTAL and output<=len(rows)*CAP,'observed_budget')
             if problem:
                 need(action(Failure.MODEL_OUTPUT,u)==Action.CONTINUE,'failure_policy')
@@ -320,6 +344,6 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
     write(out/'summary.json',result);print(json.dumps(result));return int(status!='COMPLETE_DIAGNOSTIC')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');p.add_argument('--audited',action='store_true');p.add_argument('--audited-remainder',action='store_true');p.add_argument('--audited-recovery',action='store_true');p.add_argument('--causal',action='store_true');a=p.parse_args()
-    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex,audited=a.audited or a.audited_remainder or a.audited_recovery,audited_remainder=a.audited_remainder,audited_recovery=a.audited_recovery,causal=a.causal))
+    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');p.add_argument('--audited',action='store_true');p.add_argument('--audited-remainder',action='store_true');p.add_argument('--audited-recovery',action='store_true');p.add_argument('--causal',action='store_true');p.add_argument('--hydrogen',action='store_true');a=p.parse_args()
+    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex,audited=a.audited or a.audited_remainder or a.audited_recovery,audited_remainder=a.audited_remainder,audited_recovery=a.audited_recovery,causal=a.causal or a.hydrogen,hydrogen=a.hydrogen))
     except Exception: print('HOLD: exact CI admission failed; no retry');raise SystemExit(1)

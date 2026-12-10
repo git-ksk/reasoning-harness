@@ -452,3 +452,29 @@ existing advisory calls; trusted metadata remains distinct from model advice.
 No additional prompt-iteration loop or service-specific exception. Real source
 E2E and existing 48-case regression are subsequent integration gates, not
 claimed here.
+
+## Matched upper-model comparison
+
+Causal run 48574992558 (ef06680c03d0eebb55cc962e9742590dc4a3a057):
+6/10 exact, false sufficient C03/C05/C06/C07, 6,604 known tokens, all
+10 replies parsed. Exact archive manifest SHA-256
+`9f9bcd826d65675068bfcdb32ca115c94b2a3370279dbe3fa12659c82feeb5f6`.
+Removing competing assertions did not eliminate the observed error; this
+supports testing a stronger model rather than expanding production logic.
+Owner requested comparison using a stronger Google AI Studio model. Use
+Gemini 4 Hydrogen (`gemini-4-hydrogen`) on the same ten requests, changing
+only the top-level model field. No different prompt, seed, schema, output
+ceiling or gold labels. Preserve all raw replies, actual metadata revision,
+latency, usage and failures. Exact comparison pin SHA-256
+`32b9d7c25623f1c0503d4a29976ce98fba80ff6b2a068abc2e5e531739b2b464`.
+Google pricing documentation lists Standard free input and output; project
+management observation confirms billing disabled/unlinked and Hydrogen free
+limits of 20 requests/day, 5 requests/minute, 250,000 input tokens/minute.
+Model-specific remaining daily headroom could not be established from
+Cloud Monitoring (aggregate request series lacks model dimension; quota
+usage series unavailable). This bounded diagnostic uses at most ten
+once-only generations plus one metadata call, >=15s pacing; stop immediately
+on any HTTP/accounting error, including 429. No quota circumvention, billing
+activation, retries, or fallback. This is a model comparison, not release
+acceptance or an independent holdout. Model defaults may differ even with
+identical request parameters.

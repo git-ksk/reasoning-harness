@@ -95,9 +95,10 @@ def expiry(att):
     need(utc() < dt.datetime.fromisoformat(att["expires_utc"]), "admission_expired")
 
 
-def exchange(key, method, path, body, record):
+def exchange(key, method, path, body, record, *, model=MODEL):
     """Exactly one TLS connection; no proxy, redirect, retry or fallback."""
-    need((method,path) in {("GET","/v1beta/models/"+MODEL),("POST","/v1beta/interactions")},
+    need(model in (MODEL, "gemini-4-hydrogen"), "model_allowlist")
+    need((method,path) in {("GET","/v1beta/models/"+model),("POST","/v1beta/interactions")},
          "endpoint")
     need((method == "GET" and body is None) or
          (method == "POST" and isinstance(body,bytes) and 1 <= len(body) <= 16000),"body")
@@ -106,7 +107,7 @@ def exchange(key, method, path, body, record):
     call = uuid4().hex
     events = []
     def event(kind, **fields):
-        item = {"event":kind,"call_id":call,"model":MODEL,"attempt":1,
+        item = {"event":kind,"call_id":call,"model":model,"attempt":1,
                 "elapsed_ms":int((time.monotonic()-start)*1000),**fields}
         record(item)
         events.append(item)

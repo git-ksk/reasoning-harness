@@ -190,3 +190,20 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(len(c),10);self.assertEqual([x['expected'] for x in c],['sufficient','sufficient','insufficient','sufficient','insufficient','insufficient','insufficient','sufficient','sufficient','sufficient'])
         rows=score_revised({'C01-sufficiency':'{"decision":"sufficient"}'},archived_scores(causal=True),causal=True)['rows']
         self.assertEqual(len(rows),10);self.assertEqual(sum(r['decision'] is not None for r in rows),1);self.assertTrue(rows[0]['label_correct'])
+
+    def test_hydrogen_admission_and_pins(self):
+        from live import HYDROGEN, HYDROGEN_MODEL, HYDROGEN_PINS_SHA, CAUSAL_RUN, CAUSAL_HEAD, CAUSAL_PINS_SHA, AUDITED_RUN, AUDITED_HEAD, AUDITED_REMAINDER_RUN, AUDITED_REMAINDER_HEAD, AUDITED_RECOVERY_RUN, AUDITED_RECOVERY_HEAD, V2_RUN, V2_HEAD, EXPANDED_RUN, EXPANDED_HEAD, COMPLEX_RUN, COMPLEX_HEAD, REMAINDER_RUN, REMAINDER_HEAD, sha, parse_reply
+        head='b'*40; ref='refs/heads/'+BRANCH; current=90000000008
+        env={'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':HYDROGEN,'GITHUB_RUN_ID':str(current)}
+        def row(id,sha,status,conclusion): return {'id':id,'head_sha':sha,'status':status,'conclusion':conclusion,'run_attempt':1,'head_branch':BRANCH,'event':'workflow_dispatch','path':WORKFLOW}
+        prior=dict(PRIOR);prior.update({FIRST_RUN:FIRST_HEAD,REMAINDER_RUN:REMAINDER_HEAD,V2_RUN:V2_HEAD,EXPANDED_RUN:EXPANDED_HEAD,COMPLEX_RUN:COMPLEX_HEAD,AUDITED_RUN:AUDITED_HEAD,AUDITED_REMAINDER_RUN:AUDITED_REMAINDER_HEAD,AUDITED_RECOVERY_RUN:AUDITED_RECOVERY_HEAD,CAUSAL_RUN:CAUSAL_HEAD})
+        h={'total_count':len(prior)+1,'workflow_runs':[row(current,head,'in_progress',None)]+[row(i,s,'completed','success' if i==EXPANDED_RUN else 'failure') for i,s in prior.items()]}
+        self.assertEqual(admit(env,head,h,causal=True,hydrogen=True),current)
+        with self.assertRaises(ValueError): admit(env,head,h,hydrogen=True)
+        with self.assertRaises(ValueError): admit(env,head,h,causal=True)
+        raw=(HERE/'causal-hydrogen-pins-v1.json').read_bytes();self.assertEqual(sha(raw),HYDROGEN_PINS_SHA);p=json.loads(raw);self.assertEqual(p['model'],HYDROGEN_MODEL);self.assertEqual(p['source_pins_sha256'],CAUSAL_PINS_SHA);self.assertEqual(len(p['slots']),10)
+        old=json.loads((HERE/'causal-pins-v1.json').read_text())['slots']
+        self.assertEqual([x['base_wire_sha256'] for x in p['slots']],[x['wire_sha256'] for x in old]);self.assertEqual([x['slot'] for x in p['slots']],[x['slot'] for x in old])
+        d={'model':HYDROGEN_MODEL,'usage':{'total_input_tokens':10,'total_output_tokens':4,'total_tokens':14},'status':'completed','steps':[{'type':'model_output','content':[{'type':'text','text':'{"decision":"sufficient"}'}]}]}
+        self.assertIsNone(parse_reply(d,'sufficiency',model=HYDROGEN_MODEL)[2])
+        with self.assertRaises(ValueError): parse_reply(d,'sufficiency')
