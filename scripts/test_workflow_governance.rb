@@ -226,6 +226,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - existing-sufficiency-080-v2\n", '')
                      .sub("          - existing-sufficiency-080-remainder\n", '')
                      .sub("          - existing-sufficiency-080\n", '')
                      .sub("          - scoped-feasibility-080-v3\n", '')
@@ -284,7 +285,10 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
   assert(W.verify_google_manual_route(original, active))
-  first = active.split("\n  existing-sufficiency-080-remainder:\n", 2).first.sub("          - existing-sufficiency-080-remainder\n", '')
+  revised_predecessor = active.split("\n  existing-sufficiency-080-v2:\n", 2).first.sub("          - existing-sufficiency-080-v2\n", '')
+  assert(W.verify_google_manual_route(original, revised_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-v2' &&", "true &&")) }
+  first = revised_predecessor.split("\n  existing-sufficiency-080-remainder:\n", 2).first.sub("          - existing-sufficiency-080-remainder\n", '')
   assert(W.verify_google_manual_route(original, first))
   assert(first.split("\n  existing-sufficiency-080:\n", 2).first.sub("          - existing-sufficiency-080\n", '') == remainder)
   rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-remainder' &&", "true &&")) }

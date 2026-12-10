@@ -22,6 +22,11 @@ BRANCH = 'feat/engine-080-semantic-maturity'
 WORKFLOW = '.github/workflows/google-quota-single-probe.yml'
 TARGET = 'existing-sufficiency-080'
 CONTINUATION = TARGET + '-remainder'
+REVISED = TARGET + '-v2'
+REMAINDER_RUN = 48549059862
+REMAINDER_HEAD = '326ccebefee28b1d1972af965907f56d3eba9faa'
+REMAINDER_MANIFEST = '64d94d4c7d18cfbb1c74f11e90ec35e8673d9886801780fd8916de379262ec5a'
+REVISED_PINS_SHA = '34588168c8dbd2556d21bfd9b397d8c0ce42df10840dad1f2ad6543bbff5b6e2'
 FIRST_RUN = 48539782411
 FIRST_HEAD = 'b93a467ac84bb8cc2557b38673e0943570f33d14'
 FIRST_MANIFEST = '0574d9d36219096e78600d6d205ddbed9a824e2585dfbd7edbb2a066cef3c740'
@@ -54,11 +59,13 @@ def pinned(wire):
         rows.append((s,raw))
     return rows
 
-def admit(env,head,history,*,continuation=False):
+def admit(env,head,history,*,continuation=False,revised=False):
+    need(not (continuation and revised),'exclusive_mode')
     prior = dict(PRIOR)
-    if continuation: prior[FIRST_RUN] = FIRST_HEAD
+    if continuation or revised: prior[FIRST_RUN] = FIRST_HEAD
+    if revised: prior[REMAINDER_RUN] = REMAINDER_HEAD
     ref='refs/heads/'+BRANCH
-    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':CONTINUATION if continuation else TARGET}.items()),'ci_identity')
+    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
     current=int(env['GITHUB_RUN_ID']); runs=history['workflow_runs']
     need(history['total_count']==len(runs)==len(prior)+1 and len({r['id'] for r in runs})==len(runs),'dispatch_history')
     for r in runs:
@@ -117,18 +124,53 @@ def first_observation(rows, archive=None):
     need(not any((archive/(s['slot']+'.dispatch.json')).exists() for s,_ in rows[11:]),'first_remaining')
     return replies,summary
 
-def run(out,wire,scorer,*,continuation=False):
-    rows=pinned(wire); head=git('rev-parse','HEAD')
+def revised_pinned(wire):
+    raw=(HERE/'revised-pins.json').read_bytes()
+    need(sha(raw)==REVISED_PINS_SHA and sha((HERE/'cases.json').read_bytes())==CASES_SHA,'revised_pin_digest')
+    plan=strict_json(raw); slots=plan['slots']; cases=strict_json((HERE/'cases.json').read_bytes())
+    need(plan['model']==MODEL and plan['cases_sha256']==CASES_SHA and plan['diagnostic_only'] is True and len(slots)==len(cases)==12,'revised_plan')
+    need({p.name for p in wire.iterdir()}=={s['slot']+'.json' for s in slots},'revised_wire_set')
+    rows=[]
+    for slot,c in zip(slots,cases):
+        need(slot['case_id']==c['id'] and slot['slot']==c['id']+'-sufficiency' and slot['stage']=='sufficiency','revised_slot')
+        body=(wire/(slot['slot']+'.json')).read_bytes(); data=strict_json(body)
+        need(sha(body)==slot['wire_sha256'] and len(body)==slot['wire_bytes'] and 0<len(body)<=16000,'revised_wire_pin')
+        need(data['model']==MODEL and data['store'] is False and data['generation_config']['max_output_tokens']==CAP and data['generation_config']['seed']==74001,'revised_policy')
+        rows.append((slot,body))
+    return rows
+
+def archived_scores():
+    for run,head,manifest_sha in ((FIRST_RUN,FIRST_HEAD,FIRST_MANIFEST),(REMAINDER_RUN,REMAINDER_HEAD,REMAINDER_MANIFEST)):
+        archive=HERE/f'live-observation-{run}'; raw=(archive/'manifest.json').read_bytes()
+        need(sha(raw)==manifest_sha,'prior_manifest'); m=strict_json(raw)
+        need(m['run_id']==run and m['head']==head and {p.name for p in archive.iterdir()}==set(m['files'])|{'manifest.json'},'prior_files')
+        for name,digest in m['files'].items(): need(sha((archive/name).read_bytes())==digest,'prior_drift')
+    return strict_json((HERE/f'live-observation-{REMAINDER_RUN}'/'scores.json').read_bytes())['rows']
+
+def score_revised(replies,previous):
+    earlier={r['id']:r for r in previous}; cases=strict_json((HERE/'cases.json').read_bytes()); result=[]
+    for c in cases:
+        old=earlier.get(c['id'],{}); raw=replies.get(c['id']+'-sufficiency')
+        decision=strict_json(raw)['decision'] if raw is not None else None
+        q=old.get('qualification')
+        eligible=(decision=='sufficient' and q=={'identity_scope':'exact_target','relation_scope':'requested_relation','scope_risk':'none'}) if decision is not None and q is not None else None
+        result.append({'id':c['id'],'expected':c['expected'],'previous_decision':old.get('sufficiency'),'decision':decision,'label_correct':decision==c['expected'] if decision is not None else None,'eligibility_with_archived_qualification':eligible,'previously_measured':old.get('sufficiency') is not None})
+    return {'rows':result,'diagnostic_only':True,'fresh_qualification_calls':0,'final_answer_acceptance':False}
+
+def run(out,wire,scorer,*,continuation=False,revised=False):
+    need(not (continuation and revised) and (revised or scorer is not None),'exclusive_mode')
+    rows=revised_pinned(wire) if revised else pinned(wire); head=git('rev-parse','HEAD')
+    prior_scores=archived_scores() if revised else None
     previous, first = first_observation(rows) if continuation else ({}, None)
     if continuation: rows=rows[11:]
     need(not git('status','--porcelain','--untracked-files=no'),'dirty_checkout')
     need(not git('diff',RUNTIME,head,'--','crates/reasoning-harness-core/src','crates/reasoning-harness-providers/src','crates/reasoning-harness-cli/src','Cargo.toml','Cargo.lock'),'runtime_drift')
     history=strict_json(subprocess.check_output(['gh','api',f'repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch=feat%2Fengine-080-semantic-maturity&event=workflow_dispatch&per_page=100'],timeout=30))
-    current=admit(os.environ,head,history,continuation=continuation)
+    current=admit(os.environ,head,history,continuation=continuation,revised=revised)
     key=os.environ.pop('GEMINI_API_KEY',''); fingerprint=os.environ.pop('ENGINE620_GEMINI_KEY_SHA256','')
     need(key_matches(key,fingerprint),'credential_binding')
     out.mkdir(parents=True,exist_ok=False)
-    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':WIRE_SHA,'plan_sha256':PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else None})
+    write(out/'execution.json',{'run_id':current,'head':head,'model':MODEL,'revision':REVISION,'wire_sha256':REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else None,'revised_diagnostic':revised})
     start=time.monotonic(); last=start; attempted=metadata=total=output=0; replies=dict(previous); terminal=[]; reason=None; pending=None
     def send(slot,method,path,body):
         raw,events=exchange(key,method,path,body,lambda e:write(out/(slot+'.http.jsonl'),e,append=True))
@@ -160,10 +202,15 @@ def run(out,wire,scorer,*,continuation=False):
         terminal.append({'slot':pending,'state':'failed','reason':'operational_or_accounting','usage_unknown':True})
     status='HOLD';scores=None
     try:
-        scores=strict_json(subprocess.check_output([str(scorer)],input=json.dumps(replies).encode(),timeout=30))
+        if revised:
+            scores=score_revised(replies,prior_scores)
+            complete=attempted==len(rows) and len(replies)==len(rows) and all(r['decision'] is not None for r in scores['rows'])
+            if complete and reason is None: status='COMPLETE_DIAGNOSTIC' if all(r['label_correct'] is True for r in scores['rows']) else 'HOLD_QUALITY'
+        else:
+            scores=strict_json(subprocess.check_output([str(scorer)],input=json.dumps(replies).encode(),timeout=30))
+            complete=attempted==MAX_SLOTS and len(replies)==MAX_SLOTS and all(r['old_relevant'] is not None and r['new_eligible'] is not None and r['sufficiency'] is not None for r in scores['rows'])
+            if complete and reason is None: status='COMPLETE_DIAGNOSTIC' if all(r['new_eligible']==r['expected_eligible'] and r['sufficiency']==r['expected'] for r in scores['rows']) else 'HOLD_QUALITY'
         write(out/'scores.json',scores)
-        complete=attempted==MAX_SLOTS and len(replies)==MAX_SLOTS and all(r['old_relevant'] is not None and r['new_eligible'] is not None and r['sufficiency'] is not None for r in scores['rows'])
-        if complete and reason is None: status='COMPLETE_DIAGNOSTIC' if all(r['new_eligible']==r['expected_eligible'] and r['sufficiency']==r['expected'] for r in scores['rows']) else 'HOLD_QUALITY'
     except Exception: reason='scoring_failure'
     result={'status':status,'reason':reason,'metadata_attempts':metadata,'generation_attempts':attempted,'unattempted':len(rows)-attempted,'known_total_tokens':total,'known_output_tokens':output,'usage_may_be_incomplete':pending is not None,'slots':terminal,'scores':scores,'release_accepted':False}
     if first:
@@ -171,6 +218,6 @@ def run(out,wire,scorer,*,continuation=False):
     write(out/'summary.json',result);print(json.dumps(result));return int(status!='COMPLETE_DIAGNOSTIC')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path,required=True);p.add_argument('--remainder',action='store_true');a=p.parse_args()
-    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder))
+    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');a=p.parse_args()
+    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised))
     except Exception: print('HOLD: exact CI admission failed; no retry');raise SystemExit(1)

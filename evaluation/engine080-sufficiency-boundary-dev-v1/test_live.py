@@ -52,3 +52,22 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(pins[11]['slot'],'S06-qualification')
         self.assertEqual(len(pins[11:]),10)
         self.assertFalse(any((archive/(s['slot']+'.dispatch.json')).exists() for s in pins[11:]))
+
+    def test_revised_scope_and_partial_scoring(self):
+        from live import REVISED, REMAINDER_RUN, REMAINDER_HEAD, archived_scores, score_revised
+        head='a'*40; ref='refs/heads/'+BRANCH; current=90000000001
+        env={'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':REVISED,'GITHUB_RUN_ID':str(current)}
+        def row(id,sha,status,conclusion): return {'id':id,'head_sha':sha,'status':status,'conclusion':conclusion,'run_attempt':1,'head_branch':BRANCH,'event':'workflow_dispatch','path':WORKFLOW}
+        prior=dict(PRIOR);prior[FIRST_RUN]=FIRST_HEAD;prior[REMAINDER_RUN]=REMAINDER_HEAD
+        h={'total_count':len(prior)+1,'workflow_runs':[row(current,head,'in_progress',None)]+[row(i,s,'completed','failure') for i,s in prior.items()]}
+        self.assertEqual(admit(env,head,h,revised=True),current)
+        with self.assertRaises(ValueError): admit(env,head,h,continuation=True,revised=True)
+        with self.assertRaises(ValueError): admit(env,head,dict(h,total_count=1),revised=True)
+        rows=score_revised({'S02-sufficiency':'{"decision":"insufficient"}'},archived_scores())['rows']
+        self.assertEqual(len(rows),12)
+        self.assertEqual(sum(r['previously_measured'] for r in rows),7)
+        self.assertEqual(sum(r['decision'] is not None for r in rows),1)
+        s02=next(r for r in rows if r['id']=='S02')
+        self.assertEqual(s02['previous_decision'],'sufficient')
+        self.assertTrue(s02['label_correct'])
+        self.assertFalse(s02['eligibility_with_archived_qualification'])

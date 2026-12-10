@@ -228,3 +228,27 @@ protocol, or blanket admission. Preserve all 31 historical controls and
 existing authority/citation floors. A further candidate must demonstrate
 zero false eligibility on adverse controls before any integration decision.
 The full real-document question remains unresolved. Product runtime unchanged.
+
+## Narrow revision v2 — applicability before completeness
+
+The owner requested improvement after the integrated hold. Change only the
+second required_information instruction in the test-owned sufficiency request:
+compare every material condition and the effective interval of actual supporting
+assertions before considering completeness; no condition transfer, no assumed
+match, and no inference of earlier availability/unavailability from a later start
+alone. Keep the original builder, typed target, source bytes, output schema,
+model, seed, 192-token ceiling, and adapter wire policy. No new grammar, metadata
+or product runtime change. The revised 12-slot wire plan is fixed at
+SHA-256 `34588168c8dbd2556d21bfd9b397d8c0ce42df10840dad1f2ad6543bbff5b6e2`.
+
+All twelve frozen cases are measured once: seven previously measured labels
+(including the two observed errors) and five previously unmeasured developer
+controls. This is a single-stage sufficiency diagnostic, not a new product
+stage: 12 generations plus one metadata call; no retry/fallback. Qualification
+is unchanged and no new qualification call is made. Report label accuracy on
+all 12 and on the five reserved cases separately, and compare the seven old
+labels/tokens; any eligibility calculated using prior qualification is a
+historical composite, not a fresh paired run. Zero false sufficient labels and
+no missed positive/contradictory case required for the next integration gate;
+no promotion from this diagnostic alone. A previously measured mistake cannot
+be treated as an independent holdout. Reuse prior runner and immutable archives.

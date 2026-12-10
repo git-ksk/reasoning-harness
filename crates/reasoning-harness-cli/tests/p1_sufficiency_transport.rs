@@ -252,3 +252,71 @@ async fn malformed_incomplete_and_unaccounted_outputs_are_not_eligible() {
         assert!(parse("sufficiency", &r).is_none());
     }
 }
+
+// One changed instruction, existing builder/schema/adapter. No answer or
+// extracted metadata supplied to the classifier. All 12 frozen cases are used.
+#[tokio::test]
+async fn revised_applicability_instruction_wire() {
+    let mut pins = Vec::new();
+    for c in cases() {
+        let (_, _, artifact, mut coverage) = prepare(&c);
+        let old = reasoning_harness_core::build_evidence_sufficiency_model_request(
+            &coverage,
+            &artifact,
+            CAP,
+            Some(74001),
+        )
+        .unwrap();
+        coverage.required_information[1] = "Check applicability before completeness. Compare each material condition in the question with the conditions governing the actual supporting assertions, including state, version, region, plan, actor, operation parameters, and effective time whenever specified. Evidence for a different or unknown condition cannot support the requested condition. When the question asks as of a time, compare that time with the applicable effective interval; a later start alone establishes neither availability nor unavailability at the earlier time. Do not transfer an assertion across conditions or assume that an omitted condition matches. A heading alone is not enough; consider the governing text. Return sufficient only if all requested effects or an explicitly supported negative answer are established together for the requested conditions. Use insufficient for missing or inapplicable support; mixed for unresolved conflicting support or materially split evidence. Preserve exceptions and contradictions.".into();
+        let request = reasoning_harness_core::build_evidence_sufficiency_model_request(
+            &coverage,
+            &artifact,
+            CAP,
+            Some(74001),
+        )
+        .unwrap();
+        assert_eq!(old.system, request.system);
+        assert_eq!(old.output_format, request.output_format);
+        assert_eq!(old.max_tokens, request.max_tokens);
+        assert_eq!(old.random_seed, request.random_seed);
+        assert_eq!(old.reasoning_preference, request.reasoning_preference);
+        assert!(!request.task.contains(&c.rationale));
+        let text = json!({"decision":c.expected});
+        let (r, raw) = exchange(
+            request.clone(),
+            text.to_string(),
+            "completed",
+            json!({"total_input_tokens":10,"total_output_tokens":4,"total_tokens":14}),
+        )
+        .await;
+        assert_eq!(parse("sufficiency", &r), Some(text));
+        let body: Value = serde_json::from_slice(&raw).unwrap();
+        let ModelOutputFormat::JsonSchema { schema, .. } = request.output_format.clone() else {
+            panic!("schema required")
+        };
+        assert_eq!(
+            body,
+            json!({"model":MODEL,"input":request.task,"system_instruction":request.system,"response_format":{"type":"text","mime_type":"application/json","schema":schema},"generation_config":{"max_output_tokens":CAP,"seed":request.random_seed,"temperature":1.0},"store":false})
+        );
+        let slot = format!("{}-sufficiency", c.id);
+        pins.push(json!({"slot":slot,"case_id":c.id,"stage":"sufficiency","max_output_tokens":CAP,"seed":74001,"model_request_sha256":digest(&serde_json::to_vec(&request).unwrap()),"wire_sha256":digest(&raw),"wire_bytes":raw.len()}));
+        if let Some(dir) = std::env::var_os("ENGINE080_P1_REVISED_WIRE_EXPORT") {
+            let mut file = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(std::path::PathBuf::from(dir).join(format!("{slot}.json")))
+                .unwrap();
+            file.write_all(&raw).unwrap();
+            file.sync_all().unwrap();
+        }
+    }
+    assert_eq!(pins.len(), 12);
+    let expected: Value = serde_json::from_str(include_str!(
+        "../../../evaluation/engine080-sufficiency-boundary-dev-v1/revised-pins.json"
+    ))
+    .unwrap();
+    assert_eq!(
+        expected,
+        json!({"model":MODEL,"slots":pins,"diagnostic_only":true,"cases_sha256":digest(fixture::CASES.as_bytes())})
+    );
+}
