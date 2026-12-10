@@ -508,3 +508,18 @@ Two total generation attempts maximum, no automatic retries or runtime
 fallback; stop both on quota/auth or unclassified transport errors.
 One successful request establishes observed endpoint functionality, not
 quality or proof of cause of prior 503. No runtime changes.
+
+### Flash 3.6 comparison
+
+GenerateContent diagnostic 48580118957 returned HTTP 503 UNAVAILABLE on
+both upper models. Archive manifest SHA-256
+`be7a8f2f3dfed852072a7236c4bd58dd6eacbd2f947205c62c67e7915ef06969`.
+The endpoint change did not resolve the observed availability failures;
+root cause remains undetermined. Owner requested Flash 3.6 as the next
+model. Preserve the original ten causal cases, Interactions body, seed,
+settings and gold labels; change only model to `gemini-3.6-flash`.
+Exact wire pin SHA-256 `bd55b0f7607d68c724f2ae89e313367b2fd6ebf03c39bbf6c72f3aa5bc8a3654`.
+Project billing disabled/unlinked, free limits 20 RPD, 5 RPM, 250k TPM;
+remaining model-specific usage unavailable. First C01 must parse before
+remaining nine requests. Max ten generation attempts plus metadata, >=15s
+pacing, no retry/fallback or product runtime changes.

@@ -1,0 +1,12 @@
+{
+  "run_id": 48580118957,
+  "head": "732fed5af26510f2ee5fa095a2b6231bc79ba326",
+  "files": {
+    "execution.json": "2173ace78480ba74f6b8ab8fb4a13d218122ada55314682cbed6a8e866c47d3a",
+    "gemini-3.8-flash.http.jsonl": "a9503cff6c1ff2ee27f443cddcf4eb0cea10a0c3696ad6ae2b397867fdad23e9",
+    "gemini-3.8-flash.result.json": "a8e523b3a0c7130412f115d9c31b8d488575103bff4f088e2026af84f00e018d",
+    "gemini-4-hydrogen.http.jsonl": "1487eef4ae2a845698dde3a6f230273e16e31eeeda860ded72f007f621e3bbbd",
+    "gemini-4-hydrogen.result.json": "5c0366c9f24dd1d076984db168101c7b385c1d57e40d6b4b1f6e272ca766b81e",
+    "summary.json": "7d0e61054b480b2f8dcec0132b473fafbcfc24c1cd7948ba85a05797c26beb6c"
+  }
+}

@@ -1,0 +1,1 @@
+{"results":[{"model":"gemini-3.8-flash","http_status":503,"error_code":503,"error_status":"UNAVAILABLE","usage_unknown":true,"decision":null},{"model":"gemini-4-hydrogen","http_status":503,"error_code":503,"error_status":"UNAVAILABLE","usage_unknown":true,"decision":null}],"generation_attempts":2,"unattempted":0,"release_accepted":false,"quality_comparison":false}

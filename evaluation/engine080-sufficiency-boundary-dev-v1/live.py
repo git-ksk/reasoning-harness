@@ -33,6 +33,12 @@ HYDROGEN = CAUSAL + '-hydrogen'
 HYDROGEN_MODEL = 'gemini-4-hydrogen'
 FLASH38 = CAUSAL + '-flash38'
 GENERATE_PROBE = CAUSAL + '-generate-probe'
+FLASH36 = CAUSAL + '-flash36'
+FLASH36_MODEL = 'gemini-3.6-flash'
+FLASH36_PINS_SHA = 'bd55b0f7607d68c724f2ae89e313367b2fd6ebf03c39bbf6c72f3aa5bc8a3654'
+GENERATE_RUN = 48580118957
+GENERATE_HEAD = '732fed5af26510f2ee5fa095a2b6231bc79ba326'
+GENERATE_MANIFEST = 'be7a8f2f3dfed852072a7236c4bd58dd6eacbd2f947205c62c67e7915ef06969'
 FLASH38_RUN = 48578795564
 FLASH38_HEAD = '5d477979dba3657a9aaa306d63452ff62f231462'
 FLASH38_MANIFEST = '447bfb8c1c6de9ceddf6b4cde9a1f7b74b2d5dc7efa124310fb95e1d5d28804b'
@@ -107,8 +113,8 @@ def pinned(wire):
         rows.append((s,raw))
     return rows
 
-def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False,hydrogen=False,flash38=False,generate_probe=False):
-    need((not generate_probe or (flash38 and causal)) and (not (hydrogen or flash38) or causal) and not (hydrogen and flash38) and sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery),'exclusive_mode')
+def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False,hydrogen=False,flash38=False,generate_probe=False,flash36=False):
+    need((not flash36 or generate_probe) and (not generate_probe or (flash38 and causal)) and (not (hydrogen or flash38) or causal) and not (hydrogen and flash38) and sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery),'exclusive_mode')
     prior = dict(PRIOR)
     if continuation or revised or expanded or complex or audited or causal: prior[FIRST_RUN] = FIRST_HEAD
     if revised or expanded or complex or audited or causal: prior[REMAINDER_RUN] = REMAINDER_HEAD
@@ -121,8 +127,9 @@ def admit(env,head,history,*,continuation=False,revised=False,expanded=False,com
     if hydrogen or flash38: prior[CAUSAL_RUN] = CAUSAL_HEAD
     if flash38: prior[HYDROGEN_RUN] = HYDROGEN_HEAD
     if generate_probe: prior[FLASH38_RUN] = FLASH38_HEAD
+    if flash36: prior[GENERATE_RUN] = GENERATE_HEAD
     ref='refs/heads/'+BRANCH
-    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':GENERATE_PROBE if generate_probe else FLASH38 if flash38 else HYDROGEN if hydrogen else CAUSAL if causal else AUDITED_RECOVERY if audited_recovery else AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
+    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':FLASH36 if flash36 else GENERATE_PROBE if generate_probe else FLASH38 if flash38 else HYDROGEN if hydrogen else CAUSAL if causal else AUDITED_RECOVERY if audited_recovery else AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
     current=int(env['GITHUB_RUN_ID']); runs=history['workflow_runs']
     need(history['total_count']==len(runs)==len(prior)+1 and len({r['id'] for r in runs})==len(runs),'dispatch_history')
     for r in runs:
@@ -304,8 +311,29 @@ def flash38_rows(rows):
         a=strict_json(body); b=strict_json(changed); need(a.pop('model')==MODEL and b.pop('model')==FLASH38_MODEL and a==b,'model_only_change');result.append((pin,changed))
     return result
 
-def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False,hydrogen=False,flash38=False):
-    need((not (hydrogen or flash38) or causal) and not (hydrogen and flash38) and sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery) and (revised or expanded or complex or audited or causal or scorer is not None),'exclusive_mode')
+def flash36_rows(rows):
+    raw=(HERE/'causal-flash36-pins-v1.json').read_bytes(); need(sha(raw)==FLASH36_PINS_SHA,'flash36_pins')
+    plan=strict_json(raw); need(plan['model']==FLASH36_MODEL and plan['source_pins_sha256']==CAUSAL_PINS_SHA and plan['cases_sha256']==CAUSAL_CASES_SHA and plan['diagnostic_only'] is True and len(rows)==len(plan['slots'])==10,'flash36_plan')
+    archive=HERE/f'live-observation-{CAUSAL_RUN}'; manifest=(archive/'manifest.json').read_bytes(); need(sha(manifest)==CAUSAL_MANIFEST,'causal_manifest')
+    m=strict_json(manifest); need(m['run_id']==CAUSAL_RUN and m['head']==CAUSAL_HEAD and {p.name for p in archive.iterdir()}==set(m['files'])|{'manifest.json'},'causal_archive')
+    for name,digest in m['files'].items(): need(sha((archive/name).read_bytes())==digest,'causal_archive_drift')
+    archive=HERE/f'live-observation-{HYDROGEN_RUN}'; manifest=(archive/'manifest.json').read_bytes(); need(sha(manifest)==HYDROGEN_MANIFEST,'hydrogen_manifest')
+    m=strict_json(manifest); need(m['run_id']==HYDROGEN_RUN and m['head']==HYDROGEN_HEAD and {p.name for p in archive.iterdir()}==set(m['files'])|{'manifest.json'},'hydrogen_archive')
+    for name,digest in m['files'].items(): need(sha((archive/name).read_bytes())==digest,'hydrogen_archive_drift')
+    for runid,head,digest in ((FLASH38_RUN,FLASH38_HEAD,FLASH38_MANIFEST),(GENERATE_RUN,GENERATE_HEAD,GENERATE_MANIFEST)):
+        archive=HERE/f'live-observation-{runid}'; raw=(archive/'manifest.json').read_bytes(); need(sha(raw)==digest,'prior_manifest'); m=strict_json(raw)
+        need(m['run_id']==runid and m['head']==head and {p.name for p in archive.iterdir()}==set(m['files'])|{'manifest.json'},'prior_archive')
+        for name,pin in m['files'].items(): need(sha((archive/name).read_bytes())==pin,'prior_archive_drift')
+    result=[]
+    for (slot,body),pin in zip(rows,plan['slots']):
+        need(body.count(b'"model":"gemini-3.5-flash-lite"')==1,'model_field')
+        changed=body.replace(b'"model":"gemini-3.5-flash-lite"',b'"model":"gemini-3.6-flash"')
+        need(pin==dict(slot,base_wire_sha256=sha(body),wire_sha256=sha(changed),wire_bytes=len(changed)),'flash36_wire_pin')
+        a=strict_json(body); b=strict_json(changed); need(a.pop('model')==MODEL and b.pop('model')==FLASH36_MODEL and a==b,'model_only_change');result.append((pin,changed))
+    return result
+
+def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False,hydrogen=False,flash38=False,flash36=False):
+    need((not flash36 or causal) and not (flash36 and (hydrogen or flash38)) and (not (hydrogen or flash38) or causal) and not (hydrogen and flash38) and sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery) and (revised or expanded or complex or audited or causal or scorer is not None),'exclusive_mode')
     rows=revised_pinned(wire,expanded=expanded,complex=complex,audited=audited,causal=causal) if (revised or expanded or complex or audited or causal) else pinned(wire); head=git('rev-parse','HEAD')
     prior_scores=archived_scores(expanded=expanded,complex=complex,audited=audited,causal=causal) if (revised or expanded or complex or audited or causal) else None
     previous, first = first_observation(rows) if continuation else audited_first_observation(rows) if audited_remainder else ({}, None)
@@ -314,16 +342,17 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
     if audited_recovery: previous,first,rows=audited_recovery_observations(rows)
     if hydrogen: rows=hydrogen_rows(rows)
     if flash38: rows=flash38_rows(rows)
-    model=FLASH38_MODEL if flash38 else HYDROGEN_MODEL if hydrogen else MODEL
-    interval=15 if hydrogen or flash38 else INTERVAL
+    if flash36: rows=flash36_rows(rows)
+    model=FLASH36_MODEL if flash36 else FLASH38_MODEL if flash38 else HYDROGEN_MODEL if hydrogen else MODEL
+    interval=15 if hydrogen or flash38 or flash36 else INTERVAL
     need(not git('status','--porcelain','--untracked-files=no'),'dirty_checkout')
     need(not git('diff',RUNTIME,head,'--','crates/reasoning-harness-core/src','crates/reasoning-harness-providers/src','crates/reasoning-harness-cli/src','Cargo.toml','Cargo.lock'),'runtime_drift')
     history=strict_json(subprocess.check_output(['gh','api',f'repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch=feat%2Fengine-080-semantic-maturity&event=workflow_dispatch&per_page=100'],timeout=30))
-    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex,audited=audited,audited_remainder=audited_remainder,audited_recovery=audited_recovery,causal=causal,hydrogen=hydrogen,flash38=flash38)
+    current=admit(os.environ,head,history,continuation=continuation,revised=revised,expanded=expanded,complex=complex,audited=audited,audited_remainder=audited_remainder,audited_recovery=audited_recovery,causal=causal,hydrogen=hydrogen,flash38=flash38 or flash36,generate_probe=flash36,flash36=flash36)
     key=os.environ.pop('GEMINI_API_KEY',''); fingerprint=os.environ.pop('ENGINE620_GEMINI_KEY_SHA256','')
     need(key_matches(key,fingerprint),'credential_binding')
     out.mkdir(parents=True,exist_ok=False)
-    write(out/'execution.json',{'run_id':current,'head':head,'model':model,'revision':None if hydrogen or flash38 else REVISION,'wire_sha256':FLASH38_PINS_SHA if flash38 else HYDROGEN_PINS_SHA if hydrogen else CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':FLASH38_PINS_SHA if flash38 else HYDROGEN_PINS_SHA if hydrogen else CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else AUDITED_REMAINDER_RUN if audited_recovery else AUDITED_RUN if audited_remainder else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited,'audited_remainder':audited_remainder,'audited_recovery':audited_recovery,'causal_diagnostic':causal,'hydrogen_comparison':hydrogen,'flash38_comparison':flash38,'explicit_replay_slots':['A-X04-sufficiency','A-X10-sufficiency'] if audited_recovery else []})
+    write(out/'execution.json',{'run_id':current,'head':head,'model':model,'revision':None if hydrogen or flash38 or flash36 else REVISION,'wire_sha256':FLASH36_PINS_SHA if flash36 else FLASH38_PINS_SHA if flash38 else HYDROGEN_PINS_SHA if hydrogen else CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':FLASH36_PINS_SHA if flash36 else FLASH38_PINS_SHA if flash38 else HYDROGEN_PINS_SHA if hydrogen else CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else AUDITED_REMAINDER_RUN if audited_recovery else AUDITED_RUN if audited_remainder else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited,'audited_remainder':audited_remainder,'audited_recovery':audited_recovery,'causal_diagnostic':causal,'hydrogen_comparison':hydrogen,'flash38_comparison':flash38,'flash36_comparison':flash36,'explicit_replay_slots':['A-X04-sufficiency','A-X10-sufficiency'] if audited_recovery else []})
     start=time.monotonic(); last=start; attempted=metadata=total=output=0; replies=dict(previous); terminal=[]; reason=None; pending=None
     def send(slot,method,path,body):
         raw,events=exchange(key,method,path,body,lambda e:write(out/(slot+'.http.jsonl'),e,append=True),model=model)
@@ -333,7 +362,7 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
     try:
         metadata=1
         m=send('metadata','GET','/v1beta/models/'+model,None)
-        need(m['name']=='models/'+model and (isinstance(m.get('version'),str) and bool(m['version']) if hydrogen or flash38 else m['version']==REVISION),'model_revision')
+        need(m['name']=='models/'+model and (isinstance(m.get('version'),str) and bool(m['version']) if hydrogen or flash38 or flash36 else m['version']==REVISION),'model_revision')
         for slot,body in rows:
             delay=max(0,interval-(time.monotonic()-last));time.sleep(delay)
             need(time.monotonic()-last>=interval and time.monotonic()-start+305<=MAX_SECONDS,'deadline_or_pacing')
@@ -348,6 +377,7 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
             else: replies[pending]=text
             item={'slot':pending,'state':'failed' if problem else 'parsed','reason':problem,'total_tokens':u.total_tokens,'input_tokens':data['usage']['total_input_tokens'],'output_tokens':u.output_tokens,'latency_ms':int((time.monotonic()-last)*1000)}
             write(out/(pending+'.terminal.json'),item);terminal.append(item);pending=None
+            if flash36 and attempted==1 and problem: need(False,'first_probe_not_parseable')
             if slot['stage']=='qualification': time.sleep(3)
     except Exception as exc:
         reason=str(exc) if type(exc).__name__=='CheckpointError' and str(exc).replace('_','').isalnum() else type(exc).__name__
@@ -374,6 +404,6 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
     write(out/'summary.json',result);print(json.dumps(result));return int(status!='COMPLETE_DIAGNOSTIC')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');p.add_argument('--audited',action='store_true');p.add_argument('--audited-remainder',action='store_true');p.add_argument('--audited-recovery',action='store_true');p.add_argument('--causal',action='store_true');p.add_argument('--hydrogen',action='store_true');p.add_argument('--flash38',action='store_true');a=p.parse_args()
-    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex,audited=a.audited or a.audited_remainder or a.audited_recovery,audited_remainder=a.audited_remainder,audited_recovery=a.audited_recovery,causal=a.causal or a.hydrogen or a.flash38,hydrogen=a.hydrogen,flash38=a.flash38))
+    p=argparse.ArgumentParser();p.add_argument('--wire',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--scorer',type=Path);p.add_argument('--remainder',action='store_true');p.add_argument('--revised',action='store_true');p.add_argument('--expanded',action='store_true');p.add_argument('--complex',action='store_true');p.add_argument('--audited',action='store_true');p.add_argument('--audited-remainder',action='store_true');p.add_argument('--audited-recovery',action='store_true');p.add_argument('--causal',action='store_true');p.add_argument('--hydrogen',action='store_true');p.add_argument('--flash38',action='store_true');p.add_argument('--flash36',action='store_true');a=p.parse_args()
+    try: raise SystemExit(run(a.out,a.wire,a.scorer,continuation=a.remainder,revised=a.revised,expanded=a.expanded,complex=a.complex,audited=a.audited or a.audited_remainder or a.audited_recovery,audited_remainder=a.audited_remainder,audited_recovery=a.audited_recovery,causal=a.causal or a.hydrogen or a.flash38 or a.flash36,hydrogen=a.hydrogen,flash38=a.flash38,flash36=a.flash36))
     except Exception: print('HOLD: exact CI admission failed; no retry');raise SystemExit(1)

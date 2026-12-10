@@ -97,7 +97,7 @@ def expiry(att):
 
 def exchange(key, method, path, body, record, *, model=MODEL):
     """Exactly one TLS connection; no proxy, redirect, retry or fallback."""
-    need(model in (MODEL, "gemini-4-hydrogen", "gemini-3.8-flash"), "model_allowlist")
+    need(model in (MODEL, "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash"), "model_allowlist")
     need((method,path) in {("GET","/v1beta/models/"+model),("POST","/v1beta/interactions")},
          "endpoint")
     need((method == "GET" and body is None) or

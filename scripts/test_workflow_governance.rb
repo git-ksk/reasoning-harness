@@ -226,6 +226,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - existing-sufficiency-080-causal-flash36\n", '')
                      .sub("          - existing-sufficiency-080-causal-generate-probe\n", '')
                      .sub("          - existing-sufficiency-080-causal-flash38\n", '')
                      .sub("          - existing-sufficiency-080-causal-hydrogen\n", '')
@@ -294,7 +295,10 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
   assert(W.verify_google_manual_route(original, active))
-  probe_predecessor = active.split("\n  existing-sufficiency-080-causal-generate-probe:\n", 2).first.sub("          - existing-sufficiency-080-causal-generate-probe\n", '')
+  flash36_predecessor = active.split("\n  existing-sufficiency-080-causal-flash36:\n", 2).first.sub("          - existing-sufficiency-080-causal-flash36\n", '')
+  assert(W.verify_google_manual_route(original, flash36_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-causal-flash36' &&", "true &&")) }
+  probe_predecessor = flash36_predecessor.split("\n  existing-sufficiency-080-causal-generate-probe:\n", 2).first.sub("          - existing-sufficiency-080-causal-generate-probe\n", '')
   assert(W.verify_google_manual_route(original, probe_predecessor))
   rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-causal-generate-probe' &&", "true &&")) }
   flash38_predecessor = probe_predecessor.split("\n  existing-sufficiency-080-causal-flash38:\n", 2).first.sub("          - existing-sufficiency-080-causal-flash38\n", '')
