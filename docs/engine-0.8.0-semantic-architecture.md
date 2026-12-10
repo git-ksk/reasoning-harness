@@ -545,3 +545,46 @@ Freeze is a scope decision, not completion or a waiver. #634/#635/#665/
 requires a separate reviewed scope decision. The owner subsequently
 approved the simplified sequence and separation; no release or new model
 dispatch is authorized by this checkpoint alone.
+
+### 2026-12-10 — source trust and responsibility checkpoint
+
+Owner-approved direction after the complementary-outcome checkpoint
+`1148056a`: stop adding source phrase patterns to recover the remaining
+#666 full-document case. Reassess the existing two advisory stages and
+materialization boundary before changing product behavior. This is a
+limited refinement of the frozen incremental scope, not permission to
+revive the rejected scoped transport.
+
+Distinguish source-local attribution from independently verified truth.
+A supplied official document can be treated as the working source for
+an explicitly attributed answer; a relevance check need not prove its
+claims independently. Official status must be established by existing
+provenance/authority policy, not by document self-assertion or a model
+label. Source-local attribution does not certify current applicability,
+external truth, freshness or satisfy a hard-verification target. Keep
+existing downstream authority, conflict, verification and finalization
+requirements unchanged.
+
+The existing binding-v5 and qualification-v8 contracts explicitly
+classify coarse relation independently of source truth. Their agreement
+alone cannot prove the requested operation, conditions or complete
+outcome. For #666, review which semantic judgments can be made by the
+existing advisory stages without expanding the output contract, and
+which concrete structural checks must remain deterministic. Prefer the
+existing source-attribution proposal/assessment and exact original
+bindings where they can demonstrably preserve all governing context,
+including explicit-ID contrast and contradictory or incomplete material.
+Do not accept a whole section merely because one fragment matches,
+remove a deterministic guard without equivalent demonstrated coverage,
+or introduce a mandatory additional model call. If the existing coarse
+advice cannot safely distinguish requested conditions, retain abstention
+and document the limitation rather than guessing.
+
+Next review: trace the exact #666 real-document rejection and downstream
+attribution/finalization gates; inventory reusable current interfaces;
+write prospective matched positive/adversarial controls for a narrowly
+justified correction. Preserve the 31 known scored rows, previous
+observations and all independent acceptance gates. No baseline rediscovery,
+new provider dispatch, API expansion, release or issue closure at this
+checkpoint. Latest previously verified head 1148056a: 23/23 CI checks PASS;
+full captured document remains unresolved.
