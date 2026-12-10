@@ -32,6 +32,10 @@ CAUSAL = TARGET + '-causal'
 HYDROGEN = CAUSAL + '-hydrogen'
 HYDROGEN_MODEL = 'gemini-4-hydrogen'
 FLASH38 = CAUSAL + '-flash38'
+GENERATE_PROBE = CAUSAL + '-generate-probe'
+FLASH38_RUN = 48578795564
+FLASH38_HEAD = '5d477979dba3657a9aaa306d63452ff62f231462'
+FLASH38_MANIFEST = '447bfb8c1c6de9ceddf6b4cde9a1f7b74b2d5dc7efa124310fb95e1d5d28804b'
 FLASH38_MODEL = 'gemini-3.8-flash'
 FLASH38_PINS_SHA = '87c22f1bd8be4dc712f59e6f8b78fb687739f5d4fed834f8687f895ae87e1cd6'
 HYDROGEN_RUN = 48577562859
@@ -103,8 +107,8 @@ def pinned(wire):
         rows.append((s,raw))
     return rows
 
-def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False,hydrogen=False,flash38=False):
-    need((not (hydrogen or flash38) or causal) and not (hydrogen and flash38) and sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery),'exclusive_mode')
+def admit(env,head,history,*,continuation=False,revised=False,expanded=False,complex=False,audited=False,audited_remainder=False,audited_recovery=False,causal=False,hydrogen=False,flash38=False,generate_probe=False):
+    need((not generate_probe or (flash38 and causal)) and (not (hydrogen or flash38) or causal) and not (hydrogen and flash38) and sum((continuation,revised,expanded,complex,audited,causal))<=1 and (not (audited_remainder or audited_recovery) or audited) and not (audited_remainder and audited_recovery),'exclusive_mode')
     prior = dict(PRIOR)
     if continuation or revised or expanded or complex or audited or causal: prior[FIRST_RUN] = FIRST_HEAD
     if revised or expanded or complex or audited or causal: prior[REMAINDER_RUN] = REMAINDER_HEAD
@@ -116,8 +120,9 @@ def admit(env,head,history,*,continuation=False,revised=False,expanded=False,com
     if causal: prior[AUDITED_RECOVERY_RUN] = AUDITED_RECOVERY_HEAD
     if hydrogen or flash38: prior[CAUSAL_RUN] = CAUSAL_HEAD
     if flash38: prior[HYDROGEN_RUN] = HYDROGEN_HEAD
+    if generate_probe: prior[FLASH38_RUN] = FLASH38_HEAD
     ref='refs/heads/'+BRANCH
-    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':FLASH38 if flash38 else HYDROGEN if hydrogen else CAUSAL if causal else AUDITED_RECOVERY if audited_recovery else AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
+    need(all(env.get(k)==v for k,v in {'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':REPO,'GITHUB_EVENT_NAME':'workflow_dispatch','GITHUB_REF':ref,'GITHUB_RUN_ATTEMPT':'1','GITHUB_SHA':head,'GITHUB_WORKFLOW_SHA':head,'GITHUB_WORKFLOW_REF':f'{REPO}/{WORKFLOW}@{ref}','ENGINE080_TARGET':GENERATE_PROBE if generate_probe else FLASH38 if flash38 else HYDROGEN if hydrogen else CAUSAL if causal else AUDITED_RECOVERY if audited_recovery else AUDITED_REMAINDER if audited_remainder else AUDITED if audited else COMPLEX if complex else EXPANDED if expanded else REVISED if revised else CONTINUATION if continuation else TARGET}.items()),'ci_identity')
     current=int(env['GITHUB_RUN_ID']); runs=history['workflow_runs']
     need(history['total_count']==len(runs)==len(prior)+1 and len({r['id'] for r in runs})==len(runs),'dispatch_history')
     for r in runs:

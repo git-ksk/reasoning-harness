@@ -492,3 +492,19 @@ Project billing disabled/unlinked, free quota 20 RPD, 5 RPM, 250k input TPM.
 Remaining per-model quota is not verified. At most ten generation attempts
 plus one metadata request, >=15s pacing, stop on HTTP/accounting failure;
 no retry, paid fallback or production runtime change.
+
+### GenerateContent endpoint diagnostic
+
+Flash 3.8 run 48578795564: metadata revision 3.0 succeeded, first C01
+Interactions generation returned 503; 0/10 scored, 9 undispatched.
+Archive manifest `447bfb8c1c6de9ceddf6b4cde9a1f7b74b2d5dc7efa124310fb95e1d5d28804b`.
+Owner requested endpoint verification. One independent GenerateContent
+request per upper model, same C01 text, system instruction, JSON schema,
+seed, temperature and 192 output cap, translated to REST fields. Exact body
+SHA-256 `26a5f5cd7837e2ae65195df5af88ec0cf8b5062371aa5dd2d52557e10087b1e5`.
+Different API semantics/defaults may apply (including thinking and storage);
+synthetic data only. Capture HTTP status and sanitized provider error status.
+Two total generation attempts maximum, no automatic retries or runtime
+fallback; stop both on quota/auth or unclassified transport errors.
+One successful request establishes observed endpoint functionality, not
+quality or proof of cause of prior 503. No runtime changes.
