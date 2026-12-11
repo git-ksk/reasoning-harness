@@ -14,7 +14,8 @@ fn platform_context_probe() {
     let local: EvidenceLocalQualificationV6=serde_json::from_value(json!({"identity_scope":"exact_target","relation_scope":"requested_relation","scope_risk":"none"})).unwrap();
     let body = "Quartz 5.3 is now generally available on Nimbus Cloud.";
     let url = ("canonical_url", "https://example.com/docs/quartz");
-    let mut cases: Vec<(&str, Vec<(&str, &str)>, bool)> = vec![
+    type ContextCase<'a> = (&'a str, Vec<(&'a str, &'a str)>, bool);
+    let mut cases: Vec<ContextCase<'_>> = vec![
         ("bare", vec![("excerpt", body)], true),
         ("url_only_context", vec![url, ("excerpt", body)], true),
         (

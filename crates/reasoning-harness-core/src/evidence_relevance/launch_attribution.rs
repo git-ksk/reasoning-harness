@@ -503,6 +503,93 @@ fn complete_platform_fact(raw: &str, target: &str, platform: &str) -> Option<Pla
     None
 }
 
+// A publication date is documentary metadata, never an event date or a
+// freshness proof. Accept only this complete calendar-date syntax.
+fn publication_date_line(raw: &str) -> bool {
+    let Some(date) = raw.strip_prefix("Posted on: ") else {
+        return false;
+    };
+    let words = date.split_whitespace().collect::<Vec<_>>();
+    let [month, day, year] = words.as_slice() else {
+        return false;
+    };
+    let Some(day) = day.strip_suffix(',') else {
+        return false;
+    };
+    if day.is_empty()
+        || day.len() > 2
+        || !day.bytes().all(|b| b.is_ascii_digit())
+        || year.len() != 4
+        || !year.bytes().all(|b| b.is_ascii_digit())
+    {
+        return false;
+    }
+    let (Ok(day), Ok(year)) = (day.parse::<u32>(), year.parse::<u32>()) else {
+        return false;
+    };
+    let max = match *month {
+        "Jan" | "Mar" | "May" | "Jul" | "Aug" | "Oct" | "Dec" => 31,
+        "Apr" | "Jun" | "Sep" | "Nov" => 30,
+        "Feb" if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) => 29,
+        "Feb" => 28,
+        _ => return false,
+    };
+    year > 0 && (1..=max).contains(&day)
+}
+
+fn context_clause(raw: &str) -> &str {
+    let raw = raw.trim();
+    raw.strip_suffix('.').unwrap_or(raw)
+}
+
+// A factual label is context only: require the complete same proposition in
+// a factual body segment, with its original wording and punctuation guards.
+// Do not let a title supply a missing relation, platform or maker.
+fn corroborated_platform_label(
+    label: &str,
+    policy: &EvidenceRelevanceTargetPolicy,
+    target: &str,
+    platform: &str,
+    body: &str,
+) -> bool {
+    let label = context_clause(label);
+    if label.lines().count() != 1 || complete_platform_fact(label, target, platform).is_none() {
+        return false;
+    }
+    launch_factual_segments_v17(policy, body)
+        .iter()
+        .any(|segment| {
+            !segment.denied
+                && !segment.question
+                && context_clause(&segment.raw).eq_ignore_ascii_case(label)
+        })
+}
+
+// A single, complete dated announcement has a heading, publication metadata
+// and an intact body. Interpret the roles without rewriting the candidate;
+// the caller's governing-context guards still see every original byte.
+fn dated_platform_document<'a>(
+    raw: &'a str,
+    policy: &EvidenceRelevanceTargetPolicy,
+    target: &str,
+    platform: &str,
+) -> Option<&'a str> {
+    let mut parts = raw.trim().splitn(3, "\n\n");
+    let heading = parts.next()?.strip_prefix("# ")?;
+    let date = parts.next()?;
+    let body = parts.next()?;
+    if heading.lines().count() != 1
+        || date.lines().count() != 1
+        || !publication_date_line(date)
+        || body.trim().is_empty()
+        || body.lines().any(|line| line.trim_start().starts_with('#'))
+        || !corroborated_platform_label(heading, policy, target, platform, body)
+    {
+        return None;
+    }
+    Some(body)
+}
+
 // A recognized question is a restrictive typed boundary, not an additive
 // shortcut around the generic launch matcher. Unrecognized clauses and
 // contradictory/mixed source signals remain unresolved. The caller retains
@@ -514,11 +601,26 @@ pub(super) fn platform_launch_relation_v17(
     let Some((target, platform, requested)) = requested_platform_predicate(policy) else {
         return explicit_platform_question(policy).then_some(false);
     };
-    // A documentary context must be independently understood before a
-    // scoped proposition can be used. Recognize only exact neutral section
-    // labels here; unknown context is not unrestricted availability. Do not
-    // attempt to enumerate restriction words across languages. Metadata is
-    // not a neutral section label, and never supplies positive authority.
+    // Closed structural roles, not an allowlist of absence-of-risk words.
+    // Unknown governing context and structured metadata still fail closed.
+    let mut bodies = Vec::new();
+    for signal in candidate.signals.iter().filter(|signal| {
+        matches!(
+            signal.kind,
+            EvidenceRelevanceSignalKind::Excerpt | EvidenceRelevanceSignalKind::Fact
+        )
+    }) {
+        let raw = signal.text.as_str();
+        let body = if raw.trim_start().starts_with('#') {
+            let Some(body) = dated_platform_document(raw, policy, &target, &platform) else {
+                return Some(false);
+            };
+            body
+        } else {
+            raw
+        };
+        bodies.push(body);
+    }
     for signal in candidate.signals.iter().filter(|signal| {
         matches!(
             signal.kind,
@@ -527,10 +629,17 @@ pub(super) fn platform_launch_relation_v17(
                 | EvidenceRelevanceSignalKind::StructuredMetadata
         )
     }) {
-        let neutral = signal.kind != EvidenceRelevanceSignalKind::StructuredMetadata
-            && ["release notes", "availability"]
-                .contains(&signal.text.trim().to_ascii_lowercase().as_str());
-        if !neutral {
+        if signal.kind == EvidenceRelevanceSignalKind::StructuredMetadata {
+            return Some(false);
+        }
+        let label = signal.text.trim();
+        let folded = label.to_ascii_lowercase();
+        let neutral = ["release notes", "availability"].contains(&folded.as_str())
+            || folded.strip_suffix(" launch reference") == Some(target.as_str());
+        let corroborated = bodies
+            .iter()
+            .any(|body| corroborated_platform_label(label, policy, &target, &platform, body));
+        if !neutral && !corroborated {
             return Some(false);
         }
     }
@@ -546,13 +655,8 @@ pub(super) fn platform_launch_relation_v17(
     });
     let requested_scope = exact_platform_scope(&platform);
     let mut proven = false;
-    for signal in candidate.signals.iter().filter(|signal| {
-        matches!(
-            signal.kind,
-            EvidenceRelevanceSignalKind::Excerpt | EvidenceRelevanceSignalKind::Fact
-        )
-    }) {
-        let segments = launch_factual_segments_v17(policy, &signal.text);
+    for body in bodies {
+        let segments = launch_factual_segments_v17(policy, body);
         if segments.is_empty() {
             return Some(false);
         }
