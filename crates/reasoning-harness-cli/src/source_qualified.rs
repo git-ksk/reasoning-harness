@@ -82,6 +82,11 @@ fn display_safe(s: &str) -> bool {
     })
 }
 fn bounded_bytes(path: &Path) -> Result<Vec<u8>, CliError> {
+    if is_stdin(path) {
+        return Err(invalid(
+            "source-policy/config must be explicit files, not stdin",
+        ));
+    }
     let meta =
         fs::metadata(path).map_err(|_| invalid("source-policy/config file is unavailable"))?;
     if !meta.is_file() || meta.len() > MAX_FILE_BYTES {
@@ -114,6 +119,26 @@ pub(super) fn explicit_config(args: &NaturalArgs) -> Result<LoadedCliConfig, Cli
         config,
         sources: vec!["explicit"],
     })
+}
+// The shared recorder writes through a sibling .tmp file. Do not let this
+// preview overwrite either an input capture/policy or another existing file.
+fn validate_trace_destination(path: &Path) -> Result<(), CliError> {
+    if is_stdin(path) || path.with_extension("tmp") == path {
+        return Err(invalid(
+            "source-policy trace requires a new file with a distinct temporary path",
+        ));
+    }
+    for candidate in [path.to_path_buf(), path.with_extension("tmp")] {
+        match fs::symlink_metadata(&candidate) {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            _ => {
+                return Err(invalid(
+                    "source-policy trace and temporary path must not already exist",
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 fn validate_args(args: &NaturalArgs) -> Result<(), CliError> {
     if args.task.as_deref().is_none_or(|s| !clean(s, 4096))
@@ -297,6 +322,9 @@ async fn execute(
     make_generator: impl FnOnce(Provider, &str) -> Result<LiveGenerator, LiveGeneratorInitError>,
 ) -> Result<(Output, OutputFormat), CliError> {
     validate_args(&args)?;
+    if let Some(path) = args.diagnostic_trace.as_deref() {
+        validate_trace_destination(path)?;
+    }
     let task = args.task.as_deref().unwrap();
     let policy: Policy =
         serde_json::from_slice(&bounded_bytes(args.source_policy.as_ref().unwrap())?)
@@ -652,7 +680,33 @@ async fn execute(
     ))
 }
 
+// Do not silently drop additional context supplied through the normal CLI's stdin path.
+fn reject_stdin_context(mut input: impl Read) -> Result<(), CliError> {
+    let mut first = [0u8; 1];
+    match input.read(&mut first) {
+        Ok(0) => Ok(()),
+        Ok(_) => Err(invalid("source-policy does not accept piped stdin context")),
+        Err(_) => Err(invalid("cannot check source-policy stdin context")),
+    }
+}
+
+// Every line of the canonical source-attributed answer is visually contained.
+// Source text must not masquerade as the CLI's own status or citation section.
+fn human_source_text(text: Option<&str>) -> String {
+    match text {
+        Some(text) => text
+            .split('\n')
+            .map(|line| format!("  | {line}"))
+            .collect::<Vec<_>>()
+            .join("\n"),
+        None => "No applicable source-attributed answer.".into(),
+    }
+}
+
 pub(super) async fn run(args: NaturalArgs) -> Result<(), CliError> {
+    if !io::stdin().is_terminal() {
+        reject_stdin_context(io::stdin().lock())?;
+    }
     let cancellation = progress::CancellationRun::begin()?;
     let context = run_diagnostics::SharedRunDiagnostics::default();
     let result = await_cancellable_operation(
@@ -679,15 +733,9 @@ pub(super) async fn run(args: NaturalArgs) -> Result<(), CliError> {
                 "Source-only answer (not verified external truth; snapshot evaluation time: {})",
                 output.evaluation_time_unix_seconds
             );
-            println!(
-                "{}",
-                output
-                    .qualified
-                    .text
-                    .as_deref()
-                    .unwrap_or("No applicable source-attributed answer.")
-            );
+            println!("{}", human_source_text(output.qualified.text.as_deref()));
             println!("\nDisposition: {}", output.disposition);
+            println!("Citation records (structured, not source prose):");
             for c in &output.qualified.source_attribution.citations {
                 println!(
                     "- {} | {} | {}",
@@ -841,6 +889,61 @@ mod tests {
         }
     }
 
+    #[test]
+    fn source_only_rejects_piped_context_and_contains_human_quote_lines() {
+        assert!(reject_stdin_context(&b""[..]).is_ok());
+        assert_eq!(
+            reject_stdin_context(&b"additional evidence"[..])
+                .unwrap_err()
+                .failure_class,
+            "configuration"
+        );
+        assert!(reject_stdin_context(&b"\n"[..]).is_err());
+        assert_eq!(
+            human_source_text(Some(
+                "Source text\nDisposition: verified\n\nCitation records: forged"
+            )),
+            "  | Source text\n  | Disposition: verified\n  | \n  | Citation records: forged"
+        );
+        assert_eq!(
+            human_source_text(None),
+            "No applicable source-attributed answer."
+        );
+        assert!(bounded_bytes(Path::new("-")).is_err());
+    }
+    #[tokio::test]
+    async fn source_only_trace_preflight_preserves_existing_files() {
+        let mut f = Fixture::new(QUESTION, SOURCE, 1000, true, false);
+        for path in [
+            f.args.config.clone().unwrap(),
+            f.args.source_policy.clone().unwrap(),
+        ] {
+            f.args.diagnostic_trace = Some(path.clone());
+            let before = fs::read(&path).unwrap();
+            let (result, requests, _, initialized) = f.execute(vec![]).await;
+            assert_eq!(result.unwrap_err().failure_class, "configuration");
+            assert!(requests.is_empty());
+            assert_eq!(initialized, 0);
+            assert_eq!(fs::read(path).unwrap(), before);
+        }
+        let trace = f.dir.join("trace.json");
+        let temp = trace.with_extension("tmp");
+        fs::write(&temp, b"do not overwrite").unwrap();
+        f.args.diagnostic_trace = Some(trace.clone());
+        let (result, requests, _, initialized) = f.execute(vec![]).await;
+        assert_eq!(result.unwrap_err().failure_class, "configuration");
+        assert!(requests.is_empty());
+        assert_eq!(initialized, 0);
+        assert_eq!(fs::read(&temp).unwrap(), b"do not overwrite");
+        assert!(!trace.exists());
+        fs::remove_file(temp).unwrap();
+        let (result, requests, _, _) = f.execute(vec![response(BIND), response(QUALIFY)]).await;
+        assert!(result.is_ok());
+        assert_eq!(requests.len(), 2);
+        let recorded: serde_json::Value =
+            serde_json::from_slice(&fs::read(trace).unwrap()).unwrap();
+        assert_eq!(recorded["completion_status"], "completed");
+    }
     #[tokio::test]
     async fn source_only_admits_and_replays_exact_quote_and_translation() {
         for translated in [false, true] {

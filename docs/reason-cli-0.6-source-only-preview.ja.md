@@ -22,3 +22,11 @@ JSONは通常envelope `reason-cli-output-v1` / command askの中の独立 `reaso
 ## 現在の受入範囲
 
 ローカルprovider-freeで原文引用・翻訳正例、対象違い、期限切れ、未登録出典、hash/対象/権限不一致、翻訳強化、否定assessment、制御文字、予算切れ、壊れたJSON、provider失敗、finish/model不一致、取消を確認。実binaryで受入拒否・JSON・セッション併用拒否を確認。正式採用・独立F1・実モデル評価・複数資料・自動target policy・通常質問への既定適用・セッション保存/継続は対象外。これらは完了と扱わない。公開CLI 0.5.5も不変。
+
+## セルフレビューと適用範囲（2026-12-11）
+
+現行previewの責務は「明示host policyと単一admitted snapshotを既存Coreへ渡す」だけ。別の意味判定・汎用評価基盤を追加しない。通常のhard verification pathとsessionは維持する。通常質問への自動適用、複数資料の競合・全体充足性、target policy自動生成、session continuationは未検証の別スコープ。今回の正例だけでCLI 0.6.0採用GOとはしない。原文引用はhost指定の全snapshotを用いるため、関連性の判定が全命題の充足性を証明するわけではない。実運用ではoperatorが対象と局所資料を固定する。JSON消費側は文字列から引用を再抽出せず、構造化された `qualified.source_attribution.citations` を参照する。source hashは本文同一性であり、configの署名や出典実在性・時刻の独立証明ではない。providerのmodel ID完全一致は意図したfail-closed条件で、aliasが返るproviderでは未実測の互換性制約となる。
+
+レビュー修正: 明示モードでは追加stdin（空以外）を拒否し、`-`をpolicy/config fileと扱わない。人間向けcanonical textは全行に引用境界を表示し、CLIのdisposition/citation recordsと分離する。診断traceの出力先と既存recorderが使う.tmpを事前確認し、既存ファイル・symlinkの上書きを拒否する。既存recorderの書込方式自体は変更しないため、同じ出力先を同時に操作する外部processとの競合耐性までは保証しない。
+
+次はこのpreviewの回帰結果を保持し、A2/Bの実製品比較設計・独立評価準備を優先する。一般通常CLIへの接続は、実際の取得経路でhost-owned policyを確定できる範囲の設計を別途レビューしてから。独立品質・実モデル通信・公開は依然HOLD。

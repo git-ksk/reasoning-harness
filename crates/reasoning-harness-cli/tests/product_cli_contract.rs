@@ -2129,6 +2129,42 @@ fn source_policy_one_shot_binary_rejects_stale_capture_without_provider() {
     assert_eq!(json["result"]["disposition"], "admission_rejected");
     assert_eq!(json["result"]["qualified"]["status"], "unresolved");
     assert_eq!(json["result"]["usage"]["run"]["model_calls"], 0);
+    let piped = run_reason(
+        &[
+            question,
+            "--source-policy",
+            policy_path.to_str().unwrap(),
+            "--config",
+            config_path.to_str().unwrap(),
+            "--format",
+            "json",
+        ],
+        Some(b"another source"),
+    );
+    assert_eq!(piped.status.code(), Some(1));
+    assert_eq!(
+        json_stdout(&piped)["result"]["failure"]["failure_class"],
+        "configuration"
+    );
+    let human = reason_command()
+        .args([
+            question,
+            "--source-policy",
+            policy_path.to_str().unwrap(),
+            "--config",
+            config_path.to_str().unwrap(),
+            "--format",
+            "human",
+            "--plain",
+        ])
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert_eq!(human.status.code(), Some(0));
+    let human = String::from_utf8(human.stdout).unwrap();
+    assert!(human.contains("not verified external truth"));
+    assert!(human.contains("Disposition: admission_rejected"));
+    assert!(human.contains("Citation records (structured, not source prose)"));
     let rejected = invoke(&["--continue"]);
     assert_ne!(rejected.status.code(), Some(0));
     policy["source_only"] = false.into();
