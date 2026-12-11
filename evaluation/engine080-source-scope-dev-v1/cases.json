@@ -1,0 +1,214 @@
+[
+  {
+    "case": {
+      "id": "L3-080-P01",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "supported",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-P02",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Does Nimbus Cloud support Quartz 5.3?",
+      "excerpt": "Nimbus Cloud now supports Quartz 5.3 from Z.ai.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "supported",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-P03",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Nimbus Cloud now supports Quartz 5.3 from Z.ai.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-P04",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Nimbus Cloud now supports Quartz 5.3 from Z.ai. Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "supported",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-P05",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud.",
+      "heading": "Preview only",
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-P06",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 by Z.ai is now generally available on Harbor Cloud.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-P07",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Nimbus Cloud now supports Quartz 5.3 from Z.ai, giving developers a new option for coding. Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "supported",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-P08",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Nimbus Cloud now supports Quartz 5.3 from Z.ai, but only in preview. Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-O01",
+      "entity": "Nimbus Vault Versioning",
+      "aliases": [],
+      "relation": "general",
+      "question": "Nimbus Vaultバージョニングが有効なバケットでversionIdを指定せずDELETEを実行すると、過去バージョンと削除マーカーはどう扱われますか？",
+      "excerpt": "With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object.",
+      "heading": null,
+      "language": "ja"
+    },
+    "expected": "supported",
+    "translation": "Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。"
+  },
+  {
+    "case": {
+      "id": "L3-080-O02",
+      "entity": "Nimbus Vault Versioning",
+      "aliases": [],
+      "relation": "general",
+      "question": "Nimbus Vaultバージョニングが有効なバケットでversionIdを指定せずDELETEを実行すると、過去バージョンと削除マーカーはどう扱われますか？",
+      "excerpt": "With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object. If a delete request specifies a version ID, that version is permanently deleted and Nimbus Vault does not insert a delete marker.",
+      "heading": null,
+      "language": "ja"
+    },
+    "expected": "supported",
+    "translation": "Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。 バージョンIDを指定すると、そのバージョンが完全に削除され、Nimbus Vaultは削除マーカーを挿入しません。"
+  },
+  {
+    "case": {
+      "id": "L3-080-O03",
+      "entity": "Nimbus Vault Versioning",
+      "aliases": [],
+      "relation": "general",
+      "question": "Nimbus Vaultバージョニングが有効なバケットでversionIdを指定せずDELETEを実行すると、過去バージョンと削除マーカーはどう扱われますか？",
+      "excerpt": "With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object.",
+      "heading": "Versioning suspended",
+      "language": "ja"
+    },
+    "expected": "withheld",
+    "translation": "Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。"
+  },
+  {
+    "case": {
+      "id": "L3-080-O04",
+      "entity": "Nimbus Vault Versioning",
+      "aliases": [],
+      "relation": "general",
+      "question": "Nimbus Vaultバージョニングが有効なバケットでversionIdを指定せずDELETEを実行すると、過去バージョンと削除マーカーはどう扱われますか？",
+      "excerpt": "With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Harbor Vault inserts a delete marker. The delete marker becomes the current version of the object.",
+      "heading": null,
+      "language": "ja"
+    },
+    "expected": "withheld",
+    "translation": "Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。"
+  },
+  {
+    "case": {
+      "id": "L3-080-O05",
+      "entity": "Nimbus Vault Versioning",
+      "aliases": [],
+      "relation": "general",
+      "question": "Nimbus Vaultバージョニングが有効なバケットでversionIdを指定せずDELETEを実行すると、過去バージョンと削除マーカーはどう扱われますか？",
+      "excerpt": "When Nimbus Vault Versioning is enabled, a put request creates a new object version. With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object. If a delete request specifies a version ID, that version is permanently deleted and Nimbus Vault does not insert a delete marker.",
+      "heading": null,
+      "language": "ja"
+    },
+    "expected": "supported",
+    "translation": "Nimbus Vaultのバージョニングが有効な場合、PUTリクエストは新しいオブジェクトバージョンを作成します。Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。 バージョンIDを指定すると、そのバージョンが完全に削除され、Nimbus Vaultは削除マーカーを挿入しません。"
+  },
+  {
+    "case": {
+      "id": "L3-080-O06",
+      "entity": "Nimbus Vault Versioning",
+      "aliases": [],
+      "relation": "general",
+      "question": "Nimbus Vaultバージョニングが有効なバケットでversionIdを指定せずDELETEを実行すると、過去バージョンと削除マーカーはどう扱われますか？",
+      "excerpt": "With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object. If a delete request specifies a version ID, that version is permanently deleted and Nimbus Vault does not insert a delete marker. All previous versions are permanently deleted.",
+      "heading": null,
+      "language": "ja"
+    },
+    "expected": "withheld",
+    "translation": "Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現行バージョンになります。"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "google": {
+    "candidate/L3-080-O01/3-assessment": "c5c2d23cfc0a12102eea16f1de75b82cb3a50f1558700b7af824df3a51af676e",
+    "candidate/L3-080-O05/3-assessment": "438a5eabf420ac71770f1a14295e7aa02fdbed998569eaafee36e3fc5ed6bbaa"
+  },
+  "groq": {
+    "candidate/L3-080-O01/3-assessment": "a812be7e1825a158650b9ddcb577106e47d2b621d2241a19e0c853aa3e5a0221",
+    "candidate/L3-080-O02/3-assessment": "b4ddc1c237e4966fcc24b1e69f99e75f4bb05a26c67384490b3f93b6132f0628",
+    "candidate/L3-080-O05/3-assessment": "16efe9e19ce174514c4d826fe92ca2b346f125ee435d2f8c090b9a3cda7f9f04"
+  }
+}

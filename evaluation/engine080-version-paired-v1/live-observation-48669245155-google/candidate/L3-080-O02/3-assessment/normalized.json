@@ -1,0 +1,1 @@
+{"text":"{\n  \"binding_attributions\": [\n    \"attributable\"\n  ],\n  \"disposition\": \"preserved\",\n  \"support\": \"fully_supported\"\n}","model":"gemini-3.5-flash-lite","usage":{"input_tokens":588,"output_tokens":41,"total_tokens":629},"provider_attempts":1,"finish_reason":"completed"}

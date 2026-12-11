@@ -1416,11 +1416,12 @@ dependencies = [
 
 [[package]]
 name = "reasoning-harness-core"
-version = "0.7.6"
+version = "0.8.0"
 dependencies = [
  "schemars",
  "serde",
  "serde_json",
+ "sha2",
  "thiserror",
  "tokio",
 ]

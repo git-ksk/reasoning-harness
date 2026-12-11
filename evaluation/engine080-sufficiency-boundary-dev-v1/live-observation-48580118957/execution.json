@@ -1,0 +1,1 @@
+{"run_id":48580118957,"head":"732fed5af26510f2ee5fa095a2b6231bc79ba326","models":["gemini-3.8-flash","gemini-4-hydrogen"],"endpoint":"generateContent","case":"C01","body_sha256":"26a5f5cd7837e2ae65195df5af88ec0cf8b5062371aa5dd2d52557e10087b1e5","max_generation_attempts":2,"no_retry_or_fallback":true,"credential_binding":true,"comparison_only":true}

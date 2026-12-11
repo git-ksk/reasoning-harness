@@ -24,6 +24,26 @@ on:
           - operation-076-captured-fresh-v1
           - operation-076-captured-fresh-v1-continue
           - operation-076-captured-fresh-v1-remainder
+          - existing-sufficiency-080
+          - existing-sufficiency-080-remainder
+          - existing-sufficiency-080-v2
+          - existing-sufficiency-080-expanded
+          - existing-sufficiency-080-complex
+          - existing-sufficiency-080-audited
+          - existing-sufficiency-080-audited-remainder
+          - existing-sufficiency-080-audited-recovery
+          - existing-sufficiency-080-causal
+          - existing-sufficiency-080-causal-hydrogen
+          - existing-sufficiency-080-causal-flash38
+          - existing-sufficiency-080-causal-generate-probe
+          - existing-sufficiency-080-causal-flash36
+          - existing-sufficiency-080-causal-groq120b
+          - existing-sufficiency-080-causal-groq120b-strict
+          - existing-sufficiency-080-audited-groq120b
+          - engine080-version-paired
+          - engine080-version-paired-groq-resume
+          - engine080-version-paired-groq-recovery
+          - engine080-version-paired-translation-final
 
 permissions:
   contents: read
@@ -636,5 +656,976 @@ jobs:
             ${{ runner.temp }}/engine076-fresh-pair/proof.json
             ${{ runner.temp }}/engine076-fresh-pair/*.build.log
             ${{ runner.temp }}/engine076-fresh-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080:
+    if: inputs.target == 'existing-sufficiency-080' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport
+          cargo build --locked -p reasoning-harness-cli --example engine080_sufficiency_score
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Execute frozen paired sufficiency diagnostic once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          TARGET_DIR="$(cargo metadata --locked --no-deps --format-version 1 | jq -r .target_directory)"
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live" --scorer "$TARGET_DIR/debug/examples/engine080_sufficiency_score"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-remainder:
+    if: inputs.target == 'existing-sufficiency-080-remainder' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport
+          cargo build --locked -p reasoning-harness-cli --example engine080_sufficiency_score
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Execute only ten previously undispatched slots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          TARGET_DIR="$(cargo metadata --locked --no-deps --format-version 1 | jq -r .target_directory)"
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --remainder --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live" --scorer "$TARGET_DIR/debug/examples/engine080_sufficiency_score"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-v2:
+    if: inputs.target == 'existing-sufficiency-080-v2' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_REVISED_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport revised_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Execute revised applicability diagnostic once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --revised --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-expanded:
+    if: inputs.target == 'existing-sufficiency-080-expanded' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_EXPANDED_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport expanded_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Execute unchanged v2 on twelve new contrast cases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --expanded --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-complex:
+    if: inputs.target == 'existing-sufficiency-080-complex' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_COMPLEX_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport complex_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Execute unchanged v2 on 24 complex cases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --complex --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-audited:
+    if: inputs.target == 'existing-sufficiency-080-audited' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_AUDITED_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport audited_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Execute audited 48-case diagnostic once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --audited --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-audited-remainder:
+    if: inputs.target == 'existing-sufficiency-080-audited-remainder' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_AUDITED_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport audited_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Execute only 32 undispatched audited slots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --audited-remainder --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-audited-recovery:
+    if: inputs.target == 'existing-sufficiency-080-audited-recovery' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_AUDITED_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport audited_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Replay two failed slots once and measure 26 undispatched slots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --audited-recovery --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-causal:
+    if: inputs.target == 'existing-sufficiency-080-causal' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_CAUSAL_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport causal_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Measure ten prospective causal contrasts once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --causal --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-causal-hydrogen:
+    if: inputs.target == 'existing-sufficiency-080-causal-hydrogen' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_CAUSAL_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport causal_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Compare Gemini 4 Hydrogen on ten identical cases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --hydrogen --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-causal-flash38:
+    if: inputs.target == 'existing-sufficiency-080-causal-flash38' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_CAUSAL_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport causal_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Compare Gemini 3.8 Flash on ten identical cases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --flash38 --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-causal-generate-probe:
+    if: inputs.target == 'existing-sufficiency-080-causal-generate-probe' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_CAUSAL_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport causal_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Probe GenerateContent once per upper model
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/generate_probe.py --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-causal-flash36:
+    if: inputs.target == 'existing-sufficiency-080-causal-flash36' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_CAUSAL_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport causal_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Compare Gemini 3.6 Flash with first-call gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/live.py --flash36 --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-causal-groq120b:
+    if: inputs.target == 'existing-sufficiency-080-causal-groq120b' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_CAUSAL_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport causal_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Compare Groq GPT-OSS 120B with first-call and observed-limit gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/groq_compare.py --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-causal-groq120b-strict:
+    if: inputs.target == 'existing-sufficiency-080-causal-groq120b-strict' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_CAUSAL_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport causal_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Compare GPT-OSS 120B strict schema with thinking allowance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/groq_strict_compare.py --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  existing-sufficiency-080-audited-groq120b:
+    if: inputs.target == 'existing-sufficiency-080-audited-groq120b' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Reproduce exact pinned requests and offline scoring
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/p1-wire"
+          ENGINE080_P1_AUDITED_WIRE_EXPORT="$RUNNER_TEMP/p1-wire" cargo test --locked -p reasoning-harness-cli --test p1_sufficiency_transport audited_applicability_instruction_wire
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+      - name: Measure 48 frozen audited cases with GPT-OSS 120B
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-sufficiency-boundary-dev-v1/groq_regression.py --wire "$RUNNER_TEMP/p1-wire" --out "$RUNNER_TEMP/p1-live"
+      - name: Preserve first observation
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-sufficiency-${{ github.run_id }}
+          path: ${{ runner.temp }}/p1-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+  engine080-version-paired:
+    if: inputs.target == 'engine080-version-paired' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [google, groq]
+    concurrency:
+      group: reasoning-harness-${{ matrix.provider }}-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build identical bridge against released and candidate Engine
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse engine-v0.7.6)" = 741b7b37aa5bf3e5b23ec28472e8637887546ec2
+          git diff --exit-code 67ae565683667052b608ee5693f2ae448dd337a3 HEAD -- crates Cargo.toml Cargo.lock
+          git worktree add --detach "$RUNNER_TEMP/engine076" 741b7b37aa5bf3e5b23ec28472e8637887546ec2
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/paired-target"
+          python3 evaluation/engine080-version-paired-v1/make_client.py "$RUNNER_TEMP/engine076"
+          (cd "$RUNNER_TEMP/engine076" && cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge)
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/baseline"
+          python3 evaluation/engine080-version-paired-v1/make_client.py .
+          cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/candidate"
+          rm crates/reasoning-harness-cli/examples/engine080_paired_bridge.rs
+      - name: Check fixed advice path and exact inputs before live execution
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-version-paired-v1/run.py --provider '${{ matrix.provider }}' --baseline "$RUNNER_TEMP/baseline" --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/paired-offline"
+          python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["arms"]["baseline"]["passed_structure"]==7 and x["arms"]["candidate"]["passed_structure"]==14' "$RUNNER_TEMP/paired-offline/summary.json"
+      - name: Measure same frozen cases on both Engine versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ matrix.provider == 'google' && secrets.GEMINI_API_KEY || '' }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ matrix.provider == 'google' && secrets.ENGINE620_GEMINI_KEY_SHA256 || '' }}
+          GROQ_API_KEY: ${{ matrix.provider == 'groq' && secrets.GROQ_API_KEY || '' }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-version-paired-v1/run.py --live --provider '${{ matrix.provider }}' --baseline "$RUNNER_TEMP/baseline" --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/paired-live"
+      - name: Preserve both version observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-version-paired-${{ matrix.provider }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/paired-live/
+            ${{ runner.temp }}/paired-offline/
+          if-no-files-found: warn
+          retention-days: 30
+
+  engine080-version-paired-groq-resume:
+    if: inputs.target == 'engine080-version-paired-groq-resume' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build identical bridge against released and candidate Engine
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse engine-v0.7.6)" = 741b7b37aa5bf3e5b23ec28472e8637887546ec2
+          git diff --exit-code 67ae565683667052b608ee5693f2ae448dd337a3 HEAD -- crates Cargo.toml Cargo.lock
+          git worktree add --detach "$RUNNER_TEMP/engine076" 741b7b37aa5bf3e5b23ec28472e8637887546ec2
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/paired-target"
+          python3 evaluation/engine080-version-paired-v1/make_client.py "$RUNNER_TEMP/engine076"
+          (cd "$RUNNER_TEMP/engine076" && cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge)
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/baseline"
+          python3 evaluation/engine080-version-paired-v1/make_client.py .
+          cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/candidate"
+          rm crates/reasoning-harness-cli/examples/engine080_paired_bridge.rs
+      - name: Verify archived responses and exact undispatched boundary
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s evaluation/engine080-version-paired-v1 -p 'test_*.py' -v
+          python3 evaluation/engine080-version-paired-v1/resume_groq.py --baseline "$RUNNER_TEMP/baseline" --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/paired-offline"
+          python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["reused_physical_responses"]==15 and x["new_physical_generation_attempts"]==0 and x["operational_hold"]=="check_only_undispatched"' "$RUNNER_TEMP/paired-offline/summary.json"
+      - name: Prepare public GPT-OSS base tokenizer without provider credentials
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/paired-tokenizer"
+          "$RUNNER_TEMP/paired-tokenizer/bin/python" -m pip install --disable-pip-version-check tiktoken==0.12.0
+          "$RUNNER_TEMP/paired-tokenizer/bin/python" -c 'import tiktoken; tiktoken.get_encoding("o200k_base")'
+      - name: Resume only previously undispatched Groq calls
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          PY=python3
+          if test -x "$RUNNER_TEMP/paired-tokenizer/bin/python"; then PY="$RUNNER_TEMP/paired-tokenizer/bin/python"; fi
+          "$PY" evaluation/engine080-version-paired-v1/resume_groq.py --live --baseline "$RUNNER_TEMP/baseline" --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/paired-live"
+      - name: Preserve both version observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-version-paired-groq-resume-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/paired-live/
+            ${{ runner.temp }}/paired-offline/
+          if-no-files-found: warn
+          retention-days: 30
+
+  engine080-version-paired-groq-recovery:
+    if: inputs.target == 'engine080-version-paired-groq-recovery' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build identical bridge against released and candidate Engine
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse engine-v0.7.6)" = 741b7b37aa5bf3e5b23ec28472e8637887546ec2
+          git diff --exit-code 67ae565683667052b608ee5693f2ae448dd337a3 HEAD -- crates Cargo.toml Cargo.lock
+          git worktree add --detach "$RUNNER_TEMP/engine076" 741b7b37aa5bf3e5b23ec28472e8637887546ec2
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/paired-target"
+          python3 evaluation/engine080-version-paired-v1/make_client.py "$RUNNER_TEMP/engine076"
+          (cd "$RUNNER_TEMP/engine076" && cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge)
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/baseline"
+          python3 evaluation/engine080-version-paired-v1/make_client.py .
+          cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/candidate"
+          rm crates/reasoning-harness-cli/examples/engine080_paired_bridge.rs
+      - name: Verify both archives and exact failed request boundary
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts -p test_evaluation_provider_evidence.py -v
+          python3 -m unittest discover -s evaluation/engine080-version-paired-v1 -p 'test_*.py' -v
+          python3 evaluation/engine080-version-paired-v1/resume_groq.py --recover-http400 --baseline "$RUNNER_TEMP/baseline" --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/paired-offline"
+          python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["reused_physical_responses"]==21 and x["historical_unknown_usage_reserve"]==6618 and x["new_physical_generation_attempts"]==0 and x["operational_hold"]=="check_only_undispatched"' "$RUNNER_TEMP/paired-offline/summary.json"
+      - name: Prepare public GPT-OSS base tokenizer without provider credentials
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/paired-tokenizer"
+          "$RUNNER_TEMP/paired-tokenizer/bin/python" -m pip install --disable-pip-version-check tiktoken==0.12.0
+          "$RUNNER_TEMP/paired-tokenizer/bin/python" -c 'import tiktoken; tiktoken.get_encoding("o200k_base")'
+      - name: Recover one exact failed request and continue undispatched calls
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          PY=python3
+          if test -x "$RUNNER_TEMP/paired-tokenizer/bin/python"; then PY="$RUNNER_TEMP/paired-tokenizer/bin/python"; fi
+          "$PY" evaluation/engine080-version-paired-v1/resume_groq.py --live --recover-http400 --baseline "$RUNNER_TEMP/baseline" --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/paired-live"
+      - name: Preserve both version observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-version-paired-groq-recovery-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/paired-live/
+            ${{ runner.temp }}/paired-offline/
+          if-no-files-found: warn
+          retention-days: 30
+
+  engine080-version-paired-translation-final:
+    if: inputs.target == 'engine080-version-paired-translation-final' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [google, groq]
+    concurrency:
+      group: reasoning-harness-${{ matrix.provider }}-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build fixed candidate bridge
+        run: |
+          set -euo pipefail
+          git diff --exit-code 4c17170a05feb0d4b2e3b6d2fe7becc6ca5f8cb0 HEAD -- crates Cargo.toml Cargo.lock
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/paired-target"
+          python3 evaluation/engine080-version-paired-v1/make_client.py .
+          cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/candidate"
+          rm crates/reasoning-harness-cli/examples/engine080_paired_bridge.rs
+      - name: Rehearse exact archived replies and assessment request pins
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s evaluation/engine080-version-paired-v1 -p 'test_*.py' -v
+          python3 evaluation/engine080-version-paired-v1/translation_final.py --provider '${{ matrix.provider }}' --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/translation-offline"
+      - name: Assess only newly admitted translations after green CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ matrix.provider == 'google' && secrets.GEMINI_API_KEY || '' }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ matrix.provider == 'google' && secrets.ENGINE620_GEMINI_KEY_SHA256 || '' }}
+          GROQ_API_KEY: ${{ matrix.provider == 'groq' && secrets.GROQ_API_KEY || '' }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-version-paired-v1/translation_final.py --live --provider '${{ matrix.provider }}' --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/translation-live"
+      - name: Preserve limited assessment evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-translation-final-${{ matrix.provider }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/translation-live/
+            ${{ runner.temp }}/translation-offline/
           if-no-files-found: warn
           retention-days: 30

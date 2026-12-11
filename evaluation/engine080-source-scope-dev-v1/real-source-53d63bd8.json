@@ -1,0 +1,45 @@
+{
+  "runtime": "53d63bd81109a72f59b7ffbe87811e573f838462",
+  "mode": "offline known-source residual check; not acceptance",
+  "binary_sha256": "b1c372f7053b4374fe5830df352bdddc8ac75cc7741342fdbbaba945965b84b8",
+  "source": {
+    "source_url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/versioning-workflows.md",
+    "source_sha256": "7a208ee5103aca99f7c32ae427830f5cbbffec3d69f7a8232181bb2a0fd24242",
+    "section_heading": "Versioning workflows",
+    "section_sha256": "1f69dc1f3a15a615af48b6b0c111fe7b303a143eb913f1ea655f5e83ef8eca8c",
+    "source_span": {
+      "start_byte": 4462,
+      "end_byte": 7407
+    },
+    "effective": {
+      "identity_scope": "exact_target",
+      "relation_scope": "unresolved",
+      "scope_risk": "none"
+    },
+    "disposition": "ambiguous",
+    "finalization_status": "unresolved",
+    "failure": null,
+    "stages": [
+      "binding",
+      "qualification"
+    ]
+  },
+  "initial_request_hashes": [
+    "91493edab6334fdc1dbb0f7613f53464fb99990b44237fb7ea1a0a3481d90f05",
+    "0ca8871016488337cf2f7fd3dcfd178171a8587abf50f763709bc93ac306b5c7"
+  ],
+  "effective": {
+    "identity_scope": "exact_target",
+    "relation_scope": "unresolved",
+    "scope_risk": "none"
+  },
+  "disposition": "ambiguous",
+  "finalization_status": "unresolved",
+  "claims": 0,
+  "bindings": 0,
+  "known_tokens": 0,
+  "raw_observation_sha256": "f0b46ea2d4f2ac9fa2676bea0f086d1ad7c59b4a728f36fe42212ae8f75c6aff",
+  "legacy14": 14,
+  "known_review17": 17,
+  "scored_rows_unchanged": true
+}

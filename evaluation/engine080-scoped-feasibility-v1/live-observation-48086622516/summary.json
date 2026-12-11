@@ -1,0 +1,1 @@
+{"status":"HOLD","reason":"invalid_advice","pending_slot":"F01-binding","attempted_generation_slots":1,"metadata_attempts":1,"known_total_tokens":977,"known_output_tokens":391,"verified_http_completions":1,"case_scores":[],"undispatched_slots":5,"usage_may_be_incomplete":true,"no_retry_or_fallback":true,"not_release_acceptance":true}

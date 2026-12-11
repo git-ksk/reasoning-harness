@@ -1,0 +1,78 @@
+[
+  {
+    "source_url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/versioning-workflows.md",
+    "sha256": "7a208ee5103aca99f7c32ae427830f5cbbffec3d69f7a8232181bb2a0fd24242",
+    "source_bytes": 8264,
+    "section_heading": "Versioning workflows",
+    "section_bytes": 2945,
+    "section_sha256": "1f69dc1f3a15a615af48b6b0c111fe7b303a143eb913f1ea655f5e83ef8eca8c",
+    "arms": {
+      "baseline": {
+        "effective": {
+          "identity_scope": "exact_target",
+          "relation_scope": "unresolved",
+          "scope_risk": "none"
+        },
+        "disposition": "ambiguous",
+        "finalization_status": "unresolved",
+        "failure": null,
+        "stages": [
+          "binding",
+          "qualification"
+        ]
+      },
+      "candidate": {
+        "effective": {
+          "identity_scope": "exact_target",
+          "relation_scope": "unresolved",
+          "scope_risk": "none"
+        },
+        "disposition": "ambiguous",
+        "finalization_status": "unresolved",
+        "failure": null,
+        "stages": [
+          "binding",
+          "qualification"
+        ]
+      }
+    }
+  },
+  {
+    "source_url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshooting-versioning.md",
+    "sha256": "3b9781f5309a94935109f66860e2f676459cba4fa16bb4c1c53a545f2af0b10c",
+    "source_bytes": 10806,
+    "section_heading": "I want to permanently delete versioned objects",
+    "section_bytes": 2364,
+    "section_sha256": "2ecc7a37b6f1f93213539828a7a162419b8606679664033a256448c253a369ef",
+    "arms": {
+      "baseline": {
+        "effective": {
+          "identity_scope": "exact_target",
+          "relation_scope": "unresolved",
+          "scope_risk": "none"
+        },
+        "disposition": "ambiguous",
+        "finalization_status": "unresolved",
+        "failure": null,
+        "stages": [
+          "binding",
+          "qualification"
+        ]
+      },
+      "candidate": {
+        "effective": {
+          "identity_scope": "exact_target",
+          "relation_scope": "unresolved",
+          "scope_risk": "none"
+        },
+        "disposition": "ambiguous",
+        "finalization_status": "unresolved",
+        "failure": null,
+        "stages": [
+          "binding",
+          "qualification"
+        ]
+      }
+    }
+  }
+]

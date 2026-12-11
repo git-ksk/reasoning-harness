@@ -1,0 +1,1 @@
+{"previous_rate_headers":{"x-ratelimit-limit-requests":"1000","x-ratelimit-limit-tokens":"8000","x-ratelimit-remaining-requests":"960","x-ratelimit-remaining-tokens":"5513","x-ratelimit-reset-tokens":"18.652s"},"reserve":4780,"reserve_method":"conservative_o200k_estimate","reason":"available","wait_seconds":13.147960771000044}

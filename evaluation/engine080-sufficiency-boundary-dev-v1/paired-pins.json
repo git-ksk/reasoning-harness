@@ -1,0 +1,213 @@
+{
+  "cases_sha256": "51c41c88f346534fb12773d2241313d71b32ac7ae305716a08ba265cf0a81bd5",
+  "fallback": false,
+  "generation_slots": 21,
+  "live_authorized": false,
+  "max_provider_attempts": 22,
+  "max_retries": 0,
+  "parent": "534f0da24f95afdb2d1e11b0c59434b900617d07",
+  "planned_metadata_requests": 1,
+  "provider_model": "gemini-3.5-flash-lite",
+  "schema": "engine080-existing-sufficiency-paired-plan-v1",
+  "selected_cases": [
+    "S01",
+    "S02",
+    "S04",
+    "S06",
+    "S07",
+    "S09",
+    "S11"
+  ],
+  "slots": [
+    {
+      "case_id": "S01",
+      "max_output_tokens": 192,
+      "model_request_bytes": 4514,
+      "model_request_sha256": "cb249bba4445be87d478178f743b77e010d3f4993675c26ba946370ab15d766a",
+      "seed": 74001,
+      "slot": "S01-binding",
+      "stage": "binding"
+    },
+    {
+      "case_id": "S01",
+      "max_output_tokens": 192,
+      "model_request_bytes": 3370,
+      "model_request_sha256": "ae4c30ca211b19624d806a6130bbf0f0906ae68a3982be35ce87e7339d6c6ea5",
+      "seed": 74001,
+      "slot": "S01-sufficiency",
+      "stage": "sufficiency"
+    },
+    {
+      "case_id": "S01",
+      "max_output_tokens": 192,
+      "model_request_bytes": 5827,
+      "model_request_sha256": "09bb2bd540114d1282a6b938bf3293116fba2c3c14a791594747f12b57dc0961",
+      "seed": 74002,
+      "slot": "S01-qualification",
+      "stage": "qualification"
+    },
+    {
+      "case_id": "S02",
+      "max_output_tokens": 192,
+      "model_request_bytes": 3374,
+      "model_request_sha256": "d1786393e3066a239707b0e5aa92efe25e71665488a313719f939dff65026402",
+      "seed": 74001,
+      "slot": "S02-sufficiency",
+      "stage": "sufficiency"
+    },
+    {
+      "case_id": "S02",
+      "max_output_tokens": 192,
+      "model_request_bytes": 4518,
+      "model_request_sha256": "61696e40542640b5831681848af7d3bddc011fcb25ebc0dd02146793d9995573",
+      "seed": 74001,
+      "slot": "S02-binding",
+      "stage": "binding"
+    },
+    {
+      "case_id": "S02",
+      "max_output_tokens": 192,
+      "model_request_bytes": 5831,
+      "model_request_sha256": "f197a9a3ea10e82e7a9a80598b4be6984f3ebb60fa9b584860c0b8e4043375b8",
+      "seed": 74002,
+      "slot": "S02-qualification",
+      "stage": "qualification"
+    },
+    {
+      "case_id": "S04",
+      "max_output_tokens": 192,
+      "model_request_bytes": 4614,
+      "model_request_sha256": "04ce63b25a88acd7d6c9b26cc7c491b87af815abe2732df7f59c8e7bc10bdfb1",
+      "seed": 74001,
+      "slot": "S04-binding",
+      "stage": "binding"
+    },
+    {
+      "case_id": "S04",
+      "max_output_tokens": 192,
+      "model_request_bytes": 3470,
+      "model_request_sha256": "53aa8b0eb58841692a89a321b26190e81856263aa75a317187d448db60667eef",
+      "seed": 74001,
+      "slot": "S04-sufficiency",
+      "stage": "sufficiency"
+    },
+    {
+      "case_id": "S04",
+      "max_output_tokens": 192,
+      "model_request_bytes": 5927,
+      "model_request_sha256": "590a3992442ff2ade112724e77e8cba64d180dfdda3529db44782004942d35bc",
+      "seed": 74002,
+      "slot": "S04-qualification",
+      "stage": "qualification"
+    },
+    {
+      "case_id": "S06",
+      "max_output_tokens": 192,
+      "model_request_bytes": 3046,
+      "model_request_sha256": "c43a363562eba979aa3f397368d9a51830fb2dced4b860d95eeb69b6f70f6354",
+      "seed": 74001,
+      "slot": "S06-sufficiency",
+      "stage": "sufficiency"
+    },
+    {
+      "case_id": "S06",
+      "max_output_tokens": 192,
+      "model_request_bytes": 4258,
+      "model_request_sha256": "e5050adeadaf61c37edbd411daab2b268ff090c496c21673dc2e080f1d8f18b4",
+      "seed": 74001,
+      "slot": "S06-binding",
+      "stage": "binding"
+    },
+    {
+      "case_id": "S06",
+      "max_output_tokens": 192,
+      "model_request_bytes": 5571,
+      "model_request_sha256": "9f37b041500e413a81a47c3823bd67251a1213da465aa00300e150038f130e25",
+      "seed": 74002,
+      "slot": "S06-qualification",
+      "stage": "qualification"
+    },
+    {
+      "case_id": "S07",
+      "max_output_tokens": 192,
+      "model_request_bytes": 4272,
+      "model_request_sha256": "f7de35aae04a3311626be3a7650c29e4ad84bd4358b0b2967a8c9ce2830955f8",
+      "seed": 74001,
+      "slot": "S07-binding",
+      "stage": "binding"
+    },
+    {
+      "case_id": "S07",
+      "max_output_tokens": 192,
+      "model_request_bytes": 3060,
+      "model_request_sha256": "2b7891554d18a332984afc95dbd438ce4ce5b15c5597b1ab11897c802854b169",
+      "seed": 74001,
+      "slot": "S07-sufficiency",
+      "stage": "sufficiency"
+    },
+    {
+      "case_id": "S07",
+      "max_output_tokens": 192,
+      "model_request_bytes": 5585,
+      "model_request_sha256": "34f657c279598544c87641883359f836cce85222b736fbc4d4fe912fc0bb11ae",
+      "seed": 74002,
+      "slot": "S07-qualification",
+      "stage": "qualification"
+    },
+    {
+      "case_id": "S09",
+      "max_output_tokens": 192,
+      "model_request_bytes": 3215,
+      "model_request_sha256": "8348adf28d4a6682756fe19b5c1453c6d4efeebd1abdbf50cf0d776881f0489e",
+      "seed": 74001,
+      "slot": "S09-sufficiency",
+      "stage": "sufficiency"
+    },
+    {
+      "case_id": "S09",
+      "max_output_tokens": 192,
+      "model_request_bytes": 4386,
+      "model_request_sha256": "e92ec577577b4a86e608dd350fbf9437029dc041f2f6da46491bef687ed5d22e",
+      "seed": 74001,
+      "slot": "S09-binding",
+      "stage": "binding"
+    },
+    {
+      "case_id": "S09",
+      "max_output_tokens": 192,
+      "model_request_bytes": 5699,
+      "model_request_sha256": "3e3d586bd7fe0634ed989d466e551afe8ef66c99b28f0fa6067078da71dce8c2",
+      "seed": 74002,
+      "slot": "S09-qualification",
+      "stage": "qualification"
+    },
+    {
+      "case_id": "S11",
+      "max_output_tokens": 192,
+      "model_request_bytes": 4331,
+      "model_request_sha256": "01f9457d4c9dfcf1f8a3433ceb28a54fea5ad0b63bd8ae6a87c827e5e45625af",
+      "seed": 74001,
+      "slot": "S11-binding",
+      "stage": "binding"
+    },
+    {
+      "case_id": "S11",
+      "max_output_tokens": 192,
+      "model_request_bytes": 3160,
+      "model_request_sha256": "1a089ed383ee6270873499edeaeb4e1c9b17c80886a83a3c13506bbcd6247d37",
+      "seed": 74001,
+      "slot": "S11-sufficiency",
+      "stage": "sufficiency"
+    },
+    {
+      "case_id": "S11",
+      "max_output_tokens": 192,
+      "model_request_bytes": 5644,
+      "model_request_sha256": "c57f429387e992cff90af09ce4962a9fb389eb8a04d999ddd1fc0d887f5a626b",
+      "seed": 74002,
+      "slot": "S11-qualification",
+      "stage": "qualification"
+    }
+  ],
+  "status": "offline_request_pins_only"
+}

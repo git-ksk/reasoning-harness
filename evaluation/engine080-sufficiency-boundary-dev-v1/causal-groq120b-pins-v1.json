@@ -1,0 +1,66 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "source_pins_sha256": "e23ed86c6e9ee4d8409327809ed837e9f47e72cb39488a5e88fc3edc952f82f8",
+  "slots": [
+    {
+      "slot": "C01-sufficiency",
+      "source_wire_sha256": "d6c42f36bb01964201fcaf541f281bd93561cb81a51c1d99ceca871b90ea91bb",
+      "wire_sha256": "7a718a866145d5b7d31b44293630cd95b32854384b18da5b6f676e1c401e6c4f",
+      "wire_bytes": 3884
+    },
+    {
+      "slot": "C02-sufficiency",
+      "source_wire_sha256": "ba6e279e41c1809f9fea4207a407874e3eca0e062187f65ba2ff3293892fefa1",
+      "wire_sha256": "689a42ecb96777ae7987a34f1888f9a2bfc22a20922496b119dc8f6141a12f17",
+      "wire_bytes": 3977
+    },
+    {
+      "slot": "C03-sufficiency",
+      "source_wire_sha256": "dd1b44c3942c1f02375e1083b52347e74a7f06ba4261f871b5a6e7012d8f0e22",
+      "wire_sha256": "b2d59d2444c82abe8595e20288c483ff68a43212460bc164d203f0fb65f42202",
+      "wire_bytes": 4006
+    },
+    {
+      "slot": "C04-sufficiency",
+      "source_wire_sha256": "55ffa569eaf2163f07fbf35c0a24805c7cf6c51ed4caf98f97a9f3099ef9d924",
+      "wire_sha256": "bb9aca565fcaff742584474feb86f1e7ebdb35384c5d1f328440bbc6491ffc96",
+      "wire_bytes": 4015
+    },
+    {
+      "slot": "C05-sufficiency",
+      "source_wire_sha256": "7a630451348c4a5f3b738e70865907d12ece02d0bef7f90954e9e14c87d407f0",
+      "wire_sha256": "ff0a059e267c2ee8ce97340c8c6feea0c2da09380ab01d65b6989ef1c23b7603",
+      "wire_bytes": 4053
+    },
+    {
+      "slot": "C06-sufficiency",
+      "source_wire_sha256": "a3c96949a08656b0fb8a132227f92943bab38d561953132d68949a96e02d8edd",
+      "wire_sha256": "197c5ef8dd9011d9d6a77767847fd81c1bde2cba86d32deb72f9cd6766b2ffa7",
+      "wire_bytes": 4087
+    },
+    {
+      "slot": "C07-sufficiency",
+      "source_wire_sha256": "21e2402b1c043b62df1cb4545ed2383b6868d05a68afb0a3294ea3c0f409dd9c",
+      "wire_sha256": "b0bd5064d8fc8822510d80a2954d8fd14f97c9c44741c00a961fe56eb031ac4f",
+      "wire_bytes": 4107
+    },
+    {
+      "slot": "C08-sufficiency",
+      "source_wire_sha256": "180aea34e962be39090f9883a0b02561940df9127548f6ed46088571444a97a6",
+      "wire_sha256": "60f9dd315dc353b6c515ead493342c954faaf808f7db7dec857cd9850c7789d5",
+      "wire_bytes": 4182
+    },
+    {
+      "slot": "C09-sufficiency",
+      "source_wire_sha256": "3086f506e038687cd93ad5f79ae19409cedfbcaec254965a0204f99b7a31c8b1",
+      "wire_sha256": "9c23a0fc9d4472be2f52e2413bb450c3df5717597a0233e6c05fc46994bbc05f",
+      "wire_bytes": 4161
+    },
+    {
+      "slot": "C10-sufficiency",
+      "source_wire_sha256": "ca68b34555307f744aab01a4fa03f6fef948a7036523f2ed4682e2d306b74e81",
+      "wire_sha256": "2f4d22e6b018c62a397332d1fb7ab9023022f0a6227f4301a69ed22cb9fdce6a",
+      "wire_bytes": 4115
+    }
+  ]
+}

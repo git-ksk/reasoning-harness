@@ -13,6 +13,7 @@ REPOSITORY = "git-ksk/reasoning-harness"
 ACTIVE_CI_STATUSES = ("queued", "in_progress", "waiting", "requested", "pending")
 MODEL = "gemini-3.5-flash-lite"
 WINDOW_HOURS = 25
+CONSERVATIVE_WINDOW_HOURS = 168
 RESERVE = 100
 MAX_OBSERVATION_SECONDS = 120
 EXPECTED = {"requests_per_day": 500, "requests_per_minute": 15,
@@ -146,7 +147,7 @@ def assess_observation(report, now):
     require(0 <= age <= MAX_OBSERVATION_SECONDS, "observation_stale_or_future")
     require(type(report.get("pages")) is int and 1 <= report["pages"] <= 100
             and type(report.get("monitoring_window_hours")) is int
-            and report["monitoring_window_hours"] == WINDOW_HOURS
+            and report["monitoring_window_hours"] in (WINDOW_HOURS, CONSERVATIVE_WINDOW_HOURS)
             and type(report.get("reserved_headroom")) is int
             and report["reserved_headroom"] == RESERVE
             and isinstance(report.get("effective_limits"), dict)
@@ -165,7 +166,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def inspect(planned):
+def inspect(planned, *, window_hours=WINDOW_HOURS):
+    # Explicit broader window only: use the FULL nonnegative total as a
+    # conservative upper bound on the observed daily count. Never infer
+    # zero usage from an empty series, shorten the window, or prorate.
+    require(type(window_hours) is int and window_hours in
+            (WINDOW_HOURS, CONSERVATIVE_WINDOW_HOURS), "monitoring_window")
     started = time.monotonic()
     billing_command = ("gcloud", "billing", "projects", "describe", PROJECT, "--format=json")
     billing = decode_management_json(read(*billing_command))
@@ -174,7 +180,7 @@ def inspect(planned):
                              "--consumer=projects/" + PROJECT, "--service=" + SERVICE, "--format=json"))
     effective_limits(quotas)
     end = dt.datetime.now(dt.timezone.utc)
-    start = end - dt.timedelta(hours=WINDOW_HOURS)
+    start = end - dt.timedelta(hours=window_hours)
     access_token = read("gcloud", "auth", "print-access-token")
     require(bool(access_token), "missing_management_access")
     opener = urllib.request.build_opener(NoRedirect())
@@ -198,11 +204,12 @@ def inspect(planned):
     limits = validate(billing, quotas, count, planned)
     require(time.monotonic() - started <= MAX_OBSERVATION_SECONDS, "observation_too_slow")
     return {"status": "OBSERVED", "project": PROJECT, "model": MODEL,
-            "monitoring_end_utc": end.isoformat(), "monitoring_window_hours": WINDOW_HOURS,
+            "monitoring_end_utc": end.isoformat(), "monitoring_window_hours": window_hours,
             "pages": pages, "observed_all_api_requests": count, "planned_requests": planned,
             "reserved_headroom": RESERVE, "effective_limits": limits, "billing_enabled": False,
             "billing_account_linked": False, "live_authorized": False, "provider_calls": 0,
-            "limitations": ["monitoring_delay", "not_a_quota_reservation", "local_observation_only"]}
+            "limitations": ["monitoring_delay", "not_a_quota_reservation", "local_observation_only"]
+            + (["full_extended_window_count_not_daily_usage"] if window_hours != WINDOW_HOURS else [])}
 
 
 def observe_ci_activity():
@@ -233,9 +240,14 @@ def main():
     mode.add_argument("--planned-requests", type=int)
     mode.add_argument("--ci-status-only", action="store_true",
                       help="read-only CI activity sample; never dispatches a run")
+    parser.add_argument("--conservative-week", action="store_true",
+                        help="use the entire seven-day observed count; never prorate or authorize live")
     args = parser.parse_args()
+    if args.ci_status_only and args.conservative_week:
+        parser.error("--conservative-week requires --planned-requests")
     try:
-        report = observe_ci_activity() if args.ci_status_only else inspect(args.planned_requests)
+        report = observe_ci_activity() if args.ci_status_only else inspect(
+            args.planned_requests, window_hours=CONSERVATIVE_WINDOW_HOURS if args.conservative_week else WINDOW_HOURS)
     except (CheckError, OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as exc:
         reason = str(exc) if isinstance(exc, CheckError) else ("ci_activity_unavailable" if args.ci_status_only else "management_observation_unavailable")
         print(json.dumps({"status": "HOLD", "reason": reason, "live_authorized": False, "provider_calls": 0}))

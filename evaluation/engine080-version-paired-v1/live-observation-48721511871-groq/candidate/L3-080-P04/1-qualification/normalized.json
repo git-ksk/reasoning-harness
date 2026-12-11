@@ -1,0 +1,1 @@
+{"text":"{\"identity_scope\":\"exact_target\",\"relation_scope\":\"requested_relation\",\"scope_risk\":\"none\"}","model":"openai/gpt-oss-120b","usage":{"input_tokens":1154,"output_tokens":556,"total_tokens":1710},"provider_attempts":1,"finish_reason":"completed"}

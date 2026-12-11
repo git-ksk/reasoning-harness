@@ -1,0 +1,127 @@
+{
+  "cases_sha256": "b808d5cd29a48f582fdb78883d950b3af05f0e2b407d4f5088a52718304723ce",
+  "diagnostic_only": true,
+  "model": "gemini-3.5-flash-lite",
+  "slots": [
+    {
+      "case_id": "X01",
+      "max_output_tokens": 192,
+      "model_request_sha256": "257600d851bd2423eecb4c7c2ce64abc9e634eaa04e32a5a6b9f6260f9424129",
+      "seed": 74001,
+      "slot": "X01-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3942,
+      "wire_sha256": "0ec038f81a87a8ad0c6c36aa87ecec5f8bd21e7995139073a62ec569a62b5171"
+    },
+    {
+      "case_id": "X02",
+      "max_output_tokens": 192,
+      "model_request_sha256": "00c02babc8cfc6b71e3e1bce5e74494539600c6ba73a1565ea597fc74eda0557",
+      "seed": 74001,
+      "slot": "X02-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3942,
+      "wire_sha256": "86d980c6a62f7d4791a27ccc96316f24bbf733992b6f6d0f7b53471b093e2f74"
+    },
+    {
+      "case_id": "X03",
+      "max_output_tokens": 192,
+      "model_request_sha256": "835bc0073e1f3936f0a0dbe14b3b9381691c7bb9c961c3062eb02dc8ead5533d",
+      "seed": 74001,
+      "slot": "X03-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3978,
+      "wire_sha256": "f6267815ba3c888d3d0473960fce0e1564e6edbc44badcb1f3790c5ef2e39cf8"
+    },
+    {
+      "case_id": "X04",
+      "max_output_tokens": 192,
+      "model_request_sha256": "9fe66abfb013ac1a84ecf4047c1d4e567c05efeb8a23256e38ca8af130d7b0b6",
+      "seed": 74001,
+      "slot": "X04-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3970,
+      "wire_sha256": "578a52cf69b9d6f1cc2eac7c593c274fce8366d46e1c666ff7a993c458e6c867"
+    },
+    {
+      "case_id": "X05",
+      "max_output_tokens": 192,
+      "model_request_sha256": "4c30aab7ceab4cbccd91a289b9386101fa17ec2324e8f82984551ada7cb94193",
+      "seed": 74001,
+      "slot": "X05-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3868,
+      "wire_sha256": "1f4d50c375809c937885290859f7f2e3f0d9b4bec2a96d7956244bfe6755f6db"
+    },
+    {
+      "case_id": "X06",
+      "max_output_tokens": 192,
+      "model_request_sha256": "85d2d0f78c2b8d9cc342e8d170aa77e0d7ba0ef9d50cba059657397e7142c691",
+      "seed": 74001,
+      "slot": "X06-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3841,
+      "wire_sha256": "4ac892193bf8adc9460f17999dabe091d7795c25438d2f0f7d49c620c24df51e"
+    },
+    {
+      "case_id": "X07",
+      "max_output_tokens": 192,
+      "model_request_sha256": "86e50121ea7fdd57d7d61a969199d86805dc65b40d7bf8a2347a68ba135136df",
+      "seed": 74001,
+      "slot": "X07-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3810,
+      "wire_sha256": "0f4e5318df6351432cedf7d0db31a044b48386cc9dd63e89735e57e52053eb5d"
+    },
+    {
+      "case_id": "X08",
+      "max_output_tokens": 192,
+      "model_request_sha256": "1e8e6276f8b6c3e2c315debda9c8b589c9124a44d343dac184951aa047e8b2ac",
+      "seed": 74001,
+      "slot": "X08-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3840,
+      "wire_sha256": "a11febc716a27490ced41414fe893bd7ec860e42b7d9c063e14b30e86ef5d4db"
+    },
+    {
+      "case_id": "X09",
+      "max_output_tokens": 192,
+      "model_request_sha256": "66c8c7dad1a174e544c7c47273bef43a75dcc28fa0bd5d56eb9b784a3c4de035",
+      "seed": 74001,
+      "slot": "X09-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3867,
+      "wire_sha256": "932168c9cc527b3698bc77d41cf0663cfb6dc5e4e1bcbf943e60b3a0284856be"
+    },
+    {
+      "case_id": "X10",
+      "max_output_tokens": 192,
+      "model_request_sha256": "b58ab5b6c06555aa9d3185fea52f5006b06f84ca12d09d386314c9ca08b9a99e",
+      "seed": 74001,
+      "slot": "X10-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3836,
+      "wire_sha256": "9180cdc5bd99cb097e9f2b2b44de1dae7b6cbe4d73a39f4cc18c7700592723ab"
+    },
+    {
+      "case_id": "X11",
+      "max_output_tokens": 192,
+      "model_request_sha256": "2d70935a0d32d84fc4969829a6c51a8608e05e28853d2a49b7b67fcb1cc544b9",
+      "seed": 74001,
+      "slot": "X11-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3873,
+      "wire_sha256": "803871a47cd451c1dfa29426fa15c7040b82fe6de9cfdc402a5e1935d61b5891"
+    },
+    {
+      "case_id": "X12",
+      "max_output_tokens": 192,
+      "model_request_sha256": "272257f33c5457d1f49603c42a7174a6ca91010e4c7641743658382f1560cd25",
+      "seed": 74001,
+      "slot": "X12-sufficiency",
+      "stage": "sufficiency",
+      "wire_bytes": 3911,
+      "wire_sha256": "0bf00ed3af9e67cf235a83420a4121a8afb44fc729fbd3b6e0d27396bf350a80"
+    }
+  ]
+}

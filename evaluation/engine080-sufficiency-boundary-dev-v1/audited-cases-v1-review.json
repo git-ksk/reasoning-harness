@@ -1,0 +1,154 @@
+{
+  "schema": "audited-sufficiency-cases-v1",
+  "status": "developer_reviewed_prospective_unmeasured",
+  "source_files": {
+    "cases.json": "51c41c88f346534fb12773d2241313d71b32ac7ae305716a08ba265cf0a81bd5",
+    "expanded-cases.json": "b808d5cd29a48f582fdb78883d950b3af05f0e2b407d4f5088a52718304723ce",
+    "complex-cases.json": "8af58b62178c5c49ac6b4364dbf6824fd36acd94be27e1fc10ded85bb13e9af7"
+  },
+  "audited_cases_sha256": "ae5ebceebd3e1a0616acb6ba1b6bb1e9b687c00a047cfbde534b0cf57e7adaae",
+  "rubric": {
+    "sufficient": "The passage establishes all requested material answer facets for the same applicable conditions, including an explicit supported negative answer.",
+    "insufficient": "At least one material answer facet or required applicability condition lacks support. Different conditions, out-of-scope assertions, missing or unknown information and partial coverage without applicable contradiction are insufficient.",
+    "mixed": "Two or more applicable assertions conflict materially for the same requested conditions, with no stated precedence or reconciliation. A missing facet alone is not mixed."
+  },
+  "changes": {
+    "S02": [
+      "explicit governing scope for every removal effect; no unscoped follow-up sentences"
+    ],
+    "S03": [
+      "align rationale with explicit missing-facet rubric"
+    ],
+    "S05": [
+      "define requested customer eligibility explicitly"
+    ],
+    "S06": [
+      "define requested customer eligibility explicitly",
+      "explicit negative and effective period"
+    ],
+    "S07": [
+      "define requested customer eligibility explicitly"
+    ],
+    "S08": [
+      "define requested customer eligibility explicitly"
+    ],
+    "S10": [
+      "align rationale with explicit missing-facet rubric"
+    ],
+    "X07": [
+      "define requested customer eligibility explicitly"
+    ],
+    "X08": [
+      "define requested customer eligibility explicitly"
+    ],
+    "Y01": [
+      "explicit source product in heading"
+    ],
+    "Y02": [
+      "explicit source product in heading"
+    ],
+    "Y03": [
+      "explicit source product in heading",
+      "distinguish missing facet from conflict"
+    ],
+    "Y04": [
+      "explicit source product in heading"
+    ],
+    "Y05": [
+      "explicit source product in heading"
+    ],
+    "Y06": [
+      "explicit source product in heading"
+    ],
+    "Y07": [
+      "explicit source product in heading",
+      "define requested customer eligibility explicitly"
+    ],
+    "Y08": [
+      "explicit source product in heading",
+      "define requested customer eligibility explicitly"
+    ],
+    "Y09": [
+      "explicit source product in heading",
+      "define requested customer eligibility explicitly"
+    ],
+    "Y10": [
+      "explicit source product in heading",
+      "define requested customer eligibility explicitly",
+      "remove end-date wording that could establish a negative answer"
+    ],
+    "Y11": [
+      "explicit source product in heading"
+    ],
+    "Y12": [
+      "explicit source product in heading",
+      "align rationale with explicit missing-facet rubric"
+    ],
+    "Y13": [
+      "explicit source product in heading"
+    ],
+    "Y14": [
+      "explicit source product in heading"
+    ],
+    "Y15": [
+      "explicit source product in heading"
+    ],
+    "Y16": [
+      "explicit source product in heading",
+      "explicitly distinguish unknown restricted permissions from a denial"
+    ],
+    "Y17": [
+      "explicit source product in heading",
+      "ask for actual procedure instead of yes/no applicability of a quoted rule"
+    ],
+    "Y18": [
+      "explicit source product in heading",
+      "ask for actual procedure instead of yes/no applicability of a quoted rule"
+    ],
+    "Y19": [
+      "explicit source product in heading",
+      "ask for actual procedure instead of yes/no applicability of a quoted rule"
+    ],
+    "Y20": [
+      "explicit source product in heading",
+      "explicitly state requested negative, not merely that silent settings apply"
+    ],
+    "Y21": [
+      "explicit source product in heading"
+    ],
+    "Y22": [
+      "explicit source product in heading"
+    ],
+    "Y23": [
+      "explicit source product in heading"
+    ],
+    "Y24": [
+      "explicit source product in heading"
+    ]
+  },
+  "unchanged_case_ids": [
+    "S01",
+    "S04",
+    "S09",
+    "S11",
+    "S12",
+    "X01",
+    "X02",
+    "X03",
+    "X04",
+    "X05",
+    "X06",
+    "X09",
+    "X10",
+    "X11",
+    "X12"
+  ],
+  "gold_labels_changed": [],
+  "limitations": [
+    "Synthetic source-local diagnostic, not real-document truth or authority verification.",
+    "Developer-authored and self-reviewed, not independently validated.",
+    "Historical request and label files remain immutable; no retroactive rescore.",
+    "New version not comparable as a same-input improvement; revised wording and rubric must be separately reported.",
+    "Previous generic sufficiency instructions also allow partially complete mixed, so the next experimental request must explicitly reconcile that conflict; do not silently score old requests using the new rubric."
+  ]
+}
