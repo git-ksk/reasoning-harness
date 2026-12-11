@@ -576,6 +576,28 @@ module WorkflowGovernance
         end
       end
     end
+    # Final limited reassessment: only the 14 candidate result files per
+    # provider are policy-ID references. Pin each manifest and result.
+    {
+      'google' => '8b8584e9ab0443b4b023da612bd14c5ade3c5423cf9ab2ca0bccd675940911a6',
+      'groq' => '4a85d3bb30b2cd53627d3bbe07044c192383ba6cf99045e0ab60461f74ab504a'
+    }.each do |provider, digest|
+      folder = "evaluation/engine080-version-paired-v1/live-observation-48721511871-#{provider}"
+      raw = File.binread(File.join(root, folder, 'manifest.json'))
+      need(Digest::SHA256.hexdigest(raw) == digest, 'final paired observation manifest changed')
+      manifest = JSON.parse(raw)
+      need(manifest['run_id'] == 48721511871 && manifest['files'].is_a?(Hash), 'final paired observation identity')
+      cases = (1..8).map { |i| format('L3-080-P%02d', i) } + (1..6).map { |i| format('L3-080-O%02d', i) }
+      cases.each do |id|
+        relative = "candidate/#{id}/result.json"
+        path = "#{folder}/#{relative}"
+        bytes = File.binread(File.join(root, path))
+        need(Digest::SHA256.hexdigest(bytes) == manifest['files'][relative], "final paired observation changed: #{path}")
+        need(JSON.parse(bytes).dig('observation', 'assessment', 'policy_id') == term && bytes.scan(term).size == 1, "final paired policy reference changed: #{path}")
+        lines = bytes.lines.map(&:chomp).select { |line| line.include?(term) }
+        reviewed[path] = Digest::SHA256.hexdigest(lines.join("\n") + "\n")
+      end
+    end
     {term => reviewed}
   end
   def self.verify_explicit_dependencies(root, expected)
@@ -682,8 +704,8 @@ module WorkflowGovernance
       need(body.lines.count { |line| line.chomp == comment } == 1 &&
            body.lines.count { |line| line.chomp == assertion } == 1,
            'original release coordinate gate identity changed')
-      return step.merge('run' => body.sub(comment, comment.sub('0.7.4', '0.7.6'))
-                                     .sub(assertion, assertion.sub('0.7.4', '0.7.6')))
+      return step.merge('run' => body.sub(comment, comment.sub('0.7.4', '0.8.0'))
+                                     .sub(assertion, assertion.sub('0.7.4', '0.8.0')))
     end
     return step unless file == 'ci.yml' && job == 'rust' &&
       step['name'] == 'Test practical evaluation provider controls and runner offline'

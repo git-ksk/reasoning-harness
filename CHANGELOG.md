@@ -4,6 +4,12 @@ All notable product-facing changes to the `reason` CLI are recorded here. Resear
 
 The project follows semantic versioning for the executable, with the usual v0.x caveat that product interfaces are still being hardened. Machine-readable contract identities provide a stricter compatibility boundary than the executable version alone.
 
+## Harness Engine [0.8.0]
+
+- #634/#665/#666: separate launch/operation relevance responsibilities, recover bounded target-owned platform and operation coverage, and preserve source-bound Japanese nominal-role translations.
+- Preserve provider failure evidence and immutable paired observations. Both measured models 7/14 → 14/14 structural, 0 unsupported exposures; final 5 assessments only. Known cohort tokens increased as answers recovered; no general cost reduction claim.
+- Engine-only source scope; real-document residual, independent certification and CLI distribution remain separate. [Acceptance](docs/engine-0.8.0-release.md).
+
 ## Harness Engine [0.7.6] - 2026-12-06
 
 - #658: Improve bounded source-local semantic coverage, complementary verified facts and answer completeness under fixed budgets; reserve the final render on the exact verified captured-acquisition path.

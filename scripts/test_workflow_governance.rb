@@ -210,13 +210,13 @@ test('engine080 reviewed archives permit exact bytes only') do
 end
 test('paired evaluation observations permit only pinned policy references') do
   review = W.engine080_paired_non_route_references(W::ROOT)
-  assert(review.values.map(&:size) == [76])
+  assert(review.values.map(&:size) == [104])
   Dir.mktmpdir do |dir|
     paths = review.values.flat_map(&:keys)
     manifests = W::ENGINE080_PAIRED_ARCHIVES.keys.map do |id|
       "evaluation/engine080-version-paired-v1/live-observation-#{id}-groq/manifest.json"
     end
-    manifests += %w[48669245155-google 48694894504-groq].map { |identity| "evaluation/engine080-version-paired-v1/live-observation-#{identity}/manifest.json" }
+    manifests += %w[48669245155-google 48694894504-groq 48721511871-google 48721511871-groq].map { |identity| "evaluation/engine080-version-paired-v1/live-observation-#{identity}/manifest.json" }
     (paths + manifests).each do |path|
       target = File.join(dir, path)
       FileUtils.mkdir_p(File.dirname(target))
@@ -450,15 +450,15 @@ test('operation 076 non-route references pinned without broad exemptions') do
     rejects { W.operation_076_non_route_references(dir) }
   end
 end
-test('active Engine 0.7.6 coordinate retains strict package gate') do
+test('active Engine 0.8.0 coordinate retains strict package gate') do
   original, = W.parse(W.git(W::ROOT, 'show', "#{W::ACTIVE_FLOOR}:.github/workflows/fresh-install-acceptance.yml"))
   updated, = W.parse(File.binread(File.join(W::ROOT, '.github/workflows/fresh-install-acceptance.yml')))
   a = original['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
   b = updated['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
   reviewed = W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a)
   assert(reviewed == b)
-  assert(reviewed['run'].include?('test "$ENGINE_VERSION" = "0.7.6"'))
-  assert(reviewed != b.merge('run' => b['run'].sub('test "$ENGINE_VERSION" = "0.7.6"', 'true')))
+  assert(reviewed['run'].include?('test "$ENGINE_VERSION" = "0.8.0"'))
+  assert(reviewed != b.merge('run' => b['run'].sub('test "$ENGINE_VERSION" = "0.8.0"', 'true')))
   assert(W.reviewed_gate_step('fresh-install-acceptance.yml', 'other-job', a) == a)
   rejects { W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a.merge('run' => a['run'].sub('test "$ENGINE_VERSION" = "0.7.4"', 'true'))) }
 end
