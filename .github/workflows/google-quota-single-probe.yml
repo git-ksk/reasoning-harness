@@ -42,6 +42,7 @@ on:
           - existing-sufficiency-080-audited-groq120b
           - engine080-version-paired
           - engine080-version-paired-groq-resume
+          - engine080-version-paired-groq-recovery
 
 permissions:
   contents: read
@@ -1491,6 +1492,76 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: engine080-version-paired-groq-resume-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/paired-live/
+            ${{ runner.temp }}/paired-offline/
+          if-no-files-found: warn
+          retention-days: 30
+
+  engine080-version-paired-groq-recovery:
+    if: inputs.target == 'engine080-version-paired-groq-recovery' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build identical bridge against released and candidate Engine
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse engine-v0.7.6)" = 741b7b37aa5bf3e5b23ec28472e8637887546ec2
+          git diff --exit-code 67ae565683667052b608ee5693f2ae448dd337a3 HEAD -- crates Cargo.toml Cargo.lock
+          git worktree add --detach "$RUNNER_TEMP/engine076" 741b7b37aa5bf3e5b23ec28472e8637887546ec2
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/paired-target"
+          python3 evaluation/engine080-version-paired-v1/make_client.py "$RUNNER_TEMP/engine076"
+          (cd "$RUNNER_TEMP/engine076" && cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge)
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/baseline"
+          python3 evaluation/engine080-version-paired-v1/make_client.py .
+          cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/candidate"
+          rm crates/reasoning-harness-cli/examples/engine080_paired_bridge.rs
+      - name: Verify both archives and exact failed request boundary
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts -p test_evaluation_provider_evidence.py -v
+          python3 -m unittest discover -s evaluation/engine080-version-paired-v1 -p 'test_*.py' -v
+          python3 evaluation/engine080-version-paired-v1/resume_groq.py --recover-http400 --baseline "$RUNNER_TEMP/baseline" --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/paired-offline"
+          python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["reused_physical_responses"]==21 and x["historical_unknown_usage_reserve"]==6618 and x["new_physical_generation_attempts"]==0 and x["operational_hold"]=="check_only_undispatched"' "$RUNNER_TEMP/paired-offline/summary.json"
+      - name: Prepare public GPT-OSS base tokenizer without provider credentials
+        continue-on-error: true
+        run: |
+          python3 -m venv "$RUNNER_TEMP/paired-tokenizer"
+          "$RUNNER_TEMP/paired-tokenizer/bin/python" -m pip install --disable-pip-version-check tiktoken==0.12.0
+          "$RUNNER_TEMP/paired-tokenizer/bin/python" -c 'import tiktoken; tiktoken.get_encoding("o200k_base")'
+      - name: Recover one exact failed request and continue undispatched calls
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          PY=python3
+          if test -x "$RUNNER_TEMP/paired-tokenizer/bin/python"; then PY="$RUNNER_TEMP/paired-tokenizer/bin/python"; fi
+          "$PY" evaluation/engine080-version-paired-v1/resume_groq.py --live --recover-http400 --baseline "$RUNNER_TEMP/baseline" --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/paired-live"
+      - name: Preserve both version observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-version-paired-groq-recovery-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/paired-live/
             ${{ runner.temp }}/paired-offline/

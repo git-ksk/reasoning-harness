@@ -88,3 +88,22 @@ callers with mocked HTTPS, HTTP 400/401/402/429/503, oversized and invalid
 responses, timeout, secret omission, no retries, known vs unknown usage,
 and prior archive integrity. The prior 15-response replay is reproduced
 without network calls. No paid fallback, quota or release policy change.
+
+## Explicit HTTP-400 recovery
+
+The second archive has 21 successful replies across 22 physical calls.
+Replay all 21 locally, verify the same 10 completed case scores, then
+verify the next request is the exact previously failed P06 candidate
+qualification (wire SHA-256
+`425eaa36969e990820bb8a983acf74eb118bab7fcc1fe633c7028ea88f9cda73`).
+One explicit dispatch may repeat that failed request after the evaluation
+infrastructure fix, with the same model, input and schema. No automatic
+retry on another failure; successful prior calls are never resent.
+Reserve 6618 tokens for the historical unknown usage in the combined
+original 120000-token budget (conservative bound, not actual usage).
+The cumulative count retains all 22 historical physical attempts and the
+historical accounting remains incomplete even if the next request succeeds.
+The new manual route requires a successful normal PR CI for the exact
+HEAD before any live credential-backed calls. The offline rehearsal must
+reconstruct 21 replies and stop at the exact failed request with zero
+new API calls. No Engine, scoring, fixture, model or fallback change.
