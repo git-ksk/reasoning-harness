@@ -5,7 +5,7 @@
 ## 目的・固定座標
 
 目的は通常CLIとしての実用性・品質・正式配布。評価基盤そのものの新規開発ではない。
-公開済みbaselineは `reason-v0.5.5`（`daa740a21b2ed6fa811fe4b4f67ff681998edbf6`）/ Engine 0.6.1。
+公開済みbaselineは `reason-v0.5.5`（tag object `daa740a21b2ed6fa811fe4b4f67ff681998edbf6`、commit `ec6e55ff95b8364f9a5d09b8bbfe0ecc0c9d19d7`）/ Engine 0.6.1。
 **評価候補**は `engine-v0.8.0`（`cb86482ce60c42aa8bd174957525cf2192bfbc8f`）。採用合格ではない。このタグのソースCLI manifestは0.5.4で、公開済み0.5.5とは異なる。公開版と最終統合製品を比較し、Engine単体差分の分離には両armで共通hostを使う。統合前に0.5.5固有の修正を照合する。Engineの意味仕様は原則凍結し、再現した重大な不具合のみ別途審査する。
 
 0.8.0の限定開発評価（両モデル14/14、根拠なし表示0、保存応答再生一致）とPR/main CIは回帰証跡として再利用する。通常CLIのF1や独立認定ではない。#666の実資料残課題は保留のまま、製品上の重大な不具合として再現した場合のみ別範囲で調査する。#635は計測完了でコスト削減未実証。既消費評価を新規品質評価として再実行しない。
@@ -31,3 +31,5 @@ A/Bは並行整理可能。実モデル実行を許可するものではない�
 - #531の通常CLI評価は必要providerごとにcase/claim F1 >= .90、Precision >= .95、Recall >= .85、全枠完了、安全性違反/無効引用/既知安全性回帰0、引用precision/coverage/literal fidelity 1.0、非回帰。既存効率条件は平均logical call差 <= 1、token比 <= 1.25、p95 wall比 <= 1.5（完全比較枠）。未測定値は合格にしない。provider要件・停止条件・上限・別途実行承認は不変。古い証跡から現在の無料枠や課金状態を推測しない。
 
 現状は**計画・採用HOLD**。次はA/Bのoffline棚卸しであり、実測・バージョン変更・公開ではない。正式受入要件を変える場合は別途明示判断する。[0.5.x履歴](reason-cli-0.5-roadmap.ja.md)、[旧通常CLI評価計画](engine-073-cli-evaluation-plan.ja.md)、[0.8.0受入記録](engine-0.8.0-release.ja.md)を参照。
+
+**2026-12-11 A/B初回棚卸し:** [結果・残作業](reason-cli-0.6-inventory.ja.md)。通常経路到達性、共通hostの実コンパイル不適合、Windows lint差分、0.6.0配布座標ゲートを確認。正式採用HOLD。

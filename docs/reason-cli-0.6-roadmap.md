@@ -5,7 +5,7 @@
 ## Goal and fixed coordinates
 
 Deliver a useful, verified ordinary CLI, not a new evaluation platform.
-Published baseline: `reason-v0.5.5` (`daa740a21b2ed6fa811fe4b4f67ff681998edbf6`), Engine 0.6.1.
+Published baseline: `reason-v0.5.5` (tag object `daa740a21b2ed6fa811fe4b4f67ff681998edbf6`, commit `ec6e55ff95b8364f9a5d09b8bbfe0ecc0c9d19d7`), Engine 0.6.1.
 Selected **evaluation candidate**, not accepted adoption: `engine-v0.8.0` (`cb86482ce60c42aa8bd174957525cf2192bfbc8f`). Its source CLI manifest is 0.5.4; it is not the published 0.5.5 binary. Compare the actual published baseline and eventual integrated product, and use the same host across Engine arms when isolating Engine effects. Reconcile the 0.5.5 release-only delta before integration. Freeze Engine semantics unless a reproduced blocking defect warrants separately reviewed work.
 
 The 0.8.0 scoped development evidence (14/14 per model after limited reassessment, zero unsupported exposure, exact archived replay) and PR/main CI are reusable regression evidence, not ordinary CLI F1 or independent certification. Real-document #666 remains deferred; if it causes a product-blocking result, investigate under its own scope. #635 measured cost, not savings. Do not repeat consumed cohorts to claim fresh quality.
@@ -31,3 +31,5 @@ A and B can be planned together; neither grants live execution. Do not start D a
 - #531: ordinary CLI case and claim F1 >= .90, precision >= .95, recall >= .85 per required provider, full coverage, zero unsafe acceptance/invalid citations/known safety regression, citation precision/coverage/literal fidelity 1.0, non-regression. Existing efficiency gates: mean logical-call delta <= 1, token ratio <= 1.25, p95 wall ratio <= 1.5 on complete pairs. Missing metrics do not pass. Keep all existing provider requirements, stops, limits and separate live authorization; do not infer current quota or billing from old evidence.
 
 Current state: **planning / adoption HOLD**. First action is the provider-free inventory in A/B, not a new live run, version bump or publication. Any proposed change to formal acceptance requirements needs a separate explicit decision. Historical [0.5.x roadmap](reason-cli-0.5-roadmap.md), [ordinary evaluation plan](engine-073-cli-evaluation-plan.md), and [0.8.0 release acceptance](engine-0.8.0-release.md) remain available.
+
+**2026-12-11 initial A/B inventory:** [findings and next actions (Japanese)](reason-cli-0.6-inventory.ja.md). Static ordinary-path reachability gap, reproduced common-host compile incompatibility, Windows lint regression and 0.6.0 package coordinate gate identified. No formal adoption GO.
