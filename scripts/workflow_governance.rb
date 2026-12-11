@@ -841,7 +841,11 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == 'd138ce23c6ce15d1f48812090e32ba933c50c062047d6e62e0d986b3f90886bf'
+    if Digest::SHA256.hexdigest(successor) == 'ea1243aa10f433c1a297fc46c45f8e194b7017ef03fd91eca85c815d156c6fad'
+      predecessor, appended = successor.split("\n\n  cli060-ordinary-live-smoke-v1:\n", 2)
+      need(!appended.nil?, 'CLI ordinary smoke job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-smoke-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'd138ce23c6ce15d1f48812090e32ba933c50c062047d6e62e0d986b3f90886bf'
       predecessor, appended = successor.split("\n  engine080-version-paired-translation-final:\n", 2)
       need(!appended.nil?, 'version paired translation final job missing')
       verify_google_manual_route(original, predecessor.sub("          - engine080-version-paired-translation-final\n", ''))
