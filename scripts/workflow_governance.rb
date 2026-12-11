@@ -841,7 +841,11 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == 'ea1243aa10f433c1a297fc46c45f8e194b7017ef03fd91eca85c815d156c6fad'
+    if Digest::SHA256.hexdigest(successor) == 'c66b3afc024f93d263f8443ce6da4022a219e1878e9e25e8121110f6bde09e87'
+      predecessor, appended = successor.split("\n\n  cli060-ordinary-live-smoke-v1-retry:\n", 2)
+      need(!appended.nil?, 'CLI retry job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-smoke-v1-retry\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'ea1243aa10f433c1a297fc46c45f8e194b7017ef03fd91eca85c815d156c6fad'
       predecessor, appended = successor.split("\n\n  cli060-ordinary-live-smoke-v1:\n", 2)
       need(!appended.nil?, 'CLI ordinary smoke job missing')
       verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-smoke-v1\n", ''))

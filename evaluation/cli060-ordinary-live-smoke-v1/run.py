@@ -38,19 +38,32 @@ def quota_check(q, now):
          and q["live_authorized"] is False and q["provider_calls"] == 0, "free quota guard")
 
 def admit():
+    retry = os.environ.get("CLI060_TARGET") == "cli060-ordinary-live-smoke-v1-retry"
     head = read("git","rev-parse","HEAD")
     ref = "refs/heads/" + BRANCH
     need(all(os.environ.get(k)==v for k,v in {
         "GITHUB_ACTIONS":"true","GITHUB_REPOSITORY":REPO,"GITHUB_EVENT_NAME":"workflow_dispatch",
         "GITHUB_REF":ref,"GITHUB_RUN_ATTEMPT":"1","GITHUB_SHA":head,"GITHUB_WORKFLOW_SHA":head,
-        "GITHUB_WORKFLOW_REF":f"{REPO}/{WORKFLOW}@{ref}","CLI060_TARGET":"cli060-ordinary-live-smoke-v1"}.items()),"CI identity")
+        "GITHUB_WORKFLOW_REF":f"{REPO}/{WORKFLOW}@{ref}","CLI060_TARGET":"cli060-ordinary-live-smoke-v1-retry" if retry else "cli060-ordinary-live-smoke-v1"}.items()),"CI identity")
     need(not read("git","diff",PIN,head,"--","crates","Cargo.toml","Cargo.lock"),"runtime drift")
     history=json.loads(read("gh","api",f"repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch={BRANCH}&event=workflow_dispatch&per_page=100"))
     runs=history["workflow_runs"]
-    need(history["total_count"]==len(runs)==1,"not first dispatch")
-    r=runs[0]
-    need(r["id"]==int(os.environ["GITHUB_RUN_ID"]) and r["head_sha"]==head and r["run_attempt"]==1 and r["status"]=="in_progress","run identity")
-    q=json.loads(Path(__file__).with_name("quota.json").read_bytes())
+    need(history["total_count"]==len(runs)==(2 if retry else 1),"unexpected dispatch history")
+    current=[r for r in runs if r["id"]==int(os.environ["GITHUB_RUN_ID"])]
+    need(len(current)==1,"current run missing")
+    r=current[0]
+    need(r["head_sha"]==head and r["run_attempt"]==1 and r["status"]=="in_progress","run identity")
+    if retry:
+        previous=[r for r in runs if r["id"]==48811506802]
+        need(len(previous)==1 and previous[0]["head_sha"]=="03a7b6528d3ae35759833a99f347bea2003866a6" and previous[0]["run_attempt"]==1 and previous[0]["conclusion"]=="failure","prior run identity")
+        archive=Path(__file__).with_name("first-observation-48811506802")
+        manifest=json.loads((archive/"manifest.json").read_bytes())
+        need(manifest["run_id"]==48811506802 and manifest["head"]==previous[0]["head_sha"],"prior manifest identity")
+        need(all(hashlib.sha256((archive/name).read_bytes()).hexdigest()==digest for name,digest in manifest["files"].items()),"prior archive changed")
+        prior=json.loads((archive/"summary.json").read_bytes())
+        events=[json.loads(line) for line in (archive/"known-attempts.jsonl").read_text().splitlines()]
+        need(len(prior["cases"])==1 and prior["cases"][0]["complete"] is False and prior["cases"][0]["attempts"]==1 and [e.get("status_code") for e in events if e["event"]=="http_response"]==[503],"prior observation not retry-eligible")
+    q=json.loads(Path(__file__).with_name("quota-retry.json" if retry else "quota.json").read_bytes())
     quota_check(q,dt.datetime.now(dt.timezone.utc))
     key=os.environ.get("GEMINI_API_KEY","")
     fingerprint=os.environ.get("ENGINE620_GEMINI_KEY_SHA256","").strip().lower()
