@@ -14580,6 +14580,8 @@ mod candidate_json_tests {
         }
     }
 
+    include!("cli060_source_path_tests.rs");
+
     #[test]
     fn missing_input_action_guidance_is_bounded_and_does_not_change_schema() {
         let task = "Can you guarantee delivery without knowing the actual route capacity?";
