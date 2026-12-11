@@ -22,7 +22,7 @@ The central trust boundary remains unchanged: model output is an untrusted candi
 ## Next development — semantic quality, efficiency and product adoption
 
 - [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15): **complete**. Engine 0.8.0 released; #634/#665/#635 closed, #666 residual transferred to #18. No demonstrated cost reduction.
-- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16): Reason CLI 0.6.0. #531/#620 independent and provider quality gates precede #637 dedicated integration, compatibility and distribution. The 0.8.0 source release does not satisfy independent or CLI adoption gates by itself.
+- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16): Reason CLI 0.6.0. #531/#620 independent and provider quality gates precede #637 dedicated integration, compatibility and distribution. The 0.8.0 source release does not satisfy independent or CLI adoption gates by itself. See the [CLI 0.6.0 detailed roadmap](reason-cli-0.6-roadmap.md).
 - [Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18): unscheduled conditional research #486/#488/#489/#491/#666 and optional infrastructure #656, not release gates. Historical #10/#12 were administratively closed after transfer, not accepted as PASS.
 
 See the [product roadmap](product-roadmap.md) and [0.8.0 acceptance record](engine-0.8.0-release.md). Frozen observations, HOLD_UNPAIRED and formal quality gates are unchanged.
