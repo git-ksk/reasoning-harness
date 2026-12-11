@@ -210,12 +210,13 @@ test('engine080 reviewed archives permit exact bytes only') do
 end
 test('paired evaluation observations permit only pinned policy references') do
   review = W.engine080_paired_non_route_references(W::ROOT)
-  assert(review.values.map(&:size) == [17])
+  assert(review.values.map(&:size) == [76])
   Dir.mktmpdir do |dir|
     paths = review.values.flat_map(&:keys)
     manifests = W::ENGINE080_PAIRED_ARCHIVES.keys.map do |id|
       "evaluation/engine080-version-paired-v1/live-observation-#{id}-groq/manifest.json"
     end
+    manifests += %w[48669245155-google 48694894504-groq].map { |identity| "evaluation/engine080-version-paired-v1/live-observation-#{identity}/manifest.json" }
     (paths + manifests).each do |path|
       target = File.join(dir, path)
       FileUtils.mkdir_p(File.dirname(target))
@@ -253,6 +254,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - engine080-version-paired-translation-final\n", '')
                      .sub("          - engine080-version-paired-groq-recovery\n", '')
                      .sub("          - engine080-version-paired-groq-resume\n", '')
                      .sub("          - engine080-version-paired\n", '')
@@ -328,7 +330,10 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
   assert(W.verify_google_manual_route(original, active))
-  recovery_predecessor = active.split("\n  engine080-version-paired-groq-recovery:\n", 2).first.sub("          - engine080-version-paired-groq-recovery\n", '')
+  final_predecessor = active.split("\n  engine080-version-paired-translation-final:\n", 2).first.sub("          - engine080-version-paired-translation-final\n", '')
+  assert(W.verify_google_manual_route(original, final_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'engine080-version-paired-translation-final' &&", "true &&")) }
+  recovery_predecessor = final_predecessor.split("\n  engine080-version-paired-groq-recovery:\n", 2).first.sub("          - engine080-version-paired-groq-recovery\n", '')
   assert(W.verify_google_manual_route(original, recovery_predecessor))
   rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'engine080-version-paired-groq-recovery' &&", "true &&")) }
   resume_predecessor = recovery_predecessor.split("\n  engine080-version-paired-groq-resume:\n", 2).first.sub("          - engine080-version-paired-groq-resume\n", '')

@@ -43,6 +43,7 @@ on:
           - engine080-version-paired
           - engine080-version-paired-groq-resume
           - engine080-version-paired-groq-recovery
+          - engine080-version-paired-translation-final
 
 permissions:
   contents: read
@@ -1565,5 +1566,66 @@ jobs:
           path: |
             ${{ runner.temp }}/paired-live/
             ${{ runner.temp }}/paired-offline/
+          if-no-files-found: warn
+          retention-days: 30
+
+  engine080-version-paired-translation-final:
+    if: inputs.target == 'engine080-version-paired-translation-final' && github.ref == 'refs/heads/feat/engine-080-semantic-maturity' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [google, groq]
+    concurrency:
+      group: reasoning-harness-${{ matrix.provider }}-live
+      cancel-in-progress: false
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build fixed candidate bridge
+        run: |
+          set -euo pipefail
+          git diff --exit-code 4c17170a05feb0d4b2e3b6d2fe7becc6ca5f8cb0 HEAD -- crates Cargo.toml Cargo.lock
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/paired-target"
+          python3 evaluation/engine080-version-paired-v1/make_client.py .
+          cargo build --locked -p reasoning-harness-cli --example engine080_paired_bridge
+          cp "$CARGO_TARGET_DIR/debug/examples/engine080_paired_bridge" "$RUNNER_TEMP/candidate"
+          rm crates/reasoning-harness-cli/examples/engine080_paired_bridge.rs
+      - name: Rehearse exact archived replies and assessment request pins
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s evaluation/engine080-version-paired-v1 -p 'test_*.py' -v
+          python3 evaluation/engine080-version-paired-v1/translation_final.py --provider '${{ matrix.provider }}' --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/translation-offline"
+      - name: Assess only newly admitted translations after green CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ matrix.provider == 'google' && secrets.GEMINI_API_KEY || '' }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ matrix.provider == 'google' && secrets.ENGINE620_GEMINI_KEY_SHA256 || '' }}
+          GROQ_API_KEY: ${{ matrix.provider == 'groq' && secrets.GROQ_API_KEY || '' }}
+          ENGINE080_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          python3 evaluation/engine080-version-paired-v1/translation_final.py --live --provider '${{ matrix.provider }}' --candidate "$RUNNER_TEMP/candidate" --out "$RUNNER_TEMP/translation-live"
+      - name: Preserve limited assessment evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine080-translation-final-${{ matrix.provider }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/translation-live/
+            ${{ runner.temp }}/translation-offline/
           if-no-files-found: warn
           retention-days: 30

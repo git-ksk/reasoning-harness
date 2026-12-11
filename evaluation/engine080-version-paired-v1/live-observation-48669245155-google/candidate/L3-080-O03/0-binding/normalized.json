@@ -1,0 +1,1 @@
+{"text":"{\n  \"relation_binding\": \"exact\",\n  \"target_binding\": \"exact\"\n}","model":"gemini-3.5-flash-lite","usage":{"input_tokens":792,"output_tokens":23,"total_tokens":815},"provider_attempts":1,"finish_reason":"completed"}

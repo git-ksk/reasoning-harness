@@ -551,6 +551,31 @@ module WorkflowGovernance
         reviewed[path] = Digest::SHA256.hexdigest(lines.join("\n") + "\n")
       end
     end
+    # Complete latest paired archives, including real-source diagnostic.
+    # Keep the exact manifest/field contract, not a directory exemption.
+    {
+      '48669245155-google' => ['bdf10865600bf81b1b5a4423ab775c061a1d2108d8ac1db09ed92ccf72ed0a00', true],
+      '48694894504-groq' => ['5a5e8b3efa5ec9c34db732fbc59f6e4991f6a209716a50389f84da94806d97b6', false]
+    }.each do |identity, (digest, candidate_real)|
+      folder = "evaluation/engine080-version-paired-v1/live-observation-#{identity}"
+      raw = File.binread(File.join(root, folder, 'manifest.json'))
+      need(Digest::SHA256.hexdigest(raw) == digest, 'complete paired observation manifest changed')
+      manifest = JSON.parse(raw)
+      need(manifest['run_id'] == identity.split('-').first.to_i && manifest['files'].is_a?(Hash), 'complete paired observation identity')
+      %w[baseline candidate].each do |arm|
+        cases = (1..8).map { |i| format('L3-080-P%02d', i) } + (1..6).map { |i| format('L3-080-O%02d', i) }
+        cases << 'L3-080-doc-versioning-workflows' if arm == 'baseline' || candidate_real
+        cases.each do |id|
+          relative = "#{arm}/#{id}/result.json"
+          path = "#{folder}/#{relative}"
+          bytes = File.binread(File.join(root, path))
+          need(Digest::SHA256.hexdigest(bytes) == manifest['files'][relative], "complete paired observation changed: #{path}")
+          need(JSON.parse(bytes).dig('observation', 'assessment', 'policy_id') == term && bytes.scan(term).size == 1, "complete paired policy reference changed: #{path}")
+          lines = bytes.lines.map(&:chomp).select { |line| line.include?(term) }
+          reviewed[path] = Digest::SHA256.hexdigest(lines.join("\n") + "\n")
+        end
+      end
+    end
     {term => reviewed}
   end
   def self.verify_explicit_dependencies(root, expected)
@@ -794,7 +819,11 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == 'b27bf0505bdbbab2d348e52ed005b8f83a8201cd0c8ba6f65425bbd7fdbd6a92'
+    if Digest::SHA256.hexdigest(successor) == 'd138ce23c6ce15d1f48812090e32ba933c50c062047d6e62e0d986b3f90886bf'
+      predecessor, appended = successor.split("\n  engine080-version-paired-translation-final:\n", 2)
+      need(!appended.nil?, 'version paired translation final job missing')
+      verify_google_manual_route(original, predecessor.sub("          - engine080-version-paired-translation-final\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'b27bf0505bdbbab2d348e52ed005b8f83a8201cd0c8ba6f65425bbd7fdbd6a92'
       predecessor, appended = successor.split("\n  engine080-version-paired-groq-recovery:\n", 2)
       need(!appended.nil?, 'version paired Groq recovery job missing')
       verify_google_manual_route(original, predecessor.sub("          - engine080-version-paired-groq-recovery\n", ''))
