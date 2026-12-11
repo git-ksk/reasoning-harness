@@ -521,6 +521,38 @@ module WorkflowGovernance
       [term, reviewed]
     end
   end
+  # The paired observations use the legacy assessment policy identifier
+  # as data. They do not dispatch or depend on a retired workflow. Pin
+  # the complete manifest, each referenced result and the precise field.
+  ENGINE080_PAIRED_ARCHIVES = {
+    '48669245155' => ['268b715e1d317eb3676e7032c7425799da3bfaa9f3eb7745e14dc9791b38efb4', 3, 4],
+    '48678319445' => ['38edb54e897d67d7574baf2ccf7873e5e6df96e3832eef71917728da49d532e6', 5, 5]
+  }.freeze
+  def self.engine080_paired_non_route_references(root)
+    term = ['engine074', 'reference', 'v1'].join('-')
+    reviewed = {}
+    ENGINE080_PAIRED_ARCHIVES.each do |run, (digest, baseline_count, candidate_count)|
+      folder = "evaluation/engine080-version-paired-v1/live-observation-#{run}-groq"
+      raw = File.binread(File.join(root, folder, 'manifest.json'))
+      need(Digest::SHA256.hexdigest(raw) == digest, 'paired observation manifest changed')
+      manifest = JSON.parse(raw)
+      need(manifest['run_id'] == run.to_i && manifest['files'].is_a?(Hash), 'paired observation manifest identity')
+      expected_paths = {'baseline' => baseline_count, 'candidate' => candidate_count}.flat_map do |arm, count|
+        (1..count).map { |i| format('%s/L3-080-P%02d/result.json', arm, i) }
+      end
+      expected_paths.each do |relative|
+        path = "#{folder}/#{relative}"
+        bytes = File.binread(File.join(root, path))
+        need(Digest::SHA256.hexdigest(bytes) == manifest['files'][relative], "paired observation changed: #{path}")
+        result = JSON.parse(bytes)
+        need(result.dig('observation', 'assessment', 'policy_id') == term && bytes.scan(term).size == 1,
+             "paired observation policy reference changed: #{path}")
+        lines = bytes.lines.map(&:chomp).select { |line| line.include?(term) }
+        reviewed[path] = Digest::SHA256.hexdigest(lines.join("\n") + "\n")
+      end
+    end
+    {term => reviewed}
+  end
   def self.verify_explicit_dependencies(root, expected)
     names = explicit_retired_files(root, expected)
 
@@ -583,6 +615,7 @@ module WorkflowGovernance
     end
     operation_review = operation_076_non_route_references(root)
     cost_review = engine080_cost_non_route_references(root)
+    paired_review = engine080_paired_non_route_references(root)
     terms.uniq.each do |term|
       out, err, status = Open3.capture3('git', '-C', root, 'grep', '-l', '-F',
                                       '-e', term, '--',
@@ -599,7 +632,7 @@ module WorkflowGovernance
       end
       references -= rows.fetch(term, {}).fetch('frozen_file_references', {}).keys
       reviewed = allowed_names.fetch(term, {}).merge(rows.fetch(term, {}).fetch('non_route_file_references', {}))
-                              .merge(operation_review.fetch(term, {})).merge(cost_review.fetch(term, {}))
+                              .merge(operation_review.fetch(term, {})).merge(cost_review.fetch(term, {})).merge(paired_review.fetch(term, {}))
       need((references - reviewed.keys).empty?, "retained explicit-route consumer: #{term}: #{references.join(', ')}")
       references.each do |path|
         bytes = File.binread(File.join(root, path))

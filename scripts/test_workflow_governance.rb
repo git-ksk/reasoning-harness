@@ -208,6 +208,28 @@ test('engine080 reviewed archives permit exact bytes only') do
     rejects { W.engine080_cost_non_route_references(dir) }
   end
 end
+test('paired evaluation observations permit only pinned policy references') do
+  review = W.engine080_paired_non_route_references(W::ROOT)
+  assert(review.values.map(&:size) == [17])
+  Dir.mktmpdir do |dir|
+    paths = review.values.flat_map(&:keys)
+    manifests = W::ENGINE080_PAIRED_ARCHIVES.keys.map do |id|
+      "evaluation/engine080-version-paired-v1/live-observation-#{id}-groq/manifest.json"
+    end
+    (paths + manifests).each do |path|
+      target = File.join(dir, path)
+      FileUtils.mkdir_p(File.dirname(target))
+      FileUtils.cp(File.join(W::ROOT, path), target)
+    end
+    assert(W.engine080_paired_non_route_references(dir) == review)
+    path = paths.first
+    File.open(File.join(dir, path), 'a') { |f| f.puts ' ' }
+    rejects { W.engine080_paired_non_route_references(dir) }
+    FileUtils.cp(File.join(W::ROOT, path), File.join(dir, path))
+    File.open(File.join(dir, manifests.first), 'a') { |f| f.puts ' ' }
+    rejects { W.engine080_paired_non_route_references(dir) }
+  end
+end
 test('targeted retry only for exact provider-free pre-step cancellation') do
   sha = 'a' * 40
   run = {'headSha'=>sha, 'event'=>'pull_request', 'workflowName'=>'cli-platform-smoke',
