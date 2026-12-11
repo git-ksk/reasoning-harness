@@ -1,5 +1,7 @@
 # 製品ロードマップ: Reason CLI / Harness Engine
 
+**2026-12-11 — Engine 0.8.0 正式ソース公開完了：** [engine-v0.8.0](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.8.0) (`cb86482ce60c42aa8bd174957525cf2192bfbc8f`). 両モデルの限定構造評価7/14→14/14、根拠なし表示0、PR CI 23/23・main CI 22/22。#634/#665/#635完了（コスト最適化はno-op）、#666の実資料残課題はMilestone #18へ移管、Milestone #15完了。独立認定・CLI採用はHOLD。 [Acceptance](engine-0.8.0-release.ja.md).
+
 **2026-12-07 — Engine 0.7.6 ソース公開完了・ロードマップ整理：** [engine-v0.7.6](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.6)（`741b7b37aa5bf3e5b23ec28472e8637887546ec2`）。#658/#664完了、Milestone #17完了。限定開発評価に基づく公開で、研究上のHOLD_UNPAIREDと独立認定・CLI採用HOLDは不変。
 
 **2026-12-04 — Engine 0.7.5 ソース公開完了：** [engine-v0.7.5](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.5)（`d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9`）。[リリースノート](engine-0.7.5-release.ja.md)／Milestone #14完了（8/8）。限定L3初回観測PASS（正常4/4、不正出力0、送信前遮断2件、生成6→4回）。PR CI 23/23・main CI 22/22 PASS。CLI 0.5.5 / Engine 0.6.1は不変、独立認定・CLI採用は別トラック。
@@ -53,7 +55,7 @@
   Harness Engine 0.6.1
 
 最新の独立Engine source release:
-  Harness Engine 0.7.6 (`engine-v0.7.6`)
+  Harness Engine 0.8.0 (`engine-v0.8.0`)
 
 直近完了した統合:
   Reason CLI 0.5.4 -> Harness Engine 0.6.1 (#484)
@@ -67,9 +69,9 @@
 
 ## 次の開発 — 意味判定・推論効率と製品化
 
-- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15) — Engine 0.8.0。#634の挙動保持型責務分離、#665/#666の実証済み意味判定残課題、#635の実測に基づく推論コスト最適化。安全性・権限・引用・予算を維持。
-- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16) — Reason CLI 0.6.0。#531/#620の独立・provider品質受入後、#637で専用統合・互換性・配布検証。条件を満たす0.7.xは0.8.0を待たず採用可能。
-- [Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18) — バージョン未確定の条件付き研究#486/#488/#489/#491と任意の基盤改善#656。リリース必須条件ではない。旧#10/#12は移管による管理上の完了で、受入合格ではない。
+- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15) — **完了**。Engine 0.8.0正式公開。#634/#665/#635完了、#666の一般実資料残課題は#18へ移管。コスト削減は未実証。
+- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16) — Reason CLI 0.6.0。#531/#620の独立・provider品質受入後、#637で専用統合・互換性・配布検証。0.8.0の公開は独立受入合格やCLI採用を意味しない。
+- [Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18) — バージョン未確定の条件付き研究#486/#488/#489/#491/#666と任意の基盤改善#656。リリース必須条件ではない。旧#10/#12は移管による管理上の完了で、受入合格ではない。
 
 [L1–L4検証方針](engine-validation-policy.ja.md)を維持。後継の意味判定変更はL1/L2再現と観測前の受入条件固定から始め、必要に応じL3/L4を実施する。実モデルは別途明示承認・最新の無料枠確認が必要。未承認実測・凍結評価の再実行・有料fallbackは禁止。公開は自動ではない。
 

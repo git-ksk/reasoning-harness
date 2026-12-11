@@ -8,11 +8,11 @@
 
 ## 現在のリリース
 
-現在公開済みのCLIは **Reason CLI 0.5.5 / Harness Engine 0.6.1**。最新の独立Engineソースは **[Harness Engine 0.7.6](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.6)**。独立品質認定・CLI採用はHOLDのまま。
+現在公開済みのCLIは **Reason CLI 0.5.5 / Harness Engine 0.6.1**。最新の独立Engineソースは **[Harness Engine 0.8.0](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.8.0)**。独立品質認定・CLI採用はHOLDのまま。
 
 ```text
 公開済みCLI: Reason CLI 0.5.5 / Harness Engine 0.6.1
-最新Engine source release: Harness Engine 0.7.6 (`engine-v0.7.6`)
+最新Engine source release: Harness Engine 0.8.0 (`engine-v0.8.0`)
 ```
 
 `v0.4.2`はCLI / Engineが同じSemVerを共有したimmutableな最後のunified releaseです。`reason-v0.5.0`で最初のsplit general-use CLIをreleaseし、0.5.1 / 0.5.2 patch lineはEngine 0.4.2で進めました。`reason-v0.5.3`では独立acceptance済みのEngine 0.5.0を新しいCLI coordinateでadoptしました。
@@ -21,11 +21,11 @@
 
 ## 次の開発 — 意味判定・推論効率と製品化
 
-- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15) — Engine 0.8.0。#634の挙動保持型責務分離、#665/#666の実証済み意味判定残課題、#635の実測に基づく推論コスト最適化。安全性・権限・引用・予算を維持。
-- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16) — Reason CLI 0.6.0。#531/#620の独立・provider品質受入後、#637で専用統合・互換性・配布検証。条件を満たす0.7.xは0.8.0を待たず採用可能。
-- [Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18) — バージョン未確定の条件付き研究#486/#488/#489/#491と任意の基盤改善#656。リリース必須条件ではない。旧#10/#12は移管による管理上の完了で、受入合格ではない。
+- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15) — **完了**。Engine 0.8.0正式公開。#634/#665/#635完了、#666の一般実資料残課題は#18へ移管。コスト削減は未実証。
+- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16) — Reason CLI 0.6.0。#531/#620の独立・provider品質受入後、#637で専用統合・互換性・配布検証。0.8.0の公開は独立受入合格やCLI採用を意味しない。
+- [Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18) — バージョン未確定の条件付き研究#486/#488/#489/#491/#666と任意の基盤改善#656。リリース必須条件ではない。旧#10/#12は移管による管理上の完了で、受入合格ではない。
 
-詳細は[製品ロードマップ](product-roadmap.ja.md)と[0.7.6受入記録](engine-0.7.6-acceptance-658.md)。凍結観測・HOLD_UNPAIRED・正式品質ゲートは不変。
+詳細は[製品ロードマップ](product-roadmap.ja.md)と[0.8.0受入記録](engine-0.8.0-release.ja.md)。凍結観測・HOLD_UNPAIRED・正式品質ゲートは不変。
 
 ## 今できること
 

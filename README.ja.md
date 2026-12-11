@@ -73,18 +73,18 @@ HTTP 503とconnection error 7件は観測されていますが、それだけで
 
 ## クイックスタート
 
-現在公開済みのsplit CLIは **Reason CLI 0.5.3 / Harness Engine 0.5.0** のままです。最新の独立Engine source releaseは **Harness Engine 0.6.0**（`engine-v0.6.0`）で、既存CLIへretrofitしません。`reason-v0.5.3`は別のCLI adoption releaseまでEngine 0.5.0のままimmutableです。published native installerが通常のend-user pathです（provenance verificationのためGitHub CLI 2.93+が必要です）。
+現在公開済みのsplit CLIは **Reason CLI 0.5.5 / Harness Engine 0.6.1**。最新の独立Engineソースは **[Harness Engine 0.8.0](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.8.0)** で、配布済みCLIには未採用です。通常の利用には公開済みnative installerを使用します（provenance verificationにはGitHub CLI 2.93+が必要です）。
 
 macOS / Linux:
 
 ```bash
-curl -fsSL https://github.com/git-ksk/reasoning-harness/releases/download/reason-v0.5.3/install.sh | sh
+curl -fsSL https://github.com/git-ksk/reasoning-harness/releases/download/reason-v0.5.5/install.sh | sh
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://github.com/git-ksk/reasoning-harness/releases/download/reason-v0.5.3/install.ps1 | iex
+irm https://github.com/git-ksk/reasoning-harness/releases/download/reason-v0.5.5/install.ps1 | iex
 ```
 
 installer directoryが`PATH`に入っていることを確認したら（未設定の場合はinstallerが案内を表示します）、次を実行します。
@@ -97,10 +97,10 @@ Rust 1.88+がある場合はCLIを直接installすることもできます。
 
 ```bash
 cargo install --git https://github.com/git-ksk/reasoning-harness \
-  --tag reason-v0.5.3 --locked reasoning-harness-cli --bin reason
+  --tag reason-v0.5.5 --locked reasoning-harness-cli --bin reason
 ```
 
-standalone native archive、installer、`SHA256SUMS`、release provenance metadataは[Reason CLI v0.5.3 Release](https://github.com/git-ksk/reasoning-harness/releases/tag/reason-v0.5.3)から取得できます。`v0.4.2`はimmutableな最後のunified CLI/Engine historical releaseとして保持します。
+standalone native archive、installer、`SHA256SUMS`、release provenance metadataは[Reason CLI v0.5.5 Release](https://github.com/git-ksk/reasoning-harness/releases/tag/reason-v0.5.5)から取得できます。`v0.4.2`はimmutableな最後のunified CLI/Engine historical releaseとして保持します。
 
 自然文taskと、Harnessに明示的なstructured factとして扱わせたい根拠を渡します。
 
@@ -373,7 +373,7 @@ exact coordinateと保存済みraw evidenceは[Engine 0.5.0 final-v3 result](doc
 - **Harness Engine** — reasoning / correctness behaviorをversioning。
 - **Machine contract ID** — wire/schema compatibilityを独立してversioning。
 
-公開済みsplit CLIは **Reason CLI 0.5.4 / Harness Engine 0.6.1** です。独立Engineソースパッチは[Harness Engine 0.7.1](docs/engine-0.7.1-release.ja.md)で、マージ済み#512/#514/#515の修正を含みます。CLIへの採用は別リリースです。過去のCLI・Engine artifactは不変です。[Engine 0.7の採用範囲と保留中の作業](docs/engine-0.7.0-roadmap.ja.md)を参照してください。 [公開方針](docs/release-policy.ja.md)で、通常／候補の条件・0.x互換性・ソース／CLI配布を分けています。
+公開済みsplit CLIは **Reason CLI 0.5.5 / Harness Engine 0.6.1**。最新の独立Engineソースは[0.8.0](docs/engine-0.8.0-release.ja.md)です。独立認定・CLI採用は別工程で、過去の公開資産は不変です。[公開方針](docs/release-policy.ja.md)。
 
 詳しくは[バージョニング](docs/versioning.ja.md)と[Reason CLI 0.5.0 ロードマップ](docs/reason-cli-0.5-roadmap.ja.md)を参照してください。
 

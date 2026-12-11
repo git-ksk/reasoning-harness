@@ -8,11 +8,11 @@ For the preserved long-form provenance ledger, see [Project status history](proj
 
 ## Current release
 
-**Reason CLI 0.5.5 / Harness Engine 0.6.1** remains the published CLI. The latest independent Engine source release is **[Harness Engine 0.7.6](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.6)**. Independent certification and CLI adoption remain HOLD.
+**Reason CLI 0.5.5 / Harness Engine 0.6.1** remains the published CLI. The latest independent Engine source release is **[Harness Engine 0.8.0](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.8.0)**. Independent certification and CLI adoption remain HOLD.
 
 ```text
 Published CLI: Reason CLI 0.5.5 / Harness Engine 0.6.1
-Latest Engine source release: Harness Engine 0.7.6 (`engine-v0.7.6`)
+Latest Engine source release: Harness Engine 0.8.0 (`engine-v0.8.0`)
 ```
 
 `v0.4.2` remains the immutable final release where the CLI and Engine shared one SemVer coordinate. `reason-v0.5.0` shipped the first split general-use CLI, followed by the 0.5.1/0.5.2 patch line on Engine 0.4.2. `reason-v0.5.3` then adopted the independently accepted Engine 0.5.0 under a new CLI coordinate.
@@ -21,11 +21,11 @@ The central trust boundary remains unchanged: model output is an untrusted candi
 
 ## Next development — semantic quality, efficiency and product adoption
 
-- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15): Engine 0.8.0. #634 behavior-preserving responsibility separation, #665/#666 reproduced semantic residuals, and #635 measured inference-cost optimization. Preserve safety, authority, citations and budgets.
-- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16): Reason CLI 0.6.0. #531/#620 independent and provider quality gates precede #637 dedicated integration, compatibility and distribution. A qualifying 0.7.x can be adopted before 0.8.0.
-- [Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18): unscheduled conditional research #486/#488/#489/#491 and optional infrastructure #656, not release gates. Historical #10/#12 were administratively closed after transfer, not accepted as PASS.
+- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15): **complete**. Engine 0.8.0 released; #634/#665/#635 closed, #666 residual transferred to #18. No demonstrated cost reduction.
+- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16): Reason CLI 0.6.0. #531/#620 independent and provider quality gates precede #637 dedicated integration, compatibility and distribution. The 0.8.0 source release does not satisfy independent or CLI adoption gates by itself.
+- [Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18): unscheduled conditional research #486/#488/#489/#491/#666 and optional infrastructure #656, not release gates. Historical #10/#12 were administratively closed after transfer, not accepted as PASS.
 
-See the [product roadmap](product-roadmap.md) and [0.7.6 acceptance record](engine-0.7.6-acceptance-658.md). Frozen observations, HOLD_UNPAIRED and formal quality gates are unchanged.
+See the [product roadmap](product-roadmap.md) and [0.8.0 acceptance record](engine-0.8.0-release.md). Frozen observations, HOLD_UNPAIRED and formal quality gates are unchanged.
 
 ## What users can do today
 
