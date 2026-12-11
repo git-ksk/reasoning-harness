@@ -4,6 +4,10 @@ All notable product-facing changes to the `reason` CLI are recorded here. Resear
 
 The project follows semantic versioning for the executable, with the usual v0.x caveat that product interfaces are still being hardened. Machine-readable contract identities provide a stricter compatibility boundary than the executable version alone.
 
+## Harness Engine [0.8.1] — candidate
+
+- #672: bounded title and dated-document context handling with independently corroborated body facts; preserve conservative scope and bare-fact implication boundaries. Candidate only; [release scope](docs/engine-0.8.1-release.md).
+
 ## Harness Engine [0.8.0]
 
 - #634/#665/#666: separate launch/operation relevance responsibilities, recover bounded target-owned platform and operation coverage, and preserve source-bound Japanese nominal-role translations.

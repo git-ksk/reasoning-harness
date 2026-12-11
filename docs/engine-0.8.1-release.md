@@ -1,0 +1,7 @@
+# Harness Engine 0.8.1 — bounded documentary-context patch candidate
+
+Status: candidate, not yet published. Proposed normal Engine-only source patch after the existing release policy gates. Keep engine-v0.8.0 immutable; published Reason CLI 0.5.5 / Engine 0.6.1 and CLI distribution unchanged. Source checkout CLI 0.5.4 / Engine 0.8.1.
+
+Scope #672: permit a narrowly understood, target-owned launch-reference label or a factual title/heading corroborated by the original body, and a bounded single dated announcement structure. Publication dates are metadata, not event-date or freshness proof. Unknown or conflicting documentary scope, conditional/retracted/preview claims, title-only authority and support-only body for availability remain withheld. No new provider-specific branch, model stage or change to machine contract IDs. Preserve the bare-fact-only directional implication boundary; no broad real-document recall claim (#666 remains separate).
+
+Pre-coordinate self-reviewed candidate 24c892f8: original 29 and additional 13 synthetic controls all passed; 1023 Core tests passed, 0 failed, 2 ignored. These are developer-authored deterministic controls, not live-model or independent population evidence. The owner elected self-review for this bounded patch rather than a separate reviewer. Recheck the versioned integrated source; exact release PR CI and merged-main CI remain required by release policy. No new live calls planned for this narrow deterministic patch. Do not publish, retag, or claim CLI adoption before the respective gates are complete.
