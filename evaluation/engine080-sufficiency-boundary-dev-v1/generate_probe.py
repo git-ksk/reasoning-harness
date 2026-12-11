@@ -11,6 +11,7 @@ from pathlib import Path
 from uuid import uuid4
 import live
 from live import need, strict_json, write, sha
+from evaluation_provider_evidence import preserve_http, preserve_success, preserve_model_problem
 
 MODELS=(live.FLASH38_MODEL,live.HYDROGEN_MODEL)
 
@@ -33,7 +34,7 @@ def exchange(key,model,body,journal):
     def timeout(*_):raise TimeoutError('deadline')
     old=signal.signal(signal.SIGALRM,timeout);signal.alarm(65)
     try:
-        event('attempt_start');conn.request('POST',path,body=body,headers={'x-goog-api-key':key,'Content-Type':'application/json','Accept':'application/json'});r=conn.getresponse();event('http_headers',status_code=r.status);raw=r.read(1048577);event('http_response',status_code=r.status,body_bytes=len(raw));need(len(raw)<=1048576,'response_size');return r.status,raw
+        event('attempt_start');conn.request('POST',path,body=body,headers={'x-goog-api-key':key,'Content-Type':'application/json','Accept':'application/json'});r=conn.getresponse();event('http_headers',status_code=r.status);raw=r.read(1048577);event('http_response',status_code=r.status,body_bytes=len(raw));preserve_http(journal,r.status,raw);need(len(raw)<=1048576,'response_size');return r.status,raw
     finally:signal.alarm(0);signal.signal(signal.SIGALRM,old);conn.close()
 
 def classify(status,raw):
@@ -60,10 +61,10 @@ def run(wire,out):
     for model in MODELS:
         if results:time.sleep(15)
         try:
-            status,raw=exchange(key,model,body,out/(model+'.http.jsonl'));r=classify(status,raw)
-            if status==200:
-                # Responses contain only synthetic diagnostic data. Never store provider error bodies.
-                (out/(model+'.raw.json')).write_bytes(raw)
+            status,raw=exchange(key,model,body,out/(model+'.http.jsonl'))
+            if status==200:preserve_success(out/(model+'.raw.json'),raw)
+            r=classify(status,raw)
+            if status==200 and r.get('decision') is None:preserve_model_problem(out/(model+'.http.jsonl'),raw,'invalid_model_output')
         except Exception as exc:r={'reason':type(exc).__name__,'usage_unknown':True,'decision':None}
         results.append(dict(model=model,**r));write(out/(model+'.result.json'),results[-1])
         # These are independently authorized probes; a failure on one does not

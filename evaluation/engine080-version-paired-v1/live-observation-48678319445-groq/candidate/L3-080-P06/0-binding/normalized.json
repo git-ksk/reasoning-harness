@@ -1,0 +1,1 @@
+{"text":"{\"target_binding\":\"different\",\"relation_binding\":\"exact\"}","model":"openai/gpt-oss-120b","usage":{"input_tokens":883,"output_tokens":822,"total_tokens":1705},"provider_attempts":1,"finish_reason":"completed"}

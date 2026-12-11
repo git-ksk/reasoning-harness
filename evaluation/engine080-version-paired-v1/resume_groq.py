@@ -1,24 +1,21 @@
 """Continue the exact Groq version comparison without resending observed slots."""
 import argparse
-import http.client
 import json
 import os
 from pathlib import Path
 import re
-import signal
-import ssl
 import subprocess
 import time
-from uuid import uuid4
 import run
 from run import need, strict_json, write, sha
+from evaluation_provider_evidence import groq_exchange, preserve_success, GROQ_RESET
 
 PRIOR_RUN=48669245155
 PRIOR_HEAD='cbe703cf69df899ac951c438bd3e1e8997e01903'
 MANIFEST='268b715e1d317eb3676e7032c7425799da3bfaa9f3eb7745e14dc9791b38efb4'
 ARCHIVE=run.HERE/'live-observation-48669245155-groq'
 TARGET='engine080-version-paired-groq-resume'
-RESET='x-ratelimit-reset-tokens'
+RESET=GROQ_RESET
 TPM=8000
 
 
@@ -60,13 +57,7 @@ def pacing(rate,reserve):
 
 
 def exchange(key,body,journal):
-    conn=http.client.HTTPSConnection('api.groq.com',443,timeout=60,context=ssl.create_default_context());start=time.monotonic();cid=uuid4().hex
-    def event(kind,**kw):write(journal,dict(event=kind,call_id=cid,model=run.groq.MODEL,attempt=1,elapsed_ms=int((time.monotonic()-start)*1000),**kw),append=True)
-    def alarm(*_):raise TimeoutError('deadline')
-    old=signal.signal(signal.SIGALRM,alarm);signal.alarm(65)
-    try:
-        event('attempt_start');conn.request('POST','/openai/v1/chat/completions',body=body,headers={'Authorization':'Bearer '+key,'Content-Type':'application/json','Accept':'application/json'});r=conn.getresponse();h={k:r.getheader(k) for k in (*run.groq.RATE_KEYS,RESET)};event('http_headers',status_code=r.status,rate_headers=h);raw=r.read(1048577);event('http_response',status_code=r.status,body_bytes=len(raw));need(len(raw)<=1048576,'size');return r.status,raw,h,int((time.monotonic()-start)*1000)
-    finally:signal.alarm(0);signal.signal(signal.SIGALRM,old);conn.close()
+    return groq_exchange(key,body,journal,include_reset=True)
 
 
 class ResumeDriver:
@@ -90,7 +81,7 @@ class ResumeDriver:
         write(path/'pace.json',{'previous_rate_headers':self.rate,'reserve':reserve,'reserve_method':method,'reason':why,'wait_seconds':sleep});time.sleep(sleep);self.last=time.monotonic();self.calls+=1
         write(path/'dispatch.json',{'record':record,'body_sha256':sha(b)});(path/'wire.json').write_bytes(b)
         try:
-            status,raw,h,ms=exchange(self.key,b,path/'http.jsonl');self.rate=h;self.latency+=ms;self.last_response=time.monotonic();need(status==200 and run.groq.free_limits(h),'http_or_rate_guard');(path/'raw.json').write_bytes(raw);r=run.normalize('groq',strict_json(raw));self.tokens+=r['usage']['total_tokens'];need(self.prior['known_provider_tokens']+self.tokens<=run.MAX_TOKENS,'observed_budget');write(path/'normalized.json',r);need(r['usage']['total_tokens']<=reserve,'reserve_underestimated');return r
+            status,raw,h,ms=exchange(self.key,b,path/'http.jsonl');self.rate=h;self.latency+=ms;self.last_response=time.monotonic();need(status==200,'http_status');preserve_success(path/'raw.json',raw);need(run.groq.free_limits(h),'rate_guard');r=run.normalize('groq',strict_json(raw));self.tokens+=r['usage']['total_tokens'];write(path/'normalized.json',r);run.record_model_problem(path,raw,r);need(self.prior['known_provider_tokens']+self.tokens<=run.MAX_TOKENS,'observed_budget');need(r['usage']['total_tokens']<=reserve,'reserve_underestimated');return r
         finally:self.last_response=time.monotonic()
 
 
@@ -130,7 +121,7 @@ def main(args):
             for arm in ('baseline','candidate'):
                 r=run.observe(getattr(args,arm),run.groq.MODEL,row,hashes,args.out/arm/row['case']['id'],driver);real['arms'][arm]=run.measure(row,r)
                 if driver.stop:break
-    summary={'provider':'groq','arms':{k:aggregate(a) for k,a in reports.items()},'reused_physical_responses':driver.replayed,'new_physical_generation_attempts':driver.calls,'physical_generation_attempts':prior['physical_generation_attempts']+driver.calls,'known_provider_tokens':prior['known_provider_tokens']+driver.tokens,'new_known_provider_tokens':driver.tokens,'provider_latency_ms':prior['provider_latency_ms']+driver.latency,'operational_hold':driver.stop,'real_source':real,'semantic_review_pending':True,'release_accepted':False};write(args.out/'summary.json',summary);print(json.dumps(summary));return int(bool(driver.stop and args.live))
+    summary={'provider':'groq','arms':{k:aggregate(a) for k,a in reports.items()},'reused_physical_responses':driver.replayed,'new_physical_generation_attempts':driver.calls,'physical_generation_attempts':prior['physical_generation_attempts']+driver.calls,'known_provider_tokens':prior['known_provider_tokens']+driver.tokens,'new_known_provider_tokens':driver.tokens,'provider_latency_ms':prior['provider_latency_ms']+driver.latency,'operational_hold':driver.stop,'operational_failure':getattr(driver,'stop_evidence',None),'usage_may_be_incomplete':bool(getattr(driver,'stop_evidence',{}).get('usage_unknown')),'real_source':real,'semantic_review_pending':True,'release_accepted':False};write(args.out/'summary.json',summary);print(json.dumps(summary));return int(bool(driver.stop and args.live))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--baseline',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--live',action='store_true');raise SystemExit(main(p.parse_args()))

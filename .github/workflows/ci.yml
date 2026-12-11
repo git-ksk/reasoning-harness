@@ -54,6 +54,11 @@ jobs:
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - name: Test abstention diagnostics and archived observations (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_abstention_diagnostics.py -v
+      - name: Verify evaluation provider failure evidence and replay (provider-free)
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_provider_evidence.py -v
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-version-paired-v1 -p 'test_*.py' -v
       - name: Test offline evaluation checkpoint and archive replay (provider-free)
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_checkpoint.py -v
       - name: Test archived quality delta projection (provider-free)

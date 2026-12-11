@@ -1,22 +1,19 @@
 """Bounded cross-provider diagnostic on the original ten frozen requests."""
 import argparse
-import http.client
 import json
 import os
 from pathlib import Path
-import signal
-import ssl
 import subprocess
 import time
-from uuid import uuid4
 import live
 from live import need, strict_json, write, sha
+from evaluation_provider_evidence import groq_exchange as exchange, preserve_success, preserve_model_problem, GROQ_RATE_KEYS
 
 MODEL='openai/gpt-oss-120b'
 TARGET=live.CAUSAL+'-groq120b'
 FLASH36_RUN=48582348673
 FLASH36_HEAD='438bee0f7c3028925d986c2eef7ed473e68c5b1b'
-RATE_KEYS=('x-ratelimit-limit-requests','x-ratelimit-limit-tokens','x-ratelimit-remaining-requests','x-ratelimit-remaining-tokens')
+RATE_KEYS=GROQ_RATE_KEYS
 
 def body_for(raw):
     w=strict_json(raw);c=w['generation_config'];f=w['response_format'];need(w['model']==live.MODEL and c=={'max_output_tokens':192,'seed':74001,'temperature':1.0} and w['store'] is False and f['mime_type']=='application/json','source')
@@ -29,15 +26,6 @@ def prepare(wire):
     for (slot,raw),pin in zip(rows,p['slots']):
         b=body_for(raw);need(pin=={'slot':slot['slot'],'source_wire_sha256':sha(raw),'wire_sha256':sha(b),'wire_bytes':len(b)},'wire_pin');result.append((pin,b))
     return result
-
-def exchange(key,body,journal):
-    conn=http.client.HTTPSConnection('api.groq.com',443,timeout=60,context=ssl.create_default_context());start=time.monotonic();cid=uuid4().hex
-    def event(kind,**kw):write(journal,dict(event=kind,call_id=cid,model=MODEL,attempt=1,elapsed_ms=int((time.monotonic()-start)*1000),**kw),append=True)
-    def alarm(*_):raise TimeoutError('deadline')
-    old=signal.signal(signal.SIGALRM,alarm);signal.alarm(65)
-    try:
-        event('attempt_start');conn.request('POST','/openai/v1/chat/completions',body=body,headers={'Authorization':'Bearer '+key,'Content-Type':'application/json','Accept':'application/json'});r=conn.getresponse();h={k:r.getheader(k) for k in RATE_KEYS};event('http_headers',status_code=r.status,rate_headers=h);raw=r.read(1048577);event('http_response',status_code=r.status,body_bytes=len(raw));need(len(raw)<=1048576,'size');return r.status,raw,h,int((time.monotonic()-start)*1000)
-    finally:signal.alarm(0);signal.signal(signal.SIGALRM,old);conn.close()
 
 def free_limits(h):
     return h.get(RATE_KEYS[0])=='1000' and h.get(RATE_KEYS[1])=='8000' and all(isinstance(h.get(k),str) and h[k].isascii() and h[k].isdigit() for k in RATE_KEYS[2:])
@@ -63,8 +51,10 @@ def run(wire,out):
             if not need_budget:reason='observed_remaining_limit_guard';break
         last=time.monotonic();slot=pin['slot'];write(out/(slot+'.dispatch.json'),pin)
         try:
-            status,raw,h,ms=exchange(key,body,out/(slot+'.http.jsonl'));r=classify(status,raw);r.update(rate_headers=h,latency_ms=ms)
-            if status==200:(out/(slot+'.raw.json')).write_bytes(raw)
+            status,raw,h,ms=exchange(key,body,out/(slot+'.http.jsonl'))
+            if status==200:preserve_success(out/(slot+'.raw.json'),raw)
+            r=classify(status,raw);r.update(rate_headers=h,latency_ms=ms)
+            if status==200 and r.get('decision') is None:preserve_model_problem(out/(slot+'.http.jsonl'),raw,'invalid_model_output')
         except Exception as exc:r={'decision':None,'usage_unknown':True,'reason':type(exc).__name__}
         r['slot']=slot;results.append(r);write(out/(slot+'.result.json'),r)
         total+=r.get('total_tokens',0)

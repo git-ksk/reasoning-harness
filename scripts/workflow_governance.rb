@@ -915,6 +915,10 @@ module WorkflowGovernance
     ci, = parse(File.binread(File.join(root, '.github/workflows/ci.yml')))
     steps = ci['jobs']['rust']['steps']
     need(steps.count { |step| step == {
+      'name' => 'Verify evaluation provider failure evidence and replay (provider-free)',
+      'run' => "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_provider_evidence.py -v\nPYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v\nPYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-version-paired-v1 -p 'test_*.py' -v\n"
+    } } == 1, 'evaluation provider evidence regression gate missing or changed')
+    need(steps.count { |step| step == {
       'name' => 'Verify immutable practical first-observation archives (provider-free)',
       'run' => 'python3 scripts/verify_engine07_realworld_results.py'
     } } == 1, 'consolidated archive verification missing or changed')

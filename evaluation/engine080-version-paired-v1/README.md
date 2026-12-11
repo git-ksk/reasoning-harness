@@ -54,3 +54,37 @@ Prior and new calls share the same original 120-call/120000-token cap.
 Current daily token headroom remains unknown; no billing changes. Gemini
 is not repeated. Real source remains hash-pinned and may be held if the
 source changes, tokenizer is unavailable, or budget is insufficient.
+
+## Evaluation evidence regression gate
+
+The continuation (48678319445) reused 15 observed responses and obtained
+six more before a single HTTP 400 (P06 candidate qualification). Total
+physical attempts 22, successful responses 21, known tokens 30984. The
+error body was discarded by the old status gate; its 202-byte length is
+recorded, but its cause and billed usage are unknown. The immutable
+archive is pinned by SHA-256
+`38edb54e897d67d7574baf2ccf7873e5e6df96e3832eef71917728da49d532e6`.
+Never infer the error classification retroactively or resend successful
+observations. A new explicitly admitted continuation is needed; this
+infrastructure repair does not authorize a provider call.
+
+All active 0.8 diagnostic/paired Groq paths use the shared one-shot
+transport and evidence recorder in `scripts/evaluation_provider_evidence.py`.
+Google Interactions and GenerateContent use the same recorder before
+response gates. HTTP errors retain status, captured length and SHA-256,
+allowlisted provider code/type/status and diagnostic message fragments,
+truncation, failed-generation presence and reported usage (or unknown).
+Arbitrary error text, echoed inputs, credentials and failed generation
+content are deliberately not published; an unknown error may remain
+unclassified. HTTP-200 invalid envelopes and model outputs have distinct
+records. Guarded-but-undispatched slots are not unknown billed attempts.
+The paired driver accounts valid reported usage on failed calls once and
+keeps physical evidence separate from logical results. Historical archives
+and all request/model/Engine/scoring pins are unchanged.
+
+Normal PR CI has a provider-free mandatory failure-evidence regression
+step guarded by workflow governance. Tests exercise actual transport
+callers with mocked HTTPS, HTTP 400/401/402/429/503, oversized and invalid
+responses, timeout, secret omission, no retries, known vs unknown usage,
+and prior archive integrity. The prior 15-response replay is reproduced
+without network calls. No paid fallback, quota or release policy change.

@@ -12,7 +12,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from evaluation_checkpoint import need, strict_json
-from evaluation_signed_numeric_live import exchange, write, key_matches
+from evaluation_signed_numeric_live import exchange, write, key_matches, MAX_RESPONSE_BYTES
+from evaluation_provider_evidence import preserve_http, preserve_success, preserve_model_problem
 from evaluation_failure_policy import Failure, Usage, Action, action
 
 MODEL = 'gemini-3.5-flash-lite'
@@ -360,9 +361,9 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
     write(out/'execution.json',{'run_id':current,'head':head,'model':model,'revision':None if hydrogen or flash38 or flash36 else REVISION,'wire_sha256':FLASH36_PINS_SHA if flash36 else FLASH38_PINS_SHA if flash38 else HYDROGEN_PINS_SHA if hydrogen else CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else WIRE_SHA,'plan_sha256':FLASH36_PINS_SHA if flash36 else FLASH38_PINS_SHA if flash38 else HYDROGEN_PINS_SHA if hydrogen else CAUSAL_PINS_SHA if causal else AUDITED_PINS_SHA if audited else COMPLEX_PINS_SHA if complex else EXPANDED_PINS_SHA if expanded else REVISED_PINS_SHA if revised else PINS_SHA,'credential_binding':True,'max_attempts':len(rows)+1,'no_retry_or_fallback':True,'continuation_of':FIRST_RUN if continuation else AUDITED_REMAINDER_RUN if audited_recovery else AUDITED_RUN if audited_remainder else None,'revised_diagnostic':revised,'expanded_diagnostic':expanded,'complex_diagnostic':complex,'audited_diagnostic':audited,'audited_remainder':audited_remainder,'audited_recovery':audited_recovery,'causal_diagnostic':causal,'hydrogen_comparison':hydrogen,'flash38_comparison':flash38,'flash36_comparison':flash36,'explicit_replay_slots':['A-X04-sufficiency','A-X10-sufficiency'] if audited_recovery else []})
     start=time.monotonic(); last=start; attempted=metadata=total=output=0; replies=dict(previous); terminal=[]; reason=None; pending=None
     def send(slot,method,path,body):
-        raw,events=exchange(key,method,path,body,lambda e:write(out/(slot+'.http.jsonl'),e,append=True),model=model)
+        raw,events=exchange(key,method,path,body,lambda e:write(out/(slot+'.http.jsonl'),e,append=True),model=model,response_observer=lambda status,raw:preserve_http(out/(slot+'.http.jsonl'),status,raw,max_body=MAX_RESPONSE_BYTES))
         need([e['event'] for e in events]==['attempt_start','http_headers','http_response'] and len({e['call_id'] for e in events})==1,'http_evidence')
-        with (out/(slot+'.raw.json')).open('xb') as f: f.write(raw);f.flush();os.fsync(f.fileno())
+        preserve_success(out/(slot+'.raw.json'),raw)
         return strict_json(raw)
     try:
         metadata=1
@@ -378,6 +379,7 @@ def run(out,wire,scorer,*,continuation=False,revised=False,expanded=False,comple
             u,text,problem=parse_reply(data,slot['stage'],model=model);total+=u.total_tokens;output+=u.output_tokens
             need(total+(first['known_total_tokens']+(32000 if audited_recovery else 16000) if first else 0)<=MAX_TOTAL and output<=len(rows)*CAP,'observed_budget')
             if problem:
+                preserve_model_problem(out/(pending+'.http.jsonl'),(out/(pending+'.raw.json')).read_bytes(),'invalid_model_output')
                 need(action(Failure.MODEL_OUTPUT,u)==Action.CONTINUE,'failure_policy')
             else: replies[pending]=text
             item={'slot':pending,'state':'failed' if problem else 'parsed','reason':problem,'total_tokens':u.total_tokens,'input_tokens':data['usage']['total_input_tokens'],'output_tokens':u.output_tokens,'latency_ms':int((time.monotonic()-last)*1000)}

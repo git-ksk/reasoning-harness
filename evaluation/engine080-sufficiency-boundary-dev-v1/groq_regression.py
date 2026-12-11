@@ -8,6 +8,7 @@ import time
 import live
 import groq_strict_compare as g
 from live import need, strict_json, write, sha
+from evaluation_provider_evidence import preserve_success, preserve_model_problem
 
 RUN=48594625909
 HEAD='3a33b9df2bff94fa0318455fb4c5a98876a825b9'
@@ -40,8 +41,10 @@ def run(wire,out):
             if int(h[g.RATE_KEYS[3]])<conservative or int(h[g.RATE_KEYS[2]])<1:reason='observed_remaining_limit_guard';break
         last=time.monotonic();slot=pin['slot'];write(out/(slot+'.dispatch.json'),pin)
         try:
-            status,raw,h,ms=g.exchange(key,body,out/(slot+'.http.jsonl'));r=g.classify(status,raw);r.update(rate_headers=h,latency_ms=ms)
-            if status==200:(out/(slot+'.raw.json')).write_bytes(raw)
+            status,raw,h,ms=g.exchange(key,body,out/(slot+'.http.jsonl'))
+            if status==200:preserve_success(out/(slot+'.raw.json'),raw)
+            r=g.classify(status,raw);r.update(rate_headers=h,latency_ms=ms)
+            if status==200 and r.get('decision') is None:preserve_model_problem(out/(slot+'.http.jsonl'),raw,'invalid_model_output')
         except Exception as exc:r={'decision':None,'usage_unknown':True,'reason':type(exc).__name__}
         r['slot']=slot;results.append(r);write(out/(slot+'.result.json'),r);total+=r.get('total_tokens',0)
         if r.get('http_status')!=200 or not g.free_limits(r.get('rate_headers',{})):reason='http_or_free_limit_guard';break

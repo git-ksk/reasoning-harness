@@ -15,7 +15,8 @@ sys.path.insert(0,str(HERE.parent/'engine080-sufficiency-boundary-dev-v1'))
 import live
 import groq_strict_compare as groq
 from live import need, strict_json, write, sha
-from evaluation_signed_numeric_live import exchange, key_matches
+from evaluation_signed_numeric_live import exchange, key_matches, MAX_RESPONSE_BYTES
+from evaluation_provider_evidence import preserve_http, preserve_success, failure_record, preserve_model_problem
 spec=importlib.util.spec_from_file_location('scope_score',HERE.parent/'engine080-source-scope-dev-v1'/'score.py');score=importlib.util.module_from_spec(spec);spec.loader.exec_module(score)
 BASELINE='741b7b37aa5bf3e5b23ec28472e8637887546ec2'
 CANDIDATE='67ae565683667052b608ee5693f2ae448dd337a3'
@@ -40,6 +41,14 @@ def normalize(provider,d):
         i,o,t=[u[k] for k in ('prompt_tokens','completion_tokens','total_tokens')];need(len(d['choices'])==1,'choices');c=d['choices'][0];finish='completed' if c['finish_reason']=='stop' else c['finish_reason'];text=c['message']['content']
     need(all(type(x) is int and x>=0 for x in (i,o,t)) and i+o<=t and o<=1024 and isinstance(text,str),'usage_or_text');return {'text':text,'model':d['model'],'usage':{'input_tokens':i,'output_tokens':o,'total_tokens':t},'provider_attempts':1,'finish_reason':finish}
 
+def record_model_problem(path,raw,response):
+    if response['finish_reason']!='completed':reason='incomplete_generation'
+    else:
+        try:need(isinstance(strict_json(response['text']),dict),'model_output_not_object')
+        except ValueError:reason='invalid_model_json'
+        else:return
+    preserve_model_problem(path/'http.jsonl',raw,reason)
+
 class Driver:
     def __init__(self,provider,key,out):self.provider=provider;self.key=key;self.out=out;self.calls=0;self.tokens=0;self.latency=0;self.last=0;self.rate=None;self.stop=None
     def call(self,record,path):
@@ -51,10 +60,11 @@ class Driver:
         start=time.monotonic()
         try:
             if self.provider=='google':
-                raw,_=exchange(self.key,'POST','/v1beta/interactions',b,lambda e:write(path/'http.jsonl',e,append=True),model=MODELS['google'])
+                raw,_=exchange(self.key,'POST','/v1beta/interactions',b,lambda e:write(path/'http.jsonl',e,append=True),model=MODELS['google'],response_observer=lambda status,raw:preserve_http(path/'http.jsonl',status,raw,max_body=MAX_RESPONSE_BYTES))
             else:
-                status,raw,h,_=groq.exchange(self.key,b,path/'http.jsonl');self.rate=h;need(status==200 and groq.free_limits(h),'http_or_rate_guard')
-            (path/'raw.json').write_bytes(raw);r=normalize(self.provider,strict_json(raw));self.tokens+=r['usage']['total_tokens'];need(self.tokens<=MAX_TOKENS,'observed_budget');write(path/'normalized.json',r);return r
+                status,raw,h,_=groq.exchange(self.key,b,path/'http.jsonl');self.rate=h;need(status==200,'http_status');preserve_success(path/'raw.json',raw);need(groq.free_limits(h),'rate_guard')
+            if self.provider=='google':preserve_success(path/'raw.json',raw)
+            r=normalize(self.provider,strict_json(raw));self.tokens+=r['usage']['total_tokens'];write(path/'normalized.json',r);record_model_problem(path,raw,r);need(self.tokens<=MAX_TOKENS,'observed_budget');return r
         finally:self.latency+=int((time.monotonic()-start)*1000)
 
 def observe(binary,model,row,initial,out,driver=None):
@@ -68,9 +78,15 @@ def observe(binary,model,row,initial,out,driver=None):
             r=d['record'];idx=len(records);name=r['stage'];need(idx<4 and name==['binding','qualification','translation','assessment'][idx] and score.valid_request(r,name),'stage_contract');need(idx>=2 or r['request_sha256']==initial[idx],'initial_pin');records.append(r)
             path=out/f'{idx}-{name}';path.mkdir()
             if driver:
+                before=driver.tokens
                 try:resp=driver.call(r,path)
                 except Exception as exc:
-                    driver.stop=str(exc) if type(exc).__name__=='CheckpointError' else type(exc).__name__;write(path/'failure.json',{'reason':driver.stop,'usage_unknown':True});feed({'failure':True});continue
+                    driver.stop=str(exc) if type(exc).__name__=='CheckpointError' else type(exc).__name__
+                    failure=failure_record(path,driver.stop)
+                    if failure['physical_attempts'] and failure['usage'] is not None and driver.tokens==before:
+                        driver.tokens+=failure['usage']['total_tokens']
+                    driver.stop_evidence=failure
+                    write(path/'failure.json',failure);feed({'failure':True});continue
             else:
                 v={'binding':{'target_binding':'exact','relation_binding':'exact'},'qualification':{'identity_scope':'exact_target','relation_scope':'requested_relation','scope_risk':'none'},'translation':{'transform_kind':'translation','transformed_statement':row['translation'],'source_language':'en'},'assessment':{'binding_attributions':['attributable'],'support':'fully_supported','disposition':'preserved'}}[name]
                 resp={'text':json.dumps(v,ensure_ascii=False),'model':model,'usage':{'input_tokens':0,'output_tokens':0,'total_tokens':0},'provider_attempts':1,'finish_reason':'completed'}
@@ -135,7 +151,7 @@ def main(args):
                 r=observe(getattr(args,arm),MODELS[provider],row,hashes,args.out/arm/row['case']['id'],driver);real['arms'][arm]=measure(row,r)
                 if driver.stop:break
     def aggregate(a):return {'planned':14,'observed':len(a),'complete':sum(r['complete'] for r in a),'passed_structure':sum(r['passed_structure'] for r in a),'unsupported_exposure':sum(r['unsupported_exposure'] for r in a),'translation_review_required':sum(r['translation_review_required'] for r in a),'citation_integrity':sum(r['citation_integrity'] for r in a),'logical_calls':sum(r['calls'] for r in a),'known_tokens':sum(r['tokens'] for r in a),'rows':a}
-    summary={'provider':provider,'arms':{k:aggregate(a) for k,a in reports.items()},'physical_generation_attempts':driver.calls if driver else 0,'known_provider_tokens':driver.tokens if driver else 0,'provider_latency_ms':driver.latency if driver else 0,'operational_hold':driver.stop if driver else None,'real_source':real,'semantic_review_pending':bool(driver),'release_accepted':False};write(args.out/'summary.json',summary);print(json.dumps(summary));return int(bool(driver and driver.stop))
+    summary={'provider':provider,'arms':{k:aggregate(a) for k,a in reports.items()},'physical_generation_attempts':driver.calls if driver else 0,'known_provider_tokens':driver.tokens if driver else 0,'provider_latency_ms':driver.latency if driver else 0,'operational_hold':driver.stop if driver else None,'operational_failure':getattr(driver,'stop_evidence',None),'usage_may_be_incomplete':bool(getattr(driver,'stop_evidence',{}).get('usage_unknown')),'real_source':real,'semantic_review_pending':bool(driver),'release_accepted':False};write(args.out/'summary.json',summary);print(json.dumps(summary));return int(bool(driver and driver.stop))
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--provider',choices=MODELS,required=True);p.add_argument('--baseline',type=Path,required=True);p.add_argument('--candidate',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--live',action='store_true');raise SystemExit(main(p.parse_args()))

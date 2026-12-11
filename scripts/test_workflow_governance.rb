@@ -82,6 +82,9 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify historical MCP identity adoption contracts (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 49656e83316bdfc1dfe4cc4b84b75eab264924f9\n          bash scripts/verify_mcp_identity_adoption.sh\n      - name: Validate cross-model concurrency policy"))
     File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify frozen practical evaluation scoring (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 107c05dc3f2ffe20ea2116db84a69e57e85a1389 7432710f61d747595cb8498aa2dea9e44d2ff7fb\n          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_realworld.py\n      - name: Validate cross-model concurrency policy"))
     File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify frozen CLI admission chain (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 7073471d7490c64841200ae9ddaf252317c34721 dcf95657c6d61c40ab21f921ced441085236c50c 76dde2887d5110d8606cfd449ededabe6258ed36 6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98\n          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_cli_routes.py\n      - name: Validate cross-model concurrency policy"))
+    provider_gate = File.read(File.join(W::ROOT, '.github/workflows/ci.yml'))[/^      - name: Verify evaluation provider failure evidence and replay \(provider-free\)\n(?:^        [^\n]*\n|^          [^\n]*\n)+/]
+    assert(provider_gate && provider_gate.include?('test_evaluation_provider_evidence.py'))
+    File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', provider_gate + '      - name: Validate cross-model concurrency policy'))
     original = File.read(ci)
     File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
     assert(W.verify(dir, manifest, retirements: retirements).values.sum == 18)
@@ -100,6 +103,8 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     altered_retirements = Marshal.load(Marshal.dump(retirements))
     altered_retirements['retired'].pop
     rejects { W.verify(dir, manifest, retirements: altered_retirements) }
+    File.write(ci, original.sub('test_evaluation_provider_evidence.py', 'test_evaluation_checkpoint.py'))
+    rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original.sub('cargo fmt --check', 'echo skipped'))
     rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original.lines.reject { |line| line.include?('test_evaluation_checkpoint.py') }.join)

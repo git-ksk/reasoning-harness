@@ -95,7 +95,7 @@ def expiry(att):
     need(utc() < dt.datetime.fromisoformat(att["expires_utc"]), "admission_expired")
 
 
-def exchange(key, method, path, body, record, *, model=MODEL):
+def exchange(key, method, path, body, record, *, model=MODEL, response_observer=None):
     """Exactly one TLS connection; no proxy, redirect, retry or fallback."""
     need(model in (MODEL, "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash"), "model_allowlist")
     need((method,path) in {("GET","/v1beta/models/"+model),("POST","/v1beta/interactions")},
@@ -125,6 +125,7 @@ def exchange(key, method, path, body, record, *, model=MODEL):
         event("http_headers",status_code=reply.status)
         raw = reply.read(MAX_RESPONSE_BYTES+1)
         event("http_response",status_code=reply.status)
+        if response_observer is not None: response_observer(reply.status, raw)
         need(reply.status == 200 and len(raw) <= MAX_RESPONSE_BYTES,"http_status_or_size")
         return raw,events
     finally:
