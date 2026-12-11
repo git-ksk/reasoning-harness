@@ -604,6 +604,7 @@ pub(super) fn platform_launch_relation_v17(
     // Closed structural roles, not an allowlist of absence-of-risk words.
     // Unknown governing context and structured metadata still fail closed.
     let mut bodies = Vec::new();
+    let mut has_documentary_context = false;
     for signal in candidate.signals.iter().filter(|signal| {
         matches!(
             signal.kind,
@@ -612,6 +613,7 @@ pub(super) fn platform_launch_relation_v17(
     }) {
         let raw = signal.text.as_str();
         let body = if raw.trim_start().starts_with('#') {
+            has_documentary_context = true;
             let Some(body) = dated_platform_document(raw, policy, &target, &platform) else {
                 return Some(false);
             };
@@ -647,12 +649,13 @@ pub(super) fn platform_launch_relation_v17(
     // Existing governing-context guards still apply. Do not infer complete
     // governing scope from a heading/title merely because it lacks known
     // blocking words. Full contextual interpretation is a successor task.
-    let bare_fact = candidate.signals.iter().all(|signal| {
-        matches!(
-            signal.kind,
-            EvidenceRelevanceSignalKind::Excerpt | EvidenceRelevanceSignalKind::Fact
-        )
-    });
+    let bare_fact = !has_documentary_context
+        && candidate.signals.iter().all(|signal| {
+            matches!(
+                signal.kind,
+                EvidenceRelevanceSignalKind::Excerpt | EvidenceRelevanceSignalKind::Fact
+            )
+        });
     let requested_scope = exact_platform_scope(&platform);
     let mut proven = false;
     for body in bodies {
