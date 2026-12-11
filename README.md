@@ -73,18 +73,18 @@ That distinction is the product: **useful AI output without letting model confid
 
 ## Quickstart
 
-The current published split CLI is **Reason CLI 0.5.4 on Harness Engine 0.6.1**. The separate Engine source release is `engine-v0.6.1`; previously published `reason-v0.5.3` remains immutable on Engine 0.5.0. Published native installers are the normal end-user path (GitHub CLI 2.93+ is required for provenance verification).
+The current published split CLI is **Reason CLI 0.5.5 on Harness Engine 0.6.1**. The latest independent Engine source release is **[Harness Engine 0.8.0](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.8.0)**; it has not been adopted into the distributed CLI. Published native installers are the normal end-user path (GitHub CLI 2.93+ is required for provenance verification).
 
 macOS / Linux:
 
 ```bash
-curl -fsSL https://github.com/git-ksk/reasoning-harness/releases/download/reason-v0.5.4/install.sh | sh
+curl -fsSL https://github.com/git-ksk/reasoning-harness/releases/download/reason-v0.5.5/install.sh | sh
 ```
 
 Windows PowerShell:
 
 ```powershell
-irm https://github.com/git-ksk/reasoning-harness/releases/download/reason-v0.5.4/install.ps1 | iex
+irm https://github.com/git-ksk/reasoning-harness/releases/download/reason-v0.5.5/install.ps1 | iex
 ```
 
 Once the installer directory is on `PATH` (the installer prints guidance when it is not), run:
@@ -97,10 +97,10 @@ With Rust 1.88+ you can also install the CLI directly:
 
 ```bash
 cargo install --git https://github.com/git-ksk/reasoning-harness \
-  --tag reason-v0.5.4 --locked reasoning-harness-cli --bin reason
+  --tag reason-v0.5.5 --locked reasoning-harness-cli --bin reason
 ```
 
-Standalone native archives, installers, `SHA256SUMS`, and release provenance metadata are available from the [Reason CLI v0.5.4 release](https://github.com/git-ksk/reasoning-harness/releases/tag/reason-v0.5.4). `v0.4.2` remains the immutable final unified CLI/Engine historical release.
+Standalone native archives, installers, `SHA256SUMS`, and release provenance metadata are available from the [Reason CLI v0.5.5 release](https://github.com/git-ksk/reasoning-harness/releases/tag/reason-v0.5.5). `v0.4.2` remains the immutable final unified CLI/Engine historical release.
 
 Give `reason` a natural-language task plus evidence you actually want the Harness to treat as a structured fact:
 
@@ -365,7 +365,7 @@ From the next product line onward:
 - **Harness Engine** versions reasoning/correctness behavior.
 - **Machine contract IDs** version wire/schema compatibility independently.
 
-The published split CLI line remains **Reason CLI 0.5.4 on Harness Engine 0.6.1**. The independent source Engine was adopted under a separate CLI release; `reason-v0.5.3` artifacts remain immutable on Engine 0.5.0. Earlier CLI artifacts, including `reason-v0.5.2` on Engine 0.4.2, remain immutable.
+The published split CLI remains **Reason CLI 0.5.5 on Harness Engine 0.6.1**. The latest independent source release is [Engine 0.8.0](docs/engine-0.8.0-release.md); independent acceptance and CLI adoption are separate. Earlier CLI assets remain immutable.
 
 The independent Engine source patch is [Harness Engine 0.7.1](docs/engine-0.7.1-release.md), including the merged #512/#514/#515 corrections. It does not change published CLI binaries. See [versioning](docs/versioning.md), the [Reason CLI roadmap](docs/reason-cli-0.5-roadmap.md), and the [Engine 0.7 scope and deferred work](docs/engine-0.7.0-roadmap.md). [Release policy](docs/release-policy.md) separates normal/candidate readiness from v0.x compatibility and source/CLI distribution.
 

@@ -1,5 +1,9 @@
 # Product roadmap: Reason CLI and Harness Engine
 
+**2026-12-11 — Engine 0.8.0 source release complete:** [engine-v0.8.0](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.8.0) (`cb86482ce60c42aa8bd174957525cf2192bfbc8f`). Scoped structural comparison 7/14 → 14/14 for each model, zero unsupported exposures; PR CI 23/23, main CI 22/22. #634/#665/#635 closed (cost optimization no-op), #666 real-document residual transferred to milestone #18, milestone #15 closed. Independent certification and CLI adoption remain HOLD. [Acceptance](engine-0.8.0-release.md).
+
+**2026-12-07 — Engine 0.7.6 source release and roadmap reconciliation:** [engine-v0.7.6](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.6) at `741b7b37aa5bf3e5b23ec28472e8637887546ec2`. #658/#664 and milestone #17 complete. Scoped development evidence supports publication; research HOLD_UNPAIRED and independent certification/CLI adoption HOLD remain unchanged.
+
 **2026-12-04 — Engine 0.7.5 source release complete:** [engine-v0.7.5](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.5) at `d401e05c8e2e7c88cc5fda3ee0adfbb6de50e5e9`. [Release notes](engine-0.7.5-release.md); milestone #14 closed (8/8). Focused L3 first observation passed (4/4 faithful, zero unsafe, two pre-dispatch blocks; 6→4 generations). PR CI 23/23 and main CI 22/22 PASS. CLI 0.5.5 / Engine 0.6.1 unchanged; independent certification and CLI adoption remain separate.
 
 **2026-12-02 — Engine 0.7.4 source release complete:** [engine-v0.7.4](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.4) at `40491cf7c0d24bd64cabf2748d3efee09c7a1c6c`. Scoped development result: 2/8 on 0.7.3 to 8/8 (six exact replays and two new observations, not independent certification), zero false admissions. Next: milestone #14 diagnostic and evaluation maturity. Published CLI 0.5.5 / Engine 0.6.1 unchanged.
@@ -51,7 +55,7 @@ Published split CLI:
   Harness Engine 0.6.1
 
 Latest independent Engine source release:
-  Harness Engine 0.7.5 (`engine-v0.7.5`)
+  Harness Engine 0.8.0 (`engine-v0.8.0`)
 
 Latest completed integration:
   Reason CLI 0.5.4 -> Harness Engine 0.6.1 (#484)
@@ -65,12 +69,11 @@ Final unified historical release:
 
 ## Next development — semantic quality, efficiency and product adoption
 
-- [Milestone #17](https://github.com/git-ksk/reasoning-harness/milestone/17): provisional Engine 0.7.6, [#658](https://github.com/git-ksk/reasoning-harness/issues/658). Reproduce source-local semantic coverage and budget-aware answer-completeness gaps on immutable engine-v0.7.5 first; implement only confirmed bounded corrections. Preserve source authority, conditions, citations, precision, safety and fixed inference budgets. Separate integration-only gaps. No forced patch release if no justified improvement.
-- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15): Engine 0.8.0 after the 0.7.6 investigation, [#634](https://github.com/git-ksk/reasoning-harness/issues/634) incremental behavior-preserving responsibility separation, then [#635](https://github.com/git-ksk/reasoning-harness/issues/635) measured cost optimization. Broader changes found in #658 require separately reviewed scope, not automatic inclusion. #488/#489/#491 remain conditional on evidence.
-- [#656](https://github.com/git-ksk/reasoning-harness/issues/656): optional CI entrypoint consolidation, independent of the Engine release plan.
-- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16): Reason CLI 0.6.0 (#637), adoption of an immutable formally accepted Engine with compatibility and distribution validation. A qualifying 0.7.x may be adopted before 0.8.0. Existing #531/#620 independent and provider gates remain unchanged.
+- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15): **complete**. Engine 0.8.0 released; #634/#665/#635 closed, #666 residual transferred to #18. No demonstrated cost reduction.
+- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16): Reason CLI 0.6.0. #531/#620 independent and provider quality gates precede #637 dedicated integration, compatibility and distribution. The 0.8.0 source release does not satisfy independent or CLI adoption gates by itself.
+- [Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18): unscheduled conditional research #486/#488/#489/#491/#666 and optional infrastructure #656, not release gates. Historical #10/#12 were administratively closed after transfer, not accepted as PASS.
 
-Keep the [L1–L4 validation policy](engine-validation-policy.md). #658 starts with L1/L2 reproduction and prospectively fixed acceptance criteria; use L3/L4 as required. Separate explicit live authorization and current free-only readiness are mandatory; no unapproved live evaluation, frozen run repetition or paid fallback. Publication is not automatic.
+Keep the [L1–L4 validation policy](engine-validation-policy.md). Successor semantic changes start with L1/L2 reproduction and prospectively fixed acceptance criteria; use L3/L4 as required. Separate explicit live authorization and current free-only readiness are mandatory; no unapproved live evaluation, frozen run repetition or paid fallback. Publication is not automatic.
 
 ### Historical plan snapshot (October 2026, superseded)
 
@@ -203,7 +206,7 @@ The Engine 0.6.0 milestone and `engine-v0.6.0` release are closed and immutable.
 
 **[Engine 0.7.2](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.2) is published as a normal Engine-only source patch**, at `296690a86e049b75ee693ae5032a71504366137c` via [release PR #525](https://github.com/git-ksk/reasoning-harness/pull/525). [#520](https://github.com/git-ksk/reasoning-harness/issues/520) and [#521](https://github.com/git-ksk/reasoning-harness/issues/521) repairs from #523 preserve governing fictional/retracted/false context and original strike/negation markers in v17/v30. Final release-candidate validation passed 1490 workspace tests (0 failures, 8 ignored), strict Clippy, format, 20 fixtures and 13 original archive checks; exact release-PR-head CI 23/23 and merged-source CI 22/22 passed. Fresh separately authored v10 50/50 and historical v16/v29 equality on 597 inputs remain preserved as accepted-source evidence. See [release notes](engine-0.7.2-release.md), [repair report](launch-context-markers-520-521.md) and [0.7.2 roadmap](engine-0.7.2-roadmap.md). [#524](https://github.com/git-ksk/reasoning-harness/issues/524) and [milestone #11](https://github.com/git-ksk/reasoning-harness/milestone/11) record publication closeout. Prior tags and first failed observations are unchanged. Current published CLI is0.5.5 / Engine0.6.1; synthetic/local/CI acceptance does not establish new live-provider correctness, external factual truth or real-user utility.
 
-[Milestone #10](https://github.com/git-ksk/reasoning-harness/milestone/10) / [parent #486](https://github.com/git-ksk/reasoning-harness/issues/486) remain open for explicitly deferred [#488 source lineage](https://github.com/git-ksk/reasoning-harness/issues/488), [#489 trusted revision supersession](https://github.com/git-ksk/reasoning-harness/issues/489) and [#491 additional answerability/reacquisition](https://github.com/git-ksk/reasoning-harness/issues/491). The broader new mechanisms remain deferred. The October22 saved baseline/candidate artifacts establish a narrower #491 control-flow/display failure, now repaired in PR552; this does not adopt the wider sufficiency/reacquisition feature. Freeze separate measurement and acceptance before claiming its benefit. They do not block the narrow source patches.
+[Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18) / [parent #486](https://github.com/git-ksk/reasoning-harness/issues/486) remain open for explicitly deferred [#488 source lineage](https://github.com/git-ksk/reasoning-harness/issues/488), [#489 trusted revision supersession](https://github.com/git-ksk/reasoning-harness/issues/489) and [#491 additional answerability/reacquisition](https://github.com/git-ksk/reasoning-harness/issues/491). The broader new mechanisms remain deferred. The October22 saved baseline/candidate artifacts establish a narrower #491 control-flow/display failure, now repaired in PR552; this does not adopt the wider sufficiency/reacquisition feature. Freeze separate measurement and acceptance before claiming its benefit. They do not block the narrow source patches.
 
 The two repaired issues defined the 0.7.2 corrective scope; the three deferred items are possible improvements requiring experiments, not three additional confirmed bugs. This is not an exhaustive absence-of-defects claim. #465's legacy MCP CI reliability and #506's CLI distribution gate remain separate.
 

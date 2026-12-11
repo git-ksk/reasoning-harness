@@ -8,22 +8,24 @@ For the preserved long-form provenance ledger, see [Project status history](proj
 
 ## Current release
 
-**Reason CLI 0.5.5 on Harness Engine 0.6.1** is the current published CLI; previous `reason-v0.5.3` artifacts remain immutable on Engine 0.5.0. **Harness Engine 0.7.2** is the normal independent Engine source patch under `engine-v0.7.2`; Reason CLI 0.5.5 continues to distribute Engine 0.6.1. See [0.7.2 release notes](engine-0.7.2-release.md).
+**Reason CLI 0.5.5 / Harness Engine 0.6.1** remains the published CLI. The latest independent Engine source release is **[Harness Engine 0.8.0](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.8.0)**. Independent certification and CLI adoption remain HOLD.
 
 ```text
 Published CLI: Reason CLI 0.5.5 / Harness Engine 0.6.1
-Latest Engine source release: Harness Engine 0.7.2 (`engine-v0.7.2`)
+Latest Engine source release: Harness Engine 0.8.0 (`engine-v0.8.0`)
 ```
 
 `v0.4.2` remains the immutable final release where the CLI and Engine shared one SemVer coordinate. `reason-v0.5.0` shipped the first split general-use CLI, followed by the 0.5.1/0.5.2 patch line on Engine 0.4.2. `reason-v0.5.3` then adopted the independently accepted Engine 0.5.0 under a new CLI coordinate.
 
 The central trust boundary remains unchanged: model output is an untrusted candidate/renderer, while evidence admission, qualification, verification, bounded resolution, and exposed factual-claim authority remain Harness-owned. The final frozen Engine 0.4.2 natural-language release evaluation passed independently across Mistral, Groq, Gemini 3.5 Flash-Lite, and Gemma 4 31B. See [v36 release acceptance](natural-language-e2e-v36-result.md).
 
-## Next development — evaluate real use first
+## Next development — semantic quality, efficiency and product adoption
 
-[#531](https://github.com/git-ksk/reasoning-harness/issues/531) / [milestone #12](https://github.com/git-ksk/reasoning-harness/milestone/12) order **real-data0.6.1/0.7.2 comparison → necessary fixes → fresh reacceptance → CLI adoption → distribution**. A new present-tense retraction/non-event residual reproduces in published0.7.2; #520 is reopened and adoption is NO-GO. #488/#489/#491 remain conditional on measured need.
+- [Milestone #15](https://github.com/git-ksk/reasoning-harness/milestone/15): **complete**. Engine 0.8.0 released; #634/#665/#635 closed, #666 residual transferred to #18. No demonstrated cost reduction.
+- [Milestone #16](https://github.com/git-ksk/reasoning-harness/milestone/16): Reason CLI 0.6.0. #531/#620 independent and provider quality gates precede #637 dedicated integration, compatibility and distribution. The 0.8.0 source release does not satisfy independent or CLI adoption gates by itself.
+- [Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18): unscheduled conditional research #486/#488/#489/#491/#666 and optional infrastructure #656, not release gates. Historical #10/#12 were administratively closed after transfer, not accepted as PASS.
 
-Normal question-to-final-answer E2E and opt-in helper evaluation have separate denominators. An actual-tag offline pilot on five real primary excerpts/eleven inputs is complete; canonical three-provider evaluation and fresh independent acceptance are not. Adoption remains0/6. See [plan, gates and pilot evidence](engine-07-realworld-evaluation.md). Published CLI0.5.5 / Engine0.6.1 and #506 package acceptance remain separate.
+See the [product roadmap](product-roadmap.md) and [0.8.0 acceptance record](engine-0.8.0-release.md). Frozen observations, HOLD_UNPAIRED and formal quality gates are unchanged.
 
 ## What users can do today
 
@@ -93,7 +95,7 @@ Independent frozen acceptance completed before promotion: #461 holdout run `3596
 
 **[Engine 0.7.2](https://github.com/git-ksk/reasoning-harness/releases/tag/engine-v0.7.2) is published as a normal Engine-only source patch**, at `296690a86e049b75ee693ae5032a71504366137c` via [release PR #525](https://github.com/git-ksk/reasoning-harness/pull/525). [#520](https://github.com/git-ksk/reasoning-harness/issues/520) and [#521](https://github.com/git-ksk/reasoning-harness/issues/521) repairs from #523 preserve governing fictional/retracted/false context and original strike/negation markers in v17/v30. Final release-candidate validation passed 1490 workspace tests (0 failures, 8 ignored), strict Clippy, format, 20 fixtures and 13 original archive checks; exact release-PR-head CI 23/23 and merged-source CI 22/22 passed. Fresh separately authored v10 50/50 and historical v16/v29 equality on 597 inputs remain preserved as accepted-source evidence. See [release notes](engine-0.7.2-release.md), [repair report](launch-context-markers-520-521.md) and [0.7.2 roadmap](engine-0.7.2-roadmap.md). [#524](https://github.com/git-ksk/reasoning-harness/issues/524) and [milestone #11](https://github.com/git-ksk/reasoning-harness/milestone/11) record publication closeout. Prior tags and first failed observations are unchanged. Current published CLI is0.5.5 / Engine0.6.1; synthetic/local/CI acceptance does not establish new live-provider correctness, external factual truth or real-user utility.
 
-[Milestone #10](https://github.com/git-ksk/reasoning-harness/milestone/10) retains explicitly deferred #488 source lineage, #489 trusted supersession and #491 extra answerability/reacquisition; parent #486 links this research and the new corrective patch. The three hypotheses require measured use cases and separate acceptance before adoption. The two repaired issues define this corrective scope, not an exhaustive absence-of-defects claim. CLI 0.5.5 / Engine 0.6.1 is published; #506 retains separate package acceptance.
+[Milestone #18](https://github.com/git-ksk/reasoning-harness/milestone/18) retains explicitly deferred #488 source lineage, #489 trusted supersession and #491 extra answerability/reacquisition; parent #486 links this research and the new corrective patch. The three hypotheses require measured use cases and separate acceptance before adoption. The two repaired issues define this corrective scope, not an exhaustive absence-of-defects claim. CLI 0.5.5 / Engine 0.6.1 is published; #506 retains separate package acceptance.
 
 ## Current trust boundary
 
