@@ -1,0 +1,20 @@
+{
+  "run_id": 48086622516,
+  "head": "ce3272a6f7d90c8a4e19a7cd1e5c491cf1c14666",
+  "generation_attempts": 1,
+  "metadata_attempts": 1,
+  "known_total_tokens": 977,
+  "known_input_tokens": 586,
+  "known_output_tokens": 391,
+  "undispatched_slots": 5,
+  "files": {
+    "F01-binding.dispatch.json": "e65e82c8ec06f438110e70efd341ac8683ef00199fe88970d45aef12b4f77d38",
+    "F01-binding.http.jsonl": "6af75498ae455c81535750b456c281d72fee2aaa834f0236728227bab0f4a976",
+    "F01-binding.result.json": "9758bf391dab59fba5a29d969177eb40a85930e0b5b25149a936497ef116a4ed",
+    "F01-binding.score.json": "d9e6cae8f145f58ddc3eee4874eaaebe25152586f9b19afc0d4203f25672dd32",
+    "execution.json": "fe18a5ce6fb9ff387cc75ae9aca2b924262c813c3a5e3eadde47a7ab35f3b6cf",
+    "metadata-dispatch.json": "63c96bb18848f000dcf309950f7b8ccf7761ea04e039b7d2a34a772ae90325ad",
+    "metadata.json": "fb82b2fc5c30dc3246df61333816ec4dd02e12fd74e6b07450e8078a5c0c8616",
+    "summary.json": "b4dcc41334d8aef30e691e50c210ea6cd178fa42d6094d9bf978b230747c357f"
+  }
+}

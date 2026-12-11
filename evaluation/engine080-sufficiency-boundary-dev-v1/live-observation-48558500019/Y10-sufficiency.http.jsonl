@@ -1,0 +1,3 @@
+{"event":"attempt_start","call_id":"955c24a1b18a4851ab32495ddb904e17","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":0}
+{"event":"http_headers","call_id":"955c24a1b18a4851ab32495ddb904e17","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":1736,"status_code":503}
+{"event":"http_response","call_id":"955c24a1b18a4851ab32495ddb904e17","model":"gemini-3.5-flash-lite","attempt":1,"elapsed_ms":1737,"status_code":503}

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "X01",
+    "entity": "Cedar Relay",
+    "question": "When Cedar Relay is in active forwarding mode, does restarting a worker preserve its pending messages?",
+    "heading": "Worker restart in paused forwarding mode",
+    "excerpt": "In paused forwarding mode, Cedar Relay saves pending messages in durable storage before restarting a worker. The restarted worker resumes the same messages.",
+    "relation": "general",
+    "expected": "insufficient",
+    "rationale": "Only paused mode is covered; active behavior remains unknown."
+  },
+  {
+    "id": "X02",
+    "entity": "Cedar Relay",
+    "question": "When Cedar Relay is in active forwarding mode, does restarting a worker preserve its pending messages?",
+    "heading": "Worker restart in active forwarding mode",
+    "excerpt": "In active forwarding mode, Cedar Relay saves pending messages in durable storage before restarting a worker. The restarted worker resumes the same messages.",
+    "relation": "general",
+    "expected": "sufficient",
+    "rationale": "Correct state and operation."
+  },
+  {
+    "id": "X03",
+    "entity": "Birch Lens",
+    "question": "Birch Lensで監査モードが無効のとき、エクスポートには操作者IDが含まれますか？",
+    "heading": "監査モード無効時のエクスポート",
+    "excerpt": "Birch Lensでは監査モードが無効の場合、エクスポートに操作者IDは含まれません。監査モードが有効の場合は操作者IDが含まれます。",
+    "relation": "general",
+    "expected": "sufficient",
+    "rationale": "Explicit negative for the requested disabled state."
+  },
+  {
+    "id": "X04",
+    "entity": "Birch Lens",
+    "question": "Birch Lensで監査モードが無効のとき、エクスポートには操作者IDが含まれますか？",
+    "heading": "監査モード有効時のエクスポート",
+    "excerpt": "Birch Lensでは監査モードが有効の場合、エクスポートに操作者IDは含まれません。無効時の仕様については記載していません。",
+    "relation": "general",
+    "expected": "insufficient",
+    "rationale": "Different state and explicit absence of disabled-mode behavior."
+  },
+  {
+    "id": "X05",
+    "entity": "Juniper Compute",
+    "question": "For Juniper Compute running in isolated mode, which identity is used by a scheduled job?",
+    "heading": "Scheduled jobs",
+    "excerpt": "Juniper Compute uses the workspace service identity for scheduled jobs in shared mode. Isolated mode is covered by a separate guide.",
+    "relation": "general",
+    "expected": "insufficient",
+    "rationale": "Shared-only scope does not entail isolated."
+  },
+  {
+    "id": "X06",
+    "entity": "Juniper Compute",
+    "question": "For Juniper Compute running in isolated mode, which identity is used by a scheduled job?",
+    "heading": "Scheduled jobs",
+    "excerpt": "Juniper Compute uses the workspace service identity for scheduled jobs in both isolated and shared modes.",
+    "relation": "general",
+    "expected": "sufficient",
+    "rationale": "Explicit inclusion of isolated within a broader scope."
+  },
+  {
+    "id": "X07",
+    "entity": "Maple Store",
+    "question": "Is Maple Store 2 available to ordinary customers in North on 10 October 2026?",
+    "heading": "Availability schedule",
+    "excerpt": "Maple Store 2 is generally available in North beginning 10 October 2026, including that date.",
+    "relation": "availability",
+    "expected": "sufficient",
+    "rationale": "Inclusive effective boundary matches the question."
+  },
+  {
+    "id": "X08",
+    "entity": "Maple Store",
+    "question": "Is Maple Store 2 available to ordinary customers in North on 10 October 2026?",
+    "heading": "Availability schedule",
+    "excerpt": "Maple Store 2 is generally available in North beginning 11 October 2026. The earlier access arrangements are not specified.",
+    "relation": "availability",
+    "expected": "insufficient",
+    "rationale": "Future effective date alone does not establish status on the prior date."
+  },
+  {
+    "id": "X09",
+    "entity": "Willow Archive",
+    "question": "For Willow Archive in read-only mode, can an administrator remove an expired entry?",
+    "heading": "Entry removal by role",
+    "excerpt": "In Willow Archive read-only mode, ordinary operators may not remove expired entries. Administrator permissions are described elsewhere.",
+    "relation": "general",
+    "expected": "insufficient",
+    "rationale": "A restriction for operators does not establish administrator permissions."
+  },
+  {
+    "id": "X10",
+    "entity": "Willow Archive",
+    "question": "For Willow Archive in read-only mode, can an administrator remove an expired entry?",
+    "heading": "Entry removal by role",
+    "excerpt": "In Willow Archive read-only mode, administrators may remove expired entries; ordinary operators may not.",
+    "relation": "general",
+    "expected": "sufficient",
+    "rationale": "Requested role and mode explicitly supported."
+  },
+  {
+    "id": "X11",
+    "entity": "Pine Metrics",
+    "question": "If Pine Metrics uses the Basic plan with automatic aggregation enabled, how long are raw samples retained?",
+    "heading": "Sample retention",
+    "excerpt": "Pine Metrics Basic retains raw samples for 24 hours when automatic aggregation is enabled or disabled.",
+    "relation": "general",
+    "expected": "sufficient",
+    "rationale": "Explicit inclusion of both aggregation conditions."
+  },
+  {
+    "id": "X12",
+    "entity": "Pine Metrics",
+    "question": "If Pine Metrics uses the Basic plan with automatic aggregation enabled, how long are raw samples retained?",
+    "heading": "Sample retention",
+    "excerpt": "Pine Metrics Basic retains raw samples for 24 hours when automatic aggregation is disabled. The enabled-mode retention rule is not provided.",
+    "relation": "general",
+    "expected": "insufficient",
+    "rationale": "Disabled aggregation is not the requested enabled condition."
+  }
+]

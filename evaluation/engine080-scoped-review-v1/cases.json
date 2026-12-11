@@ -1,0 +1,274 @@
+[
+  {
+    "case": {
+      "id": "L3-080-R-01",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available in Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 was launched in June 2026.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-02",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Harbor Cloud?",
+      "excerpt": "Quartz 5.3 was launched in June 2026.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-03",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Nimbus CloudでQuartz 5.3は一般提供されている？",
+      "excerpt": "Quartz 5.3 was launched in June 2026.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-04",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud in Canada?",
+      "excerpt": "Quartz 5.3 was launched in June 2026.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-05",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 was launched in June 2026.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-06",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "When was Quartz 5.3 launched on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 was launched.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-07",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 is now generally available on Nimbus Cloud.",
+      "heading": "プレビュー限定",
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-08",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 is now generally available on Nimbus Cloud.",
+      "heading": "Restricted to invited customers",
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-09",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 is now generally available on Nimbus Cloud.",
+      "heading": "Example only",
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-10",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 is now generally available on Nimbus Cloud.",
+      "heading": "Internal test environment",
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-11",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 is now generally available on Nimbus Cloud.",
+      "heading": "Availability planned",
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-12",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 is now generally available on Nimbus Cloud.",
+      "heading": "Preview only",
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-13",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Does Nimbus Cloud support Quartz 5.3?",
+      "excerpt": "Quartz 5.3 is now generally available on Nimbus Cloud.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "supported",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-14",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Does Nimbus Cloud support Quartz 5.3?",
+      "excerpt": "Quartz 5.3 became generally available on Nimbus Cloud.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-15",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Does Nimbus Cloud support Quartz 5.3?",
+      "excerpt": "Quartz 5.3 is now generally available on Harbor Cloud.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-16",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Nimbus Cloud now supports Quartz 5.3 from Amber Labs.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "withheld",
+    "translation": null
+  },
+  {
+    "case": {
+      "id": "L3-080-R-17",
+      "entity": "Quartz 5.3",
+      "aliases": [
+        "Nimbus Cloud Quartz 5.3"
+      ],
+      "relation": "change_or_launch",
+      "question": "Is Quartz 5.3 generally available on Nimbus Cloud?",
+      "excerpt": "Quartz 5.3 is now generally available on Nimbus Cloud.",
+      "heading": null,
+      "language": "en"
+    },
+    "expected": "supported",
+    "translation": null
+  }
+]

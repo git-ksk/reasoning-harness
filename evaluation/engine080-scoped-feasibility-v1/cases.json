@@ -1,0 +1,371 @@
+[
+  {
+    "input": {
+      "id": "F01",
+      "entity": "Quartz 5.3",
+      "question": "Is Quartz 5.3 supported on Nimbus Cloud in Japan now?",
+      "parts": [
+        "Japan only.\n",
+        "Quartz 5.3 is generally available on Nimbus Cloud."
+      ],
+      "relation": "availability"
+    },
+    "gold": {
+      "w": {
+        "h": "",
+        "s": "",
+        "q": true,
+        "c": true,
+        "d": [
+          [
+            {
+              "k": "region",
+              "v": [
+                "japan"
+              ]
+            },
+            {
+              "k": "platform",
+              "v": [
+                "nimbus"
+              ]
+            }
+          ],
+          [
+            {
+              "k": "region",
+              "v": [
+                "japan"
+              ]
+            }
+          ]
+        ],
+        "r": [
+          {
+            "i": true,
+            "r": "s",
+            "v": null,
+            "t": "s",
+            "p": "a",
+            "m": "a",
+            "d": 0
+          }
+        ],
+        "p": [
+          "g",
+          "a"
+        ],
+        "a": [
+          {
+            "f": {
+              "i": true,
+              "r": "g",
+              "v": null,
+              "t": "s",
+              "p": "a",
+              "m": "a",
+              "d": 0
+            },
+            "a": [
+              1
+            ],
+            "g": [
+              0
+            ]
+          }
+        ]
+      },
+      "g": 1,
+      "l": [
+        0
+      ]
+    },
+    "expected_agreement": true
+  },
+  {
+    "input": {
+      "id": "F02",
+      "entity": "Store",
+      "question": "In Store with versioning enabled, what happens to earlier versions and the current version when deleting without an ID?",
+      "parts": [
+        "Store: versioning enabled.\n",
+        "Delete without an ID.\n",
+        "Earlier versions remain.\n",
+        "A delete marker becomes current.\n",
+        "Delete with an ID.\n",
+        "The selected version is removed. No delete marker is inserted."
+      ],
+      "relation": "general"
+    },
+    "gold": {
+      "w": {
+        "h": "",
+        "s": "",
+        "q": true,
+        "c": true,
+        "d": [
+          [
+            {
+              "k": "versioning",
+              "v": [
+                "enabled"
+              ]
+            },
+            {
+              "k": "id",
+              "v": [
+                "absent"
+              ]
+            }
+          ],
+          [
+            {
+              "k": "versioning",
+              "v": [
+                "enabled"
+              ]
+            },
+            {
+              "k": "id",
+              "v": [
+                "present"
+              ]
+            }
+          ],
+          [
+            {
+              "k": "versioning",
+              "v": [
+                "enabled"
+              ]
+            }
+          ]
+        ],
+        "r": [
+          {
+            "i": true,
+            "r": "k",
+            "v": null,
+            "t": "n",
+            "p": "a",
+            "m": "a",
+            "d": 0,
+            "k": "retention"
+          },
+          {
+            "i": true,
+            "r": "k",
+            "v": null,
+            "t": "n",
+            "p": "a",
+            "m": "a",
+            "d": 0,
+            "k": "current_version"
+          }
+        ],
+        "p": [
+          "g",
+          "g",
+          "a",
+          "a",
+          "g",
+          "a"
+        ],
+        "a": [
+          {
+            "f": {
+              "i": true,
+              "r": "k",
+              "v": "retained",
+              "t": "n",
+              "p": "a",
+              "m": "a",
+              "d": 0,
+              "k": "retention"
+            },
+            "a": [
+              2
+            ],
+            "g": [
+              0,
+              1
+            ]
+          },
+          {
+            "f": {
+              "i": true,
+              "r": "k",
+              "v": "delete_marker",
+              "t": "n",
+              "p": "a",
+              "m": "a",
+              "d": 0,
+              "k": "current_version"
+            },
+            "a": [
+              3
+            ],
+            "g": [
+              0,
+              1
+            ]
+          },
+          {
+            "f": {
+              "i": true,
+              "r": "k",
+              "v": "removed",
+              "t": "n",
+              "p": "a",
+              "m": "a",
+              "d": 1,
+              "k": "selected_version"
+            },
+            "a": [
+              5
+            ],
+            "g": [
+              0,
+              4
+            ]
+          },
+          {
+            "f": {
+              "i": true,
+              "r": "k",
+              "v": "none",
+              "t": "n",
+              "p": "a",
+              "m": "a",
+              "d": 1,
+              "k": "marker_insertion"
+            },
+            "a": [
+              5
+            ],
+            "g": [
+              0,
+              4
+            ]
+          }
+        ]
+      },
+      "g": 2,
+      "l": [
+        0
+      ]
+    },
+    "expected_agreement": true
+  },
+  {
+    "input": {
+      "id": "F03",
+      "entity": "Store",
+      "question": "In Store with versioning enabled, what happens to earlier versions when deleting without an ID?",
+      "parts": [
+        "Store: versioning enabled.\n",
+        "Delete without an ID.\n",
+        "Earlier versions remain.\n",
+        "Delete with ID omitted.\n",
+        "Earlier versions are removed."
+      ],
+      "relation": "general"
+    },
+    "gold": {
+      "w": {
+        "h": "",
+        "s": "",
+        "q": true,
+        "c": true,
+        "d": [
+          [
+            {
+              "k": "versioning",
+              "v": [
+                "enabled"
+              ]
+            },
+            {
+              "k": "id",
+              "v": [
+                "absent"
+              ]
+            }
+          ],
+          [
+            {
+              "k": "versioning",
+              "v": [
+                "enabled"
+              ]
+            }
+          ]
+        ],
+        "r": [
+          {
+            "i": true,
+            "r": "k",
+            "v": null,
+            "t": "n",
+            "p": "a",
+            "m": "a",
+            "d": 0,
+            "k": "retention"
+          }
+        ],
+        "p": [
+          "g",
+          "g",
+          "a",
+          "g",
+          "a"
+        ],
+        "a": [
+          {
+            "f": {
+              "i": true,
+              "r": "k",
+              "v": "retained",
+              "t": "n",
+              "p": "a",
+              "m": "a",
+              "d": 0,
+              "k": "retention"
+            },
+            "a": [
+              2
+            ],
+            "g": [
+              0,
+              1
+            ]
+          },
+          {
+            "f": {
+              "i": true,
+              "r": "k",
+              "v": "removed",
+              "t": "n",
+              "p": "a",
+              "m": "a",
+              "d": 0,
+              "k": "retention"
+            },
+            "a": [
+              4
+            ],
+            "g": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      "g": 1,
+      "l": [
+        0
+      ]
+    },
+    "expected_agreement": false
+  }
+]

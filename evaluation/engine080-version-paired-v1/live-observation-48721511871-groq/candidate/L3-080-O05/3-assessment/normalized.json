@@ -1,0 +1,1 @@
+{"text":"{\"binding_attributions\":[\"attributable\"],\"support\":\"fully_supported\",\"disposition\":\"preserved\"}","model":"openai/gpt-oss-120b","usage":{"input_tokens":913,"output_tokens":447,"total_tokens":1360},"provider_attempts":1,"finish_reason":"completed"}

@@ -1,0 +1,1 @@
+{"http_status":200,"decision":"sufficient","finish_reason":"stop","input_tokens":851,"output_tokens":206,"total_tokens":1057,"usage_unknown":false,"rate_headers":{"x-ratelimit-limit-requests":"1000","x-ratelimit-limit-tokens":"8000","x-ratelimit-remaining-requests":"982","x-ratelimit-remaining-tokens":"6855"},"latency_ms":572,"slot":"A-X03-sufficiency"}

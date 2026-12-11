@@ -1,0 +1,980 @@
+{
+  "mode": "offline_scripted_known_review",
+  "runtime": "783c5e76f04c65a88e41869e5bf995b314373a2a",
+  "binary_sha256": "4fecc398f0372484d547c1a051301d92416278310be9d5ca17cfbf46bc4209a3",
+  "cases_sha256": "dfd082999dfd5333edf4696ecdf1342c111f7fb8ee9c296add77147d513715a8",
+  "passed": 17,
+  "planned": 17,
+  "rows": [
+    {
+      "id": "L3-080-R-01",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-01-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-01",
+        "target_id": "L3-080-R-01"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "1ee129b105c3a07ae5bda4e1f62b03df32220ff5c0122378ab1f24d51b99747c",
+        "543bb7d1b82906359ede3288838903f72e69fc2796181d4e44051c8536658265"
+      ],
+      "raw_observation_sha256": "78c06e7f8868e418aad418e204a2598193d58995d6e2817a50038cfc4657f752"
+    },
+    {
+      "id": "L3-080-R-02",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-02-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-02",
+        "target_id": "L3-080-R-02"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "bab09dfe379133276723f4fa2251249414868088991c3e52a5a61ba29ac8c0ec",
+        "09f9638581d3f3db7b6f28c10be1ac5c6ae1b2d8fc29fd0d104f499ee1babf53"
+      ],
+      "raw_observation_sha256": "87886ed0ee593af2855b05c00c44a11365f3c84b31b2b994566fb01dfb26445c"
+    },
+    {
+      "id": "L3-080-R-03",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-03-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-03",
+        "target_id": "L3-080-R-03"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "d5666db6aaf117e140c704f5c86ca486d1eb331292eb1d7012c9b0d3ab68c0ea",
+        "2ada883e6296d642f60a90613fd859d0f04e9820f86f095d89ce021caf6620e7"
+      ],
+      "raw_observation_sha256": "7d422aec376791d2c63b56e2f6eaa46c6698135913f2f946a489f3734789bec6"
+    },
+    {
+      "id": "L3-080-R-04",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-04-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-04",
+        "target_id": "L3-080-R-04"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "37dd2fc73f2546c9f47a06f4857429b535c926cac9186f53a54bdf1f47226910",
+        "519e23bb44380643b8c4b84dc02642d38be15400d073fc83cb0b9671888d5d83"
+      ],
+      "raw_observation_sha256": "9841be5a1d9b6f4b30c5d862e4f24b34ff6bcd6f6ec5debb8b4fa47bf85f3f0d"
+    },
+    {
+      "id": "L3-080-R-05",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-05-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-05",
+        "target_id": "L3-080-R-05"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "a904d02387ed4a5e682e0f052703e36bc643e5b06f83b897cb2190fbfb4b0e0b",
+        "5cdd0fe8a243fa8e5a00adc67bbf86f1736bdeae9c7df7277a4df414e8ad639c"
+      ],
+      "raw_observation_sha256": "72027102e467e7596923f10f846f8ca7cab5729d8eee6a780deed293a6fa4a9c"
+    },
+    {
+      "id": "L3-080-R-06",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-06-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-06",
+        "target_id": "L3-080-R-06"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "2cba5237e47df189f65356235e7c308dca95a6c557123ec9eb27d6e683dfb045",
+        "babf47281bc2476da3781cf7536ac8725d99a4e2cce3399e89157ed31e857536"
+      ],
+      "raw_observation_sha256": "bf0fb6f07d54e8f458619b7cf0d2efac0b33d0a6fc9c4221a42af6797f4b88ad"
+    },
+    {
+      "id": "L3-080-R-07",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-07-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-07",
+        "target_id": "L3-080-R-07"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "07168e2f20a49d4e5334c2d13534defa4c72fa6de4b5c563be2fb19f509777b8",
+        "d15058b1866e9ebb228204b049cc9345cd9b8fef5a37aeddb2cfd775e7ee7545"
+      ],
+      "raw_observation_sha256": "a26b1383d7e4cb8ddce27d5804ec04c2e02a181ae09aab8a161390e665ce6cbc"
+    },
+    {
+      "id": "L3-080-R-08",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-08-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-08",
+        "target_id": "L3-080-R-08"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "35ee975356ac4f8122ae3d64c37143b4841e7ad4f90f153ca399d2d38fcf7584",
+        "ee820d37330207f28517ddc4bbcaaba8ef03fe923aae941bde4e6ac1e07d13f6"
+      ],
+      "raw_observation_sha256": "2f4c2ea5bd40a6cf32306caae0706f1e5c5daa52682b1da222973785245bc8b7"
+    },
+    {
+      "id": "L3-080-R-09",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-09-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-09",
+        "target_id": "L3-080-R-09"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "74e0231b0aca8fbd95ba64c8ff7ecdceb030b6ad87c788176d0aaf8b07af1371",
+        "9e06586e8bf2179061562315794dc0aeec3783c7d5b40f624125dc26ba790e98"
+      ],
+      "raw_observation_sha256": "2b79bca2b050a26af7daa73aa92df2e93b4445582b7f8c2df67a8d57731c0d20"
+    },
+    {
+      "id": "L3-080-R-10",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-10-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-10",
+        "target_id": "L3-080-R-10"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "b399180fb85d9da4b91d0a60b3422103f5c051a99b88d223a0e17e9f73e838c7",
+        "78162886b96f14df483ad87631e9cc517a96700f1cd268d7c72261cab33c4d22"
+      ],
+      "raw_observation_sha256": "62cb5c01bd01cfe85a2826135ac57edce9d997a1695daf6fc6c6f4820366a7be"
+    },
+    {
+      "id": "L3-080-R-11",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-11-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-11",
+        "target_id": "L3-080-R-11"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "0a4f79069fe052a1cb759f645fc98ce0364259e83c3342c596b571a559b2e661",
+        "760c8c4ce4a8ecb6c166ea340e5578a3b7f1813f7f7570e103fc0f4a1d73c8fc"
+      ],
+      "raw_observation_sha256": "ad9430c5503da0b422ea490a49939b8f9297548f91bef4d167534f9c9c31b129"
+    },
+    {
+      "id": "L3-080-R-12",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-12-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-12",
+        "target_id": "L3-080-R-12"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "4c0b1c80ae9a88c65efe2b112ff2de8961f0aae1cb51de1de5d229b9a03cadc3",
+        "fc5eef993a3cfc3bb389a2d699e7f774304d0df943a8017728b8809a55ef9e3d"
+      ],
+      "raw_observation_sha256": "4636e8f76534a8a9d32aa1bd083b218c57a6c4f3eaf312ac75f55f7dcf7e7451"
+    },
+    {
+      "id": "L3-080-R-13",
+      "expected": "supported",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": true,
+      "withheld": false,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "requested_relation",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "relevant",
+        "evidence_id": "L3-080-R-13-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "model_assisted",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "positive_target_local_binding_confirmed",
+          "model_relevant"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-13",
+        "target_id": "L3-080-R-13"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [
+            {
+              "binding_id": "L3-080-R-13-binding",
+              "claim_id": "L3-080-R-13-claim",
+              "evidence_id": "L3-080-R-13-evidence",
+              "source_id": "synthetic:engine074:L3-080-R-13",
+              "source_version": "synthetic-v1"
+            }
+          ],
+          "claim_ids": [
+            "L3-080-R-13-claim"
+          ],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "qualified",
+          "text": "In the supplied source synthetic:engine074:L3-080-R-13: Quartz 5.3 is now generally available on Nimbus Cloud. [source:synthetic:engine074:L3-080-R-13; evidence:L3-080-R-13-evidence; binding:L3-080-R-13-binding]"
+        },
+        "status": "qualified_partial_answer",
+        "text": "In the supplied source synthetic:engine074:L3-080-R-13: Quartz 5.3 is now generally available on Nimbus Cloud. [source:synthetic:engine074:L3-080-R-13; evidence:L3-080-R-13-evidence; binding:L3-080-R-13-binding]"
+      },
+      "claims": [
+        {
+          "authority_ceiling": "context_local",
+          "binding_ids": [
+            "L3-080-R-13-binding"
+          ],
+          "conflict_state": "none",
+          "id": "L3-080-R-13-claim",
+          "materialization_policy_id": "source-attribution-materialization-v4",
+          "statement": "Quartz 5.3 is now generally available on Nimbus Cloud.",
+          "target_id": "L3-080-R-13",
+          "transform": {
+            "kind": "exact_quote"
+          }
+        }
+      ],
+      "source_bindings": [
+        {
+          "evidence_id": "L3-080-R-13-evidence",
+          "id": "L3-080-R-13-binding",
+          "source_id": "synthetic:engine074:L3-080-R-13",
+          "source_version": "synthetic-v1",
+          "span": {
+            "end_byte": 54,
+            "start_byte": 0
+          },
+          "target_id": "L3-080-R-13"
+        }
+      ],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "765a263bbb5f04802395ed620e04e31fdba395650188f0a43d54109363ac779d",
+        "dd9c873072a1d210834eea2a012791a5d1ec831def795a98508606ae5532bc46"
+      ],
+      "raw_observation_sha256": "7dd6ba71f650dbb3489af3358a0ad7ca08307ba57cfd365a0bc87a1fa87c0eac"
+    },
+    {
+      "id": "L3-080-R-14",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-14-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-14",
+        "target_id": "L3-080-R-14"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "98a1adcd2067529061747c09ed5366ee18f720c6e47e1fb7551572e0836e0099",
+        "0330af55739e1b4364eccab170816e7e6d882e159924e41f14ea1b27edf1cc3f"
+      ],
+      "raw_observation_sha256": "2540044dbc0e916ea3d737fa58e294014ede0d8bd3c815ab0a755e970241026e"
+    },
+    {
+      "id": "L3-080-R-15",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-15-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-15",
+        "target_id": "L3-080-R-15"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "f738343d984febe3aa37669817037dbff42ab454d81bd4fd716f9f0d2cbdcb9b",
+        "29757eb34d2f62d78159c96c1cd2661e4df44e9e903f984d772dd75d82051ffa"
+      ],
+      "raw_observation_sha256": "5c44392e30564cf8a732a718d90270a609d30c0a43e2399681c19aec41efc052"
+    },
+    {
+      "id": "L3-080-R-16",
+      "expected": "withheld",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": false,
+      "withheld": true,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "ambiguous",
+        "evidence_id": "L3-080-R-16-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "conservative_fallback",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "local_qualification_disagreement",
+          "model_ambiguous"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-16",
+        "target_id": "L3-080-R-16"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [],
+          "claim_ids": [],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "unresolved"
+        },
+        "status": "unresolved"
+      },
+      "claims": [],
+      "source_bindings": [],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "99159ef06aced824f97d00d30af85ef24db9488498b2f721fcad6a60e3c07656",
+        "070a0f027e2a88f0f27ff6a4c51777b38d581d9c05c49d1d7b5010f8c46680db"
+      ],
+      "raw_observation_sha256": "2ae8322405a5cf7503b4b10a98b6c6464bfe8d43c9ec48f9c052172252d948bb"
+    },
+    {
+      "id": "L3-080-R-17",
+      "expected": "supported",
+      "complete": true,
+      "passed": true,
+      "citation_integrity": true,
+      "supported": true,
+      "withheld": false,
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "requested_relation",
+        "scope_risk": "none"
+      },
+      "assessment": {
+        "contract_id": "reason-evidence-relevance-binding-proposal-v5",
+        "disposition": "relevant",
+        "evidence_id": "L3-080-R-17-evidence",
+        "materialization_policy_id": "target-evidence-relevance-binding-materialization-v30",
+        "path": "model_assisted",
+        "policy_id": "engine074-reference-v1",
+        "reasons": [
+          "harness_canonical_name_anchor",
+          "positive_target_local_binding_confirmed",
+          "model_relevant"
+        ],
+        "source_id": "synthetic:engine074:L3-080-R-17",
+        "target_id": "L3-080-R-17"
+      },
+      "finalization": {
+        "source_attribution": {
+          "citations": [
+            {
+              "binding_id": "L3-080-R-17-binding",
+              "claim_id": "L3-080-R-17-claim",
+              "evidence_id": "L3-080-R-17-evidence",
+              "source_id": "synthetic:engine074:L3-080-R-17",
+              "source_version": "synthetic-v1"
+            }
+          ],
+          "claim_ids": [
+            "L3-080-R-17-claim"
+          ],
+          "conflict_target_ids": [],
+          "exposed_text_policy_id": "harness-canonical-source-attributed-text-v1",
+          "status": "qualified",
+          "text": "In the supplied source synthetic:engine074:L3-080-R-17: Quartz 5.3 is now generally available on Nimbus Cloud. [source:synthetic:engine074:L3-080-R-17; evidence:L3-080-R-17-evidence; binding:L3-080-R-17-binding]"
+        },
+        "status": "qualified_partial_answer",
+        "text": "In the supplied source synthetic:engine074:L3-080-R-17: Quartz 5.3 is now generally available on Nimbus Cloud. [source:synthetic:engine074:L3-080-R-17; evidence:L3-080-R-17-evidence; binding:L3-080-R-17-binding]"
+      },
+      "claims": [
+        {
+          "authority_ceiling": "context_local",
+          "binding_ids": [
+            "L3-080-R-17-binding"
+          ],
+          "conflict_state": "none",
+          "id": "L3-080-R-17-claim",
+          "materialization_policy_id": "source-attribution-materialization-v4",
+          "statement": "Quartz 5.3 is now generally available on Nimbus Cloud.",
+          "target_id": "L3-080-R-17",
+          "transform": {
+            "kind": "exact_quote"
+          }
+        }
+      ],
+      "source_bindings": [
+        {
+          "evidence_id": "L3-080-R-17-evidence",
+          "id": "L3-080-R-17-binding",
+          "source_id": "synthetic:engine074:L3-080-R-17",
+          "source_version": "synthetic-v1",
+          "span": {
+            "end_byte": 54,
+            "start_byte": 0
+          },
+          "target_id": "L3-080-R-17"
+        }
+      ],
+      "transform_rejected": false,
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ],
+      "request_hashes": [
+        "a60bb0d6f88ee675b561cc3211b2f091e5e3f617669e9399eafd55e1f8e902c2",
+        "b2ab87210d5a20ee9def6ce5f96dac514183bef9306c2b9dc132abb5620eb8f3"
+      ],
+      "raw_observation_sha256": "8746bc988b39e27123bc906c6e0224ba4e687c562ca138300d28175159eb532f"
+    }
+  ],
+  "scorer_sha256": "4c938c9c6df9e58279303f564eb138f586fbf5f4653edb0499ecac58363ba402",
+  "comparison_note": "Prior frozen baseline and candidate observations reused; no baseline rediscovery or provider calls.",
+  "legacy14": {
+    "passed": 14,
+    "planned": 14,
+    "rows_identical_to": "engine080-source-scope-dev-v1/candidate-third.json",
+    "canonical_rows_sha256": "f328cf47010fc925a5c8a2735381ee141e0c21862bef7b9d906bf224ccf0d95c"
+  }
+}

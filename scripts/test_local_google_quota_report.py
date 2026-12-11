@@ -193,6 +193,28 @@ class ReportTest(unittest.TestCase):
                         self.assertEqual(result["provider_calls"], 0)
                     self.assertEqual(read.call_count, 4)
 
+    def test_explicit_conservative_window_uses_full_total(self):
+        for count, ok in ((138, True), (393, True), (394, False)):
+            with self.subTest(count=count), patch.object(m, "read", side_effect=[
+                json.dumps(self.billing), json.dumps(metrics()), "fixture", json.dumps(self.billing)
+            ]), patch.object(m, "request_count", return_value=(count, 1)):
+                if not ok:
+                    with self.assertRaisesRegex(m.CheckError, "insufficient_headroom"):
+                        m.inspect(7, window_hours=m.CONSERVATIVE_WINDOW_HOURS)
+                    continue
+                result = m.inspect(7, window_hours=m.CONSERVATIVE_WINDOW_HOURS)
+                self.assertEqual(result["monitoring_window_hours"], 168)
+                self.assertEqual(result["observed_all_api_requests"], count)
+                self.assertIn("full_extended_window_count_not_daily_usage", result["limitations"])
+                now = dt.datetime.fromisoformat(result["monitoring_end_utc"])
+                self.assertFalse(m.assess_observation(result, now)["live_authorized"])
+                self.assertFalse(result["live_authorized"])
+        for hours in (24, 169, True, 168.0):
+            with self.subTest(hours=hours), patch.object(m, "read") as read:
+                with self.assertRaisesRegex(m.CheckError, "monitoring_window"):
+                    m.inspect(7, window_hours=hours)
+                read.assert_not_called()
+
     def test_wrong_metric_and_negative(self):
         wrong = copy.deepcopy(page(1))
         wrong["timeSeries"][0]["resource"]["labels"]["service"] = "other"

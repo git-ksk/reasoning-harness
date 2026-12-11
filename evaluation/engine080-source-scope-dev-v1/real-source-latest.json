@@ -1,0 +1,73 @@
+{
+  "runtime": "5e112923",
+  "binary_sha256": "caeecc5bf0b5966010e760fa94d349006bd9fa3641bb85f622d61f66c98933e5",
+  "mode": "offline diagnostic, previously downloaded public Markdown; no semantic score",
+  "rows": [
+    {
+      "source_url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/versioning-workflows.md",
+      "source_sha256": "7a208ee5103aca99f7c32ae427830f5cbbffec3d69f7a8232181bb2a0fd24242",
+      "section_heading": "Versioning workflows",
+      "section_sha256": "1f69dc1f3a15a615af48b6b0c111fe7b303a143eb913f1ea655f5e83ef8eca8c",
+      "source_span": {
+        "start_byte": 4462,
+        "end_byte": 7407
+      },
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "disposition": "ambiguous",
+      "finalization_status": "unresolved",
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ]
+    },
+    {
+      "source_url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshooting-versioning.md",
+      "source_sha256": "3b9781f5309a94935109f66860e2f676459cba4fa16bb4c1c53a545f2af0b10c",
+      "section_heading": "I want to permanently delete versioned objects",
+      "section_sha256": "2ecc7a37b6f1f93213539828a7a162419b8606679664033a256448c253a369ef",
+      "source_span": {
+        "start_byte": 4387,
+        "end_byte": 6751
+      },
+      "effective": {
+        "identity_scope": "exact_target",
+        "relation_scope": "unresolved",
+        "scope_risk": "none"
+      },
+      "disposition": "ambiguous",
+      "finalization_status": "unresolved",
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ]
+    },
+    {
+      "source_url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshooting-versioning.md",
+      "source_sha256": "3b9781f5309a94935109f66860e2f676459cba4fa16bb4c1c53a545f2af0b10c",
+      "section_heading": "I want to recover objects that were accidentally deleted in a versioning-enabled bucket",
+      "section_sha256": "c9d290b0e1736feeb002b8f7358f737f985e1eada231dacf47d01cc651b6cd1c",
+      "source_span": {
+        "start_byte": 516,
+        "end_byte": 4335
+      },
+      "effective": {
+        "identity_scope": "unresolved",
+        "relation_scope": "requested_relation",
+        "scope_risk": "identity_mapping"
+      },
+      "disposition": "ambiguous",
+      "finalization_status": "unresolved",
+      "failure": null,
+      "stages": [
+        "binding",
+        "qualification"
+      ]
+    }
+  ]
+}

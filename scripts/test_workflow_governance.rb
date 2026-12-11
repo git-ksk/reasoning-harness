@@ -82,6 +82,9 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify historical MCP identity adoption contracts (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 49656e83316bdfc1dfe4cc4b84b75eab264924f9\n          bash scripts/verify_mcp_identity_adoption.sh\n      - name: Validate cross-model concurrency policy"))
     File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify frozen practical evaluation scoring (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 107c05dc3f2ffe20ea2116db84a69e57e85a1389 7432710f61d747595cb8498aa2dea9e44d2ff7fb\n          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_realworld.py\n      - name: Validate cross-model concurrency policy"))
     File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', "      - name: Verify frozen CLI admission chain (provider-free)\n        run: |\n          set -euo pipefail\n          git fetch --no-tags --depth=1 origin 7073471d7490c64841200ae9ddaf252317c34721 dcf95657c6d61c40ab21f921ced441085236c50c 76dde2887d5110d8606cfd449ededabe6258ed36 6165de77c1544a7fe58fc1e675e7cb3a8ec7cc98\n          PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_historical_cli_routes.py\n      - name: Validate cross-model concurrency policy"))
+    provider_gate = File.read(File.join(W::ROOT, '.github/workflows/ci.yml'))[/^      - name: Verify evaluation provider failure evidence and replay \(provider-free\)\n(?:^        [^\n]*\n|^          [^\n]*\n)+/]
+    assert(provider_gate && provider_gate.include?('test_evaluation_provider_evidence.py'))
+    File.write(ci, File.read(ci).sub('      - name: Validate cross-model concurrency policy', provider_gate + '      - name: Validate cross-model concurrency policy'))
     original = File.read(ci)
     File.write(ci, original.sub('      - name: Format', "      - name: Extra offline check\n        run: echo ok\n      - name: Format"))
     assert(W.verify(dir, manifest, retirements: retirements).values.sum == 18)
@@ -100,6 +103,8 @@ test('historical verification independent of evolving HEAD and rejects tamper') 
     altered_retirements = Marshal.load(Marshal.dump(retirements))
     altered_retirements['retired'].pop
     rejects { W.verify(dir, manifest, retirements: altered_retirements) }
+    File.write(ci, original.sub('test_evaluation_provider_evidence.py', 'test_evaluation_checkpoint.py'))
+    rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original.sub('cargo fmt --check', 'echo skipped'))
     rejects { W.verify(dir, manifest, retirements: retirements) }
     File.write(ci, original.lines.reject { |line| line.include?('test_evaluation_checkpoint.py') }.join)
@@ -184,6 +189,48 @@ test('historical explicit routes pinned and have no retained consumers') do
     rejects { W.explicit_retired_files(dir, manifest) }
   end
 end
+test('engine080 reviewed archives permit exact bytes only') do
+  review = W.engine080_cost_non_route_references(W::ROOT)
+  assert(review.values.map(&:size).sort == [2, 7])
+  Dir.mktmpdir do |dir|
+    paths = [W::ENGINE080_COST_REFERENCES] + review.values.flat_map(&:keys)
+    paths.each do |path|
+      target = File.join(dir, path)
+      FileUtils.mkdir_p(File.dirname(target))
+      FileUtils.cp(File.join(W::ROOT, path), target)
+    end
+    assert(W.engine080_cost_non_route_references(dir) == review)
+    path = review.values.first.keys.first
+    File.open(File.join(dir, path), 'a') { |f| f.puts '# tamper' }
+    rejects { W.engine080_cost_non_route_references(dir) }
+    FileUtils.cp(File.join(W::ROOT, path), File.join(dir, path))
+    File.open(File.join(dir, W::ENGINE080_COST_REFERENCES), 'a') { |f| f.puts ' ' }
+    rejects { W.engine080_cost_non_route_references(dir) }
+  end
+end
+test('paired evaluation observations permit only pinned policy references') do
+  review = W.engine080_paired_non_route_references(W::ROOT)
+  assert(review.values.map(&:size) == [104])
+  Dir.mktmpdir do |dir|
+    paths = review.values.flat_map(&:keys)
+    manifests = W::ENGINE080_PAIRED_ARCHIVES.keys.map do |id|
+      "evaluation/engine080-version-paired-v1/live-observation-#{id}-groq/manifest.json"
+    end
+    manifests += %w[48669245155-google 48694894504-groq 48721511871-google 48721511871-groq].map { |identity| "evaluation/engine080-version-paired-v1/live-observation-#{identity}/manifest.json" }
+    (paths + manifests).each do |path|
+      target = File.join(dir, path)
+      FileUtils.mkdir_p(File.dirname(target))
+      FileUtils.cp(File.join(W::ROOT, path), target)
+    end
+    assert(W.engine080_paired_non_route_references(dir) == review)
+    path = paths.first
+    File.open(File.join(dir, path), 'a') { |f| f.puts ' ' }
+    rejects { W.engine080_paired_non_route_references(dir) }
+    FileUtils.cp(File.join(W::ROOT, path), File.join(dir, path))
+    File.open(File.join(dir, manifests.first), 'a') { |f| f.puts ' ' }
+    rejects { W.engine080_paired_non_route_references(dir) }
+  end
+end
 test('targeted retry only for exact provider-free pre-step cancellation') do
   sha = 'a' * 40
   run = {'headSha'=>sha, 'event'=>'pull_request', 'workflowName'=>'cli-platform-smoke',
@@ -207,6 +254,29 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - engine080-version-paired-translation-final\n", '')
+                     .sub("          - engine080-version-paired-groq-recovery\n", '')
+                     .sub("          - engine080-version-paired-groq-resume\n", '')
+                     .sub("          - engine080-version-paired\n", '')
+                     .sub("          - existing-sufficiency-080-audited-groq120b\n", '')
+                     .sub("          - existing-sufficiency-080-causal-groq120b-strict\n", '')
+                     .sub("          - existing-sufficiency-080-causal-groq120b\n", '')
+                     .sub("          - existing-sufficiency-080-causal-flash36\n", '')
+                     .sub("          - existing-sufficiency-080-causal-generate-probe\n", '')
+                     .sub("          - existing-sufficiency-080-causal-flash38\n", '')
+                     .sub("          - existing-sufficiency-080-causal-hydrogen\n", '')
+                     .sub("          - existing-sufficiency-080-causal\n", '')
+                     .sub("          - existing-sufficiency-080-audited-recovery\n", '')
+                     .sub("          - existing-sufficiency-080-audited-remainder\n", '')
+                     .sub("          - existing-sufficiency-080-audited\n", '')
+                     .sub("          - existing-sufficiency-080-complex\n", '')
+                     .sub("          - existing-sufficiency-080-expanded\n", '')
+                     .sub("          - existing-sufficiency-080-v2\n", '')
+                     .sub("          - existing-sufficiency-080-remainder\n", '')
+                     .sub("          - existing-sufficiency-080\n", '')
+                     .sub("          - scoped-feasibility-080-v3\n", '')
+                     .sub("          - scoped-feasibility-080-v2\n", '')
+                     .sub("          - scoped-feasibility-080\n", '')
                      .sub("          - operation-076-captured-fresh-v1-remainder\n", '')
                      .sub("          - operation-076-captured-fresh-v1-continue\n", '')
                      .sub("          - operation-076-captured-fresh-v1\n", '')
@@ -226,8 +296,12 @@ test('signed numeric reuses exact mutually exclusive manual route') do
 end
 test('operation 076 accepts exact successor and rejects credential or route drift') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
-  current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
-  continuation = current.split("\n  operation-076-captured-fresh-v1-remainder:\n", 2).first.sub("          - operation-076-captured-fresh-v1-remainder\n", '')
+  active = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
+  current = File.binread(File.join(W::ROOT, 'evaluation/engine080-scoped-feasibility-v1/frozen-workflow.txt'))
+  scoped_v2 = current.split("\n  scoped-feasibility-080-v3:\n", 2).first.sub("          - scoped-feasibility-080-v3\n", '')
+  scoped_v1 = scoped_v2.split("\n  scoped-feasibility-080-v2:\n", 2).first.sub("          - scoped-feasibility-080-v2\n", '')
+  remainder = scoped_v1.split("\n  scoped-feasibility-080:\n", 2).first.sub("          - scoped-feasibility-080\n", '')
+  continuation = remainder.split("\n  operation-076-captured-fresh-v1-remainder:\n", 2).first.sub("          - operation-076-captured-fresh-v1-remainder\n", '')
   fresh = continuation.split("\n  operation-076-captured-fresh-v1-continue:\n", 2).first.sub("          - operation-076-captured-fresh-v1-continue\n", '')
   degeneration = fresh.split("\n  operation-076-captured-fresh-v1:\n", 2).first.sub("          - operation-076-captured-fresh-v1\n", '')
   captured_v2 = degeneration.split("\n  operation-076-captured-degeneration-diagnostic:\n", 2).first.sub("          - operation-076-captured-degeneration-diagnostic\n", '')
@@ -254,9 +328,78 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_operation_076_degeneration_route(original, degeneration))
   assert(W.verify_google_manual_route(original, fresh))
   assert(W.verify_google_manual_route(original, continuation))
+  assert(W.verify_google_manual_route(original, remainder))
+  assert(W.verify_google_manual_route(original, active))
+  final_predecessor = active.split("\n  engine080-version-paired-translation-final:\n", 2).first.sub("          - engine080-version-paired-translation-final\n", '')
+  assert(W.verify_google_manual_route(original, final_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'engine080-version-paired-translation-final' &&", "true &&")) }
+  recovery_predecessor = final_predecessor.split("\n  engine080-version-paired-groq-recovery:\n", 2).first.sub("          - engine080-version-paired-groq-recovery\n", '')
+  assert(W.verify_google_manual_route(original, recovery_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'engine080-version-paired-groq-recovery' &&", "true &&")) }
+  resume_predecessor = recovery_predecessor.split("\n  engine080-version-paired-groq-resume:\n", 2).first.sub("          - engine080-version-paired-groq-resume\n", '')
+  assert(W.verify_google_manual_route(original, resume_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'engine080-version-paired-groq-resume' &&", "true &&")) }
+  paired_predecessor = resume_predecessor.split("\n  engine080-version-paired:\n", 2).first.sub("          - engine080-version-paired\n", '')
+  assert(W.verify_google_manual_route(original, paired_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'engine080-version-paired' &&", "true &&")) }
+  audited_groq_predecessor = paired_predecessor.split("\n  existing-sufficiency-080-audited-groq120b:\n", 2).first.sub("          - existing-sufficiency-080-audited-groq120b\n", '')
+  assert(W.verify_google_manual_route(original, audited_groq_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-audited-groq120b' &&", "true &&")) }
+  strict_predecessor = audited_groq_predecessor.split("\n  existing-sufficiency-080-causal-groq120b-strict:\n", 2).first.sub("          - existing-sufficiency-080-causal-groq120b-strict\n", '')
+  assert(W.verify_google_manual_route(original, strict_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-causal-groq120b-strict' &&", "true &&")) }
+  groq_predecessor = strict_predecessor.split("\n  existing-sufficiency-080-causal-groq120b:\n", 2).first.sub("          - existing-sufficiency-080-causal-groq120b\n", '')
+  assert(W.verify_google_manual_route(original, groq_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-causal-groq120b' &&", "true &&")) }
+  flash36_predecessor = groq_predecessor.split("\n  existing-sufficiency-080-causal-flash36:\n", 2).first.sub("          - existing-sufficiency-080-causal-flash36\n", '')
+  assert(W.verify_google_manual_route(original, flash36_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-causal-flash36' &&", "true &&")) }
+  probe_predecessor = flash36_predecessor.split("\n  existing-sufficiency-080-causal-generate-probe:\n", 2).first.sub("          - existing-sufficiency-080-causal-generate-probe\n", '')
+  assert(W.verify_google_manual_route(original, probe_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-causal-generate-probe' &&", "true &&")) }
+  flash38_predecessor = probe_predecessor.split("\n  existing-sufficiency-080-causal-flash38:\n", 2).first.sub("          - existing-sufficiency-080-causal-flash38\n", '')
+  assert(W.verify_google_manual_route(original, flash38_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-causal-flash38' &&", "true &&")) }
+  hydrogen_predecessor = flash38_predecessor.split("\n  existing-sufficiency-080-causal-hydrogen:\n", 2).first.sub("          - existing-sufficiency-080-causal-hydrogen\n", '')
+  assert(W.verify_google_manual_route(original, hydrogen_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-causal-hydrogen' &&", "true &&")) }
+  causal_predecessor = hydrogen_predecessor.split("\n  existing-sufficiency-080-causal:\n", 2).first.sub("          - existing-sufficiency-080-causal\n", '')
+  assert(W.verify_google_manual_route(original, causal_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-causal' &&", "true &&")) }
+  recovery_predecessor = causal_predecessor.split("\n  existing-sufficiency-080-audited-recovery:\n", 2).first.sub("          - existing-sufficiency-080-audited-recovery\n", '')
+  assert(W.verify_google_manual_route(original, recovery_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-audited-recovery' &&", "true &&")) }
+  remainder_predecessor = recovery_predecessor.split("\n  existing-sufficiency-080-audited-remainder:\n", 2).first.sub("          - existing-sufficiency-080-audited-remainder\n", '')
+  assert(W.verify_google_manual_route(original, remainder_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-audited-remainder' &&", "true &&")) }
+  audited_predecessor = remainder_predecessor.split("\n  existing-sufficiency-080-audited:\n", 2).first.sub("          - existing-sufficiency-080-audited\n", '')
+  assert(W.verify_google_manual_route(original, audited_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-audited' &&", "true &&")) }
+  complex_predecessor = audited_predecessor.split("\n  existing-sufficiency-080-complex:\n", 2).first.sub("          - existing-sufficiency-080-complex\n", '')
+  assert(W.verify_google_manual_route(original, complex_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-complex' &&", "true &&")) }
+  expanded_predecessor = complex_predecessor.split("\n  existing-sufficiency-080-expanded:\n", 2).first.sub("          - existing-sufficiency-080-expanded\n", '')
+  assert(W.verify_google_manual_route(original, expanded_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-expanded' &&", "true &&")) }
+  revised_predecessor = expanded_predecessor.split("\n  existing-sufficiency-080-v2:\n", 2).first.sub("          - existing-sufficiency-080-v2\n", '')
+  assert(W.verify_google_manual_route(original, revised_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-v2' &&", "true &&")) }
+  first = revised_predecessor.split("\n  existing-sufficiency-080-remainder:\n", 2).first.sub("          - existing-sufficiency-080-remainder\n", '')
+  assert(W.verify_google_manual_route(original, first))
+  assert(first.split("\n  existing-sufficiency-080:\n", 2).first.sub("          - existing-sufficiency-080\n", '') == remainder)
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080-remainder' &&", "true &&")) }
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'existing-sufficiency-080' &&", "true &&")) }
+  assert(W.verify_google_manual_route(original, scoped_v1))
+  assert(W.verify_google_manual_route(original, scoped_v2))
   assert(W.verify_google_manual_route(original, current))
   rejects { W.verify_signed_numeric_route(original, current) }
   [
+    ["inputs.target == 'scoped-feasibility-080-v3' &&", "true &&"],
+    ['live.py --version 3 --binary','live.py --version 2 --binary'],
+    ["inputs.target == 'scoped-feasibility-080-v2' &&", "true &&"],
+    ['live.py --version 2 --binary','live.py --version 1 --binary'],
+    ["inputs.target == 'scoped-feasibility-080' &&", "true &&"],
+    ['--offline "$RUNNER_TEMP/scoped-feasibility-offline"', '--offline "$RUNNER_TEMP/other"'],
     ["inputs.target == 'operation-076' &&", "true &&"],
     ["inputs.target == 'operation-076-assessment' &&", "true &&"],
     ["inputs.target == 'operation-076-budget' &&", "true &&"],
@@ -307,16 +450,16 @@ test('operation 076 non-route references pinned without broad exemptions') do
     rejects { W.operation_076_non_route_references(dir) }
   end
 end
-test('active Engine 0.7.6 coordinate retains strict package gate') do
+test('active Engine 0.8.0 coordinate retains strict package gate') do
   original, = W.parse(W.git(W::ROOT, 'show', "#{W::ACTIVE_FLOOR}:.github/workflows/fresh-install-acceptance.yml"))
   updated, = W.parse(File.binread(File.join(W::ROOT, '.github/workflows/fresh-install-acceptance.yml')))
   a = original['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
   b = updated['jobs']['package-candidate']['steps'].find { |step| step['name'] == 'Assert release coordinate boundary' }
   reviewed = W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a)
   assert(reviewed == b)
-  assert(reviewed['run'].include?('test "$ENGINE_VERSION" = "0.7.6"'))
-  assert(reviewed != b.merge('run' => b['run'].sub('test "$ENGINE_VERSION" = "0.7.6"', 'true')))
+  assert(reviewed['run'].include?('test "$ENGINE_VERSION" = "0.8.0"'))
+  assert(reviewed != b.merge('run' => b['run'].sub('test "$ENGINE_VERSION" = "0.8.0"', 'true')))
   assert(W.reviewed_gate_step('fresh-install-acceptance.yml', 'other-job', a) == a)
   rejects { W.reviewed_gate_step('fresh-install-acceptance.yml', 'package-candidate', a.merge('run' => a['run'].sub('test "$ENGINE_VERSION" = "0.7.4"', 'true'))) }
 end
-puts '12 workflow governance tests passed'
+puts '13 workflow governance tests passed'

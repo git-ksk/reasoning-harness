@@ -1,0 +1,49 @@
+{
+  "case_sha256": "c026a82d0cf1312856d3a2b9e4a001286a0159057b33f5f9258d8fceaade2b5c",
+  "model": "gemini-3.5-flash-lite",
+  "output_cap": 768,
+  "slots": [
+    {
+      "case_id": "F01",
+      "stage": "binding",
+      "request_sha256": "1472a0f7e0ef717cebc01cfb93343a7ab13d23ff0a2fafc0dc6b0788c12e074b",
+      "request_bytes": 4558,
+      "scripted_reply_sha256": "578fddc4883801029aa458a2b005e65fbd78ee459cd7c85e9340fe8aa17043f4"
+    },
+    {
+      "case_id": "F01",
+      "stage": "qualification",
+      "request_sha256": "47f5fa5f740880cd3f4a531fd59fc9ddbb5604114822950293bc11091fbf962c",
+      "request_bytes": 4581,
+      "scripted_reply_sha256": "7f166150beb32acc9570659f6612884125dac87037cd130ca6f839c3458a365b"
+    },
+    {
+      "case_id": "F02",
+      "stage": "binding",
+      "request_sha256": "9ff342ccf2255edc83936d988ae7fbeb4976cf14c9555e359e79e27fb9dfcd5a",
+      "request_bytes": 4763,
+      "scripted_reply_sha256": "b91b5c067ec431fa92351d7ab978b6922eb664a928f12e45ae697535eda86eef"
+    },
+    {
+      "case_id": "F02",
+      "stage": "qualification",
+      "request_sha256": "4119bc1adbd9f55266f337bc54b7aa616644c08a4d56632eb2e6871163327c0f",
+      "request_bytes": 4786,
+      "scripted_reply_sha256": "9c58166f0e7de6f71382581de04befdeb0b7e868d71498d1e471588c05da5832"
+    },
+    {
+      "case_id": "F03",
+      "stage": "binding",
+      "request_sha256": "4187f1b4eb63a8384cfa1e365e7561993560bac469c0bca4e8a852f8b94f015f",
+      "request_bytes": 4671,
+      "scripted_reply_sha256": "84a229665ad12675ee347cdad46bd259f39395757811865e8632d70e106f9a70"
+    },
+    {
+      "case_id": "F03",
+      "stage": "qualification",
+      "request_sha256": "908b943980a5f799c7e96c49342568c613a6cb13812f57f096cdc927db615a73",
+      "request_bytes": 4694,
+      "scripted_reply_sha256": "8ef6e4abebe91ea249c566384b9339b30fbe3448de3067ff943f40ebee749ece"
+    }
+  ]
+}

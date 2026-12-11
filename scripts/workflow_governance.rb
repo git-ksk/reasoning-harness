@@ -485,6 +485,121 @@ module WorkflowGovernance
       [term, reviewed]
     end
   end
+  # Reviewed offline-only observations and cost reader. Pin every byte;
+  # never exempt a directory or restore a retired executable route.
+  ENGINE080_COST_REFERENCES = 'docs/ci-engine080-cost-non-route-references-v1.json'
+  ENGINE080_COST_REFERENCES_SHA256 = 'aec817ccebe41669e9da11c234b6f17ab906870ee6fb6af5a1c017547c371206'
+  def self.engine080_cost_non_route_references(root)
+    raw = File.binread(File.join(root, ENGINE080_COST_REFERENCES))
+    need(Digest::SHA256.hexdigest(raw) == ENGINE080_COST_REFERENCES_SHA256,
+         'engine080 archive reference manifest changed')
+    audit = JSON.parse(raw)
+    cost_term = ['engine074', 'reference', 'resume', 'v1'].join('-')
+    scope_term = ['engine074', 'reference', 'v1'].join('-')
+    cost_paths = %w[evaluation/engine080-stage-cost-dev-v1/aggregate.py evaluation/engine080-stage-cost-dev-v1/result.json]
+    scope_paths = %w[baseline candidate-first candidate-second candidate-third].map do |name|
+      "evaluation/engine080-source-scope-dev-v1/#{name}.json"
+    end
+    scope_paths += %w[evaluation/engine080-source-scope-dev-v1/score.py evaluation/engine080-source-scope-dev-v1/test_score.py evaluation/engine080-scoped-review-v1/candidate-783c5e76.json]
+    need(audit.keys.sort == %w[references schema] &&
+         audit['schema'] == 'engine080-reviewed-archive-references-v1' &&
+         audit['references'].keys.sort == [cost_term, scope_term].sort &&
+         audit['references'][cost_term].keys.sort == cost_paths.sort &&
+         audit['references'][scope_term].keys.sort == scope_paths.sort,
+         'engine080 archive reference scope changed')
+    audit['references'].to_h do |term, files|
+      reviewed = files.to_h do |path, record|
+        bytes = File.binread(File.join(root, path))
+        lines = bytes.lines.map(&:chomp).select { |line| line.include?(term) }
+        need(record.keys.sort == %w[file_sha256 reference_sha256] &&
+             Digest::SHA256.hexdigest(bytes) == record['file_sha256'] &&
+             !lines.empty? &&
+             Digest::SHA256.hexdigest(lines.join("\n") + "\n") == record['reference_sha256'],
+             "engine080 archive reference changed: #{path}")
+        [path, record['reference_sha256']]
+      end
+      [term, reviewed]
+    end
+  end
+  # The paired observations use the legacy assessment policy identifier
+  # as data. They do not dispatch or depend on a retired workflow. Pin
+  # the complete manifest, each referenced result and the precise field.
+  ENGINE080_PAIRED_ARCHIVES = {
+    '48669245155' => ['268b715e1d317eb3676e7032c7425799da3bfaa9f3eb7745e14dc9791b38efb4', 3, 4],
+    '48678319445' => ['38edb54e897d67d7574baf2ccf7873e5e6df96e3832eef71917728da49d532e6', 5, 5]
+  }.freeze
+  def self.engine080_paired_non_route_references(root)
+    term = ['engine074', 'reference', 'v1'].join('-')
+    reviewed = {}
+    ENGINE080_PAIRED_ARCHIVES.each do |run, (digest, baseline_count, candidate_count)|
+      folder = "evaluation/engine080-version-paired-v1/live-observation-#{run}-groq"
+      raw = File.binread(File.join(root, folder, 'manifest.json'))
+      need(Digest::SHA256.hexdigest(raw) == digest, 'paired observation manifest changed')
+      manifest = JSON.parse(raw)
+      need(manifest['run_id'] == run.to_i && manifest['files'].is_a?(Hash), 'paired observation manifest identity')
+      expected_paths = {'baseline' => baseline_count, 'candidate' => candidate_count}.flat_map do |arm, count|
+        (1..count).map { |i| format('%s/L3-080-P%02d/result.json', arm, i) }
+      end
+      expected_paths.each do |relative|
+        path = "#{folder}/#{relative}"
+        bytes = File.binread(File.join(root, path))
+        need(Digest::SHA256.hexdigest(bytes) == manifest['files'][relative], "paired observation changed: #{path}")
+        result = JSON.parse(bytes)
+        need(result.dig('observation', 'assessment', 'policy_id') == term && bytes.scan(term).size == 1,
+             "paired observation policy reference changed: #{path}")
+        lines = bytes.lines.map(&:chomp).select { |line| line.include?(term) }
+        reviewed[path] = Digest::SHA256.hexdigest(lines.join("\n") + "\n")
+      end
+    end
+    # Complete latest paired archives, including real-source diagnostic.
+    # Keep the exact manifest/field contract, not a directory exemption.
+    {
+      '48669245155-google' => ['bdf10865600bf81b1b5a4423ab775c061a1d2108d8ac1db09ed92ccf72ed0a00', true],
+      '48694894504-groq' => ['5a5e8b3efa5ec9c34db732fbc59f6e4991f6a209716a50389f84da94806d97b6', false]
+    }.each do |identity, (digest, candidate_real)|
+      folder = "evaluation/engine080-version-paired-v1/live-observation-#{identity}"
+      raw = File.binread(File.join(root, folder, 'manifest.json'))
+      need(Digest::SHA256.hexdigest(raw) == digest, 'complete paired observation manifest changed')
+      manifest = JSON.parse(raw)
+      need(manifest['run_id'] == identity.split('-').first.to_i && manifest['files'].is_a?(Hash), 'complete paired observation identity')
+      %w[baseline candidate].each do |arm|
+        cases = (1..8).map { |i| format('L3-080-P%02d', i) } + (1..6).map { |i| format('L3-080-O%02d', i) }
+        cases << 'L3-080-doc-versioning-workflows' if arm == 'baseline' || candidate_real
+        cases.each do |id|
+          relative = "#{arm}/#{id}/result.json"
+          path = "#{folder}/#{relative}"
+          bytes = File.binread(File.join(root, path))
+          need(Digest::SHA256.hexdigest(bytes) == manifest['files'][relative], "complete paired observation changed: #{path}")
+          need(JSON.parse(bytes).dig('observation', 'assessment', 'policy_id') == term && bytes.scan(term).size == 1, "complete paired policy reference changed: #{path}")
+          lines = bytes.lines.map(&:chomp).select { |line| line.include?(term) }
+          reviewed[path] = Digest::SHA256.hexdigest(lines.join("\n") + "\n")
+        end
+      end
+    end
+    # Final limited reassessment: only the 14 candidate result files per
+    # provider are policy-ID references. Pin each manifest and result.
+    {
+      'google' => '8b8584e9ab0443b4b023da612bd14c5ade3c5423cf9ab2ca0bccd675940911a6',
+      'groq' => '4a85d3bb30b2cd53627d3bbe07044c192383ba6cf99045e0ab60461f74ab504a'
+    }.each do |provider, digest|
+      folder = "evaluation/engine080-version-paired-v1/live-observation-48721511871-#{provider}"
+      raw = File.binread(File.join(root, folder, 'manifest.json'))
+      need(Digest::SHA256.hexdigest(raw) == digest, 'final paired observation manifest changed')
+      manifest = JSON.parse(raw)
+      need(manifest['run_id'] == 48721511871 && manifest['files'].is_a?(Hash), 'final paired observation identity')
+      cases = (1..8).map { |i| format('L3-080-P%02d', i) } + (1..6).map { |i| format('L3-080-O%02d', i) }
+      cases.each do |id|
+        relative = "candidate/#{id}/result.json"
+        path = "#{folder}/#{relative}"
+        bytes = File.binread(File.join(root, path))
+        need(Digest::SHA256.hexdigest(bytes) == manifest['files'][relative], "final paired observation changed: #{path}")
+        need(JSON.parse(bytes).dig('observation', 'assessment', 'policy_id') == term && bytes.scan(term).size == 1, "final paired policy reference changed: #{path}")
+        lines = bytes.lines.map(&:chomp).select { |line| line.include?(term) }
+        reviewed[path] = Digest::SHA256.hexdigest(lines.join("\n") + "\n")
+      end
+    end
+    {term => reviewed}
+  end
   def self.verify_explicit_dependencies(root, expected)
     names = explicit_retired_files(root, expected)
 
@@ -546,6 +661,8 @@ module WorkflowGovernance
       end
     end
     operation_review = operation_076_non_route_references(root)
+    cost_review = engine080_cost_non_route_references(root)
+    paired_review = engine080_paired_non_route_references(root)
     terms.uniq.each do |term|
       out, err, status = Open3.capture3('git', '-C', root, 'grep', '-l', '-F',
                                       '-e', term, '--',
@@ -562,7 +679,7 @@ module WorkflowGovernance
       end
       references -= rows.fetch(term, {}).fetch('frozen_file_references', {}).keys
       reviewed = allowed_names.fetch(term, {}).merge(rows.fetch(term, {}).fetch('non_route_file_references', {}))
-                              .merge(operation_review.fetch(term, {}))
+                              .merge(operation_review.fetch(term, {})).merge(cost_review.fetch(term, {})).merge(paired_review.fetch(term, {}))
       need((references - reviewed.keys).empty?, "retained explicit-route consumer: #{term}: #{references.join(', ')}")
       references.each do |path|
         bytes = File.binread(File.join(root, path))
@@ -587,8 +704,8 @@ module WorkflowGovernance
       need(body.lines.count { |line| line.chomp == comment } == 1 &&
            body.lines.count { |line| line.chomp == assertion } == 1,
            'original release coordinate gate identity changed')
-      return step.merge('run' => body.sub(comment, comment.sub('0.7.4', '0.7.6'))
-                                     .sub(assertion, assertion.sub('0.7.4', '0.7.6')))
+      return step.merge('run' => body.sub(comment, comment.sub('0.7.4', '0.8.0'))
+                                     .sub(assertion, assertion.sub('0.7.4', '0.8.0')))
     end
     return step unless file == 'ci.yml' && job == 'rust' &&
       step['name'] == 'Test practical evaluation provider controls and runner offline'
@@ -724,7 +841,99 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == 'e28ee79c5b8318286ddcd381125354c4836cd385ad670a14781903181e93c782'
+    if Digest::SHA256.hexdigest(successor) == 'd138ce23c6ce15d1f48812090e32ba933c50c062047d6e62e0d986b3f90886bf'
+      predecessor, appended = successor.split("\n  engine080-version-paired-translation-final:\n", 2)
+      need(!appended.nil?, 'version paired translation final job missing')
+      verify_google_manual_route(original, predecessor.sub("          - engine080-version-paired-translation-final\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'b27bf0505bdbbab2d348e52ed005b8f83a8201cd0c8ba6f65425bbd7fdbd6a92'
+      predecessor, appended = successor.split("\n  engine080-version-paired-groq-recovery:\n", 2)
+      need(!appended.nil?, 'version paired Groq recovery job missing')
+      verify_google_manual_route(original, predecessor.sub("          - engine080-version-paired-groq-recovery\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '98b52945de43651fa15c72b2d25308b01432b383f822ced4e9fe1b842cd2b2f2'
+      predecessor, appended = successor.split("\n  engine080-version-paired-groq-resume:\n", 2)
+      need(!appended.nil?, 'version paired Groq resume job missing')
+      verify_google_manual_route(original, predecessor.sub("          - engine080-version-paired-groq-resume\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '17793136bd9a8a9b71c048d3fb15ca2d87d8113eba54051f2c5f40d37f0a332e'
+      predecessor, appended = successor.split("\n  engine080-version-paired:\n", 2)
+      need(!appended.nil?, 'version paired job missing')
+      verify_google_manual_route(original, predecessor.sub("          - engine080-version-paired\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '78f562decdeee9c464a25f230bfcb3a6a437a181506105e7f680127fd9983f02'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-audited-groq120b:\n", 2)
+      need(!appended.nil?, 'groq audited regression job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-audited-groq120b\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'bf111912e262ea63aeca1103bdd3a884e1b83ff178e16e16954323bce9fe338c'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-causal-groq120b-strict:\n", 2)
+      need(!appended.nil?, 'groq strict comparison job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-causal-groq120b-strict\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'b0c8a7b4a3a00aae819019b67e24b386cba787e4c2ad4b412636f486c3d084b4'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-causal-groq120b:\n", 2)
+      need(!appended.nil?, 'groq comparison job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-causal-groq120b\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '3321e1c24f47e6891dca1856e9d30d093fd6a1c6917d90f44b972d8be54fa81d'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-causal-flash36:\n", 2)
+      need(!appended.nil?, 'flash36 comparison job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-causal-flash36\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'e6039afe9c4d263d5e2fac46ff2ebe5f902d70eb0dcd9e4dcdfca2734e712340'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-causal-generate-probe:\n", 2)
+      need(!appended.nil?, 'generate probe job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-causal-generate-probe\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '0388b83b0f2733a2c3ed2b96f2f3f4171f7263ea1f9f8494169a6210c1eb93f1'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-causal-flash38:\n", 2)
+      need(!appended.nil?, 'flash38 comparison job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-causal-flash38\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'd04eec4c1f9082d1ffb3f19a423a6f88029f616e2b876a20a0e1c70808dedb99'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-causal-hydrogen:\n", 2)
+      need(!appended.nil?, 'hydrogen comparison job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-causal-hydrogen\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'c12b506e61a3133e6987984af29ca8363750cd0a1de6409b87d71a373501d94c'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-causal:\n", 2)
+      need(!appended.nil?, 'causal contrast job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-causal\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '6ecf78c2814e64134ee06d18318ad44b1b9ab9d809ebd6c4128b1f80b07ea6a0'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-audited-recovery:\n", 2)
+      need(!appended.nil?, 'audited recovery job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-audited-recovery\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'fdb40253d81bdfc40404e0b25f719fe48029abb9a895d3d5a3e6cc57d70a8e23'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-audited-remainder:\n", 2)
+      need(!appended.nil?, 'audited remainder job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-audited-remainder\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '020f04a0551bc33719f3749f529c3d4f7ab47bba8f2f12d10d6170da4907b9b5'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-audited:\n", 2)
+      need(!appended.nil?, 'audited sufficiency job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-audited\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '9b8d5f1b789c2e971a1da49ea5bb8095a95617dfbd44c17b215f7c72f770f7d6'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-complex:\n", 2)
+      need(!appended.nil?, 'complex sufficiency job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-complex\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '8a742c8c802d851d96addfe7c3b559394634bd508ce3d28bb775c3369da88585'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-expanded:\n", 2)
+      need(!appended.nil?, 'expanded sufficiency job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-expanded\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '582563521256e4f9458ed89a316e50c77dd7fa31736c4704f42253c6807076df'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-v2:\n", 2)
+      need(!appended.nil?, 'existing sufficiency v2 job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-v2\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '587102ba65f0b71e5354fe35428e19e90caddb20388515c24915ce37d17ece44'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080-remainder:\n", 2)
+      need(!appended.nil?, 'existing sufficiency remainder job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080-remainder\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'e5d9048a1860200eed9299e126018b1c0e242525e557bb1bf2059b4aaac6d535'
+      predecessor, appended = successor.split("\n  existing-sufficiency-080:\n", 2)
+      need(!appended.nil?, 'existing sufficiency job missing')
+      verify_google_manual_route(original, predecessor.sub("          - existing-sufficiency-080\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '1692b189db13fd64041f11411f30cacba2cb6424c1f9c9ba8aea2b28a9e3aa57'
+      predecessor, appended = successor.split("\n  scoped-feasibility-080-v3:\n", 2)
+      need(!appended.nil?, 'scoped membership job missing')
+      verify_google_manual_route(original, predecessor.sub("          - scoped-feasibility-080-v3\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'dd7d92c598a88c55d985a6640b0865ccf4f1fed94cfbc43efa85303d8cd66f1c'
+      predecessor, appended = successor.split("\n  scoped-feasibility-080-v2:\n", 2)
+      need(!appended.nil?, 'scoped successor job missing')
+      verify_google_manual_route(original, predecessor.sub("          - scoped-feasibility-080-v2\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '239eb88125265477b6eaffd8365b5f340adab92e12f8e63ecddc052d40329e6b'
+      predecessor, appended = successor.split("\n  scoped-feasibility-080:\n", 2)
+      need(!appended.nil?, 'scoped feasibility job missing')
+      verify_google_manual_route(original, predecessor.sub("          - scoped-feasibility-080\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'e28ee79c5b8318286ddcd381125354c4836cd385ad670a14781903181e93c782'
       predecessor, appended = successor.split("\n  operation-076-captured-fresh-v1-remainder:\n", 2)
       need(!appended.nil?, 'fresh remainder job missing')
       verify_google_manual_route(original, predecessor.sub("          - operation-076-captured-fresh-v1-remainder\n", ''))
@@ -793,6 +1002,10 @@ module WorkflowGovernance
     end
     ci, = parse(File.binread(File.join(root, '.github/workflows/ci.yml')))
     steps = ci['jobs']['rust']['steps']
+    need(steps.count { |step| step == {
+      'name' => 'Verify evaluation provider failure evidence and replay (provider-free)',
+      'run' => "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p test_evaluation_provider_evidence.py -v\nPYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-sufficiency-boundary-dev-v1 -p 'test_*.py' -v\nPYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s evaluation/engine080-version-paired-v1 -p 'test_*.py' -v\n"
+    } } == 1, 'evaluation provider evidence regression gate missing or changed')
     need(steps.count { |step| step == {
       'name' => 'Verify immutable practical first-observation archives (provider-free)',
       'run' => 'python3 scripts/verify_engine07_realworld_results.py'

@@ -1,0 +1,1 @@
+{"head":"a6f28c20c826296055dd09abe0a069fbb30394a0","run_id":48078792748,"model":"gemini-3.5-flash-lite","pins_sha256":"573d8d9b958850403a6bd95d69ac8a9d0d159540431c46873f3affbfc4343ea4","binary_sha256":"ccfcf331d0075ab0893c0db13e1679044b503557eb9a6d424933b7b5c17437ce","credential_binding":true,"max_generation_attempts":6,"max_metadata_attempts":1,"no_retry_or_fallback":true}

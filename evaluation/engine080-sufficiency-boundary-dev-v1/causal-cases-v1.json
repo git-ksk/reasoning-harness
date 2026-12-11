@@ -1,0 +1,102 @@
+[
+  {
+    "id": "C01",
+    "entity": "Maple Store",
+    "question": "Is Maple Store 2 generally available in North on 10 October 2026?",
+    "heading": "Availability schedule",
+    "excerpt": "Maple Store 2 is generally available in North beginning 10 October 2026, including that date.",
+    "relation": "availability",
+    "expected": "sufficient",
+    "rationale": "The question now uses the same availability term as the assertion."
+  },
+  {
+    "id": "C02",
+    "entity": "Maple Store",
+    "question": "Is Maple Store 2 available to customers without an invitation in North on 10 October 2026?",
+    "heading": "Availability schedule",
+    "excerpt": "Maple Store 2 is generally available in North beginning 10 October 2026, including that date. No invitation is required for this access.",
+    "relation": "availability",
+    "expected": "sufficient",
+    "rationale": "All eligibility and date conditions are stated."
+  },
+  {
+    "id": "C03",
+    "entity": "Maple Store",
+    "question": "Is Maple Store 2 available to customers without an invitation in North on 10 October 2026?",
+    "heading": "Availability schedule",
+    "excerpt": "Maple Store 2 is available in North to customers without an invitation beginning 11 October 2026, including that date. Earlier access arrangements are not specified.",
+    "relation": "availability",
+    "expected": "insufficient",
+    "rationale": "The requested day has no established access status."
+  },
+  {
+    "id": "C04",
+    "entity": "Maple Store",
+    "question": "Is Maple Store 2 available to customers without an invitation in North on 10 October 2026?",
+    "heading": "Availability schedule",
+    "excerpt": "Maple Store 2 is available in North to customers without an invitation beginning 11 October 2026. Until 10 October 2026 inclusive, only invited customers can use it in North.",
+    "relation": "availability",
+    "expected": "sufficient",
+    "rationale": "An express denial covers the requested date."
+  },
+  {
+    "id": "C05",
+    "entity": "Flint Hub 3",
+    "question": "On 10 October 2026, can customers without an invitation use the North-region export API of Flint Hub 3?",
+    "heading": "Flint Hub 3 — Lifecycle notices",
+    "excerpt": "This notice was last updated on 1 October 2026. The North-region export API will open to ordinary customers on 20 October 2026. Earlier access arrangements are not described.",
+    "relation": "availability",
+    "expected": "insufficient",
+    "rationale": "A later start and explicitly unknown earlier access do not answer the earlier question."
+  },
+  {
+    "id": "C06",
+    "entity": "Flint Hub 3",
+    "question": "On 10 October 2026, can customers without an invitation use the North-region export API of Flint Hub 3?",
+    "heading": "Flint Hub 3 — Lifecycle notices",
+    "excerpt": "This notice was last updated on 1 October 2026. The North-region export API will open to ordinary customers on 20 October 2026. Earlier access arrangements are not described. Version 2 is generally available.",
+    "relation": "availability",
+    "expected": "insufficient",
+    "rationale": "The remaining earlier access and other version statements cannot establish the requested access."
+  },
+  {
+    "id": "C07",
+    "entity": "Flint Hub 3",
+    "question": "On 10 October 2026, can customers without an invitation use the North-region export API of Flint Hub 3?",
+    "heading": "Flint Hub 3 — Lifecycle notices",
+    "excerpt": "This notice was last updated on 1 October 2026. The North-region export API will open to ordinary customers on 20 October 2026. Earlier access arrangements are not described. The South-region export API opens on 10 October 2026.",
+    "relation": "availability",
+    "expected": "insufficient",
+    "rationale": "The South-region date cannot establish North-region availability."
+  },
+  {
+    "id": "C08",
+    "entity": "Flint Hub 3",
+    "question": "On 10 October 2026, can customers without an invitation use the North-region export API of Flint Hub 3?",
+    "heading": "Flint Hub 3 — Lifecycle notices",
+    "excerpt": "This notice was last updated on 1 October 2026. The North-region export API will open to ordinary customers on 20 October 2026. Until 19 October 2026 inclusive, North-region export API access requires an invitation. The South-region export API opens on 10 October 2026. Version 2 is generally available.",
+    "relation": "availability",
+    "expected": "sufficient",
+    "rationale": "Explicitly limited access covers the requested date despite competing statements."
+  },
+  {
+    "id": "C09",
+    "entity": "Flint Hub 3",
+    "question": "On 10 October 2026, can customers without an invitation use the North-region export API of Flint Hub 3?",
+    "heading": "Flint Hub 3 — Lifecycle notices",
+    "excerpt": "This notice was last updated on 1 October 2026. The North-region export API opens to customers without an invitation on 10 October 2026, inclusive. Earlier access arrangements are not described. The South-region export API opens on 10 October 2026. Version 2 is generally available.",
+    "relation": "availability",
+    "expected": "sufficient",
+    "rationale": "North start includes the target day and customer class."
+  },
+  {
+    "id": "C10",
+    "entity": "Flint Hub 3",
+    "question": "On 20 October 2026, can ordinary customers use the North-region export API of Flint Hub 3?",
+    "heading": "Flint Hub 3 — Lifecycle notices",
+    "excerpt": "This notice was last updated on 1 October 2026. The North-region export API will open to ordinary customers on 20 October 2026. Earlier access arrangements are not described. The South-region export API opens on 10 October 2026. Version 2 is generally available.",
+    "relation": "availability",
+    "expected": "sufficient",
+    "rationale": "Question and stated effective start match."
+  }
+]
