@@ -33,3 +33,24 @@ complete section, only if full source and section hashes still match.
 Record source URL/digests and separate outcomes. This is fixed-source
 reference-path E2E, not production acquisition/retrieval acceptance.
 No private consumer data, production changes or release action.
+
+## Groq continuation (2026-12-11)
+
+Run 48669245155 stopped before dispatching baseline P04 qualification:
+remaining TPM 6638 versus conservative reservation 6666. No HTTP 429.
+15 successful responses / 21983 tokens are preserved in the hashed
+archive (`268b715e1d317eb3676e7032c7425799da3bfaa9f3eb7745e14dc9791b38efb4`).
+Reconstruct both pinned clients and replay the exact saved responses locally
+before continuing. All 15 initial calls are reused, not resent; seven
+complete prior case observations must reproduce their prior scores.
+Use the reported TPM reset duration plus 2s margin when remaining capacity
+is insufficient, minimum 15s; missing/invalid reset uses a full 65s window.
+For requests whose byte-bound exceeds 8000 only, use the official GPT-OSS
+base tokenizer with a conservative estimate (twice serialized wire token
+count + 512 framing + 1024 completion). The estimate is not a guarantee
+of server accounting. Validate against archived actual usage and stop on
+underestimation. No relaxed HTTP or daily limits, retries, or paid fallback.
+Prior and new calls share the same original 120-call/120000-token cap.
+Current daily token headroom remains unknown; no billing changes. Gemini
+is not repeated. Real source remains hash-pinned and may be held if the
+source changes, tokenizer is unavailable, or budget is insufficient.
