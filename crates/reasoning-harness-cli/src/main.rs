@@ -14470,6 +14470,116 @@ mod candidate_json_tests {
         }
     }
 
+    // Characterize the released ordinary path, not reference-client quality.
+    // The exact same model claim is offered for both applicable and inapplicable
+    // untrusted source prose. Neither source may become a hard fact by itself.
+    #[tokio::test]
+    async fn cli060_ordinary_source_path_characterization() {
+        let cases = [
+            (
+                "Is Quartz 5.3 generally available on Nimbus Cloud?",
+                "Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud.",
+                "Quartz 5.3 by Z.ai is now generally available on Harbor Cloud.",
+                "quartz_5_3.nimbus.general_availability",
+                "true",
+            ),
+            (
+                "Nimbus Vaultバージョニングが有効なバケットでversionIdを指定せずDELETEを実行すると、過去バージョンと削除マーカーはどう扱われますか？",
+                "With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object.",
+                "With Nimbus Vault Versioning suspended, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object.",
+                "nimbus_vault.enabled.delete_without_version_id",
+                "過去バージョンを保持し削除マーカーを現在のバージョンにする",
+            ),
+        ];
+        for (question, applicable, inapplicable, key, value) in cases {
+            for (label, source) in [("applicable", applicable), ("inapplicable", inapplicable)] {
+                let path = synthetic_session_path("cli060-source-path");
+                fs::write(&path, source).unwrap();
+                let proposition = Proposition {
+                    key: key.into(),
+                    value: value.into(),
+                };
+                let candidate = ReasoningCandidate {
+                    claims: vec![reasoning_harness_core::CandidateClaim {
+                        id: "c1".into(),
+                        statement: format!("{key} = {value}"),
+                        proposed_state: reasoning_harness_core::EpistemicState::Known,
+                        proposition: Some(proposition.clone()),
+                        evidence_ids: vec!["context-file-0".into()],
+                    }],
+                    ..Default::default()
+                };
+                let rendered = FinalAnswerCandidate {
+                    text: format!("{key} = {value}"),
+                    factual_claims: vec![reasoning_harness_core::FinalAnswerClaim {
+                        proposition,
+                        mode: reasoning_harness_core::FinalClaimMode::Grounded,
+                    }],
+                };
+                let adapter = StructuredCapabilityFallbackAdapter::with_responses([
+                    metered_response(&serde_json::to_string(&candidate).unwrap(), 10, 10),
+                    metered_response(&serde_json::to_string(&rendered).unwrap(), 10, 10),
+                ]);
+                let requests = adapter.requests.clone();
+                let result = execute_natural_inner(
+                    NaturalArgs {
+                        task: Some(question.into()),
+                        file: vec![path.clone()],
+                        provider: Some(Provider::Google),
+                        model: Some("test-model".into()),
+                        no_config: true,
+                        format: Some(OutputFormat::Json),
+                        ..Default::default()
+                    },
+                    None,
+                    SubprocessCancellation::default(),
+                    Arc::default(),
+                    |_, _| {
+                        Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(
+                            adapter,
+                        ))))
+                    },
+                )
+                .await;
+                fs::remove_file(&path).unwrap();
+                let output = result.unwrap();
+                let seen = requests.lock().unwrap();
+                let schemas = seen
+                    .iter()
+                    .map(|r| match &r.output_format {
+                        ModelOutputFormat::JsonSchema { name, .. } => name.as_str(),
+                        _ => "non-schema",
+                    })
+                    .collect::<Vec<_>>();
+                eprintln!(
+                    "ordinary_source_path {key}/{label}: status={:?}; schemas={schemas:?}",
+                    output.finalization.status
+                );
+                assert_eq!(schemas, ["reasoning_candidate", "final_answer_candidate"]);
+                assert!(seen[0].task.contains(source));
+                assert_eq!(
+                    output.final_outcome.artifact.evidence[0].observation,
+                    source
+                );
+                assert_eq!(
+                    output.final_outcome.artifact.evidence[0]
+                        .metadata
+                        .provenance_class
+                        .as_deref(),
+                    Some("untrusted_context")
+                );
+                assert!(output.final_outcome.artifact.evidence[0].facts.is_empty());
+                assert_eq!(
+                    output.finalization.status,
+                    FinalizationStatus::RequiresVerification
+                );
+                assert!(output.finalization.text.is_none());
+                assert!(output.answer_context.is_none());
+                assert_eq!(output.usage.run.model_calls, 2);
+            }
+        }
+    }
+
     #[test]
     fn missing_input_action_guidance_is_bounded_and_does_not_change_schema() {
         let task = "Can you guarantee delivery without knowing the actual route capacity?";

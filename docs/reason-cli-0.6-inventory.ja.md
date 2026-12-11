@@ -43,3 +43,5 @@
 3. 既存の品質閾値を変えずCを計画。D/Eはformal GO後。新規汎用評価基盤、cloud/VM、暗号基盤、無関係な依存更新、追加Engine研究、無承認実モデル通信は対象外。
 
 A/Bの棚卸し初回は完了。実際の通常経路到達性、共通host互換化、独立評価の準備は未完了。HOLDのまま。
+
+**A1初回実行確認・A3修正:** [通常経路の観測・接続境界](reason-cli-0.6-ordinary-source-path.ja.md)。4件のmock通常経路、314 unit PASS/9 ignored。A1本接続は未実装、A3 Windows実機lintは未確認。
