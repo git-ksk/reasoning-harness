@@ -79,6 +79,7 @@
 - [Engine 0.7出典互換性の開発候補v1](engine-0.7-source-reconciliation-v1.ja.md) — 0.7.0で公開した信頼済みホストの追加viewと開発用22件の凍結評価。
 - [Engine 0.7.0 baseline v1評価](engine-0.7-baseline-v1-result.ja.md) — 凍結した0.6.1の29件の決定論的な開発用測定。独立holdout合格ではありません。
 - [製品ロードマップ](product-roadmap.ja.md) — 現在のproduct / engine前進track。
+- [Reason CLI 0.6.0 現行ロードマップ](reason-cli-0.6-roadmap.ja.md) — Engine 0.8.0評価候補、品質受入、製品化と配布。
 - [Reason CLI 0.5.0 ロードマップ](reason-cli-0.5-roadmap.ja.md) — 一般向けterminal productization。
 - [Provider / model retirement と fallback policy](model-retirement-policy.ja.md) — lifecycle state、silent identity switch禁止、session pinning。
 - [公開区分と候補版の昇格方針](release-policy.ja.md) — 通常／候補の条件、0.x互換性、版の固定、Engine/CLIの配布範囲。

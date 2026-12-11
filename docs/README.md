@@ -79,6 +79,7 @@ Use the short current views:
 - [Engine 0.7 source reconciliation development v1](engine-0.7-source-reconciliation-v1.md) — opt-in trusted-review overlay shipped in the 0.7.0 source release.
 - [Engine 0.7.0 baseline v1 result](engine-0.7-baseline-v1-result.md) — frozen 0.6.1 residual baseline (29 deterministic development cases, not independent holdout acceptance).
 - [Product roadmap](product-roadmap.md) — current forward product/engine tracks.
+- [Reason CLI 0.6.0 current roadmap](reason-cli-0.6-roadmap.md) — Engine 0.8.0 evaluation candidate, quality gates, integration and distribution.
 - [Reason CLI 0.5.0 roadmap](reason-cli-0.5-roadmap.md) — general-use terminal productization.
 - [Provider/model retirement and fallback policy](model-retirement-policy.md) — explicit lifecycle state, no silent identity switching, and session pinning.
 - [Release channels and promotion policy](release-policy.md) — normal vs candidate gates, v0.x compatibility, immutable versions and separate Engine/CLI scope.

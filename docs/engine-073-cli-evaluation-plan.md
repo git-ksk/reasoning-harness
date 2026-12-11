@@ -1,5 +1,7 @@
 # Ordinary CLI evaluation plan — 2026-10-26
 
+**Historical plan (2026-12-11):** use the [current CLI 0.6.0 roadmap](reason-cli-0.6-roadmap.md). The previous plan and verdicts below are preserved.
+
 [日本語](engine-073-cli-evaluation-plan.ja.md) | English
 
 The user approved separating ordinary CLI evaluation from model-free auxiliary API contract checks. This successor plan does not alter any frozen v1/v2 inputs, labels, reports, receipts, tags or their historical verdicts. Adoption remains pending. This document alone admits no live callback or release.
