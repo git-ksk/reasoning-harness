@@ -1,5 +1,7 @@
 # Reason CLI 0.5.0 general-use productization roadmap
 
+**Historical plan (2026-12-11):** use the [current CLI 0.6.0 roadmap](reason-cli-0.6-roadmap.md). The previous plan and verdicts below are preserved.
+
 Reason CLI 0.5.0 is the first product line that versions independently from Harness Engine. It productizes the accepted **Harness Engine 0.4.2** for ordinary terminal users without changing the v0.4.2 reasoning, authority, admission, verification, finalization, answer-safety, MCP non-promotion, or session replay boundaries.
 
 `v0.4.2` remains the final unified historical release. The first split release has shipped and the current patch coordinate is:

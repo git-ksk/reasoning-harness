@@ -1,5 +1,7 @@
 # Reason CLI 0.5.0 一般利用向け製品化ロードマップ
 
+**履歴資料（2026-12-11）:** 現行CLI 0.6.0計画は[新ロードマップ](reason-cli-0.6-roadmap.ja.md)。以下の過去の計画・判定は変更しない。
+
 Reason CLI 0.5.0は、Harness Engineと独立してversioningする最初のproduct lineです。受け入れ済みの **Harness Engine 0.4.2** を一般のterminal userが使いやすい製品へ仕上げますが、v0.4.2のreasoning / authority / admission / verification / finalization / answer-safety / MCP non-promotion / session replay boundaryは変更しません。
 
 `v0.4.2`は最後のunified historical releaseとして固定します。最初のsplit releaseはすでにrelease済みで、現在のpatch coordinateは次です。
