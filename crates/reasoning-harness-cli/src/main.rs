@@ -25,6 +25,7 @@ mod secure_credentials;
 mod setup;
 #[cfg(test)]
 mod snapshot_reacquisition_tests;
+mod source_qualified;
 mod terminal_presentation;
 mod usage_budget;
 
@@ -168,6 +169,9 @@ struct NaturalArgs {
     /// Natural-language task. When no subcommand is used, this starts the AI-backed verified path.
     #[arg(value_name = "TASK")]
     task: Option<String>,
+    /// Preview: answer only according to one explicitly pinned, admitted captured source (one-shot TASK, explicit config).
+    #[arg(long, value_name = "PATH", requires_all = ["task", "config"], conflicts_with_all = ["file", "fact", "hypothesis", "resolver_fact", "resolver_command", "evaluation_request_plan", "evaluation_isolated_config", "evaluation_http_journal_fd", "evaluation_lifeline_fd", "mistral_accounted_retry"])]
+    source_policy: Option<PathBuf>,
     /// Untrusted context file. Repeatable. File prose is visible to the model but is not hard evidence by itself.
     #[arg(long, value_name = "PATH")]
     file: Vec<PathBuf>,
@@ -4763,6 +4767,12 @@ async fn execute_natural_inner(
     failure_context: run_diagnostics::SharedRunDiagnostics,
     make_generator: impl FnOnce(Provider, &str) -> Result<LiveGenerator, LiveGeneratorInitError>,
 ) -> Result<NaturalOutput, CliError> {
+    if args.source_policy.is_some() {
+        return Err(CliError::new(
+            "configuration",
+            "source-policy is one-shot only; sessions are not supported",
+        ));
+    }
     let diagnostic_trace_path = args.diagnostic_trace.clone();
     let task = args
         .task
@@ -7093,6 +7103,7 @@ fn continuation_args(
 ) -> NaturalArgs {
     NaturalArgs {
         pinned_answer_context: Some(session.runtime.answer_context.clone()),
+        source_policy: None,
         task: Some(task),
         file,
         fact,
@@ -8083,6 +8094,12 @@ impl Cli {
             None => {
                 let json = match self.natural.format {
                     Some(format) => format == OutputFormat::Json,
+                    None if self.natural.source_policy.is_some() => {
+                        source_qualified::explicit_config(&self.natural)
+                            .ok()
+                            .and_then(|loaded| loaded.config.run.format)
+                            .is_some_and(|format| format == OutputFormat::Json)
+                    }
                     None if !self.natural.no_config => {
                         load_cli_config(self.natural.config.as_ref())
                             .ok()
@@ -8134,6 +8151,15 @@ async fn run(cli: Cli) -> Result<(), CliError> {
         resume,
     } = cli;
     let managed_resume_requested = continue_session || resume.is_some();
+    if natural.source_policy.is_some() {
+        if managed_resume_requested || command.is_some() {
+            return Err(CliError::new(
+                "configuration",
+                "source-policy requires a fresh one-shot natural TASK",
+            ));
+        }
+        return source_qualified::run(natural).await;
+    }
     if (natural.evaluation_request_plan.is_some()
         || natural.evaluation_isolated_config
         || natural.evaluation_lifeline_fd.is_some()

@@ -2067,3 +2067,75 @@ fn doctor_keeps_invalid_config_diagnostic_machine_readable() {
     );
     std::fs::remove_dir_all(temp).ok();
 }
+
+#[test]
+fn source_policy_one_shot_binary_rejects_stale_capture_without_provider() {
+    use sha2::{Digest, Sha256};
+    let temp = std::env::temp_dir().join(format!(
+        "reason-source-only-contract-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    std::fs::create_dir(&temp).unwrap();
+    let question = "Is Quartz 5.3 generally available on Nimbus Cloud?";
+    let source = "Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud.";
+    let digest: String = Sha256::digest(source.as_bytes())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    let policy_path = temp.join("policy.json");
+    let config_path = temp.join("config.json");
+    let mut policy = serde_json::json!({"schema_version":"reason-source-only-policy-v1","source_only":true,"target_id":"target","question":question,"entity":{"canonical_id":"entity","canonical_name":"Quartz 5.3"},"relation":"change_or_launch","source_id":"fixture:manual","evidence_id":"snapshot-1","source_sha256":digest});
+    let config = serde_json::json!({"schema_version":"reason-config-v1","run":{"provider":"google","model":"no-credential-needed","format":"json"},"resolution":{"investigation":{"capabilities":[{"id":"manual","kind":"captured_evidence","read_only":true,"evidence":[{"id":"snapshot-1","source":"fixture:manual","observation":source,"facts":{},"acquisition_metadata":{"observed_at_unix_seconds":800,"retrieved_at_unix_seconds":800,"claimed_authority_class":"primary"}}],"admission":{"evaluation_time_unix_seconds":1010,"authority_ranks":{"primary":20},"minimum_authority_class":"primary","sources":{"fixture:manual":{"authority_class":"primary","max_age_seconds":60}}}}]}}});
+    std::fs::write(&policy_path, serde_json::to_vec(&policy).unwrap()).unwrap();
+    std::fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
+    let invoke = |extra: &[&str]| {
+        reason_command()
+            .args([
+                question,
+                "--source-policy",
+                policy_path.to_str().unwrap(),
+                "--config",
+                config_path.to_str().unwrap(),
+                "--format",
+                "json",
+            ])
+            .args(extra)
+            .env("REASON_HOME", &temp)
+            .env_remove("GOOGLE_API_KEY")
+            .env_remove("GEMINI_API_KEY")
+            .stdin(Stdio::null())
+            .output()
+            .unwrap()
+    };
+    let out = invoke(&[]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let json = json_stdout(&out);
+    assert_eq!(json["schema_version"], "reason-cli-output-v1");
+    assert_eq!(json["command"], "ask");
+    assert_eq!(
+        json["result"]["output_contract"],
+        "reason-source-only-output-v1"
+    );
+    assert_eq!(json["result"]["hard_verdict"], "unknown");
+    assert_eq!(json["result"]["disposition"], "admission_rejected");
+    assert_eq!(json["result"]["qualified"]["status"], "unresolved");
+    assert_eq!(json["result"]["usage"]["run"]["model_calls"], 0);
+    let rejected = invoke(&["--continue"]);
+    assert_ne!(rejected.status.code(), Some(0));
+    policy["source_only"] = false.into();
+    std::fs::write(&policy_path, serde_json::to_vec(&policy).unwrap()).unwrap();
+    let invalid = invoke(&[]);
+    assert_eq!(invalid.status.code(), Some(1));
+    let json = json_stdout(&invalid);
+    assert_eq!(json["result"]["failure"]["failure_class"], "configuration");
+    std::fs::remove_dir_all(temp).unwrap();
+}

@@ -47,3 +47,7 @@ Mac `cargo test --offline --locked -p reasoning-harness-cli --bin reason -- --te
 正例の原文引用/日本語翻訳、既存hard claims・verification receipts・Evidenceの完全保持、artifact JSON再生で同じ限定回答、hard-verification-required/質問不一致/ledger hash不一致/出典改変/翻訳数値強化の拒否を確認。6件すべて期待通り。既存4件の未信頼file pathも不変。モデル外部通信0。試作内の意味応答は模擬であり、実モデル精度・独立採点ではない。
 
 **本接続の未達境界:** 現行通常経路はmodel-proposed planを受理するだけで、host-owned target entity/relation/authority ceilingを一般質問に対して確定する経路がない。正規Evidenceへの変換で取得時刻の元フィールドが保持されず、source versionフィールドもない。試作はこれらを捏造せずNoneとし、完全本文span/ContextLocalに限定した。既存hard-verification状態を試作の限定回答で置換しない。本番化は明示されたtarget policyの契約、出典版/取得時刻の扱い、実model呼出しの共有usage/予算/取消/trace、通常表示とJSON/session/replayの整合を実装・検証してから。固定host policyを推測で自動作成したり、test helperをそのままproductionへ移したりしない。
+
+## A1 第3段階：明示的な本接続preview
+
+[出典限定回答preview](reason-cli-0.6-source-only-preview.ja.md)。`reason TASK --source-policy PATH --config PATH` に限定した実行経路を追加。単一captured sourceを正規admissionで受理し、明示host policyと本文hashを拘束。Coreの既存判定・引用/翻訳を接続した。通常hard回答は不変。単一資料/一問の明示opt-in以外の自動接続・セッション保存・実モデル測定・正式採用は未完了。新規unit 7件と実binary契約試験を追加した。
