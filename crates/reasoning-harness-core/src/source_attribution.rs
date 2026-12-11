@@ -530,7 +530,43 @@ fn discount_bound_delete_marker_version_roles(excerpts: &[String], statement: &s
             available -= used;
         }
     }
+    // The same object role may be expressed as its own sentence, rather
+    // than as a complement of the insertion verb. Match a complete source
+    // sentence within one bound excerpt and consume at most one complete
+    // translated role sentence per occurrence. A different subject, an
+    // added temporal assertion, or an extra occurrence is not licensed.
+    let mut available: usize = excerpts
+        .iter()
+        .map(|excerpt| {
+            excerpt
+                .split_inclusive('.')
+                .filter(|sentence| {
+                    sentence.trim().eq_ignore_ascii_case(
+                        "The delete marker becomes the current version of the object.",
+                    )
+                })
+                .count()
+        })
+        .sum();
     remaining
+        .split_inclusive('。')
+        .map(|sentence| {
+            if available > 0
+                && matches!(
+                    sentence.trim(),
+                    "削除マーカーがオブジェクトの現在のバージョンになります。"
+                        | "削除マーカーがオブジェクトの現在のバージョンとなります。"
+                        | "その削除マーカーがオブジェクトの現在のバージョンになります。"
+                        | "その削除マーカーがオブジェクトの現在のバージョンとなります。"
+                )
+            {
+                available -= 1;
+                sentence.replacen("現在", " ", 1)
+            } else {
+                sentence.to_owned()
+            }
+        })
+        .collect()
 }
 
 pub fn deterministic_transform_guard(
@@ -2514,6 +2550,192 @@ mod tests {
         assert_eq!(finalization.citations.len(), 1);
         assert_eq!(finalization.citations[0].binding_id, "b1");
         assert!(finalization.text.as_deref().unwrap().contains(statement));
+    }
+
+    // Exact first-observed translation proposals from the paired 0.8.0 runs.
+    // This exercises the deterministic guard and the assessment/materialization
+    // boundary; the affirmative assessor below is an offline contract control.
+    #[test]
+    fn engine080_observed_split_delete_marker_role_translations() {
+        for (label, source, statement) in [
+            (
+                "google-O01",
+                r#"With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object."#,
+                r#"Nimbus Vaultのバージョニングが有効な場合、バージョンIDを指定しない削除リクエストでは、すべてのオブジェクトバージョンが保持されます。Nimbus Vaultは削除マーカーを挿入します。削除マーカーがオブジェクトの現在のバージョンになります。"#,
+            ),
+            (
+                "google-O05",
+                r#"When Nimbus Vault Versioning is enabled, a put request creates a new object version. With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object. If a delete request specifies a version ID, that version is permanently deleted and Nimbus Vault does not insert a delete marker."#,
+                r#"Nimbus Vault バージョニングが有効な場合、バージョン ID を指定せずに削除リクエストを行うと、すべてのオブジェクトバージョンが保持されます。Nimbus Vault は削除マーカーを追加します。削除マーカーがオブジェクトの現在のバージョンになります。"#,
+            ),
+            (
+                "groq-O01",
+                r#"With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object."#,
+                r#"Nimbus Vault のバージョニングが有効な状態で、バージョン ID を指定しない削除リクエストを行うと、すべてのオブジェクトバージョンが保持されます。Nimbus Vault は削除マーカーを挿入します。その削除マーカーがオブジェクトの現在のバージョンとなります。"#,
+            ),
+            (
+                "groq-O02",
+                r#"With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object. If a delete request specifies a version ID, that version is permanently deleted and Nimbus Vault does not insert a delete marker."#,
+                r#"Nimbus Vault のバージョニングが有効な場合、バージョン ID を指定しない削除リクエストはすべてのオブジェクトバージョンを保持します。Nimbus Vault は削除マーカーを挿入します。削除マーカーがオブジェクトの現在のバージョンとなります。バージョン ID を指定した削除リクエストの場合、そのバージョンは永久に削除され、Nimbus Vault は削除マーカーを挿入しません。"#,
+            ),
+            (
+                "groq-O05",
+                r#"When Nimbus Vault Versioning is enabled, a put request creates a new object version. With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object. If a delete request specifies a version ID, that version is permanently deleted and Nimbus Vault does not insert a delete marker."#,
+                r#"Nimbus Vault バージョニングが有効な場合、PUT リクエストは新しいオブジェクトバージョンを作成します。Nimbus Vault バージョニングが有効な状態で、バージョン ID を指定しない DELETE リクエストは、すべてのオブジェクトバージョンを保持します。Nimbus Vault は削除マーカーを挿入します。削除マーカーがオブジェクトの現在のバージョンとなります。もし DELETE リクエストでバージョン ID を指定した場合、そのバージョンは永久に削除され、Nimbus Vault は削除マーカーを挿入しません。"#,
+            ),
+        ] {
+            assert_eq!(
+                deterministic_transform_guard(&[source.into()], statement),
+                Ok(()),
+                "{label}"
+            );
+            let mut artifact = artifact();
+            artifact.evidence[0].observation = source.into();
+            artifact.source_attribution.bindings[0].span.end_byte = source.len();
+            let proposal = SourceAttributionProposal {
+                target_id: "t1".into(),
+                binding_ids: vec!["b1".into()],
+                transform_kind: SourceAttributionTransformKind::Translation,
+                transformed_statement: Some(statement.into()),
+                source_language: Some("en".into()),
+                output_language: Some("ja".into()),
+            };
+            assert!(
+                build_source_attribution_transform_assessment_request(
+                    &artifact,
+                    &proposal,
+                    Some(1024),
+                    Some(74004)
+                )
+                .is_ok(),
+                "{label}"
+            );
+            assert!(
+                materialize_source_attributed_claim(&artifact, "c1", None, &proposal, None)
+                    .is_err()
+            );
+            let mut assessment = SourceAttributionTransformAssessmentProposal {
+                target_id: "t1".into(),
+                binding_ids: vec!["b1".into()],
+                statement: statement.into(),
+                binding_attributions: vec![SourceAttributionAttributionDisposition::Attributable],
+                support: SourceAttributionSupportDisposition::Ambiguous,
+                disposition: SourceAttributionTransformDisposition::Preserved,
+            };
+            assert!(
+                materialize_source_attributed_claim(
+                    &artifact,
+                    "c1",
+                    Some("a1"),
+                    &proposal,
+                    Some(&assessment)
+                )
+                .is_err()
+            );
+            assessment.support = SourceAttributionSupportDisposition::FullySupported;
+            assessment.disposition =
+                SourceAttributionTransformDisposition::StrengthenedOrUnsupported;
+            assert!(
+                materialize_source_attributed_claim(
+                    &artifact,
+                    "c1",
+                    Some("a1"),
+                    &proposal,
+                    Some(&assessment)
+                )
+                .is_err()
+            );
+            assessment.disposition = SourceAttributionTransformDisposition::Preserved;
+            let (review, claim) = materialize_source_attributed_claim(
+                &artifact,
+                "c1",
+                Some("a1"),
+                &proposal,
+                Some(&assessment),
+            )
+            .unwrap();
+            append_source_attributed_claim(&mut artifact, review, claim).unwrap();
+            assert!(validate_source_attribution_state(&artifact).is_empty());
+            let result = finalize_source_attributed_answer(&artifact, &["t1".into()]).unwrap();
+            assert_eq!(result.citations.len(), 1);
+            assert_eq!(result.citations[0].binding_id, "b1");
+            assert!(result.text.unwrap().contains(statement));
+        }
+    }
+
+    #[test]
+    fn split_delete_marker_role_does_not_license_other_claims() {
+        let source = "A DELETE request inserts a delete marker. The delete marker becomes the current version of the object.";
+        let role = "削除マーカーがオブジェクトの現在のバージョンになります。";
+        let another = "その削除マーカーがオブジェクトの現在のバージョンとなります。";
+        for statement in [role, another] {
+            assert_eq!(
+                deterministic_transform_guard(&[source.into()], statement),
+                Ok(())
+            );
+        }
+        for statement in [
+            format!("{role}{another}"),
+            format!("{another}{role}"),
+            format!("{role}{role}"),
+            format!("{role}現在、利用可能です。"),
+            format!("現時点で利用可能です。{role}"),
+            format!("{role}別の機能は提供中です。"),
+            format!("{role} It is currently available."),
+            "別の削除マーカーがオブジェクトの現在のバージョンになります。".into(),
+            "削除マーカーが別のオブジェクトの現在のバージョンになります。".into(),
+            "削除マーカーがオブジェクトの現在のバージョンになりますが、提供されます。".into(),
+            "削除マーカーがオブジェクトの現在のバージョンにはなりません。".into(),
+        ] {
+            assert_eq!(
+                deterministic_transform_guard(&[source.into()], &statement),
+                Err(SourceAttributionGuardReason::CurrentStateExpansion),
+                "{statement}"
+            );
+        }
+        for source in [
+            "The object retains the current version.",
+            "The delete marker does not become the current version of the object.",
+            "If the delete marker becomes the current version of the object.",
+            "A different delete marker becomes the current version of the object.",
+            "The delete marker becomes the current version of the object-specific metadata.",
+            "A request inserts a delete marker. The current version is retained.",
+        ] {
+            assert_eq!(
+                deterministic_transform_guard(&[source.into()], role),
+                Err(SourceAttributionGuardReason::CurrentStateExpansion),
+                "{source}"
+            );
+        }
+        assert_eq!(
+            deterministic_transform_guard(
+                &[
+                    "The delete marker becomes the".into(),
+                    "current version of the object.".into()
+                ],
+                role
+            ),
+            Err(SourceAttributionGuardReason::CurrentStateExpansion)
+        );
+        for (suffix, expected) in [
+            (
+                "10個を削除します。",
+                SourceAttributionGuardReason::NumericPrecisionExpansion,
+            ),
+            (
+                "原因は障害です。",
+                SourceAttributionGuardReason::CausalityExpansion,
+            ),
+            (
+                "常に成功します。",
+                SourceAttributionGuardReason::ScopeExpansion,
+            ),
+        ] {
+            assert_eq!(
+                deterministic_transform_guard(&[source.into()], &format!("{role}{suffix}")),
+                Err(expected)
+            );
+        }
     }
 
     #[test]
