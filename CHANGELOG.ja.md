@@ -2,6 +2,10 @@
 
 `reason` CLI に関する、製品向けの注目すべき変更を記録する。research-only binary と fixture study の変更は research note に記載する。実行可能ファイルは semantic versioning に従うが、v0.x では product interface を引き続き hardening 中である。machine-readable contract identity は executable version より厳密な compatibility boundary である。
 
+## Harness Engine [0.8.1] — candidate
+
+- #672: 本文の根拠で裏付けられたタイトル・日付付き文書の限定的な解釈。適用範囲と単独事実に限定した含意の境界を維持。未公開候補。
+
 ## Harness Engine [0.8.0]
 
 - #634/#665/#666: 発売・操作関連判定の責務分離、対象プラットフォームと限定操作範囲の回復、日本語の役割表現の誤検知修正。
