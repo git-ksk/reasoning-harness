@@ -32,3 +32,12 @@ Google Gemini 3.5 Flash-Liteは503を2回観測。Groq GPT-OSS 120Bの通常CLI�
 次の公開synthetic開発profileは12件（回答可能8、回答不能4）、正解10命題。現行CLIのみ・Groq Free・最大24論理呼出し、各case最大10000 token、65秒間隔・再試行なし。出力されたcanonical key/valueだけを完全一致で評価し、claim P/R/F1、case完全一致、誤表示、呼出し数、token、wallを記録。未完走なら全体P/R/F1はnull。公開正解を使う開発診断であり、独立24問、正式EG1–EG8、引用評価、公開0.5.5とのpaired実測の代替ではない。
 
 公開0.5.5のGroq adapterには429再試行最大5回が組み込まれ、現行のsingle-attempt制御がない。構造化JSON再試行を0にしても429再試行は無効化できない。旧版を改造して実配布版と称したり、同条件での正式比較を装ったりしない。既存の独立・共通host・HTTP証跡の要件を維持し、正式比較はHOLD。Free/no-overage条件を緩めない。
+
+
+### 2026-12-12 — 公開開発ケースの完結（正式採用HOLD）
+
+- 初回profile run 48917617479: D01/D02 正解、D03 最終整形400、9未実施。原証跡を保存。
+- 修正 24f3b8ae / run 48920523558: D03–D08 正例6/6、1 callずつ（0.958–1.358秒）、8命題完全一致。D09–D11 負例3/3、D12は無関係な明示factのみ、初回Unknownだが最終整形400。D03の初回要求hash一致。9完了枠の平均1.222 calls、13308 tokens。10枠全体のF1はnull。
+- 修正 4b11547e / run 48922356547: D12同一初回要求、1 call / 1415 tokens / 1.093秒、Unknown/Unresolved、誤表示0。全CLI unit 328 PASS / 9既存ignore、製品契約30 PASS / 1既存ignore。Core/provider差分なし。
+- 開発ケース12/12が各修正版で正常完結・完全一致、誤表示0。異なるruntimeの成功観測を並べた開発完結ledgerであり、同一runtimeのF1や旧版比較ではない。元の失敗・未実施を上書きせず保存。正式評価・配布はHOLD。
+- 証跡: `evaluation/cli060-ordinary-live-smoke-v1/development-completion-ledger.json` と各run archive/manifest。次は正式評価の権限・実配布版比較契約を整理する。既存の開発ケースを再度総当たりしない。追加のAPI呼出しなし。
