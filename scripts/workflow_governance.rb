@@ -841,7 +841,11 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == 'e528e4a475833bb122ed339eef118fd884df1c156596e28e6c4e8e700f2a2dfc'
+    if Digest::SHA256.hexdigest(successor) == '4e4af53c404b7d35c4c985f80a2ca27f0df82ab655f2ff7190b01f1393387d6a'
+      predecessor, appended = successor.split("\n\n  cli060-ordinary-live-groq-negative-recovery:\n", 2)
+      need(!appended.nil?, 'CLI Groq negative recovery job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-groq-negative-recovery\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'e528e4a475833bb122ed339eef118fd884df1c156596e28e6c4e8e700f2a2dfc'
       predecessor, appended = successor.split("\n\n  cli060-ordinary-live-groq-free-confirmed:\n", 2)
       need(!appended.nil?, 'CLI Groq job missing')
       verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-groq-free-confirmed\n", ''))
