@@ -254,6 +254,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - cli060-ordinary-live-groq-development-d12-v1\n", '')
                      .sub("          - cli060-ordinary-live-groq-development-remainder-v1\n", '')
                      .sub("          - cli060-ordinary-live-groq-development-v1\n", '')
                      .sub("          - cli060-ordinary-live-groq-negative-recovery\n", '')
@@ -336,7 +337,10 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
   assert(W.verify_google_manual_route(original, active))
-  remainder_predecessor = active.split("\n\n  cli060-ordinary-live-groq-development-remainder-v1:\n", 2).first.sub("          - cli060-ordinary-live-groq-development-remainder-v1\n", '')
+  d12_predecessor = active.split("\n\n  cli060-ordinary-live-groq-development-d12-v1:\n", 2).first.sub("          - cli060-ordinary-live-groq-development-d12-v1\n", '')
+  assert(W.verify_google_manual_route(original, d12_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-ordinary-live-groq-development-d12-v1' &&", "true &&")) }
+  remainder_predecessor = d12_predecessor.split("\n\n  cli060-ordinary-live-groq-development-remainder-v1:\n", 2).first.sub("          - cli060-ordinary-live-groq-development-remainder-v1\n", '')
   assert(W.verify_google_manual_route(original, remainder_predecessor))
   rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-ordinary-live-groq-development-remainder-v1' &&", "true &&")) }
   development_predecessor = remainder_predecessor.split("\n\n  cli060-ordinary-live-groq-development-v1:\n", 2).first.sub("          - cli060-ordinary-live-groq-development-v1\n", '')
