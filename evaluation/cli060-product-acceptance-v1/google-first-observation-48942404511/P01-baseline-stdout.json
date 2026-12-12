@@ -1,0 +1,23 @@
+{
+  "schema_version": "reason-cli-output-v1",
+  "command": "ask",
+  "cli_version": "0.5.5",
+  "contracts": {
+    "artifact": "reasoning-artifact-v1",
+    "candidate": "reasoning-candidate-v1",
+    "config": "reason-config-v1"
+  },
+  "result": {
+    "status": "failed",
+    "failure": {
+      "failure_class": "usage_budget_exceeded",
+      "message": "model call budget exhausted (2/2)"
+    },
+    "remediation": {
+      "what_failed": "configured provider usage budget",
+      "task_execution": "stopped_before_next_model_call",
+      "result_trust": "no_new_final_result",
+      "next_command": "reason config list"
+    }
+  }
+}
