@@ -841,7 +841,11 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == 'b332cd517ff39fa785adcf6ff33cfd8b1702b78b094b3af1a2bcca3418e4db5a'
+    if Digest::SHA256.hexdigest(successor) == '44422bdd964a6837ce1822a18901b3cf1159783a1d563acb1a9f0a419da07a0e'
+      predecessor, appended = successor.split("\n\n  cli060-product-pair-google-next-v1:\n", 2)
+      need(!appended.nil?, 'CLI next Google product shard missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-product-pair-google-next-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'b332cd517ff39fa785adcf6ff33cfd8b1702b78b094b3af1a2bcca3418e4db5a'
       predecessor, appended = successor.split("\n\n  cli060-product-pair-google-first-remainder-v1:\n", 2)
       need(!appended.nil?, 'CLI first Google product remainder missing')
       verify_google_manual_route(original, predecessor.sub("          - cli060-product-pair-google-first-remainder-v1\n", ''))

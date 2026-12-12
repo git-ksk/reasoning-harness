@@ -54,6 +54,7 @@ on:
           - cli060-product-pair-offline-v1
           - cli060-product-pair-google-first-v1
           - cli060-product-pair-google-first-remainder-v1
+          - cli060-product-pair-google-next-v1
 
 permissions:
   contents: read
@@ -2036,6 +2037,42 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: cli060-product-pair-google-first-remainder-v1-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-product-pair-google-next-v1:
+    if: inputs.target == 'cli060-product-pair-google-next-v1' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Retrieve exact prepared Linux binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 48926231095 --repo git-ksk/reasoning-harness -n cli060-product-pair-offline-v1-48926231095 -D "$RUNNER_TEMP/cli060-pair"
+          chmod 755 "$RUNNER_TEMP/cli060-pair"/reason-{baseline,candidate}
+      - name: Six new frozen product slots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 -B evaluation/cli060-product-acceptance-v1/google_next.py "$RUNNER_TEMP/cli060-pair" "$RUNNER_TEMP/cli060-live"
+      - name: Preserve first observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-product-pair-google-next-v1-${{ github.run_id }}
           path: ${{ runner.temp }}/cli060-live/
           if-no-files-found: warn
           retention-days: 30
