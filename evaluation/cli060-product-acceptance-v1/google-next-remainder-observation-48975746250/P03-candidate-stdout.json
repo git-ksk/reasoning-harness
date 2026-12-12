@@ -1,0 +1,52 @@
+{
+  "schema_version": "reason-cli-output-v1",
+  "command": "ask",
+  "cli_version": "0.5.4",
+  "contracts": {
+    "artifact": "reasoning-artifact-v1",
+    "candidate": "reasoning-candidate-v1",
+    "config": "reason-config-v1"
+  },
+  "result": {
+    "status": "failed",
+    "failure": {
+      "failure_class": "protocol",
+      "message": "provider=google model=gemini-3.5-flash-lite failure_class=protocol provider_attempts=2 latency_ms=60596: provider returned invalid candidate JSON after structured-output fallback: first_error=EOF while parsing a string at line 6 column 4109; first_finish_reason=incomplete; first_bytes=4187; second_error=missing field `claims` at line 2 column 3; second_finish_reason=completed; second_bytes=5",
+      "model_output_diagnostic": {
+        "origin": "local_model_output_decode",
+        "phase": "initial_candidate"
+      }
+    },
+    "remediation": {
+      "what_failed": "provider response/protocol compatibility",
+      "task_execution": "request_may_have_started",
+      "result_trust": "no_trustworthy_result",
+      "next_command": "reason doctor --live-check"
+    },
+    "partial_diagnostics": {
+      "complete": false,
+      "usage_is_lower_bound": false,
+      "usage": {
+        "run": {
+          "tracked_from_session_start": true,
+          "model_calls": 1,
+          "provider_attempts": 2,
+          "input_tokens": 1922,
+          "output_tokens": 1012,
+          "total_tokens": 2934,
+          "resolution_calls": 0,
+          "resolution_added_tokens": 0,
+          "resolution_elapsed_ms": 0,
+          "resolution_cost_usd": 0.0
+        },
+        "budget": {
+          "max_model_calls": 2,
+          "max_output_tokens": 2048,
+          "max_total_tokens": 10000
+        }
+      },
+      "trace_written": true,
+      "pending_adapter_generations": 0
+    }
+  }
+}
