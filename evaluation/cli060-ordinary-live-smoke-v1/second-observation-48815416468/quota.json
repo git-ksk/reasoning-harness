@@ -1,0 +1,26 @@
+{
+  "status": "OBSERVED",
+  "project": "gen-lang-client-0780907244",
+  "model": "gemini-3.5-flash-lite",
+  "monitoring_end_utc": "2026-12-11T15:35:58.524314+00:00",
+  "monitoring_window_hours": 168,
+  "pages": 1,
+  "observed_all_api_requests": 270,
+  "planned_requests": 16,
+  "reserved_headroom": 100,
+  "effective_limits": {
+    "input_tokens_per_minute": 250000,
+    "requests_per_minute": 15,
+    "requests_per_day": 500
+  },
+  "billing_enabled": false,
+  "billing_account_linked": false,
+  "live_authorized": false,
+  "provider_calls": 0,
+  "limitations": [
+    "monitoring_delay",
+    "not_a_quota_reservation",
+    "local_observation_only",
+    "full_extended_window_count_not_daily_usage"
+  ]
+}

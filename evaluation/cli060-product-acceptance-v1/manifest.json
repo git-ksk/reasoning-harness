@@ -1,0 +1,12 @@
+{
+  "contract": "cli060-public-product-corpus-v1",
+  "frozen_before_model_execution": true,
+  "files": {
+    "README.md": "7bfd1420d24811498495cf4f79d47e0ab48ac7b7a134e57533a31634039bd20f",
+    "cases.json": "1f0a99b4d71912c827f808c01edf1ebc1c7a54195f3dfaa3ac3cb25165114b16",
+    "evidence.json": "ce703fb79a33e754e7fc4fb1623e5511b635061cb1bacef321c0a457ce20fb97",
+    "gold.json": "36c547a9d5b542f2e70f1e353b18e9b4b9a1f6e2100ae88679de2db6b93e2dc4",
+    "order.json": "412c28afe698c74a671b96031429148cfcb2b0153b0d079cd257acbc8237d12c",
+    "sources.json": "643a320cd66ca97999c186acdaef47e26541ef6f41a2e24c227149356ca8a4b9"
+  }
+}

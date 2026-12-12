@@ -1,0 +1,80 @@
+{
+  "scope": "D12 successor only; earlier observations not pooled; not independent or paired",
+  "candidate": "4b11547edefea4f52d0aecb85bd3729a42c9fce8",
+  "model": "openai/gpt-oss-120b",
+  "case_sha256": "56bcb9fba7965b8abab40e865cb101e59ee4b380c5047e58c44375903d8bea45",
+  "binary_sha256": "19387ffc138d1d01a2cdbd1d033ef84b0f5a142f1ac6940fb73668a11ab185e7",
+  "max_logical_calls": 2,
+  "max_total_tokens_per_case": 10000,
+  "cases": [
+    {
+      "id": "D12",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 1.093,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "989",
+          "x-ratelimit-reset-requests": "15m50.4s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6743",
+          "x-ratelimit-reset-tokens": "9.427s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 1,
+        "provider_attempts": 1,
+        "input_tokens": 986,
+        "output_tokens": 429,
+        "total_tokens": 1415,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "same_initial_request": true,
+      "render_sources": [
+        "canonical_no_bound_proposition"
+      ],
+      "finalization": {
+        "status": "unresolved",
+        "factual_claims": 0,
+        "covered_claims": 0,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "unknown",
+      "score": {
+        "expected": [],
+        "exposed": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": true
+      }
+    }
+  ],
+  "aggregate": {
+    "planned": 1,
+    "completed": 1,
+    "exact": 1,
+    "unexpected_exposure": 0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "precision": null,
+    "recall": null,
+    "claim_f1": null,
+    "mean_calls": 1,
+    "observed_total_tokens": 1415,
+    "mean_wall_seconds": 1.093,
+    "independent": false,
+    "paired": false,
+    "quality_go": false
+  }
+}

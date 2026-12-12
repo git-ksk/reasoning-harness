@@ -841,7 +841,55 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == 'd138ce23c6ce15d1f48812090e32ba933c50c062047d6e62e0d986b3f90886bf'
+    if Digest::SHA256.hexdigest(successor) == '0bfbf6cd31ae6eea6e90c48ecae25dcfadb4d126c120a8fdcf243e7f240b3d61'
+      predecessor, appended = successor.split("\n\n  cli060-product-pair-google-next-remainder-v1:\n", 2)
+      need(!appended.nil?, 'CLI next Google product remainder missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-product-pair-google-next-remainder-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '44422bdd964a6837ce1822a18901b3cf1159783a1d563acb1a9f0a419da07a0e'
+      predecessor, appended = successor.split("\n\n  cli060-product-pair-google-next-v1:\n", 2)
+      need(!appended.nil?, 'CLI next Google product shard missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-product-pair-google-next-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'b332cd517ff39fa785adcf6ff33cfd8b1702b78b094b3af1a2bcca3418e4db5a'
+      predecessor, appended = successor.split("\n\n  cli060-product-pair-google-first-remainder-v1:\n", 2)
+      need(!appended.nil?, 'CLI first Google product remainder missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-product-pair-google-first-remainder-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '5ec84bb020a353cf2ec453252de4770b24a57a6082fdaf3dda44b67bb09d5aee'
+      predecessor, appended = successor.split("\n\n  cli060-product-pair-google-first-v1:\n", 2)
+      need(!appended.nil?, 'CLI first Google product pair job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-product-pair-google-first-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'b8ea46e723e008b97f22a8b7726690c700ab70fc2f2bd924e535224f2f8e9df2'
+      predecessor, appended = successor.split("\n\n  cli060-product-pair-offline-v1:\n", 2)
+      need(!appended.nil?, 'CLI offline product pair job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-product-pair-offline-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '6f317788313d5ea518d841c5f7cfbbd5482a05c79c63caa310e55b4a2657f6e4'
+      predecessor, appended = successor.split("\n\n  cli060-ordinary-live-groq-development-d12-v1:\n", 2)
+      need(!appended.nil?, 'CLI D12 development job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-groq-development-d12-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '3c324d64297a28dc0e8cd5fad08614717845c028cab771a90d87447d257a92ba'
+      predecessor, appended = successor.split("\n\n  cli060-ordinary-live-groq-development-remainder-v1:\n", 2)
+      need(!appended.nil?, 'CLI development remainder job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-groq-development-remainder-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'be211021fef736d6b97ccb684a48ca5335fc35f86ae14183e5177baee31b7ab1'
+      predecessor, appended = successor.split("\n\n  cli060-ordinary-live-groq-development-v1:\n", 2)
+      need(!appended.nil?, 'CLI development job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-groq-development-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == '4e4af53c404b7d35c4c985f80a2ca27f0df82ab655f2ff7190b01f1393387d6a'
+      predecessor, appended = successor.split("\n\n  cli060-ordinary-live-groq-negative-recovery:\n", 2)
+      need(!appended.nil?, 'CLI Groq negative recovery job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-groq-negative-recovery\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'e528e4a475833bb122ed339eef118fd884df1c156596e28e6c4e8e700f2a2dfc'
+      predecessor, appended = successor.split("\n\n  cli060-ordinary-live-groq-free-confirmed:\n", 2)
+      need(!appended.nil?, 'CLI Groq job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-groq-free-confirmed\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'c66b3afc024f93d263f8443ce6da4022a219e1878e9e25e8121110f6bde09e87'
+      predecessor, appended = successor.split("\n\n  cli060-ordinary-live-smoke-v1-retry:\n", 2)
+      need(!appended.nil?, 'CLI retry job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-smoke-v1-retry\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'ea1243aa10f433c1a297fc46c45f8e194b7017ef03fd91eca85c815d156c6fad'
+      predecessor, appended = successor.split("\n\n  cli060-ordinary-live-smoke-v1:\n", 2)
+      need(!appended.nil?, 'CLI ordinary smoke job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-smoke-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'd138ce23c6ce15d1f48812090e32ba933c50c062047d6e62e0d986b3f90886bf'
       predecessor, appended = successor.split("\n  engine080-version-paired-translation-final:\n", 2)
       need(!appended.nil?, 'version paired translation final job missing')
       verify_google_manual_route(original, predecessor.sub("          - engine080-version-paired-translation-final\n", ''))

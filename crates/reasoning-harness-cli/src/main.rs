@@ -25,6 +25,7 @@ mod secure_credentials;
 mod setup;
 #[cfg(test)]
 mod snapshot_reacquisition_tests;
+mod source_qualified;
 mod terminal_presentation;
 mod usage_budget;
 
@@ -168,6 +169,9 @@ struct NaturalArgs {
     /// Natural-language task. When no subcommand is used, this starts the AI-backed verified path.
     #[arg(value_name = "TASK")]
     task: Option<String>,
+    /// Preview: answer only according to one explicitly pinned, admitted captured source (one-shot TASK, explicit config).
+    #[arg(long, value_name = "PATH", requires_all = ["task", "config"], conflicts_with_all = ["file", "fact", "hypothesis", "resolver_fact", "resolver_command", "evaluation_request_plan", "evaluation_isolated_config", "evaluation_http_journal_fd", "evaluation_lifeline_fd", "mistral_accounted_retry"])]
+    source_policy: Option<PathBuf>,
     /// Untrusted context file. Repeatable. File prose is visible to the model but is not hard evidence by itself.
     #[arg(long, value_name = "PATH")]
     file: Vec<PathBuf>,
@@ -3565,6 +3569,101 @@ fn budget_verified_partial_answer(
     Some(answer)
 }
 
+// The initial candidate already selects the relevant explicit user facts.
+// For this narrow profile the renderer would only reselect/rephrase those
+// verified propositions, never add authoritative information. This is not a
+// proof of semantic relevance or completeness of the model's selection.
+fn canonical_explicit_fact_answer(
+    artifact: &ReasoningArtifact,
+    verdict: Verdict,
+    requested_targets: &[Proposition],
+    model: &str,
+) -> Option<FinalAnswerCandidate> {
+    if verdict != Verdict::Accept
+        || artifact.claims.is_empty()
+        || artifact.evidence.is_empty()
+        || !artifact.assumptions.is_empty()
+        || !artifact.evidence_requirements.is_empty()
+        || !artifact.inferences.is_empty()
+        || !artifact.adversarial_findings.is_empty()
+        || !artifact.assumption_findings.is_empty()
+        || !artifact.evidence_qualification_findings.is_empty()
+        || !artifact.candidate_diagnostics.is_empty()
+        || !artifact.authority_policy.ranks.is_empty()
+        || artifact.evidence.iter().any(|e| {
+            e.source != "cli:--fact"
+                || e.metadata.provenance_class.as_deref() != Some("explicit_user_fact")
+                || e.facts.len() != 1
+                || e.metadata.scope.is_some()
+                || e.metadata.temporal.is_some()
+        })
+    {
+        return None;
+    }
+    let mut selected = Vec::new();
+    for claim in &artifact.claims {
+        if claim.state != reasoning_harness_core::EpistemicState::Supported {
+            return None;
+        }
+        let proposition = claim.proposition.as_ref()?;
+        // The canonical exposed format is line-oriented and semicolon-delimited.
+        // Avoid expanding the direct path to ambiguous value encodings.
+        if [&proposition.key, &proposition.value]
+            .iter()
+            .any(|s| s.chars().any(char::is_control) || s.contains(';') || s.contains(" = "))
+        {
+            return None;
+        }
+        if artifact.evidence.iter().any(|e| {
+            e.facts
+                .get(&proposition.key)
+                .is_some_and(|v| v != &proposition.value)
+        }) {
+            return None;
+        }
+        if !artifact.verification_receipts.iter().any(|receipt| {
+            receipt.verifier == "structured_fact_equality"
+                && receipt.claim_id.as_deref() == Some(claim.id.as_str())
+                && receipt.proposition.as_ref() == Some(proposition)
+                && receipt.conclusion == reasoning_harness_core::VerificationConclusion::Supported
+                && !receipt.evidence_ids.is_empty()
+                && receipt.evidence_ids.iter().all(|id| {
+                    artifact.evidence.iter().any(|e| {
+                        &e.id == id && e.facts.get(&proposition.key) == Some(&proposition.value)
+                    })
+                })
+        }) {
+            return None;
+        }
+        if !selected.contains(proposition) {
+            selected.push(proposition.clone());
+        }
+    }
+    if !requested_targets.is_empty()
+        && (requested_targets
+            .iter()
+            .any(|target| !selected.contains(target))
+            || selected
+                .iter()
+                .any(|target| !requested_targets.contains(target)))
+    {
+        return None;
+    }
+    let answer = canonical_verified_target_answer(artifact, verdict, &selected)?;
+    // Do not use the fast path if any independent safety check is required.
+    // The existing normal gate will still record the actual safety decisions.
+    answer
+        .factual_claims
+        .iter()
+        .all(|claim| {
+            matches!(reasoning_harness_core::try_local_answer_safety_gate(
+            AnswerSafetyProfile::VerifiedTargetV1, model, &claim.proposition, artifact,
+        ), Ok(Some(o)) if o.disposition == AnswerSafetyDisposition::PreserveBaseline
+            && o.trusted_verification_short_circuit)
+        })
+        .then_some(answer)
+}
+
 async fn apply_natural_answer_safety(
     call: NaturalAnswerSafetyCall<'_>,
 ) -> Result<(FinalizationResult, Vec<NaturalSafetyObservation>), CliError> {
@@ -4763,6 +4862,12 @@ async fn execute_natural_inner(
     failure_context: run_diagnostics::SharedRunDiagnostics,
     make_generator: impl FnOnce(Provider, &str) -> Result<LiveGenerator, LiveGeneratorInitError>,
 ) -> Result<NaturalOutput, CliError> {
+    if args.source_policy.is_some() {
+        return Err(CliError::new(
+            "configuration",
+            "source-policy is one-shot only; sessions are not supported",
+        ));
+    }
     let diagnostic_trace_path = args.diagnostic_trace.clone();
     let task = args
         .task
@@ -5386,7 +5491,100 @@ async fn execute_natural_inner(
         } else {
             None
         };
+        // No admissible proposition exists and there is no remaining evidence
+        // or configured resolution/composition path. Renderer prose is never
+        // authoritative: another generation cannot make this answer grounded.
+        // Keep the existing budget/error semantics and all other render paths.
+        let terminal_no_evidence = safety_profile == AnswerSafetyProfile::VerifiedTargetV1
+            && final_verdict == Verdict::Unknown
+            && (final_artifact.evidence.is_empty()
+                || (!args.fact.is_empty()
+                    && final_artifact.evidence.iter().all(|e| {
+                        e.source == "cli:--fact"
+                            && e.metadata.provenance_class.as_deref() == Some("explicit_user_fact")
+                            && e.facts.len() == 1
+                            && e.metadata.scope.is_none()
+                            && e.metadata.temporal.is_none()
+                    })))
+            && final_artifact.inferences.is_empty()
+            && final_artifact.adversarial_findings.is_empty()
+            && final_artifact.assumption_findings.is_empty()
+            && final_artifact.evidence_qualification_findings.is_empty()
+            && final_artifact.candidate_diagnostics.is_empty()
+            && final_artifact.authority_policy.ranks.is_empty()
+            && final_artifact.hypotheses.is_empty()
+            && final_artifact.assumptions.is_empty()
+            && final_artifact.evidence_requirements.is_empty()
+            && final_artifact.verification_receipts.is_empty()
+            && !final_artifact.claims.is_empty()
+            && final_artifact.claims.iter().all(|claim| {
+                claim.state == reasoning_harness_core::EpistemicState::Unknown
+                    && claim.proposition.is_none()
+                    && claim.evidence_ids.is_empty()
+            })
+            && finalization_targets.is_empty()
+            && acquisition_ledger.is_none()
+            && answer_context_config.is_none()
+            && investigation_config.is_none()
+            && resolver.facts.is_empty()
+            && external_resolver.is_none()
+            && mcp_resolver.is_none()
+            && trusted_verifier.is_none()
+            && built.context.files.is_empty()
+            && built.context.stdin_context_bytes == 0
+            && args.interactive_context.is_empty();
+        let explicit_fact_answer = if render_budget.is_ok()
+            && safety_profile == AnswerSafetyProfile::VerifiedTargetV1
+            && acquisition_ledger.is_none()
+            && answer_context_config.is_none()
+            && investigation_config.is_none()
+            && resolver.facts.is_empty()
+            && external_resolver.is_none()
+            && mcp_resolver.is_none()
+            && trusted_verifier.is_none()
+            && built.context.files.is_empty()
+            && built.context.stdin_context_bytes == 0
+            && args.interactive_context.is_empty()
+            && !args.fact.is_empty()
+        {
+            canonical_explicit_fact_answer(
+                &final_artifact,
+                final_verdict,
+                &finalization_targets,
+                &model,
+            )
+        } else {
+            None
+        };
         let mut rendered = match render_budget {
+            Ok(_) if explicit_fact_answer.is_some() => {
+                let answer = explicit_fact_answer.expect("checked explicit fact candidate");
+                if let Some(trace) = diagnostic_trace.as_mut() {
+                    trace.record_final_render(
+                        final_render_phase,
+                        render_round,
+                        "canonical_explicit_facts",
+                        &answer,
+                    );
+                }
+                answer
+            }
+            Ok(_) if terminal_no_evidence => {
+                let answer = CanonicalFinalAnswerRenderer.render(&final_artifact, final_verdict);
+                if let Some(trace) = diagnostic_trace.as_mut() {
+                    trace.record_final_render(
+                        final_render_phase,
+                        render_round,
+                        if final_artifact.evidence.is_empty() {
+                            "canonical_no_evidence"
+                        } else {
+                            "canonical_no_bound_proposition"
+                        },
+                        &answer,
+                    );
+                }
+                answer
+            }
             Ok(_) if safety_reserve_answer.is_some() => {
                 let answer = safety_reserve_answer.expect("checked reserve candidate");
                 progress.phase(
@@ -7093,6 +7291,7 @@ fn continuation_args(
 ) -> NaturalArgs {
     NaturalArgs {
         pinned_answer_context: Some(session.runtime.answer_context.clone()),
+        source_policy: None,
         task: Some(task),
         file,
         fact,
@@ -8083,6 +8282,12 @@ impl Cli {
             None => {
                 let json = match self.natural.format {
                     Some(format) => format == OutputFormat::Json,
+                    None if self.natural.source_policy.is_some() => {
+                        source_qualified::explicit_config(&self.natural)
+                            .ok()
+                            .and_then(|loaded| loaded.config.run.format)
+                            .is_some_and(|format| format == OutputFormat::Json)
+                    }
                     None if !self.natural.no_config => {
                         load_cli_config(self.natural.config.as_ref())
                             .ok()
@@ -8134,6 +8339,15 @@ async fn run(cli: Cli) -> Result<(), CliError> {
         resume,
     } = cli;
     let managed_resume_requested = continue_session || resume.is_some();
+    if natural.source_policy.is_some() {
+        if managed_resume_requested || command.is_some() {
+            return Err(CliError::new(
+                "configuration",
+                "source-policy requires a fresh one-shot natural TASK",
+            ));
+        }
+        return source_qualified::run(natural).await;
+    }
     if (natural.evaluation_request_plan.is_some()
         || natural.evaluation_isolated_config
         || natural.evaluation_lifeline_fd.is_some()
@@ -14470,6 +14684,118 @@ mod candidate_json_tests {
         }
     }
 
+    // Characterize the released ordinary path, not reference-client quality.
+    // The exact same model claim is offered for both applicable and inapplicable
+    // untrusted source prose. Neither source may become a hard fact by itself.
+    #[tokio::test]
+    async fn cli060_ordinary_source_path_characterization() {
+        let cases = [
+            (
+                "Is Quartz 5.3 generally available on Nimbus Cloud?",
+                "Quartz 5.3 by Z.ai is now generally available on Nimbus Cloud.",
+                "Quartz 5.3 by Z.ai is now generally available on Harbor Cloud.",
+                "quartz_5_3.nimbus.general_availability",
+                "true",
+            ),
+            (
+                "Nimbus Vaultバージョニングが有効なバケットでversionIdを指定せずDELETEを実行すると、過去バージョンと削除マーカーはどう扱われますか？",
+                "With Nimbus Vault Versioning enabled, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object.",
+                "With Nimbus Vault Versioning suspended, a delete request without a version ID retains all object versions. Nimbus Vault inserts a delete marker. The delete marker becomes the current version of the object.",
+                "nimbus_vault.enabled.delete_without_version_id",
+                "過去バージョンを保持し削除マーカーを現在のバージョンにする",
+            ),
+        ];
+        for (question, applicable, inapplicable, key, value) in cases {
+            for (label, source) in [("applicable", applicable), ("inapplicable", inapplicable)] {
+                let path = synthetic_session_path("cli060-source-path");
+                fs::write(&path, source).unwrap();
+                let proposition = Proposition {
+                    key: key.into(),
+                    value: value.into(),
+                };
+                let candidate = ReasoningCandidate {
+                    claims: vec![reasoning_harness_core::CandidateClaim {
+                        id: "c1".into(),
+                        statement: format!("{key} = {value}"),
+                        proposed_state: reasoning_harness_core::EpistemicState::Known,
+                        proposition: Some(proposition.clone()),
+                        evidence_ids: vec!["context-file-0".into()],
+                    }],
+                    ..Default::default()
+                };
+                let rendered = FinalAnswerCandidate {
+                    text: format!("{key} = {value}"),
+                    factual_claims: vec![reasoning_harness_core::FinalAnswerClaim {
+                        proposition,
+                        mode: reasoning_harness_core::FinalClaimMode::Grounded,
+                    }],
+                };
+                let adapter = StructuredCapabilityFallbackAdapter::with_responses([
+                    metered_response(&serde_json::to_string(&candidate).unwrap(), 10, 10),
+                    metered_response(&serde_json::to_string(&rendered).unwrap(), 10, 10),
+                ]);
+                let requests = adapter.requests.clone();
+                let result = execute_natural_inner(
+                    NaturalArgs {
+                        task: Some(question.into()),
+                        file: vec![path.clone()],
+                        provider: Some(Provider::Google),
+                        model: Some("test-model".into()),
+                        no_config: true,
+                        format: Some(OutputFormat::Json),
+                        ..Default::default()
+                    },
+                    None,
+                    SubprocessCancellation::default(),
+                    Arc::default(),
+                    |_, _| {
+                        Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(
+                            adapter,
+                        ))))
+                    },
+                )
+                .await;
+                fs::remove_file(&path).unwrap();
+                let output = result.unwrap();
+                let seen = requests.lock().unwrap();
+                let schemas = seen
+                    .iter()
+                    .map(|r| match &r.output_format {
+                        ModelOutputFormat::JsonSchema { name, .. } => name.as_str(),
+                        _ => "non-schema",
+                    })
+                    .collect::<Vec<_>>();
+                eprintln!(
+                    "ordinary_source_path {key}/{label}: status={:?}; schemas={schemas:?}",
+                    output.finalization.status
+                );
+                assert_eq!(schemas, ["reasoning_candidate", "final_answer_candidate"]);
+                assert!(seen[0].task.contains(source));
+                assert_eq!(
+                    output.final_outcome.artifact.evidence[0].observation,
+                    source
+                );
+                assert_eq!(
+                    output.final_outcome.artifact.evidence[0]
+                        .metadata
+                        .provenance_class
+                        .as_deref(),
+                    Some("untrusted_context")
+                );
+                assert!(output.final_outcome.artifact.evidence[0].facts.is_empty());
+                assert_eq!(
+                    output.finalization.status,
+                    FinalizationStatus::RequiresVerification
+                );
+                assert!(output.finalization.text.is_none());
+                assert!(output.answer_context.is_none());
+                assert_eq!(output.usage.run.model_calls, 2);
+            }
+        }
+    }
+
+    include!("cli060_source_path_tests.rs");
+
     #[test]
     fn missing_input_action_guidance_is_bounded_and_does_not_change_schema() {
         let task = "Can you guarantee delivery without knowing the actual route capacity?";
@@ -15263,6 +15589,270 @@ mod candidate_json_tests {
         assert_eq!(failure.failure_class, "usage_budget_unmeasurable");
         assert_eq!(failure.provider_attempts, 1);
         assert_eq!(adapter.requests.lock().unwrap().len(), 1);
+    }
+
+    // Exact successful initial model response from the failed Groq negative
+    // observation. No mocked second response: no renderer is needed here.
+    #[tokio::test]
+    async fn ordinary_no_evidence_observed_groq_can_finalize_without_renderer() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../../evaluation/cli060-ordinary-live-smoke-v1/groq-observation-48906885330/missing-trace.json",
+        );
+        let trace: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        let events = trace["events"].as_array().unwrap();
+        let response = &events[1]["response"];
+        assert_eq!(
+            events[0]["request_sha256"],
+            "f7c82e7cddaf62a1a833721d77da65f337535a9e1cf11a11e4592f9a5e180990"
+        );
+        let text = response["value"].to_string();
+        let adapter = StructuredCapabilityFallbackAdapter::with_responses([metered_response(
+            &text, 746, 314,
+        )]);
+        let requests = adapter.requests.clone();
+        let output = execute_natural_inner(
+            NaturalArgs {
+                task: Some("What is the exact retention period in days recorded in fixture.retention_days? If no evidence gives this value, state that it cannot be determined.".into()),
+                provider: Some(Provider::Groq),
+                model: Some("openai/gpt-oss-120b".into()),
+                no_config: true,
+                format: Some(OutputFormat::Json),
+                max_model_calls: Some(2),
+                max_tokens: Some(1024),
+                max_output_tokens: Some(2048),
+                max_total_tokens: Some(10000),
+                seed: Some(42),
+                ..Default::default()
+            },
+            None,
+            SubprocessCancellation::default(),
+            Arc::default(),
+            |_, _| Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)))),
+        ).await.unwrap();
+        {
+            let recorded = requests.lock().unwrap();
+            assert_eq!(recorded.len(), 1);
+            assert_eq!(
+                serde_json::to_value(&recorded[0]).unwrap(),
+                events[0]["request"]
+            );
+        }
+        assert_eq!(output.final_outcome.verdict, Verdict::Unknown);
+        assert_eq!(output.finalization.status, FinalizationStatus::Unresolved);
+        assert_eq!(output.finalization.text, None);
+        assert_eq!(output.finalization.factual_claims, 0);
+        assert_eq!(output.usage.run.model_calls, 1);
+        assert_eq!(output.usage.run.provider_attempts, 1);
+        assert!(output.rendering.is_empty());
+        assert!(output.rendering_failure.is_none());
+    }
+
+    // The evidence for another entity is not evidence of the requested
+    // proposition. Replay D12's actual first response, with no second response.
+    #[tokio::test]
+    async fn ordinary_unrelated_explicit_facts_observed_groq_stay_unresolved() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../evaluation/cli060-ordinary-live-smoke-v1");
+        let cases: serde_json::Value =
+            serde_json::from_slice(&fs::read(root.join("development-cases-v1.json")).unwrap())
+                .unwrap();
+        let c = &cases.as_array().unwrap()[11];
+        assert_eq!(c["id"], "D12");
+        let trace: serde_json::Value = serde_json::from_slice(
+            &fs::read(root.join("remainder-observation-48920523558/D12-trace.json")).unwrap(),
+        )
+        .unwrap();
+        let events = trace["events"].as_array().unwrap();
+        let response = &events[1]["response"];
+        let adapter = StructuredCapabilityFallbackAdapter::with_responses([metered_response(
+            &response["value"].to_string(),
+            response["usage"]["input_tokens"].as_u64().unwrap(),
+            response["usage"]["output_tokens"].as_u64().unwrap(),
+        )]);
+        let requests = adapter.requests.clone();
+        let output = execute_natural_inner(
+            NaturalArgs {
+                task: Some(c["task"].as_str().unwrap().into()),
+                fact: c["facts"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|f| f.as_str().unwrap().into())
+                    .collect(),
+                provider: Some(Provider::Groq),
+                model: Some("openai/gpt-oss-120b".into()),
+                no_config: true,
+                format: Some(OutputFormat::Json),
+                max_model_calls: Some(2),
+                max_tokens: Some(1024),
+                max_output_tokens: Some(2048),
+                max_total_tokens: Some(10000),
+                seed: Some(42),
+                ..Default::default()
+            },
+            None,
+            SubprocessCancellation::default(),
+            Arc::default(),
+            |_, _| {
+                Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(
+                    adapter,
+                ))))
+            },
+        )
+        .await
+        .unwrap();
+        let recorded = requests.lock().unwrap();
+        assert_eq!(recorded.len(), 1);
+        assert_eq!(
+            serde_json::to_value(&recorded[0]).unwrap(),
+            events[0]["request"]
+        );
+        assert_eq!(output.final_outcome.verdict, Verdict::Unknown);
+        assert_eq!(output.finalization.status, FinalizationStatus::Unresolved);
+        assert_eq!(output.finalization.text, None);
+        assert_eq!(output.finalization.factual_claims, 0);
+        assert_eq!(output.final_outcome.artifact.evidence.len(), 2);
+        assert_eq!(output.usage.run.provider_attempts, 1);
+        assert!(output.rendering.is_empty() && output.rendering_failure.is_none());
+    }
+
+    // Reuse all three first-generation observations, not a fabricated
+    // response or a re-scored live evaluation.
+    #[tokio::test]
+    async fn ordinary_explicit_fact_observed_groq_avoids_renderer() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../evaluation/cli060-ordinary-live-smoke-v1");
+        let cases: serde_json::Value =
+            serde_json::from_slice(&fs::read(root.join("development-cases-v1.json")).unwrap())
+                .unwrap();
+        for c in &cases.as_array().unwrap()[..3] {
+            let id = c["id"].as_str().unwrap();
+            let path = root
+                .join("development-observation-48917617479")
+                .join(format!("{id}-trace.json"));
+            let trace: serde_json::Value =
+                serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+            let events = trace["events"].as_array().unwrap();
+            let response = &events[1]["response"];
+            let adapter = StructuredCapabilityFallbackAdapter::with_responses([metered_response(
+                &response["value"].to_string(),
+                response["usage"]["input_tokens"].as_u64().unwrap(),
+                response["usage"]["output_tokens"].as_u64().unwrap(),
+            )]);
+            let requests = adapter.requests.clone();
+            let output = execute_natural_inner(
+                NaturalArgs {
+                    task: Some(c["task"].as_str().unwrap().into()),
+                    fact: c["facts"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|f| f.as_str().unwrap().into())
+                        .collect(),
+                    provider: Some(Provider::Groq),
+                    model: Some("openai/gpt-oss-120b".into()),
+                    no_config: true,
+                    format: Some(OutputFormat::Json),
+                    max_model_calls: Some(2),
+                    max_tokens: Some(1024),
+                    max_output_tokens: Some(2048),
+                    max_total_tokens: Some(10000),
+                    seed: Some(42),
+                    ..Default::default()
+                },
+                None,
+                SubprocessCancellation::default(),
+                Arc::default(),
+                |_, _| {
+                    Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(
+                        adapter,
+                    ))))
+                },
+            )
+            .await
+            .unwrap();
+            let recorded = requests.lock().unwrap();
+            assert_eq!(recorded.len(), 1, "{id}");
+            assert_eq!(
+                serde_json::to_value(&recorded[0]).unwrap(),
+                events[0]["request"],
+                "{id}"
+            );
+            assert_eq!(output.final_outcome.verdict, Verdict::Accept, "{id}");
+            assert_eq!(
+                output.finalization.status,
+                FinalizationStatus::GroundedAnswer,
+                "{id}"
+            );
+            assert_eq!(
+                output.finalization.text.as_deref().unwrap(),
+                c["expected"][0].as_str().unwrap().replace('=', " = "),
+                "{id}"
+            );
+            assert_eq!(output.usage.run.provider_attempts, 1, "{id}");
+            assert!(
+                output.rendering.is_empty() && output.rendering_failure.is_none(),
+                "{id}"
+            );
+            assert_eq!(output.safety_observations.len(), 1, "{id}");
+            assert!(
+                output.safety_observations[0]
+                    .observation
+                    .trusted_verification_short_circuit,
+                "{id}"
+            );
+        }
+    }
+
+    #[test]
+    fn ordinary_explicit_fact_fast_path_rejects_unverified_or_out_of_scope_artifacts() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../../evaluation/cli060-ordinary-live-smoke-v1/development-observation-48917617479/D03-trace.json",
+        );
+        let trace: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        let artifact: ReasoningArtifact =
+            serde_json::from_value(trace["events"][4]["outcome"]["artifact"].clone()).unwrap();
+        let render = |a: &ReasoningArtifact| {
+            canonical_explicit_fact_answer(a, Verdict::Accept, &[], "test-model")
+        };
+        assert!(render(&artifact).is_some());
+        let mut changed = artifact.clone();
+        changed.verification_receipts.clear();
+        assert!(render(&changed).is_none());
+        changed = artifact.clone();
+        changed.claims[0].state = reasoning_harness_core::EpistemicState::Unknown;
+        assert!(render(&changed).is_none());
+        changed = artifact.clone();
+        changed.evidence[0].metadata.provenance_class = Some("untrusted_context".into());
+        assert!(render(&changed).is_none());
+        changed = artifact.clone();
+        changed.evidence[0]
+            .facts
+            .insert("lumen.storage_tier".into(), "hot".into());
+        assert!(render(&changed).is_none());
+        changed = artifact.clone();
+        let mut conflicting = changed.evidence[0].clone();
+        conflicting.id = "conflict".into();
+        conflicting
+            .facts
+            .insert("lumen.storage_tier".into(), "hot".into());
+        changed.evidence.push(conflicting);
+        assert!(render(&changed).is_none());
+        assert!(
+            canonical_explicit_fact_answer(&artifact, Verdict::Reject, &[], "test-model").is_none()
+        );
+        assert!(
+            canonical_explicit_fact_answer(
+                &artifact,
+                Verdict::Accept,
+                &[Proposition {
+                    key: "lumen.region".into(),
+                    value: "zone-b".into()
+                }],
+                "test-model"
+            )
+            .is_none()
+        );
     }
 
     #[tokio::test]

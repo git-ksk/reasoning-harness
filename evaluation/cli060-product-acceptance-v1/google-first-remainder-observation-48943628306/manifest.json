@@ -1,0 +1,21 @@
+{
+  "run_id": 48943628306,
+  "head": "14990c8e0a97ddf04a4914ec5e0eb0efd58d4f2e",
+  "files": {
+    "P01-candidate-attempts.jsonl": "301e2287a69d348405bceec9af49aac7b4166cf81435c4016fe9427a64812325",
+    "P01-candidate-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "P01-candidate-stdout.json": "739f9041a7d46c87002575deca4cc6b576a0a4a7cb12d9d0e4e5ef1bdbae7743",
+    "P01-candidate-trace.json": "e505ad106fe9fcdb80d6b153917c533c94e54ba66ae641bc2741c39b9aa03098",
+    "P02-baseline-attempts.jsonl": "4756ed269dc74833b4a9684541523d993287e3ff25b28a7e9bab81da09ce5ba1",
+    "P02-baseline-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "P02-baseline-stdout.json": "644bd5fa49d659f9386107c8098af811e256a145f64a9ef89d2770d89b1d3cbb",
+    "P02-baseline-trace.json": "76fcd0450c22ab89178e7e0913d243c84fd3c3add47a984ca9ada3725b3900da",
+    "P02-candidate-attempts.jsonl": "9432e098e24e715aa5ae17d1ab8cd8d551345b3447dd46ce40cd6b757ec5f8f5",
+    "P02-candidate-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "P02-candidate-stdout.json": "a1ff59f31c2e16149026263044490095f2fda751d99ed8f83591e32a719b5b0a",
+    "P02-candidate-trace.json": "1ef038597a586496ef4f9014bcbf207d683cacd2a5ea7f5f9acce86743965043",
+    "pacer": "43fa16ab1398068fbb714ae987b21821c7590a9a65eace14d7d3f72054d4ac42",
+    "quota.json": "986182fce6e43f2433bd01379eb92bb7e7e450b726b2e79e742e3ccea65ae146",
+    "summary.json": "9ae6313edce3d51a0b20d3b85af4f713190e266ed41fb8e99006b27600f2d2b1"
+  }
+}

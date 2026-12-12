@@ -254,6 +254,18 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - cli060-product-pair-google-next-remainder-v1\n", '')
+                     .sub("          - cli060-product-pair-google-next-v1\n", '')
+                     .sub("          - cli060-product-pair-google-first-remainder-v1\n", '')
+                     .sub("          - cli060-product-pair-google-first-v1\n", '')
+                     .sub("          - cli060-product-pair-offline-v1\n", '')
+                     .sub("          - cli060-ordinary-live-groq-development-d12-v1\n", '')
+                     .sub("          - cli060-ordinary-live-groq-development-remainder-v1\n", '')
+                     .sub("          - cli060-ordinary-live-groq-development-v1\n", '')
+                     .sub("          - cli060-ordinary-live-groq-negative-recovery\n", '')
+                     .sub("          - cli060-ordinary-live-groq-free-confirmed\n", '')
+                     .sub("          - cli060-ordinary-live-smoke-v1-retry\n", '')
+                     .sub("          - cli060-ordinary-live-smoke-v1\n", '')
                      .sub("          - engine080-version-paired-translation-final\n", '')
                      .sub("          - engine080-version-paired-groq-recovery\n", '')
                      .sub("          - engine080-version-paired-groq-resume\n", '')
@@ -330,7 +342,43 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
   assert(W.verify_google_manual_route(original, active))
-  final_predecessor = active.split("\n  engine080-version-paired-translation-final:\n", 2).first.sub("          - engine080-version-paired-translation-final\n", '')
+  google_next_remainder_predecessor = active.split("\n\n  cli060-product-pair-google-next-remainder-v1:\n", 2).first.sub("          - cli060-product-pair-google-next-remainder-v1\n", '')
+  assert(W.verify_google_manual_route(original, google_next_remainder_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-product-pair-google-next-remainder-v1' &&", "true &&")) }
+  google_next_predecessor = google_next_remainder_predecessor.split("\n\n  cli060-product-pair-google-next-v1:\n", 2).first.sub("          - cli060-product-pair-google-next-v1\n", '')
+  assert(W.verify_google_manual_route(original, google_next_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-product-pair-google-next-v1' &&", "true &&")) }
+  google_remainder_predecessor = google_next_predecessor.split("\n\n  cli060-product-pair-google-first-remainder-v1:\n", 2).first.sub("          - cli060-product-pair-google-first-remainder-v1\n", '')
+  assert(W.verify_google_manual_route(original, google_remainder_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-product-pair-google-first-remainder-v1' &&", "true &&")) }
+  google_pair_predecessor = google_remainder_predecessor.split("\n\n  cli060-product-pair-google-first-v1:\n", 2).first.sub("          - cli060-product-pair-google-first-v1\n", '')
+  assert(W.verify_google_manual_route(original, google_pair_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-product-pair-google-first-v1' &&", "true &&")) }
+  pair_predecessor = google_pair_predecessor.split("\n\n  cli060-product-pair-offline-v1:\n", 2).first.sub("          - cli060-product-pair-offline-v1\n", '')
+  assert(W.verify_google_manual_route(original, pair_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-product-pair-offline-v1' &&", "true &&")) }
+  d12_predecessor = pair_predecessor.split("\n\n  cli060-ordinary-live-groq-development-d12-v1:\n", 2).first.sub("          - cli060-ordinary-live-groq-development-d12-v1\n", '')
+  assert(W.verify_google_manual_route(original, d12_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-ordinary-live-groq-development-d12-v1' &&", "true &&")) }
+  remainder_predecessor = d12_predecessor.split("\n\n  cli060-ordinary-live-groq-development-remainder-v1:\n", 2).first.sub("          - cli060-ordinary-live-groq-development-remainder-v1\n", '')
+  assert(W.verify_google_manual_route(original, remainder_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-ordinary-live-groq-development-remainder-v1' &&", "true &&")) }
+  development_predecessor = remainder_predecessor.split("\n\n  cli060-ordinary-live-groq-development-v1:\n", 2).first.sub("          - cli060-ordinary-live-groq-development-v1\n", '')
+  assert(W.verify_google_manual_route(original, development_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-ordinary-live-groq-development-v1' &&", "true &&")) }
+  negative_predecessor = development_predecessor.split("\n\n  cli060-ordinary-live-groq-negative-recovery:\n", 2).first.sub("          - cli060-ordinary-live-groq-negative-recovery\n", '')
+  assert(W.verify_google_manual_route(original, negative_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-ordinary-live-groq-negative-recovery' &&", "true &&")) }
+  groq_predecessor = negative_predecessor.split("\n\n  cli060-ordinary-live-groq-free-confirmed:\n", 2).first.sub("          - cli060-ordinary-live-groq-free-confirmed\n", '')
+  assert(W.verify_google_manual_route(original, groq_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-ordinary-live-groq-free-confirmed' &&", "true &&")) }
+  retry_predecessor = groq_predecessor.split("\n\n  cli060-ordinary-live-smoke-v1-retry:\n", 2).first.sub("          - cli060-ordinary-live-smoke-v1-retry\n", '')
+  assert(W.verify_google_manual_route(original, retry_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-ordinary-live-smoke-v1-retry' &&", "true &&")) }
+  smoke_predecessor = retry_predecessor.split("\n\n  cli060-ordinary-live-smoke-v1:\n", 2).first.sub("          - cli060-ordinary-live-smoke-v1\n", '')
+  assert(W.verify_google_manual_route(original, smoke_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-ordinary-live-smoke-v1' &&", "true &&")) }
+  final_predecessor = smoke_predecessor.split("\n  engine080-version-paired-translation-final:\n", 2).first.sub("          - engine080-version-paired-translation-final\n", '')
   assert(W.verify_google_manual_route(original, final_predecessor))
   rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'engine080-version-paired-translation-final' &&", "true &&")) }
   recovery_predecessor = final_predecessor.split("\n  engine080-version-paired-groq-recovery:\n", 2).first.sub("          - engine080-version-paired-groq-recovery\n", '')

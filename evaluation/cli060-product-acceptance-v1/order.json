@@ -1,0 +1,170 @@
+[
+  {
+    "case_id": "P01",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P02",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  },
+  {
+    "case_id": "P03",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P04",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  },
+  {
+    "case_id": "P05",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P06",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  },
+  {
+    "case_id": "P07",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P08",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  },
+  {
+    "case_id": "P09",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P10",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  },
+  {
+    "case_id": "P11",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P12",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  },
+  {
+    "case_id": "P13",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P14",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  },
+  {
+    "case_id": "P15",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P16",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  },
+  {
+    "case_id": "P17",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P18",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  },
+  {
+    "case_id": "P19",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P20",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  },
+  {
+    "case_id": "P21",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P22",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  },
+  {
+    "case_id": "P23",
+    "arms": [
+      "baseline",
+      "candidate"
+    ]
+  },
+  {
+    "case_id": "P24",
+    "arms": [
+      "candidate",
+      "baseline"
+    ]
+  }
+]

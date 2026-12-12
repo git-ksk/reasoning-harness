@@ -41,6 +41,30 @@ def verify(root=ROOT):
     frozen = (archive / 'frozen-workflow.txt').read_bytes()
     require(sha(frozen) == '1692b189db13fd64041f11411f30cacba2cb6424c1f9c9ba8aea2b28a9e3aa57', 'frozen workflow changed')
     active = (root / '.github/workflows/google-quota-single-probe.yml').read_bytes()
+    if sha(active) == '0bfbf6cd31ae6eea6e90c48ecae25dcfadb4d126c120a8fdcf243e7f240b3d61':
+        active = active.split(b'\n\n  cli060-product-pair-google-next-remainder-v1:\n', 1)[0].replace(b'          - cli060-product-pair-google-next-remainder-v1\n', b'', 1)
+    if sha(active) == '44422bdd964a6837ce1822a18901b3cf1159783a1d563acb1a9f0a419da07a0e':
+        active = active.split(b'\n\n  cli060-product-pair-google-next-v1:\n', 1)[0].replace(b'          - cli060-product-pair-google-next-v1\n', b'', 1)
+    if sha(active) == 'b332cd517ff39fa785adcf6ff33cfd8b1702b78b094b3af1a2bcca3418e4db5a':
+        active = active.split(b'\n\n  cli060-product-pair-google-first-remainder-v1:\n', 1)[0].replace(b'          - cli060-product-pair-google-first-remainder-v1\n', b'', 1)
+    if sha(active) == '5ec84bb020a353cf2ec453252de4770b24a57a6082fdaf3dda44b67bb09d5aee':
+        active = active.split(b'\n\n  cli060-product-pair-google-first-v1:\n', 1)[0].replace(b'          - cli060-product-pair-google-first-v1\n', b'', 1)
+    if sha(active) == 'b8ea46e723e008b97f22a8b7726690c700ab70fc2f2bd924e535224f2f8e9df2':
+        active = active.split(b'\n\n  cli060-product-pair-offline-v1:\n', 1)[0].replace(b'          - cli060-product-pair-offline-v1\n', b'', 1)
+    if sha(active) == '6f317788313d5ea518d841c5f7cfbbd5482a05c79c63caa310e55b4a2657f6e4':
+        active = active.split(b'\n\n  cli060-ordinary-live-groq-development-d12-v1:\n', 1)[0].replace(b'          - cli060-ordinary-live-groq-development-d12-v1\n', b'', 1)
+    if sha(active) == '3c324d64297a28dc0e8cd5fad08614717845c028cab771a90d87447d257a92ba':
+        active = active.split(b'\n\n  cli060-ordinary-live-groq-development-remainder-v1:\n', 1)[0].replace(b'          - cli060-ordinary-live-groq-development-remainder-v1\n', b'', 1)
+    if sha(active) == 'be211021fef736d6b97ccb684a48ca5335fc35f86ae14183e5177baee31b7ab1':
+        active = active.split(b'\n\n  cli060-ordinary-live-groq-development-v1:\n', 1)[0].replace(b'          - cli060-ordinary-live-groq-development-v1\n', b'', 1)
+    if sha(active) == '4e4af53c404b7d35c4c985f80a2ca27f0df82ab655f2ff7190b01f1393387d6a':
+        active = active.split(b'\n\n  cli060-ordinary-live-groq-negative-recovery:\n', 1)[0].replace(b'          - cli060-ordinary-live-groq-negative-recovery\n', b'', 1)
+    if sha(active) == 'e528e4a475833bb122ed339eef118fd884df1c156596e28e6c4e8e700f2a2dfc':
+        active = active.split(b'\n\n  cli060-ordinary-live-groq-free-confirmed:\n', 1)[0].replace(b'          - cli060-ordinary-live-groq-free-confirmed\n', b'', 1)
+    if sha(active) == 'c66b3afc024f93d263f8443ce6da4022a219e1878e9e25e8121110f6bde09e87':
+        active = active.split(b'\n\n  cli060-ordinary-live-smoke-v1-retry:\n', 1)[0].replace(b'          - cli060-ordinary-live-smoke-v1-retry\n', b'', 1)
+    if sha(active) == 'ea1243aa10f433c1a297fc46c45f8e194b7017ef03fd91eca85c815d156c6fad':
+        active = active.split(b'\n\n  cli060-ordinary-live-smoke-v1:\n', 1)[0].replace(b'          - cli060-ordinary-live-smoke-v1\n', b'', 1)
     if sha(active) == 'd138ce23c6ce15d1f48812090e32ba933c50c062047d6e62e0d986b3f90886bf':
         active = active.split(b'\n  engine080-version-paired-translation-final:\n', 1)[0].replace(b'          - engine080-version-paired-translation-final\n', b'', 1)
     if sha(active) == 'b27bf0505bdbbab2d348e52ed005b8f83a8201cd0c8ba6f65425bbd7fdbd6a92':

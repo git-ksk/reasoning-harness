@@ -1,0 +1,457 @@
+{
+  "contract": "reason-natural-diagnostic-trace-v1",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "seed": 42,
+  "events": [
+    {
+      "kind": "model_request",
+      "sequence": 0,
+      "correlation_id": "0000-initial_generation-r-na",
+      "phase": "initial_generation",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "reasoning_candidate",
+          "schema": {
+            "$defs": {
+              "EpistemicState": {
+                "enum": [
+                  "known",
+                  "supported",
+                  "inferred",
+                  "assumed",
+                  "contradicted",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "ModelCandidateClaim": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "proposed_state": {
+                    "$ref": "#/$defs/EpistemicState"
+                  },
+                  "proposition": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ModelCandidateProposition"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "statement": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement",
+                  "proposed_state"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateInference": {
+                "additionalProperties": false,
+                "properties": {
+                  "conclusion_claim_id": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "premise_claim_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "conclusion_claim_id",
+                  "method"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateProposition": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "claims": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateClaim"
+                },
+                "type": "array"
+              },
+              "inferences": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateInference"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "claims"
+            ],
+            "title": "ModelCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 42,
+        "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+        "task": "Task:\nWhat is the declared storage tier of the synthetic Lumen archive?\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"cli-fact-0\",\n    \"source\": \"cli:--fact\",\n    \"observation\": \"lumen.storage_tier=cold\",\n    \"facts\": {\n      \"lumen.storage_tier\": \"cold\"\n    },\n    \"metadata\": {\n      \"provenance_class\": \"explicit_user_fact\"\n    }\n  },\n  {\n    \"id\": \"cli-fact-1\",\n    \"source\": \"cli:--fact\",\n    \"observation\": \"lumen.region=zone-b\",\n    \"facts\": {\n      \"lumen.region\": \"zone-b\"\n    },\n    \"metadata\": {\n      \"provenance_class\": \"explicit_user_fact\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+      },
+      "request_sha256": "321e0ce657b1baecef20b130f0e8767575e7a80440f75f6d036acbcc2c9b917b",
+      "request_utf8_json_bytes": 3948,
+      "requested_output_tokens": 1024
+    },
+    {
+      "kind": "model_response",
+      "sequence": 1,
+      "correlation_id": "0000-initial_generation-r-na",
+      "phase": "initial_generation",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "latency_ms": 1019,
+      "response": {
+        "model": "openai/gpt-oss-120b",
+        "usage": {
+          "input_tokens": 976,
+          "output_tokens": 403,
+          "total_tokens": 1379
+        },
+        "provider_attempts": 1,
+        "finish_reason": "stop",
+        "bytes": 327,
+        "structured": true,
+        "trailing_text_omitted": false,
+        "value": {
+          "claims": [
+            {
+              "evidence_ids": [
+                "cli-fact-0"
+              ],
+              "id": "claim-0",
+              "proposed_state": "supported",
+              "proposition": {
+                "key": "lumen.storage_tier",
+                "value": "cold"
+              },
+              "statement": "The declared storage tier of the synthetic Lumen archive is cold."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "candidate_state",
+      "sequence": 2,
+      "phase": "initial_generation",
+      "candidate": {
+        "claims": [
+          {
+            "evidence_ids": [
+              "cli-fact-0"
+            ],
+            "id": "claim-0",
+            "proposed_state": "supported",
+            "proposition": {
+              "key": "lumen.storage_tier",
+              "value": "cold"
+            },
+            "statement": "The declared storage tier of the synthetic Lumen archive is cold."
+          }
+        ],
+        "inferences": []
+      }
+    },
+    {
+      "kind": "grounding_state",
+      "sequence": 3,
+      "phase": "initial_grounding",
+      "outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [
+                "cli-fact-0"
+              ],
+              "id": "claim-0",
+              "proposition": {
+                "key": "lumen.storage_tier",
+                "value": "cold"
+              },
+              "state": "supported",
+              "statement": "lumen.storage_tier = cold"
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {
+                "lumen.storage_tier": "cold"
+              },
+              "id": "cli-fact-0",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "lumen.storage_tier=cold",
+              "source": "cli:--fact"
+            },
+            {
+              "facts": {
+                "lumen.region": "zone-b"
+              },
+              "id": "cli-fact-1",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "lumen.region=zone-b",
+              "source": "cli:--fact"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [],
+          "inferences": [],
+          "task": "What is the declared storage tier of the synthetic Lumen archive?",
+          "verification_receipts": [
+            {
+              "claim_id": "claim-0",
+              "conclusion": "supported",
+              "evidence_ids": [
+                "cli-fact-0"
+              ],
+              "id": "structured_fact_equality:claim-0",
+              "proposition": {
+                "key": "lumen.storage_tier",
+                "value": "cold"
+              },
+              "verifier": "structured_fact_equality"
+            }
+          ]
+        },
+        "verdict": "accept"
+      }
+    },
+    {
+      "kind": "grounding_state",
+      "sequence": 4,
+      "phase": "pre_final_render_artifact",
+      "outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [
+                "cli-fact-0"
+              ],
+              "id": "claim-0",
+              "proposition": {
+                "key": "lumen.storage_tier",
+                "value": "cold"
+              },
+              "state": "supported",
+              "statement": "lumen.storage_tier = cold"
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {
+                "lumen.storage_tier": "cold"
+              },
+              "id": "cli-fact-0",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "lumen.storage_tier=cold",
+              "source": "cli:--fact"
+            },
+            {
+              "facts": {
+                "lumen.region": "zone-b"
+              },
+              "id": "cli-fact-1",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "lumen.region=zone-b",
+              "source": "cli:--fact"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [],
+          "inferences": [],
+          "task": "What is the declared storage tier of the synthetic Lumen archive?",
+          "verification_receipts": [
+            {
+              "claim_id": "claim-0",
+              "conclusion": "supported",
+              "evidence_ids": [
+                "cli-fact-0"
+              ],
+              "id": "structured_fact_equality:claim-0",
+              "proposition": {
+                "key": "lumen.storage_tier",
+                "value": "cold"
+              },
+              "verifier": "structured_fact_equality"
+            }
+          ]
+        },
+        "verdict": "accept"
+      }
+    },
+    {
+      "kind": "model_request",
+      "sequence": 5,
+      "correlation_id": "0001-final_render-r-1",
+      "phase": "final_render",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "final_answer_candidate",
+          "schema": {
+            "$defs": {
+              "FinalAnswerClaim": {
+                "properties": {
+                  "mode": {
+                    "$ref": "#/$defs/FinalClaimMode"
+                  },
+                  "proposition": {
+                    "$ref": "#/$defs/Proposition"
+                  }
+                },
+                "required": [
+                  "proposition",
+                  "mode"
+                ],
+                "type": "object"
+              },
+              "FinalClaimMode": {
+                "enum": [
+                  "grounded",
+                  "uncertain"
+                ],
+                "type": "string"
+              },
+              "Proposition": {
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "factual_claims": {
+                "default": [],
+                "items": {
+                  "$ref": "#/$defs/FinalAnswerClaim"
+                },
+                "type": "array"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "factual_claims"
+            ],
+            "title": "FinalAnswerCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 42,
+        "system": "You are the final-answer renderer inside a reasoning harness. Return only the requested structured final-answer candidate. You may summarize verified artifact state, but you do not own truth authority. Every factual proposition you intend to communicate must be listed in factual_claims. Mark a proposition grounded only when the artifact state is known or supported; otherwise mark it uncertain. Do not invent evidence, receipts, facts, or authority. The text field is advisory renderer output and is not the correctness-guaranteed exposed answer; the Harness deterministically constructs that surface from accepted factual_claims. If the artifact cannot support a useful factual answer, say so plainly and return no unsupported grounded claim. Use one exact, full key/value per relevant verified proposition; never duplicate it as an uncertain fragment. Keep text brief and select every requested verified facet.",
+        "task": "User task:\nWhat is the declared storage tier of the synthetic Lumen archive?\n\nHarness verdict:\nAccept\n\nVerified reasoning artifact:\n{\"task\":\"What is the declared storage tier of the synthetic Lumen archive?\",\"evidence\":[{\"id\":\"cli-fact-0\",\"source\":\"cli:--fact\",\"observation\":\"lumen.storage_tier=cold\",\"facts\":{\"lumen.storage_tier\":\"cold\"},\"metadata\":{\"provenance_class\":\"explicit_user_fact\"}},{\"id\":\"cli-fact-1\",\"source\":\"cli:--fact\",\"observation\":\"lumen.region=zone-b\",\"facts\":{\"lumen.region\":\"zone-b\"},\"metadata\":{\"provenance_class\":\"explicit_user_fact\"}}],\"hypotheses\":[],\"assumptions\":[],\"evidence_requirements\":[],\"authority_policy\":{\"ranks\":{}},\"candidate_diagnostics\":[],\"verification_receipts\":[{\"id\":\"structured_fact_equality:claim-0\",\"verifier\":\"structured_fact_equality\",\"proposition\":{\"key\":\"lumen.storage_tier\",\"value\":\"cold\"},\"claim_id\":\"claim-0\",\"conclusion\":\"supported\",\"evidence_ids\":[\"cli-fact-0\"]}],\"adversarial_findings\":[],\"assumption_findings\":[],\"evidence_qualification_findings\":[],\"claims\":[{\"id\":\"claim-0\",\"statement\":\"lumen.storage_tier = cold\",\"state\":\"supported\",\"proposition\":{\"key\":\"lumen.storage_tier\",\"value\":\"cold\"},\"evidence_ids\":[\"cli-fact-0\"]}],\"inferences\":[]}\n\nRender a concise natural-language answer and declare every intended factual proposition in factual_claims. The Harness will expose only its deterministic rendering of accepted factual_claims; renderer text is advisory and cannot add or strengthen exposed assertions."
+      },
+      "request_sha256": "32b31b3c7a5849c7e95fcb584c4bac4314d9f6351ebcc45b86c8bf81b0e6bd39",
+      "request_utf8_json_bytes": 3337,
+      "requested_output_tokens": 1024
+    },
+    {
+      "kind": "model_failure",
+      "sequence": 6,
+      "correlation_id": "0001-final_render-r-1",
+      "phase": "final_render",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failure_class": "unsupported_capability",
+      "latency_ms": 64681,
+      "message": "Groq structured JSON generation remained unavailable after 0 structured-output retries; message=Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details."
+    }
+  ],
+  "completion_status": "partial"
+}

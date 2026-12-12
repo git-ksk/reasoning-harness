@@ -1,0 +1,2 @@
+[groq-rate-limit] status=200 retry_index=0 x-ratelimit-limit-requests=1000,x-ratelimit-remaining-requests=999,x-ratelimit-reset-requests=1m26.4s,x-ratelimit-limit-tokens=8000,x-ratelimit-remaining-tokens=6691,x-ratelimit-reset-tokens=9.817s
+[groq-rate-limit] status=200 retry_index=0 x-ratelimit-limit-requests=1000,x-ratelimit-remaining-requests=998,x-ratelimit-reset-requests=2m52.8s,x-ratelimit-limit-tokens=8000,x-ratelimit-remaining-tokens=6870,x-ratelimit-reset-tokens=8.475s

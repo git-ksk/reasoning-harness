@@ -1,0 +1,45 @@
+{
+  "schema_version": "reason-cli-output-v1",
+  "command": "ask",
+  "cli_version": "0.5.4",
+  "contracts": {
+    "artifact": "reasoning-artifact-v1",
+    "candidate": "reasoning-candidate-v1",
+    "config": "reason-config-v1"
+  },
+  "result": {
+    "status": "failed",
+    "failure": {
+      "failure_class": "usage_budget_unmeasurable",
+      "message": "provider did not report output-token usage required by the configured cumulative output-token ceiling"
+    },
+    "remediation": {
+      "what_failed": "configured provider usage budget",
+      "task_execution": "stopped_before_next_model_call",
+      "result_trust": "no_new_final_result",
+      "next_command": "reason config list"
+    },
+    "partial_diagnostics": {
+      "complete": false,
+      "usage_is_lower_bound": false,
+      "usage": {
+        "run": {
+          "tracked_from_session_start": true,
+          "model_calls": 2,
+          "provider_attempts": 2,
+          "resolution_calls": 0,
+          "resolution_added_tokens": 0,
+          "resolution_elapsed_ms": 0,
+          "resolution_cost_usd": 0.0
+        },
+        "budget": {
+          "max_model_calls": 2,
+          "max_output_tokens": 2048,
+          "max_total_tokens": 10000
+        }
+      },
+      "trace_written": true,
+      "pending_adapter_generations": 0
+    }
+  }
+}

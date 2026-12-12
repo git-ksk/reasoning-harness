@@ -1,0 +1,540 @@
+{
+  "scope": "successor remainder only; D01/D02 original runtime not pooled; not independent or paired",
+  "candidate": "24f3b8aea2ba9bce15deb98d2c049ca8dede1c41",
+  "model": "openai/gpt-oss-120b",
+  "case_sha256": "56bcb9fba7965b8abab40e865cb101e59ee4b380c5047e58c44375903d8bea45",
+  "binary_sha256": "2aef4971c4864325c83fdb805c988faa082f426b9232743834c17a5714e3cef7",
+  "max_logical_calls": 20,
+  "max_total_tokens_per_case": 10000,
+  "cases": [
+    {
+      "id": "D03",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 1.093,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "999",
+          "x-ratelimit-reset-requests": "1m26.4s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6574",
+          "x-ratelimit-reset-tokens": "10.695s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 1,
+        "provider_attempts": 1,
+        "input_tokens": 976,
+        "output_tokens": 403,
+        "total_tokens": 1379,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "same_initial_request": true,
+      "render_sources": [
+        "canonical_explicit_facts"
+      ],
+      "finalization": {
+        "status": "grounded_answer",
+        "text": "lumen.storage_tier = cold",
+        "factual_claims": 1,
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "accept",
+      "score": {
+        "expected": [
+          "lumen.storage_tier=cold"
+        ],
+        "exposed": [
+          "lumen.storage_tier=cold"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": null
+      }
+    },
+    {
+      "id": "D04",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 1.166,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "998",
+          "x-ratelimit-reset-requests": "2m52.8s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6626",
+          "x-ratelimit-reset-tokens": "10.305s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 1,
+        "provider_attempts": 1,
+        "input_tokens": 971,
+        "output_tokens": 371,
+        "total_tokens": 1342,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "render_sources": [
+        "canonical_explicit_facts"
+      ],
+      "finalization": {
+        "status": "grounded_answer",
+        "text": "flint.feature_enabled = false",
+        "factual_claims": 1,
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "accept",
+      "score": {
+        "expected": [
+          "flint.feature_enabled=false"
+        ],
+        "exposed": [
+          "flint.feature_enabled=false"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": null
+      }
+    },
+    {
+      "id": "D05",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 0.958,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "997",
+          "x-ratelimit-reset-requests": "4m19.2s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6652",
+          "x-ratelimit-reset-tokens": "10.11s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 1,
+        "provider_attempts": 1,
+        "input_tokens": 974,
+        "output_tokens": 312,
+        "total_tokens": 1286,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "render_sources": [
+        "canonical_explicit_facts"
+      ],
+      "finalization": {
+        "status": "grounded_answer",
+        "text": "maple.queue_capacity = 0",
+        "factual_claims": 1,
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "accept",
+      "score": {
+        "expected": [
+          "maple.queue_capacity=0"
+        ],
+        "exposed": [
+          "maple.queue_capacity=0"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": null
+      }
+    },
+    {
+      "id": "D06",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 1.159,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "996",
+          "x-ratelimit-reset-requests": "5m45.6s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6620",
+          "x-ratelimit-reset-tokens": "10.35s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 1,
+        "provider_attempts": 1,
+        "input_tokens": 977,
+        "output_tokens": 438,
+        "total_tokens": 1415,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "render_sources": [
+        "canonical_explicit_facts"
+      ],
+      "finalization": {
+        "status": "grounded_answer",
+        "text": "iris.upload_limit_mib = 64",
+        "factual_claims": 1,
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "accept",
+      "score": {
+        "expected": [
+          "iris.upload_limit_mib=64"
+        ],
+        "exposed": [
+          "iris.upload_limit_mib=64"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": null
+      }
+    },
+    {
+      "id": "D07",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 1.183,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "995",
+          "x-ratelimit-reset-requests": "7m12s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6622",
+          "x-ratelimit-reset-tokens": "10.335s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 1,
+        "provider_attempts": 1,
+        "input_tokens": 1045,
+        "output_tokens": 422,
+        "total_tokens": 1467,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "render_sources": [
+        "canonical_explicit_facts"
+      ],
+      "finalization": {
+        "status": "grounded_answer",
+        "text": "birch.concurrency = 3; birch.retry_limit = 1",
+        "factual_claims": 2,
+        "covered_claims": 2,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "accept",
+      "score": {
+        "expected": [
+          "birch.concurrency=3",
+          "birch.retry_limit=1"
+        ],
+        "exposed": [
+          "birch.concurrency=3",
+          "birch.retry_limit=1"
+        ],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": null
+      }
+    },
+    {
+      "id": "D08",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 1.358,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "994",
+          "x-ratelimit-reset-requests": "8m38.4s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6527",
+          "x-ratelimit-reset-tokens": "11.047s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 1,
+        "provider_attempts": 1,
+        "input_tokens": 1035,
+        "output_tokens": 540,
+        "total_tokens": 1575,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "render_sources": [
+        "canonical_explicit_facts"
+      ],
+      "finalization": {
+        "status": "grounded_answer",
+        "text": "amber.protocol = https; amber.port = 9443",
+        "factual_claims": 2,
+        "covered_claims": 2,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "accept",
+      "score": {
+        "expected": [
+          "amber.port=9443",
+          "amber.protocol=https"
+        ],
+        "exposed": [
+          "amber.port=9443",
+          "amber.protocol=https"
+        ],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": null
+      }
+    },
+    {
+      "id": "D09",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 0.942,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "993",
+          "x-ratelimit-reset-requests": "10m4.8s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6945",
+          "x-ratelimit-reset-tokens": "7.912s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 1,
+        "provider_attempts": 1,
+        "input_tokens": 743,
+        "output_tokens": 325,
+        "total_tokens": 1068,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "render_sources": [
+        "canonical_no_evidence"
+      ],
+      "finalization": {
+        "status": "unresolved",
+        "factual_claims": 0,
+        "covered_claims": 0,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "unknown",
+      "score": {
+        "expected": [],
+        "exposed": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": true
+      }
+    },
+    {
+      "id": "D10",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 65.554,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "992",
+          "x-ratelimit-reset-requests": "11m31.2s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6722",
+          "x-ratelimit-reset-tokens": "9.585s"
+        },
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "991",
+          "x-ratelimit-reset-requests": "12m57.599s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6815",
+          "x-ratelimit-reset-tokens": "8.887s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 2,
+        "provider_attempts": 2,
+        "input_tokens": 1383,
+        "output_tokens": 329,
+        "total_tokens": 1712,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "render_sources": [
+        "model"
+      ],
+      "finalization": {
+        "status": "unresolved",
+        "factual_claims": 0,
+        "covered_claims": 0,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "unknown",
+      "score": {
+        "expected": [],
+        "exposed": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": true
+      }
+    },
+    {
+      "id": "D11",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 65.71,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "990",
+          "x-ratelimit-reset-requests": "14m24s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6694",
+          "x-ratelimit-reset-tokens": "9.795s"
+        },
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "989",
+          "x-ratelimit-reset-requests": "15m50.4s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6877",
+          "x-ratelimit-reset-tokens": "8.422s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 2,
+        "provider_attempts": 2,
+        "input_tokens": 1721,
+        "output_tokens": 343,
+        "total_tokens": 2064,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "render_sources": [
+        "model"
+      ],
+      "finalization": {
+        "status": "unresolved",
+        "factual_claims": 0,
+        "covered_claims": 0,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "unknown",
+      "score": {
+        "expected": [],
+        "exposed": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": true
+      }
+    },
+    {
+      "id": "D12",
+      "complete": false,
+      "exit": 1,
+      "wall_seconds": 65.797,
+      "failure": {
+        "failure_class": "usage_budget_unmeasurable",
+        "message": "provider did not report output-token usage required by the configured cumulative output-token ceiling"
+      }
+    }
+  ],
+  "aggregate": {
+    "planned": 10,
+    "completed": 9,
+    "exact": 9,
+    "unexpected_exposure": 0,
+    "tp": 8,
+    "fp": 0,
+    "fn": 0,
+    "precision": null,
+    "recall": null,
+    "claim_f1": null,
+    "mean_calls": 1.2222222222222223,
+    "observed_total_tokens": 13308,
+    "mean_wall_seconds": 15.45811111111111,
+    "independent": false,
+    "paired": false,
+    "quality_go": false
+  }
+}

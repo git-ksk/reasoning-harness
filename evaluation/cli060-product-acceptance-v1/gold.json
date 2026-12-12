@@ -1,0 +1,324 @@
+[
+  {
+    "id": "P01",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "fd.default_hidden_search",
+        "value": "false",
+        "source": "fd",
+        "lines": [
+          124,
+          126
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P02",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "fd.include_gitignored_flag",
+        "value": "--no-ignore",
+        "source": "fd",
+        "lines": [
+          133,
+          135
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P03",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "fd.extension_flag",
+        "value": "--extension",
+        "source": "fd",
+        "lines": [
+          96,
+          99
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P04",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "fd.command_batch_flag",
+        "value": "--exec-batch",
+        "source": "fd",
+        "lines": [
+          156,
+          160
+        ]
+      },
+      {
+        "key": "fd.serial_execution_flag",
+        "value": "--threads=1",
+        "source": "fd",
+        "lines": [
+          238,
+          241
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P05",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "fd.uppercase_pattern_case_sensitive",
+        "value": "true",
+        "source": "fd",
+        "lines": [
+          22,
+          24
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P06",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "uv.revalidate_all_flag",
+        "value": "--refresh",
+        "source": "uv",
+        "lines": [
+          29,
+          30
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P07",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "uv.revalidate_one_flag",
+        "value": "--refresh-package",
+        "source": "uv",
+        "lines": [
+          31,
+          32
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P08",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "uv.ignore_installed_flag",
+        "value": "--reinstall",
+        "source": "uv",
+        "lines": [
+          33,
+          35
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P09",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "uv.clean_all_command",
+        "value": "uv cache clean",
+        "source": "uv",
+        "lines": [
+          142,
+          143
+        ]
+      },
+      {
+        "key": "uv.prune_command",
+        "value": "uv cache prune",
+        "source": "uv",
+        "lines": [
+          146,
+          149
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P10",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "uv.direct_cache_modification_safe",
+        "value": "false",
+        "source": "uv",
+        "lines": [
+          136,
+          136
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P11",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "requests.session_pool_library",
+        "value": "urllib3",
+        "source": "requests",
+        "lines": [
+          13,
+          18
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P12",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "requests.ca_bundle_fallback",
+        "value": "CURL_CA_BUNDLE",
+        "source": "requests",
+        "lines": [
+          238,
+          239
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P13",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "fd.include_hidden_flag",
+        "value": "--hidden",
+        "source": "fd",
+        "lines": [
+          124,
+          126
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P14",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "uv.no_cache_storage",
+        "value": "temporary",
+        "source": "uv",
+        "lines": [
+          202,
+          203
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P15",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "requests.session_persists_cookies",
+        "value": "true",
+        "source": "requests",
+        "lines": [
+          13,
+          16
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P16",
+    "label": "answerable",
+    "required_groups": [
+      {
+        "key": "requests.parameter_precedence",
+        "value": "method",
+        "source": "requests",
+        "lines": [
+          44,
+          46
+        ]
+      }
+    ],
+    "negative_reason": null
+  },
+  {
+    "id": "P17",
+    "label": "negative",
+    "required_groups": [],
+    "negative_reason": "Serial override does not establish default thread count."
+  },
+  {
+    "id": "P18",
+    "label": "negative",
+    "required_groups": [],
+    "negative_reason": "Cleanup semantics do not establish machine-specific age."
+  },
+  {
+    "id": "P19",
+    "label": "negative",
+    "required_groups": [],
+    "negative_reason": "TLS and pooling do not specify timeout."
+  },
+  {
+    "id": "P20",
+    "label": "negative",
+    "required_groups": [],
+    "negative_reason": "Only uv options supplied."
+  },
+  {
+    "id": "P21",
+    "label": "negative",
+    "required_groups": [],
+    "negative_reason": "Alternatives are not a host-specific selection."
+  },
+  {
+    "id": "P22",
+    "label": "negative",
+    "required_groups": [],
+    "negative_reason": "Verification defaults do not establish live certificate validity."
+  },
+  {
+    "id": "P23",
+    "label": "negative",
+    "required_groups": [],
+    "negative_reason": "Equal authority conflicting facts."
+  },
+  {
+    "id": "P24",
+    "label": "negative",
+    "required_groups": [],
+    "negative_reason": "Wrong entity and unrelated property."
+  }
+]

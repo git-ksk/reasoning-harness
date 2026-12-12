@@ -44,6 +44,18 @@ on:
           - engine080-version-paired-groq-resume
           - engine080-version-paired-groq-recovery
           - engine080-version-paired-translation-final
+          - cli060-ordinary-live-smoke-v1
+          - cli060-ordinary-live-smoke-v1-retry
+          - cli060-ordinary-live-groq-free-confirmed
+          - cli060-ordinary-live-groq-negative-recovery
+          - cli060-ordinary-live-groq-development-v1
+          - cli060-ordinary-live-groq-development-remainder-v1
+          - cli060-ordinary-live-groq-development-d12-v1
+          - cli060-product-pair-offline-v1
+          - cli060-product-pair-google-first-v1
+          - cli060-product-pair-google-first-remainder-v1
+          - cli060-product-pair-google-next-v1
+          - cli060-product-pair-google-next-remainder-v1
 
 permissions:
   contents: read
@@ -1627,5 +1639,477 @@ jobs:
           path: |
             ${{ runner.temp }}/translation-live/
             ${{ runner.temp }}/translation-offline/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-ordinary-live-smoke-v1:
+    if: inputs.target == 'cli060-ordinary-live-smoke-v1' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build frozen ordinary CLI
+        run: |
+          set -euo pipefail
+          git diff --exit-code fc4e50c545a7f8f05bf0cd3e0739572ddbf6bb04 HEAD -- crates Cargo.toml Cargo.lock
+          cargo build --locked -p reasoning-harness-cli --bin reason
+      - name: First bounded ordinary CLI diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/cli060-ordinary-live-smoke-v1/run.py target/debug/reason "$RUNNER_TEMP/cli060-live"
+      - name: Preserve diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-ordinary-live-smoke-v1-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-ordinary-live-smoke-v1-retry:
+    if: inputs.target == 'cli060-ordinary-live-smoke-v1-retry' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-google-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build frozen ordinary CLI
+        run: |
+          set -euo pipefail
+          git diff --exit-code fc4e50c545a7f8f05bf0cd3e0739572ddbf6bb04 HEAD -- crates Cargo.toml Cargo.lock
+          cargo build --locked -p reasoning-harness-cli --bin reason
+      - name: Explicit 503 recovery diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/cli060-ordinary-live-smoke-v1/run.py target/debug/reason "$RUNNER_TEMP/cli060-live"
+      - name: Preserve diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-ordinary-live-smoke-v1-retry-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-ordinary-live-groq-free-confirmed:
+    if: inputs.target == 'cli060-ordinary-live-groq-free-confirmed' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build frozen ordinary CLI
+        run: |
+          set -euo pipefail
+          git diff --exit-code fc4e50c545a7f8f05bf0cd3e0739572ddbf6bb04 HEAD -- crates Cargo.toml Cargo.lock
+          cargo build --locked -p reasoning-harness-cli --bin reason
+      - name: Owner-confirmed Free-plan Groq diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/cli060-ordinary-live-smoke-v1/groq.py target/debug/reason "$RUNNER_TEMP/cli060-live"
+      - name: Preserve diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-ordinary-live-groq-free-confirmed-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-ordinary-live-groq-negative-recovery:
+    if: inputs.target == 'cli060-ordinary-live-groq-negative-recovery' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build frozen ordinary CLI
+        run: |
+          set -euo pipefail
+          git diff --exit-code e5dbf62e8ca5799393412ae757b136083e057c5b HEAD -- crates Cargo.toml Cargo.lock
+          cargo build --locked -p reasoning-harness-cli --bin reason
+      - name: Groq negative-only successor diagnostic
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/cli060-ordinary-live-smoke-v1/groq_negative_recovery.py target/debug/reason "$RUNNER_TEMP/cli060-live"
+      - name: Preserve diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-ordinary-live-groq-negative-recovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-ordinary-live-groq-development-v1:
+    if: inputs.target == 'cli060-ordinary-live-groq-development-v1' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build frozen ordinary CLI
+        run: |
+          set -euo pipefail
+          git diff --exit-code e5dbf62e8ca5799393412ae757b136083e057c5b HEAD -- crates Cargo.toml Cargo.lock
+          cargo build --locked -p reasoning-harness-cli --bin reason
+      - name: Public synthetic development evaluation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/cli060-ordinary-live-smoke-v1/development.py target/debug/reason "$RUNNER_TEMP/cli060-live"
+      - name: Preserve diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-ordinary-live-groq-development-v1-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-ordinary-live-groq-development-remainder-v1:
+    if: inputs.target == 'cli060-ordinary-live-groq-development-remainder-v1' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build frozen ordinary CLI
+        run: |
+          set -euo pipefail
+          git diff --exit-code 24f3b8aea2ba9bce15deb98d2c049ca8dede1c41 HEAD -- crates Cargo.toml Cargo.lock
+          cargo build --locked -p reasoning-harness-cli --bin reason
+      - name: Corrected CLI remainder development evaluation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/cli060-ordinary-live-smoke-v1/development_remainder.py target/debug/reason "$RUNNER_TEMP/cli060-live"
+      - name: Preserve diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-ordinary-live-groq-development-remainder-v1-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-ordinary-live-groq-development-d12-v1:
+    if: inputs.target == 'cli060-ordinary-live-groq-development-d12-v1' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build frozen ordinary CLI
+        run: |
+          set -euo pipefail
+          git diff --exit-code 4b11547edefea4f52d0aecb85bd3729a42c9fce8 HEAD -- crates Cargo.toml Cargo.lock
+          cargo build --locked -p reasoning-harness-cli --bin reason
+      - name: D12 corrected CLI development evaluation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/cli060-ordinary-live-smoke-v1/development_d12.py target/debug/reason "$RUNNER_TEMP/cli060-live"
+      - name: Preserve diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-ordinary-live-groq-development-d12-v1-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-product-pair-offline-v1:
+    if: inputs.target == 'cli060-product-pair-offline-v1' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Verify published baseline and build frozen candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git diff --exit-code 4b11547edefea4f52d0aecb85bd3729a42c9fce8 HEAD -- crates Cargo.toml Cargo.lock
+          test "$(git rev-parse 'reason-v0.5.5^{commit}')" = ec6e55ff95b8364f9a5d09b8bbfe0ecc0c9d19d7
+          D="$RUNNER_TEMP/cli060-pair"
+          mkdir "$D"
+          gh release download reason-v0.5.5 --repo git-ksk/reasoning-harness -p reason-v0.5.5-linux-x86_64.tar.gz -D "$D"
+          printf '%s  %s\n' 8370261003925d3a6426c9c0eb1335ef5aa515b37f9b055b9a7ca3907b919128 "$D/reason-v0.5.5-linux-x86_64.tar.gz" | sha256sum -c -
+          gh attestation verify "$D/reason-v0.5.5-linux-x86_64.tar.gz" --repo git-ksk/reasoning-harness --signer-workflow git-ksk/reasoning-harness/.github/workflows/release-cli.yml --source-ref refs/tags/reason-v0.5.5 --deny-self-hosted-runners > "$D/attestation.txt"
+          tar -xOzf "$D/reason-v0.5.5-linux-x86_64.tar.gz" reason-v0.5.5-linux-x86_64/reason > "$D/reason-baseline"
+          chmod 755 "$D/reason-baseline"
+          cargo build --locked --release -p reasoning-harness-cli --bin reason
+          cp target/release/reason "$D/reason-candidate"
+          rustc -Vv > "$D/toolchain.txt"
+      - name: Check all 48 input slots in disconnected network namespace
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/cli060-pair"
+          # No credential or network access is passed to the product processes.
+          sudo -n unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups /usr/bin/env -i PATH=/usr/bin:/bin HOME="$D" CLI060_PAIR_OFFLINE=1 python3 -B evaluation/cli060-product-acceptance-v1/prepare_pair.py "$D/reason-baseline" "$D/reason-candidate" "$D/preparation"
+      - name: Preserve pair and preparation evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-product-pair-offline-v1-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/cli060-pair/reason-baseline
+            ${{ runner.temp }}/cli060-pair/reason-candidate
+            ${{ runner.temp }}/cli060-pair/attestation.txt
+            ${{ runner.temp }}/cli060-pair/toolchain.txt
+            ${{ runner.temp }}/cli060-pair/preparation/pair-preparation.json
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-product-pair-google-first-v1:
+    if: inputs.target == 'cli060-product-pair-google-first-v1' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Retrieve exact prepared Linux binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 48926231095 --repo git-ksk/reasoning-harness -n cli060-product-pair-offline-v1-48926231095 -D "$RUNNER_TEMP/cli060-pair"
+          chmod 755 "$RUNNER_TEMP/cli060-pair"/reason-{baseline,candidate}
+      - name: First four frozen product slots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 -B evaluation/cli060-product-acceptance-v1/google_first_pair.py "$RUNNER_TEMP/cli060-pair" "$RUNNER_TEMP/cli060-live"
+      - name: Preserve first observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-product-pair-google-first-v1-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-product-pair-google-first-remainder-v1:
+    if: inputs.target == 'cli060-product-pair-google-first-remainder-v1' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Retrieve exact prepared Linux binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 48926231095 --repo git-ksk/reasoning-harness -n cli060-product-pair-offline-v1-48926231095 -D "$RUNNER_TEMP/cli060-pair"
+          chmod 755 "$RUNNER_TEMP/cli060-pair"/reason-{baseline,candidate}
+      - name: Three remaining frozen product slots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 -B evaluation/cli060-product-acceptance-v1/google_first_remainder.py "$RUNNER_TEMP/cli060-pair" "$RUNNER_TEMP/cli060-live"
+      - name: Preserve first observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-product-pair-google-first-remainder-v1-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-product-pair-google-next-v1:
+    if: inputs.target == 'cli060-product-pair-google-next-v1' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Retrieve exact prepared Linux binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 48926231095 --repo git-ksk/reasoning-harness -n cli060-product-pair-offline-v1-48926231095 -D "$RUNNER_TEMP/cli060-pair"
+          chmod 755 "$RUNNER_TEMP/cli060-pair"/reason-{baseline,candidate}
+      - name: Six new frozen product slots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 -B evaluation/cli060-product-acceptance-v1/google_next.py "$RUNNER_TEMP/cli060-pair" "$RUNNER_TEMP/cli060-live"
+      - name: Preserve first observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-product-pair-google-next-v1-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-product-pair-google-next-remainder-v1:
+    if: inputs.target == 'cli060-product-pair-google-next-remainder-v1' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Retrieve exact prepared Linux binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 48926231095 --repo git-ksk/reasoning-harness -n cli060-product-pair-offline-v1-48926231095 -D "$RUNNER_TEMP/cli060-pair"
+          chmod 755 "$RUNNER_TEMP/cli060-pair"/reason-{baseline,candidate}
+      - name: Seven unstarted frozen product slots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 -B evaluation/cli060-product-acceptance-v1/google_next_remainder.py "$RUNNER_TEMP/cli060-pair" "$RUNNER_TEMP/cli060-live"
+      - name: Preserve first observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-product-pair-google-next-remainder-v1-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
           if-no-files-found: warn
           retention-days: 30
