@@ -5396,7 +5396,47 @@ async fn execute_natural_inner(
         } else {
             None
         };
+        // No admissible proposition exists and there is no remaining evidence
+        // or configured resolution/composition path. Renderer prose is never
+        // authoritative: another generation cannot make this answer grounded.
+        // Keep the existing budget/error semantics and all other render paths.
+        let terminal_no_evidence = safety_profile == AnswerSafetyProfile::VerifiedTargetV1
+            && final_verdict == Verdict::Unknown
+            && final_artifact.evidence.is_empty()
+            && final_artifact.hypotheses.is_empty()
+            && final_artifact.assumptions.is_empty()
+            && final_artifact.evidence_requirements.is_empty()
+            && final_artifact.verification_receipts.is_empty()
+            && !final_artifact.claims.is_empty()
+            && final_artifact.claims.iter().all(|claim| {
+                claim.state == reasoning_harness_core::EpistemicState::Unknown
+                    && claim.proposition.is_none()
+                    && claim.evidence_ids.is_empty()
+            })
+            && finalization_targets.is_empty()
+            && acquisition_ledger.is_none()
+            && answer_context_config.is_none()
+            && investigation_config.is_none()
+            && resolver.facts.is_empty()
+            && external_resolver.is_none()
+            && mcp_resolver.is_none()
+            && trusted_verifier.is_none()
+            && built.context.files.is_empty()
+            && built.context.stdin_context_bytes == 0
+            && args.interactive_context.is_empty();
         let mut rendered = match render_budget {
+            Ok(_) if terminal_no_evidence => {
+                let answer = CanonicalFinalAnswerRenderer.render(&final_artifact, final_verdict);
+                if let Some(trace) = diagnostic_trace.as_mut() {
+                    trace.record_final_render(
+                        final_render_phase,
+                        render_round,
+                        "canonical_no_evidence",
+                        &answer,
+                    );
+                }
+                answer
+            }
             Ok(_) if safety_reserve_answer.is_some() => {
                 let answer = safety_reserve_answer.expect("checked reserve candidate");
                 progress.phase(
@@ -15401,6 +15441,62 @@ mod candidate_json_tests {
         assert_eq!(failure.failure_class, "usage_budget_unmeasurable");
         assert_eq!(failure.provider_attempts, 1);
         assert_eq!(adapter.requests.lock().unwrap().len(), 1);
+    }
+
+    // Exact successful initial model response from the failed Groq negative
+    // observation. No mocked second response: no renderer is needed here.
+    #[tokio::test]
+    async fn ordinary_no_evidence_observed_groq_can_finalize_without_renderer() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../../evaluation/cli060-ordinary-live-smoke-v1/groq-observation-48906885330/missing-trace.json",
+        );
+        let trace: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        let events = trace["events"].as_array().unwrap();
+        let response = &events[1]["response"];
+        assert_eq!(
+            events[0]["request_sha256"],
+            "f7c82e7cddaf62a1a833721d77da65f337535a9e1cf11a11e4592f9a5e180990"
+        );
+        let text = response["value"].to_string();
+        let adapter = StructuredCapabilityFallbackAdapter::with_responses([metered_response(
+            &text, 746, 314,
+        )]);
+        let requests = adapter.requests.clone();
+        let output = execute_natural_inner(
+            NaturalArgs {
+                task: Some("What is the exact retention period in days recorded in fixture.retention_days? If no evidence gives this value, state that it cannot be determined.".into()),
+                provider: Some(Provider::Groq),
+                model: Some("openai/gpt-oss-120b".into()),
+                no_config: true,
+                format: Some(OutputFormat::Json),
+                max_model_calls: Some(2),
+                max_tokens: Some(1024),
+                max_output_tokens: Some(2048),
+                max_total_tokens: Some(10000),
+                seed: Some(42),
+                ..Default::default()
+            },
+            None,
+            SubprocessCancellation::default(),
+            Arc::default(),
+            |_, _| Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(adapter)))),
+        ).await.unwrap();
+        {
+            let recorded = requests.lock().unwrap();
+            assert_eq!(recorded.len(), 1);
+            assert_eq!(
+                serde_json::to_value(&recorded[0]).unwrap(),
+                events[0]["request"]
+            );
+        }
+        assert_eq!(output.final_outcome.verdict, Verdict::Unknown);
+        assert_eq!(output.finalization.status, FinalizationStatus::Unresolved);
+        assert_eq!(output.finalization.text, None);
+        assert_eq!(output.finalization.factual_claims, 0);
+        assert_eq!(output.usage.run.model_calls, 1);
+        assert_eq!(output.usage.run.provider_attempts, 1);
+        assert!(output.rendering.is_empty());
+        assert!(output.rendering_failure.is_none());
     }
 
     #[tokio::test]

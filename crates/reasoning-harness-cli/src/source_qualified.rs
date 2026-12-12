@@ -814,9 +814,12 @@ mod tests {
             registered: bool,
             translate: bool,
         ) -> Self {
+            static NEXT_FIXTURE: std::sync::atomic::AtomicU64 =
+                std::sync::atomic::AtomicU64::new(0);
             let dir = env::temp_dir().join(format!(
-                "reason-source-only-{}-{}",
+                "reason-source-only-{}-{}-{}",
                 std::process::id(),
+                NEXT_FIXTURE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
                 SystemTime::now()
                     .duration_since(UNIX_EPOCH)
                     .unwrap()
