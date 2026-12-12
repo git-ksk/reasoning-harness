@@ -254,6 +254,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - cli060-ordinary-live-groq-free-confirmed\n", '')
                      .sub("          - cli060-ordinary-live-smoke-v1-retry\n", '')
                      .sub("          - cli060-ordinary-live-smoke-v1\n", '')
                      .sub("          - engine080-version-paired-translation-final\n", '')
@@ -332,7 +333,10 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
   assert(W.verify_google_manual_route(original, active))
-  retry_predecessor = active.split("\n\n  cli060-ordinary-live-smoke-v1-retry:\n", 2).first.sub("          - cli060-ordinary-live-smoke-v1-retry\n", '')
+  groq_predecessor = active.split("\n\n  cli060-ordinary-live-groq-free-confirmed:\n", 2).first.sub("          - cli060-ordinary-live-groq-free-confirmed\n", '')
+  assert(W.verify_google_manual_route(original, groq_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-ordinary-live-groq-free-confirmed' &&", "true &&")) }
+  retry_predecessor = groq_predecessor.split("\n\n  cli060-ordinary-live-smoke-v1-retry:\n", 2).first.sub("          - cli060-ordinary-live-smoke-v1-retry\n", '')
   assert(W.verify_google_manual_route(original, retry_predecessor))
   rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-ordinary-live-smoke-v1-retry' &&", "true &&")) }
   smoke_predecessor = retry_predecessor.split("\n\n  cli060-ordinary-live-smoke-v1:\n", 2).first.sub("          - cli060-ordinary-live-smoke-v1\n", '')
