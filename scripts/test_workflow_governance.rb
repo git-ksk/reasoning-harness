@@ -254,6 +254,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - cli060-product-pair-google-first-v1\n", '')
                      .sub("          - cli060-product-pair-offline-v1\n", '')
                      .sub("          - cli060-ordinary-live-groq-development-d12-v1\n", '')
                      .sub("          - cli060-ordinary-live-groq-development-remainder-v1\n", '')
@@ -338,7 +339,10 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
   assert(W.verify_google_manual_route(original, active))
-  pair_predecessor = active.split("\n\n  cli060-product-pair-offline-v1:\n", 2).first.sub("          - cli060-product-pair-offline-v1\n", '')
+  google_pair_predecessor = active.split("\n\n  cli060-product-pair-google-first-v1:\n", 2).first.sub("          - cli060-product-pair-google-first-v1\n", '')
+  assert(W.verify_google_manual_route(original, google_pair_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-product-pair-google-first-v1' &&", "true &&")) }
+  pair_predecessor = google_pair_predecessor.split("\n\n  cli060-product-pair-offline-v1:\n", 2).first.sub("          - cli060-product-pair-offline-v1\n", '')
   assert(W.verify_google_manual_route(original, pair_predecessor))
   rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-product-pair-offline-v1' &&", "true &&")) }
   d12_predecessor = pair_predecessor.split("\n\n  cli060-ordinary-live-groq-development-d12-v1:\n", 2).first.sub("          - cli060-ordinary-live-groq-development-d12-v1\n", '')
