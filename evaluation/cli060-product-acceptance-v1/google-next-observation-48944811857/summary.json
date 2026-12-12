@@ -1,0 +1,30 @@
+{
+  "scope": "P03–P05, six unstarted slots; first four observations retained; not full F1 or independent evaluation",
+  "model": "gemini-3.5-flash-lite",
+  "provider": "google",
+  "binaries": {
+    "baseline": "f01ee78948ee2d8d810bf939e3c43489e1d21571e0002bdb87f0dc5c2abc7b66",
+    "candidate": "4638901be2a40cc3a364650c2fc4d34af29b046be3b1ac7db59d15775bfd8959"
+  },
+  "max_slots": 6,
+  "reserved_request_starts": 24,
+  "pacing_ms": 60000,
+  "process_deadline_seconds": 180,
+  "product_quality_go": false,
+  "slots": [
+    {
+      "case": "P03",
+      "arm": "baseline",
+      "complete": false,
+      "dispatched": true,
+      "exit": -9,
+      "wall_seconds": 120.255,
+      "stop": "unexpected attempt count",
+      "attempts": 3,
+      "http_statuses": [
+        200,
+        200
+      ]
+    }
+  ]
+}

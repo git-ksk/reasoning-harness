@@ -254,6 +254,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - cli060-product-pair-google-next-remainder-v1\n", '')
                      .sub("          - cli060-product-pair-google-next-v1\n", '')
                      .sub("          - cli060-product-pair-google-first-remainder-v1\n", '')
                      .sub("          - cli060-product-pair-google-first-v1\n", '')
@@ -341,7 +342,10 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
   assert(W.verify_google_manual_route(original, active))
-  google_next_predecessor = active.split("\n\n  cli060-product-pair-google-next-v1:\n", 2).first.sub("          - cli060-product-pair-google-next-v1\n", '')
+  google_next_remainder_predecessor = active.split("\n\n  cli060-product-pair-google-next-remainder-v1:\n", 2).first.sub("          - cli060-product-pair-google-next-remainder-v1\n", '')
+  assert(W.verify_google_manual_route(original, google_next_remainder_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-product-pair-google-next-remainder-v1' &&", "true &&")) }
+  google_next_predecessor = google_next_remainder_predecessor.split("\n\n  cli060-product-pair-google-next-v1:\n", 2).first.sub("          - cli060-product-pair-google-next-v1\n", '')
   assert(W.verify_google_manual_route(original, google_next_predecessor))
   rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-product-pair-google-next-v1' &&", "true &&")) }
   google_remainder_predecessor = google_next_predecessor.split("\n\n  cli060-product-pair-google-first-remainder-v1:\n", 2).first.sub("          - cli060-product-pair-google-first-remainder-v1\n", '')
