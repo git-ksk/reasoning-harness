@@ -1,0 +1,13 @@
+{
+  "run_id": 48975746250,
+  "head": "bd5497d80ea7c0aff614de41102beb3740cd54ad",
+  "files": {
+    "P03-candidate-attempts.jsonl": "2ccf5aa81597218d4a695689b2103883a95c9979fddaa5b34f6873ae7a300130",
+    "P03-candidate-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "P03-candidate-stdout.json": "130b61d58379538cf909bfa9d1de265b8205777295ceb9a2794870b377b00911",
+    "P03-candidate-trace.json": "d1b7fba1e2fdd3b91d0d1a9db51bd2e9fc19527e0ed47f4ecc731dbe0aa6fc7e",
+    "pacer": "d31e1b6ffde30af1210a429cb96d54ad47216ca78ed810645e9d29871b1a59a9",
+    "quota.json": "82eaf98753db6a458fa2d13a5a4798761b1c8a9c9817a0b490e728a25e8262af",
+    "summary.json": "85c1a3ea8115357a36331fc3287993486052f306f8e28bace71b48bdd997307c"
+  }
+}

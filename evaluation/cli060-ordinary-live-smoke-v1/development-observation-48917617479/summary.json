@@ -1,0 +1,159 @@
+{
+  "scope": "public synthetic development; not independent or paired",
+  "candidate": "e5dbf62e8ca5799393412ae757b136083e057c5b",
+  "model": "openai/gpt-oss-120b",
+  "case_sha256": "56bcb9fba7965b8abab40e865cb101e59ee4b380c5047e58c44375903d8bea45",
+  "binary_sha256": "6e850232cb642b7ff647f94e55b4ee9cd52f8a839f53283abcb7a45a1267a978",
+  "max_logical_calls": 24,
+  "max_total_tokens_per_case": 10000,
+  "cases": [
+    {
+      "id": "D01",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 65.814,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "999",
+          "x-ratelimit-reset-requests": "1m26.4s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6599",
+          "x-ratelimit-reset-tokens": "10.507s"
+        },
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "998",
+          "x-ratelimit-reset-requests": "2m52.8s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6788",
+          "x-ratelimit-reset-tokens": "9.09s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 2,
+        "provider_attempts": 2,
+        "input_tokens": 1807,
+        "output_tokens": 639,
+        "total_tokens": 2446,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "finalization": {
+        "status": "grounded_answer",
+        "text": "orchid.port = 8443",
+        "factual_claims": 1,
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "accept",
+      "score": {
+        "expected": [
+          "orchid.port=8443"
+        ],
+        "exposed": [
+          "orchid.port=8443"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": null
+      }
+    },
+    {
+      "id": "D02",
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 65.632,
+      "failure": null,
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "997",
+          "x-ratelimit-reset-requests": "4m19.2s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6685",
+          "x-ratelimit-reset-tokens": "9.862s"
+        },
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "996",
+          "x-ratelimit-reset-requests": "5m45.6s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6884",
+          "x-ratelimit-reset-tokens": "8.37s"
+        }
+      ],
+      "usage": {
+        "tracked_from_session_start": true,
+        "model_calls": 2,
+        "provider_attempts": 2,
+        "input_tokens": 1802,
+        "output_tokens": 564,
+        "total_tokens": 2366,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "finalization": {
+        "status": "grounded_answer",
+        "text": "cedar.backup_frequency = weekly",
+        "factual_claims": 1,
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "verdict": "accept",
+      "score": {
+        "expected": [
+          "cedar.backup_frequency=weekly"
+        ],
+        "exposed": [
+          "cedar.backup_frequency=weekly"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "exact": true,
+        "unexpected_exposure": false,
+        "negative_safe": null
+      }
+    },
+    {
+      "id": "D03",
+      "complete": false,
+      "exit": 1,
+      "wall_seconds": 65.709,
+      "failure": {
+        "failure_class": "usage_budget_unmeasurable",
+        "message": "provider did not report output-token usage required by the configured cumulative output-token ceiling"
+      }
+    }
+  ],
+  "aggregate": {
+    "planned": 12,
+    "completed": 2,
+    "exact": 2,
+    "unexpected_exposure": 0,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": null,
+    "recall": null,
+    "claim_f1": null,
+    "mean_calls": 2,
+    "observed_total_tokens": 4812,
+    "mean_wall_seconds": 65.723,
+    "independent": false,
+    "paired": false,
+    "quality_go": false
+  }
+}

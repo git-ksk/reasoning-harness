@@ -1,0 +1,263 @@
+{
+  "schema_version": "reason-cli-output-v1",
+  "command": "ask",
+  "cli_version": "0.5.4",
+  "contracts": {
+    "artifact": "reasoning-artifact-v1",
+    "candidate": "reasoning-candidate-v1",
+    "config": "reason-config-v1"
+  },
+  "result": {
+    "output_contract": "reason-natural-output-v4",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. According to the supplied evidence, does fd search hidden files by default?",
+    "configuration": {
+      "mode": "natural_language_provider",
+      "provider": "google",
+      "model": "gemini-3.5-flash-lite",
+      "max_tokens": 1024,
+      "output_format": "json",
+      "config_sources": []
+    },
+    "safety_runtime": {
+      "identity_version": "answer-safety-identity-v1",
+      "profile": "verified_target_v1",
+      "configuration_id": "verified-target-answer-gate-v1",
+      "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+      "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1",
+      "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+      "rollback_configuration_id": "d3-sufficiency-answer-gate-v2"
+    },
+    "safety_observations": [
+      {
+        "render_round": 1,
+        "observation": {
+          "runtime": {
+            "identity_version": "answer-safety-identity-v1",
+            "profile": "verified_target_v1",
+            "configuration_id": "verified-target-answer-gate-v1",
+            "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+            "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1",
+            "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+            "rollback_configuration_id": "d3-sufficiency-answer-gate-v2"
+          },
+          "target": {
+            "key": "fd.default_hidden_search",
+            "value": "false"
+          },
+          "disposition": "preserve_baseline",
+          "reasons": [],
+          "decidability": {
+            "disposition": "permit",
+            "reasons": []
+          },
+          "trusted_verification_short_circuit": true,
+          "latency_ms": 0
+        }
+      }
+    ],
+    "context": {
+      "files": [],
+      "stdin_context_bytes": 0,
+      "trusted_facts": 2,
+      "hypotheses": 0,
+      "resolver_facts": 0
+    },
+    "candidate": {
+      "claims": [
+        {
+          "id": "claim-hidden-search",
+          "statement": "fd default hidden search is false by default according to evidence cli-fact-0 providing fd.default_hidden_search=false and confirming fd does not search hidden files by default since the value is false.",
+          "proposed_state": "known",
+          "proposition": {
+            "key": "fd.default_hidden_search",
+            "value": "false"
+          },
+          "evidence_ids": []
+        }
+      ],
+      "inferences": []
+    },
+    "generation": {
+      "provider": "google",
+      "model": "gemini-3.5-flash-lite",
+      "usage": {
+        "input_tokens": 610,
+        "output_tokens": 126,
+        "total_tokens": 736
+      },
+      "latency_ms": 934,
+      "provider_attempts": 1
+    },
+    "usage": {
+      "run": {
+        "tracked_from_session_start": true,
+        "model_calls": 1,
+        "provider_attempts": 1,
+        "input_tokens": 610,
+        "output_tokens": 126,
+        "total_tokens": 736,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "budget": {
+        "max_model_calls": 2,
+        "max_output_tokens": 2048,
+        "max_total_tokens": 10000
+      }
+    },
+    "initial_outcome": {
+      "verdict": "accept",
+      "artifact": {
+        "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. According to the supplied evidence, does fd search hidden files by default?",
+        "evidence": [
+          {
+            "id": "cli-fact-0",
+            "source": "cli:--fact",
+            "observation": "fd.default_hidden_search=false",
+            "facts": {
+              "fd.default_hidden_search": "false"
+            },
+            "metadata": {
+              "provenance_class": "explicit_user_fact"
+            }
+          },
+          {
+            "id": "cli-fact-1",
+            "source": "cli:--fact",
+            "observation": "fd.uppercase_pattern_case_sensitive=true",
+            "facts": {
+              "fd.uppercase_pattern_case_sensitive": "true"
+            },
+            "metadata": {
+              "provenance_class": "explicit_user_fact"
+            }
+          }
+        ],
+        "hypotheses": [],
+        "assumptions": [],
+        "evidence_requirements": [],
+        "authority_policy": {
+          "ranks": {}
+        },
+        "candidate_diagnostics": [],
+        "verification_receipts": [
+          {
+            "id": "structured_fact_equality:claim-hidden-search",
+            "verifier": "structured_fact_equality",
+            "proposition": {
+              "key": "fd.default_hidden_search",
+              "value": "false"
+            },
+            "claim_id": "claim-hidden-search",
+            "conclusion": "supported",
+            "evidence_ids": [
+              "cli-fact-0"
+            ]
+          }
+        ],
+        "adversarial_findings": [],
+        "assumption_findings": [],
+        "evidence_qualification_findings": [],
+        "claims": [
+          {
+            "id": "claim-hidden-search",
+            "statement": "fd.default_hidden_search = false",
+            "state": "supported",
+            "proposition": {
+              "key": "fd.default_hidden_search",
+              "value": "false"
+            },
+            "evidence_ids": [
+              "cli-fact-0"
+            ]
+          }
+        ],
+        "inferences": []
+      }
+    },
+    "final_outcome": {
+      "verdict": "accept",
+      "artifact": {
+        "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. According to the supplied evidence, does fd search hidden files by default?",
+        "evidence": [
+          {
+            "id": "cli-fact-0",
+            "source": "cli:--fact",
+            "observation": "fd.default_hidden_search=false",
+            "facts": {
+              "fd.default_hidden_search": "false"
+            },
+            "metadata": {
+              "provenance_class": "explicit_user_fact"
+            }
+          },
+          {
+            "id": "cli-fact-1",
+            "source": "cli:--fact",
+            "observation": "fd.uppercase_pattern_case_sensitive=true",
+            "facts": {
+              "fd.uppercase_pattern_case_sensitive": "true"
+            },
+            "metadata": {
+              "provenance_class": "explicit_user_fact"
+            }
+          }
+        ],
+        "hypotheses": [],
+        "assumptions": [],
+        "evidence_requirements": [],
+        "authority_policy": {
+          "ranks": {}
+        },
+        "candidate_diagnostics": [],
+        "verification_receipts": [
+          {
+            "id": "structured_fact_equality:claim-hidden-search",
+            "verifier": "structured_fact_equality",
+            "proposition": {
+              "key": "fd.default_hidden_search",
+              "value": "false"
+            },
+            "claim_id": "claim-hidden-search",
+            "conclusion": "supported",
+            "evidence_ids": [
+              "cli-fact-0"
+            ]
+          }
+        ],
+        "adversarial_findings": [],
+        "assumption_findings": [],
+        "evidence_qualification_findings": [],
+        "claims": [
+          {
+            "id": "claim-hidden-search",
+            "statement": "fd.default_hidden_search = false",
+            "state": "supported",
+            "proposition": {
+              "key": "fd.default_hidden_search",
+              "value": "false"
+            },
+            "evidence_ids": [
+              "cli-fact-0"
+            ]
+          }
+        ],
+        "inferences": []
+      }
+    },
+    "finalization": {
+      "status": "grounded_answer",
+      "text": "fd.default_hidden_search = false",
+      "factual_claims": 1,
+      "covered_claims": 1,
+      "factual_claim_coverage": 1.0,
+      "uncovered_propositions": []
+    },
+    "exposed_text": {
+      "policy_id": "harness-canonical-exposed-text-v1",
+      "renderer_text_exposed": false
+    }
+  }
+}

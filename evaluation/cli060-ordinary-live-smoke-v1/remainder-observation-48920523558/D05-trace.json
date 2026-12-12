@@ -1,0 +1,441 @@
+{
+  "contract": "reason-natural-diagnostic-trace-v1",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "seed": 42,
+  "events": [
+    {
+      "kind": "model_request",
+      "sequence": 0,
+      "correlation_id": "0000-initial_generation-r-na",
+      "phase": "initial_generation",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "reasoning_candidate",
+          "schema": {
+            "$defs": {
+              "EpistemicState": {
+                "enum": [
+                  "known",
+                  "supported",
+                  "inferred",
+                  "assumed",
+                  "contradicted",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "ModelCandidateClaim": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "proposed_state": {
+                    "$ref": "#/$defs/EpistemicState"
+                  },
+                  "proposition": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ModelCandidateProposition"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "statement": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement",
+                  "proposed_state"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateInference": {
+                "additionalProperties": false,
+                "properties": {
+                  "conclusion_claim_id": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "premise_claim_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "conclusion_claim_id",
+                  "method"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateProposition": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "claims": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateClaim"
+                },
+                "type": "array"
+              },
+              "inferences": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateInference"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "claims"
+            ],
+            "title": "ModelCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 42,
+        "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+        "task": "Task:\nWhat is the exact configured queue capacity for the synthetic Maple worker?\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"cli-fact-0\",\n    \"source\": \"cli:--fact\",\n    \"observation\": \"maple.queue_capacity=0\",\n    \"facts\": {\n      \"maple.queue_capacity\": \"0\"\n    },\n    \"metadata\": {\n      \"provenance_class\": \"explicit_user_fact\"\n    }\n  },\n  {\n    \"id\": \"cli-fact-1\",\n    \"source\": \"cli:--fact\",\n    \"observation\": \"maple.worker_count=4\",\n    \"facts\": {\n      \"maple.worker_count\": \"4\"\n    },\n    \"metadata\": {\n      \"provenance_class\": \"explicit_user_fact\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+      },
+      "request_sha256": "f861dea75e4eeb96a19eece1e2d9d97cd601129e3d7c7e54aae0da6eebd95ff6",
+      "request_utf8_json_bytes": 3958,
+      "requested_output_tokens": 1024
+    },
+    {
+      "kind": "model_response",
+      "sequence": 1,
+      "correlation_id": "0000-initial_generation-r-na",
+      "phase": "initial_generation",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "latency_ms": 949,
+      "response": {
+        "model": "openai/gpt-oss-120b",
+        "usage": {
+          "input_tokens": 974,
+          "output_tokens": 312,
+          "total_tokens": 1286
+        },
+        "provider_attempts": 1,
+        "finish_reason": "stop",
+        "bytes": 343,
+        "structured": true,
+        "trailing_text_omitted": false,
+        "value": {
+          "claims": [
+            {
+              "evidence_ids": [
+                "cli-fact-0"
+              ],
+              "id": "claim-0",
+              "proposed_state": "known",
+              "proposition": {
+                "key": "maple.queue_capacity",
+                "value": "0"
+              },
+              "statement": "The configured queue capacity for the synthetic Maple worker is 0."
+            }
+          ],
+          "inferences": []
+        }
+      }
+    },
+    {
+      "kind": "candidate_state",
+      "sequence": 2,
+      "phase": "initial_generation",
+      "candidate": {
+        "claims": [
+          {
+            "evidence_ids": [
+              "cli-fact-0"
+            ],
+            "id": "claim-0",
+            "proposed_state": "known",
+            "proposition": {
+              "key": "maple.queue_capacity",
+              "value": "0"
+            },
+            "statement": "The configured queue capacity for the synthetic Maple worker is 0."
+          }
+        ],
+        "inferences": []
+      }
+    },
+    {
+      "kind": "grounding_state",
+      "sequence": 3,
+      "phase": "initial_grounding",
+      "outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [
+                "cli-fact-0"
+              ],
+              "id": "claim-0",
+              "proposition": {
+                "key": "maple.queue_capacity",
+                "value": "0"
+              },
+              "state": "supported",
+              "statement": "maple.queue_capacity = 0"
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {
+                "maple.queue_capacity": "0"
+              },
+              "id": "cli-fact-0",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "maple.queue_capacity=0",
+              "source": "cli:--fact"
+            },
+            {
+              "facts": {
+                "maple.worker_count": "4"
+              },
+              "id": "cli-fact-1",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "maple.worker_count=4",
+              "source": "cli:--fact"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [],
+          "inferences": [],
+          "task": "What is the exact configured queue capacity for the synthetic Maple worker?",
+          "verification_receipts": [
+            {
+              "claim_id": "claim-0",
+              "conclusion": "supported",
+              "evidence_ids": [
+                "cli-fact-0"
+              ],
+              "id": "structured_fact_equality:claim-0",
+              "proposition": {
+                "key": "maple.queue_capacity",
+                "value": "0"
+              },
+              "verifier": "structured_fact_equality"
+            }
+          ]
+        },
+        "verdict": "accept"
+      }
+    },
+    {
+      "kind": "grounding_state",
+      "sequence": 4,
+      "phase": "pre_final_render_artifact",
+      "outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [
+                "cli-fact-0"
+              ],
+              "id": "claim-0",
+              "proposition": {
+                "key": "maple.queue_capacity",
+                "value": "0"
+              },
+              "state": "supported",
+              "statement": "maple.queue_capacity = 0"
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {
+                "maple.queue_capacity": "0"
+              },
+              "id": "cli-fact-0",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "maple.queue_capacity=0",
+              "source": "cli:--fact"
+            },
+            {
+              "facts": {
+                "maple.worker_count": "4"
+              },
+              "id": "cli-fact-1",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "maple.worker_count=4",
+              "source": "cli:--fact"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [],
+          "inferences": [],
+          "task": "What is the exact configured queue capacity for the synthetic Maple worker?",
+          "verification_receipts": [
+            {
+              "claim_id": "claim-0",
+              "conclusion": "supported",
+              "evidence_ids": [
+                "cli-fact-0"
+              ],
+              "id": "structured_fact_equality:claim-0",
+              "proposition": {
+                "key": "maple.queue_capacity",
+                "value": "0"
+              },
+              "verifier": "structured_fact_equality"
+            }
+          ]
+        },
+        "verdict": "accept"
+      }
+    },
+    {
+      "kind": "final_render_state",
+      "sequence": 5,
+      "phase": "final_render",
+      "round": 1,
+      "source": "canonical_explicit_facts",
+      "candidate": {
+        "factual_claims": [
+          {
+            "mode": "grounded",
+            "proposition": {
+              "key": "maple.queue_capacity",
+              "value": "0"
+            }
+          }
+        ],
+        "text": "maple.queue_capacity = 0"
+      }
+    },
+    {
+      "kind": "finalization_state",
+      "sequence": 6,
+      "phase": "finalization",
+      "round": 1,
+      "stage": "renderer_candidate",
+      "result": {
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "factual_claims": 1,
+        "status": "grounded_answer",
+        "text": "maple.queue_capacity = 0",
+        "uncovered_propositions": []
+      }
+    },
+    {
+      "kind": "answer_safety_state",
+      "sequence": 7,
+      "phase": "answer_safety",
+      "round": 1,
+      "observation": {
+        "observation": {
+          "decidability": {
+            "disposition": "permit",
+            "reasons": []
+          },
+          "disposition": "preserve_baseline",
+          "latency_ms": 0,
+          "reasons": [],
+          "runtime": {
+            "configuration_id": "verified-target-answer-gate-v1",
+            "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+            "identity_version": "answer-safety-identity-v1",
+            "profile": "verified_target_v1",
+            "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+            "rollback_configuration_id": "d3-sufficiency-answer-gate-v2",
+            "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1"
+          },
+          "target": {
+            "key": "maple.queue_capacity",
+            "value": "0"
+          },
+          "trusted_verification_short_circuit": true
+        },
+        "render_round": 1
+      }
+    },
+    {
+      "kind": "finalization_state",
+      "sequence": 8,
+      "phase": "finalization",
+      "round": 1,
+      "stage": "answer_safety",
+      "result": {
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "factual_claims": 1,
+        "status": "grounded_answer",
+        "text": "maple.queue_capacity = 0",
+        "uncovered_propositions": []
+      }
+    }
+  ],
+  "completion_status": "completed"
+}

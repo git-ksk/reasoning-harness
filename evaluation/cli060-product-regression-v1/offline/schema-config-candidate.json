@@ -1,0 +1,1065 @@
+{
+  "schema_version": "reason-cli-output-v1",
+  "command": "schema",
+  "cli_version": "0.5.4",
+  "contracts": {
+    "artifact": "reasoning-artifact-v1",
+    "candidate": "reasoning-candidate-v1",
+    "config": "reason-config-v1"
+  },
+  "result": {
+    "contract_id": "reason-config-v1",
+    "schema": {
+      "$defs": {
+        "Config": {
+          "additionalProperties": false,
+          "properties": {
+            "schema_version": {
+              "type": "string"
+            },
+            "sources": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/Source"
+              },
+              "type": "array"
+            },
+            "unresolved_inputs": {
+              "default": [],
+              "description": "Host-supplied input keys, not text supplied by a model or scoring rubric.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "schema_version"
+          ],
+          "type": "object"
+        },
+        "ExternalCommandResolverFileConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "admission": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ExternalEvidenceAdmissionFileConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "args": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "max_response_bytes": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "program": {
+              "type": "string"
+            },
+            "timeout_ms": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "program"
+          ],
+          "type": "object"
+        },
+        "ExternalEvidenceAdmissionFileConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "authority_ranks": {
+              "additionalProperties": {
+                "format": "uint16",
+                "maximum": 65535,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "default": {},
+              "type": "object"
+            },
+            "evaluation_time_unix_seconds": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "minimum_authority_class": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "required_scope": {
+              "additionalProperties": {
+                "$ref": "#/$defs/ScopeCoverage"
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "sources": {
+              "additionalProperties": {
+                "$ref": "#/$defs/ExternalEvidenceSourceFileConfig"
+              },
+              "default": {},
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "ExternalEvidenceSourceFileConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "authority_class": {
+              "type": "string"
+            },
+            "max_age_seconds": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "scope": {
+              "additionalProperties": {
+                "$ref": "#/$defs/ScopeCoverage"
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "authority_class",
+            "max_age_seconds"
+          ],
+          "type": "object"
+        },
+        "InvestigationCapabilityFileConfig": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "admission": {
+                  "$ref": "#/$defs/ExternalEvidenceAdmissionFileConfig"
+                },
+                "evidence": {
+                  "items": true,
+                  "type": "array"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "captured_evidence",
+                  "type": "string"
+                },
+                "read_only": {
+                  "type": "boolean"
+                },
+                "selection_priority": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "supported_fact_keys": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "kind",
+                "id",
+                "read_only",
+                "evidence",
+                "admission"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "admission": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ExternalEvidenceAdmissionFileConfig"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "args": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "external_command",
+                  "type": "string"
+                },
+                "max_response_bytes": {
+                  "format": "uint",
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "program": {
+                  "type": "string"
+                },
+                "read_only": {
+                  "type": "boolean"
+                },
+                "selection_priority": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "supported_fact_keys": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "timeout_ms": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "id",
+                "read_only",
+                "program"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "admission": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ExternalEvidenceAdmissionFileConfig"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "allowed_tools": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "args": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "fixed_arguments": {
+                  "additionalProperties": true,
+                  "default": {},
+                  "type": "object"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "mcp_readonly",
+                  "type": "string"
+                },
+                "max_response_bytes": {
+                  "format": "uint",
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "max_tool_list_pages": {
+                  "format": "uint",
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "program": {
+                  "type": "string"
+                },
+                "provenance_argument": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "read_only": {
+                  "type": "boolean"
+                },
+                "requested_protocol_version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "selection_priority": {
+                  "format": "uint32",
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "server_id": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "supported_fact_keys": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "supported_protocol_versions": {
+                  "default": [],
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "timeout_ms": {
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "tool": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "id",
+                "read_only",
+                "server_id",
+                "program",
+                "tool",
+                "source"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "InvestigationFileConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "capabilities": {
+              "items": {
+                "$ref": "#/$defs/InvestigationCapabilityFileConfig"
+              },
+              "type": "array"
+            },
+            "max_actions": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max_no_progress_rounds": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max_rounds": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max_targets": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "planner_max_tokens": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "capabilities"
+          ],
+          "type": "object"
+        },
+        "McpReadOnlyResolverFileConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "admission": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ExternalEvidenceAdmissionFileConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "allowed_tools": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "args": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "fixed_arguments": {
+              "additionalProperties": true,
+              "default": {},
+              "type": "object"
+            },
+            "max_response_bytes": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max_tool_list_pages": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "program": {
+              "type": "string"
+            },
+            "provenance_argument": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "read_only": {
+              "type": "boolean"
+            },
+            "requested_protocol_version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "resolver_class": {
+              "type": "string"
+            },
+            "server_id": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "supported_protocol_versions": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "timeout_ms": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "tool": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "server_id",
+            "program",
+            "tool",
+            "read_only",
+            "resolver_class",
+            "source"
+          ],
+          "type": "object"
+        },
+        "McpRemoteOAuthFileConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "authorization_endpoint": {
+              "type": "string"
+            },
+            "client_id": {
+              "type": "string"
+            },
+            "issuer": {
+              "type": "string"
+            },
+            "scopes": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "token_endpoint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "issuer",
+            "authorization_endpoint",
+            "token_endpoint",
+            "client_id"
+          ],
+          "type": "object"
+        },
+        "McpRemoteReadOnlyResolverFileConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "admission": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ExternalEvidenceAdmissionFileConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "allowed_tools": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array",
+              "uniqueItems": true
+            },
+            "endpoint": {
+              "type": "string"
+            },
+            "fixed_arguments": {
+              "additionalProperties": true,
+              "default": {},
+              "type": "object"
+            },
+            "max_response_bytes": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max_tool_list_pages": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "oauth": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/McpRemoteOAuthFileConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "protocol_version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "provenance_argument": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "read_only": {
+              "type": "boolean"
+            },
+            "resolver_class": {
+              "type": "string"
+            },
+            "server_id": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "timeout_ms": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "tool": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "server_id",
+            "endpoint",
+            "tool",
+            "read_only",
+            "resolver_class",
+            "source"
+          ],
+          "type": "object"
+        },
+        "OutputFormat": {
+          "enum": [
+            "human",
+            "json"
+          ],
+          "type": "string"
+        },
+        "Proposition": {
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value"
+          ],
+          "type": "object"
+        },
+        "Provider": {
+          "enum": [
+            "mistral",
+            "google",
+            "groq",
+            "nvidia",
+            "gemma"
+          ],
+          "type": "string"
+        },
+        "ResolutionFileConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "external_command": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ExternalCommandResolverFileConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "investigation": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/InvestigationFileConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "mcp_readonly": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/McpReadOnlyResolverFileConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "mcp_remote_readonly": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/McpRemoteReadOnlyResolverFileConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "trusted_command": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TrustedCommandVerifierFileConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "type": "object"
+        },
+        "RunFileConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/OutputFormat"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "input_cost_per_million": {
+              "default": null,
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "max_model_calls": {
+              "default": null,
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max_output_tokens": {
+              "default": null,
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max_tokens": {
+              "default": null,
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max_total_tokens": {
+              "default": null,
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "model": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "output_cost_per_million": {
+              "default": null,
+              "format": "double",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "pricing_source": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "provider": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Provider"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "type": "object"
+        },
+        "ScopeCoverage": {
+          "oneOf": [
+            {
+              "properties": {
+                "kind": {
+                  "const": "any",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "values",
+                  "type": "string"
+                },
+                "values": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "kind",
+                "values"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "Source": {
+          "additionalProperties": false,
+          "properties": {
+            "evidence_id": {
+              "type": "string"
+            },
+            "evidence_sha256": {
+              "description": "SHA256 of compact serde_json::to_vec(Evidence), including admitted metadata.",
+              "type": "string"
+            },
+            "proposition": {
+              "$ref": "#/$defs/Proposition"
+            },
+            "quote_pointer": {
+              "description": "RFC6901 pointers into the unchanged observation; entire strings are exposed.",
+              "type": "string"
+            },
+            "source_id": {
+              "type": "string"
+            },
+            "source_version": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "url_pointer": {
+              "type": "string"
+            },
+            "version_pointer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "proposition",
+            "evidence_id",
+            "source_id",
+            "evidence_sha256",
+            "quote_pointer",
+            "url_pointer",
+            "version_pointer",
+            "url",
+            "source_version"
+          ],
+          "type": "object"
+        },
+        "TrustedCommandVerifierFileConfig": {
+          "additionalProperties": false,
+          "properties": {
+            "args": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "max_response_bytes": {
+              "format": "uint",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "program": {
+              "type": "string"
+            },
+            "timeout_ms": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "trusted": {
+              "type": "boolean"
+            },
+            "verifier_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "trusted",
+            "verifier_id",
+            "program"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "answer_context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Config"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolution": {
+          "$ref": "#/$defs/ResolutionFileConfig",
+          "default": {
+            "external_command": null,
+            "investigation": null,
+            "mcp_readonly": null,
+            "mcp_remote_readonly": null,
+            "trusted_command": null
+          }
+        },
+        "run": {
+          "$ref": "#/$defs/RunFileConfig",
+          "default": {
+            "format": null,
+            "input_cost_per_million": null,
+            "max_model_calls": null,
+            "max_output_tokens": null,
+            "max_tokens": null,
+            "max_total_tokens": null,
+            "model": null,
+            "output_cost_per_million": null,
+            "pricing_source": null,
+            "provider": null
+          }
+        },
+        "schema_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version"
+      ],
+      "title": "CliFileConfig",
+      "type": "object"
+    }
+  }
+}

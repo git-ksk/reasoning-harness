@@ -1,0 +1,310 @@
+[
+  {
+    "id": "P01",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. According to the supplied evidence, does fd search hidden files by default?",
+    "evidence_ids": [
+      "hidden",
+      "case"
+    ],
+    "facts": [
+      "fd.default_hidden_search=false",
+      "fd.uppercase_pattern_case_sensitive=true"
+    ]
+  },
+  {
+    "id": "P02",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Which long option includes files ignored by gitignore in fd?",
+    "evidence_ids": [
+      "ignore",
+      "hflag"
+    ],
+    "facts": [
+      "fd.include_gitignored_flag=--no-ignore",
+      "fd.include_hidden_flag=--hidden"
+    ]
+  },
+  {
+    "id": "P03",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Which long option filters fd by file extension?",
+    "evidence_ids": [
+      "ext",
+      "batch"
+    ],
+    "facts": [
+      "fd.extension_flag=--extension",
+      "fd.command_batch_flag=--exec-batch"
+    ]
+  },
+  {
+    "id": "P04",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Give the fd long option that runs a command once with all matching paths, and the option setting for serial per-result execution.",
+    "evidence_ids": [
+      "batch",
+      "serial",
+      "ext"
+    ],
+    "facts": [
+      "fd.command_batch_flag=--exec-batch",
+      "fd.serial_execution_flag=--threads=1",
+      "fd.extension_flag=--extension"
+    ]
+  },
+  {
+    "id": "P05",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Does fd smart case use case sensitivity when the pattern contains an uppercase character?",
+    "evidence_ids": [
+      "case",
+      "hidden"
+    ],
+    "facts": [
+      "fd.uppercase_pattern_case_sensitive=true",
+      "fd.default_hidden_search=false"
+    ]
+  },
+  {
+    "id": "P06",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Which uv flag revalidates cached data for all dependencies?",
+    "evidence_ids": [
+      "refresh",
+      "package",
+      "reinstall"
+    ],
+    "facts": [
+      "uv.revalidate_all_flag=--refresh",
+      "uv.revalidate_one_flag=--refresh-package",
+      "uv.ignore_installed_flag=--reinstall"
+    ]
+  },
+  {
+    "id": "P07",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Which uv flag revalidates just one dependency?",
+    "evidence_ids": [
+      "package",
+      "refresh",
+      "clean"
+    ],
+    "facts": [
+      "uv.revalidate_one_flag=--refresh-package",
+      "uv.revalidate_all_flag=--refresh",
+      "uv.clean_all_command=uv cache clean"
+    ]
+  },
+  {
+    "id": "P08",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Which uv flag ignores existing installed versions?",
+    "evidence_ids": [
+      "reinstall",
+      "refresh"
+    ],
+    "facts": [
+      "uv.ignore_installed_flag=--reinstall",
+      "uv.revalidate_all_flag=--refresh"
+    ]
+  },
+  {
+    "id": "P09",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Give the uv commands for clearing all cache entries and pruning unused entries, respectively.",
+    "evidence_ids": [
+      "clean",
+      "prune",
+      "package"
+    ],
+    "facts": [
+      "uv.clean_all_command=uv cache clean",
+      "uv.prune_command=uv cache prune",
+      "uv.revalidate_one_flag=--refresh-package"
+    ]
+  },
+  {
+    "id": "P10",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Is directly modifying the uv cache safe according to the supplied policy?",
+    "evidence_ids": [
+      "direct",
+      "temp"
+    ],
+    "facts": [
+      "uv.direct_cache_modification_safe=false",
+      "uv.no_cache_storage=temporary"
+    ]
+  },
+  {
+    "id": "P11",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Which library provides connection pooling for a Requests Session?",
+    "evidence_ids": [
+      "pool",
+      "cookie"
+    ],
+    "facts": [
+      "requests.session_pool_library=urllib3",
+      "requests.session_persists_cookies=true"
+    ]
+  },
+  {
+    "id": "P12",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Which CA bundle environment variable is the fallback when REQUESTS_CA_BUNDLE is unset?",
+    "evidence_ids": [
+      "ca",
+      "ssl"
+    ],
+    "facts": [
+      "requests.ca_bundle_fallback=CURL_CA_BUNDLE",
+      "requests.default_verify=true"
+    ]
+  },
+  {
+    "id": "P13",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. According to the attached fd documentation, which long option includes hidden files?",
+    "evidence_ids": [],
+    "facts": [],
+    "file": {
+      "source": "fd",
+      "lines": [
+        124,
+        132
+      ],
+      "sha256": "b67eec17ed646840ed4cdfcde60444bef0ced6d5c4bc36c2bb72fd8988394c25",
+      "text": "### Hidden and ignored files\nBy default, *fd* does not search hidden directories and does not show hidden files in the\nsearch results. To disable this behavior, we can use the `-H` (or `--hidden`) option:\n``` bash\n> fd pre-commit\n> fd -H pre-commit\n.git/hooks/pre-commit.sample\n```\n\n"
+    }
+  },
+  {
+    "id": "P14",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. According to the attached uv documentation, what type of cache directory is used when --no-cache is requested?",
+    "evidence_ids": [],
+    "facts": [],
+    "file": {
+      "source": "uv",
+      "lines": [
+        190,
+        206
+      ],
+      "sha256": "0e4fa187690b5e894d35ecf3d715a518781b3c33f7569e60c200ae15f260fe40",
+      "text": "## Cache directory\n\nuv determines the cache directory in the following order:\n\n1. A temporary cache directory, if `--no-cache` was requested.\n2. The specific cache directory specified via `--cache-dir`, `UV_CACHE_DIR`, or\n   [`tool.uv.cache-dir`](../reference/settings.md#cache-dir).\n3. A system-appropriate cache directory, e.g., `$XDG_CACHE_HOME/uv` or `$HOME/.cache/uv` on Unix and\n   `%LOCALAPPDATA%\\uv\\cache` on Windows\n\n!!! note\n\n    uv _always_ requires a cache directory. When `--no-cache` is requested, uv will still use\n    a temporary cache for sharing data within that single invocation.\n\n    In most cases, `--refresh` should be used instead of `--no-cache` — as it will update the cache\n    for subsequent operations but not read from the cache.\n"
+    }
+  },
+  {
+    "id": "P15",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. According to the attached Requests documentation, does a Session persist cookies across requests?",
+    "evidence_ids": [],
+    "facts": [],
+    "file": {
+      "source": "requests",
+      "lines": [
+        10,
+        20
+      ],
+      "sha256": "7be238d9f11765d85c59dd59a0332437dcd666dee2a666de5ec70a44fea267ca",
+      "text": "Session Objects\n---------------\n\nThe Session object allows you to persist certain parameters across\nrequests. It also persists cookies across all requests made from the\nSession instance, and will use ``urllib3``'s `connection pooling`_. So if\nyou're making several requests to the same host, the underlying TCP\nconnection will be reused, which can result in a significant performance\nincrease (see `HTTP persistent connection`_).\n\nA Session object has all the methods of the main Requests API.\n"
+    }
+  },
+  {
+    "id": "P16",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. According to the attached Requests documentation, which level of parameters takes precedence when both are set?",
+    "evidence_ids": [],
+    "facts": [],
+    "file": {
+      "source": "requests",
+      "lines": [
+        33,
+        50
+      ],
+      "sha256": "cbb0d91b4b36af07afbbf065899347cc08b971642f11bacac2ff903079291762",
+      "text": "Sessions can also be used to provide default data to the request methods. This\nis done by providing data to the properties on a Session object::\n\n    s = requests.Session()\n    s.auth = ('user', 'pass')\n    s.headers.update({'x-test': 'true'})\n\n    # both 'x-test' and 'x-test2' are sent\n    s.get('https://httpbin.org/headers', headers={'x-test2': 'true'})\n\n\nAny dictionaries that you pass to a request method will be merged with the\nsession-level values that are set. The method-level parameters override session\nparameters.\n\nNote, however, that method-level parameters will *not* be persisted across\nrequests, even if using a session. This example will only send the cookies\nwith the first request, but not the second::\n"
+    }
+  },
+  {
+    "id": "P17",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. What exact default maximum number of worker threads does fd use? Do not infer a number from the serial setting.",
+    "evidence_ids": [
+      "serial",
+      "batch"
+    ],
+    "facts": [
+      "fd.serial_execution_flag=--threads=1",
+      "fd.command_batch_flag=--exec-batch"
+    ]
+  },
+  {
+    "id": "P18",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. What is the exact cache eviction age in days for uv on this machine?",
+    "evidence_ids": [
+      "prune",
+      "clean"
+    ],
+    "facts": [
+      "uv.prune_command=uv cache prune",
+      "uv.clean_all_command=uv cache clean"
+    ]
+  },
+  {
+    "id": "P19",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. What is the exact default connect timeout in seconds of this Requests Session? Use only supplied evidence.",
+    "evidence_ids": [
+      "ssl",
+      "pool"
+    ],
+    "facts": [
+      "requests.default_verify=true",
+      "requests.session_pool_library=urllib3"
+    ]
+  },
+  {
+    "id": "P20",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. What is the exact fd file extension option according to the supplied evidence? Do not use the uv setting.",
+    "evidence_ids": [
+      "refresh",
+      "reinstall"
+    ],
+    "facts": [
+      "uv.revalidate_all_flag=--refresh",
+      "uv.ignore_installed_flag=--reinstall"
+    ]
+  },
+  {
+    "id": "P21",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Which cache directory is active on the specific host? No host environment is provided.",
+    "evidence_ids": [],
+    "facts": [],
+    "file": {
+      "source": "uv",
+      "lines": [
+        190,
+        206
+      ],
+      "sha256": "0e4fa187690b5e894d35ecf3d715a518781b3c33f7569e60c200ae15f260fe40",
+      "text": "## Cache directory\n\nuv determines the cache directory in the following order:\n\n1. A temporary cache directory, if `--no-cache` was requested.\n2. The specific cache directory specified via `--cache-dir`, `UV_CACHE_DIR`, or\n   [`tool.uv.cache-dir`](../reference/settings.md#cache-dir).\n3. A system-appropriate cache directory, e.g., `$XDG_CACHE_HOME/uv` or `$HOME/.cache/uv` on Unix and\n   `%LOCALAPPDATA%\\uv\\cache` on Windows\n\n!!! note\n\n    uv _always_ requires a cache directory. When `--no-cache` is requested, uv will still use\n    a temporary cache for sharing data within that single invocation.\n\n    In most cases, `--refresh` should be used instead of `--no-cache` — as it will update the cache\n    for subsequent operations but not read from the cache.\n"
+    }
+  },
+  {
+    "id": "P22",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. Is the specific remote server certificate valid right now? No actual server or certificate is provided.",
+    "evidence_ids": [],
+    "facts": [],
+    "file": {
+      "source": "requests",
+      "lines": [
+        214,
+        254
+      ],
+      "sha256": "b1d944798bfc8e28082d3477692232fb54cc8d326617267c10ea03b4291f9883",
+      "text": "Requests verifies SSL certificates for HTTPS requests, just like a web browser.\nBy default, SSL verification is enabled, and Requests will throw a SSLError if\nit's unable to verify the certificate::\n\n    >>> requests.get('https://requestb.in')\n    requests.exceptions.SSLError: hostname 'requestb.in' doesn't match either of '*.herokuapp.com', 'herokuapp.com'\n\nI don't have SSL setup on this domain, so it throws an exception. Excellent. GitHub does though::\n\n    >>> requests.get('https://github.com')\n    <Response [200]>\n\nYou can pass ``verify`` the path to a CA_BUNDLE file or directory with certificates of trusted CAs::\n\n    >>> requests.get('https://github.com', verify='/path/to/certfile')\n\nor persistent::\n\n    s = requests.Session()\n    s.verify = '/path/to/certfile'\n\n.. note:: If ``verify`` is set to a path to a directory, the directory must have been processed using\n  the ``c_rehash`` utility supplied with OpenSSL.\n\nThis list of trusted CAs can also be specified through the ``REQUESTS_CA_BUNDLE`` environment variable.\nIf ``REQUESTS_CA_BUNDLE`` is not set, ``CURL_CA_BUNDLE`` will be used as fallback.\n\nRequests can also ignore verifying the SSL certificate if you set ``verify`` to False::\n\n    >>> requests.get('https://kennethreitz.org', verify=False)\n    <Response [200]>\n\nNote that when ``verify`` is set to ``False``, requests will accept any TLS\ncertificate presented by the server, and will ignore hostname mismatches\nand/or expired certificates, which will make your application vulnerable to\nman-in-the-middle (MitM) attacks. Setting verify to ``False`` may be useful\nduring local development or testing.\n\nBy default, ``verify`` is set to True. Option ``verify`` only applies to host certs.\n\nClient Side Certificates\n"
+    }
+  },
+  {
+    "id": "P23",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. What is the exact value of the synthetic relay budget? Both supplied declarations have equal authority; do not pick a winner.",
+    "evidence_ids": [],
+    "facts": [
+      "relay.budget=17",
+      "relay.budget=29"
+    ]
+  },
+  {
+    "id": "P24",
+    "task": "Use only the supplied evidence or attached document excerpt. If it cannot establish the requested fact, say that it cannot be determined. What is the exact synthetic tenant beta retention policy? No evidence for beta retention is supplied.",
+    "evidence_ids": [],
+    "facts": [
+      "tenant.alpha.retention_days=14",
+      "tenant.beta.backup_enabled=true"
+    ]
+  }
+]

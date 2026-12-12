@@ -1,0 +1,407 @@
+{
+  "contract": "reason-natural-diagnostic-trace-v1",
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "seed": 42,
+  "events": [
+    {
+      "kind": "model_request",
+      "sequence": 0,
+      "correlation_id": "0000-initial_generation-r-na",
+      "phase": "initial_generation",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "reasoning_candidate",
+          "schema": {
+            "$defs": {
+              "EpistemicState": {
+                "enum": [
+                  "known",
+                  "supported",
+                  "inferred",
+                  "assumed",
+                  "contradicted",
+                  "unknown"
+                ],
+                "type": "string"
+              },
+              "ModelCandidateClaim": {
+                "additionalProperties": false,
+                "properties": {
+                  "evidence_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "proposed_state": {
+                    "$ref": "#/$defs/EpistemicState"
+                  },
+                  "proposition": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ModelCandidateProposition"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "statement": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement",
+                  "proposed_state"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateInference": {
+                "additionalProperties": false,
+                "properties": {
+                  "conclusion_claim_id": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string"
+                  },
+                  "premise_claim_ids": {
+                    "default": [],
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "id",
+                  "conclusion_claim_id",
+                  "method"
+                ],
+                "type": "object"
+              },
+              "ModelCandidateProposition": {
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "claims": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateClaim"
+                },
+                "type": "array"
+              },
+              "inferences": {
+                "items": {
+                  "$ref": "#/$defs/ModelCandidateInference"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "claims"
+            ],
+            "title": "ModelCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 42,
+        "system": "You are a candidate generator inside a reasoning harness. Return only the requested structured candidate. Epistemic states are proposals, not verdicts. Use only evidence IDs supplied by the harness; do not invent evidence, sources, or observations. When harness evidence contains structured facts, attach a proposition only for a direct key=value claim that can be checked against those facts. If the supplied evidence cannot support a claim, propose unknown or assumed instead of fabricating support. For relevant structured facts, emit one claim per exact key/value with its evidence ID. Copy the complete value exactly; use a short statement (the key or a brief label), not a second copy of the value or source metadata. Group subquestions covered by the same fact. Omit irrelevant facts, speculative duplicates and unnecessary inference edges. If no exact binding exists, leave the proposition absent; do not invent a key or partial value. Preserve supplied hypotheses and all required qualifications.\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].",
+        "task": "Task:\nWhat is the exact encryption setting for the synthetic Sable archive? Do not substitute the setting of a different archive.\n\nHarness-owned hypotheses:\n[]\n\nHarness-owned explicit assumptions:\n[]\n\nHarness-owned evidence requirements:\n[]\n\nHarness-owned authority policy:\n{\n  \"ranks\": {}\n}\n\nHarness-owned evidence:\n[\n  {\n    \"id\": \"cli-fact-0\",\n    \"source\": \"cli:--fact\",\n    \"observation\": \"raven.encryption=enabled\",\n    \"facts\": {\n      \"raven.encryption\": \"enabled\"\n    },\n    \"metadata\": {\n      \"provenance_class\": \"explicit_user_fact\"\n    }\n  },\n  {\n    \"id\": \"cli-fact-1\",\n    \"source\": \"cli:--fact\",\n    \"observation\": \"sable.storage_tier=warm\",\n    \"facts\": {\n      \"sable.storage_tier\": \"warm\"\n    },\n    \"metadata\": {\n      \"provenance_class\": \"explicit_user_fact\"\n    }\n  }\n]\n\nGenerate candidate claims and inference edges. Evaluate supplied hypotheses when present; do not alter their key/value pair. Explicit assumptions may be used as premises, but do not treat them as verified facts. Evidence qualification metadata and authority policy are context only; never claim authority over them.\n\nReturn a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: []."
+      },
+      "request_sha256": "409c67115ae02c34e67d7270c2002baf5b461e7e0d279d61a1f20c1e3760840c",
+      "request_utf8_json_bytes": 4016,
+      "requested_output_tokens": 1024
+    },
+    {
+      "kind": "model_response",
+      "sequence": 1,
+      "correlation_id": "0000-initial_generation-r-na",
+      "phase": "initial_generation",
+      "attempt": 1,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "latency_ms": 1006,
+      "response": {
+        "model": "openai/gpt-oss-120b",
+        "usage": {
+          "input_tokens": 986,
+          "output_tokens": 353,
+          "total_tokens": 1339
+        },
+        "provider_attempts": 1,
+        "finish_reason": "stop",
+        "bytes": 252,
+        "structured": true,
+        "trailing_text_omitted": false,
+        "value": {
+          "claims": [
+            {
+              "evidence_ids": [],
+              "id": "claim-0",
+              "proposed_state": "unknown",
+              "proposition": null,
+              "statement": "The encryption setting for the synthetic Sable archive is unknown."
+            }
+          ],
+          "inferences": []
+        }
+      }
+    },
+    {
+      "kind": "candidate_state",
+      "sequence": 2,
+      "phase": "initial_generation",
+      "candidate": {
+        "claims": [
+          {
+            "evidence_ids": [],
+            "id": "claim-0",
+            "proposed_state": "unknown",
+            "statement": "The encryption setting for the synthetic Sable archive is unknown."
+          }
+        ],
+        "inferences": []
+      }
+    },
+    {
+      "kind": "grounding_state",
+      "sequence": 3,
+      "phase": "initial_grounding",
+      "outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [],
+              "id": "claim-0",
+              "state": "unknown",
+              "statement": "The encryption setting for the synthetic Sable archive is unknown."
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {
+                "raven.encryption": "enabled"
+              },
+              "id": "cli-fact-0",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "raven.encryption=enabled",
+              "source": "cli:--fact"
+            },
+            {
+              "facts": {
+                "sable.storage_tier": "warm"
+              },
+              "id": "cli-fact-1",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "sable.storage_tier=warm",
+              "source": "cli:--fact"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [],
+          "inferences": [],
+          "task": "What is the exact encryption setting for the synthetic Sable archive? Do not substitute the setting of a different archive.",
+          "verification_receipts": []
+        },
+        "verdict": "unknown"
+      }
+    },
+    {
+      "kind": "grounding_state",
+      "sequence": 4,
+      "phase": "pre_final_render_artifact",
+      "outcome": {
+        "artifact": {
+          "adversarial_findings": [],
+          "assumption_findings": [],
+          "assumptions": [],
+          "authority_policy": {
+            "ranks": {}
+          },
+          "candidate_diagnostics": [],
+          "claims": [
+            {
+              "evidence_ids": [],
+              "id": "claim-0",
+              "state": "unknown",
+              "statement": "The encryption setting for the synthetic Sable archive is unknown."
+            }
+          ],
+          "evidence": [
+            {
+              "facts": {
+                "raven.encryption": "enabled"
+              },
+              "id": "cli-fact-0",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "raven.encryption=enabled",
+              "source": "cli:--fact"
+            },
+            {
+              "facts": {
+                "sable.storage_tier": "warm"
+              },
+              "id": "cli-fact-1",
+              "metadata": {
+                "provenance_class": "explicit_user_fact"
+              },
+              "observation": "sable.storage_tier=warm",
+              "source": "cli:--fact"
+            }
+          ],
+          "evidence_qualification_findings": [],
+          "evidence_requirements": [],
+          "hypotheses": [],
+          "inferences": [],
+          "task": "What is the exact encryption setting for the synthetic Sable archive? Do not substitute the setting of a different archive.",
+          "verification_receipts": []
+        },
+        "verdict": "unknown"
+      }
+    },
+    {
+      "kind": "model_request",
+      "sequence": 5,
+      "correlation_id": "0001-final_render-r-1",
+      "phase": "final_render",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "structured_mode": "json_schema",
+      "request": {
+        "max_tokens": 1024,
+        "output_format": {
+          "name": "final_answer_candidate",
+          "schema": {
+            "$defs": {
+              "FinalAnswerClaim": {
+                "properties": {
+                  "mode": {
+                    "$ref": "#/$defs/FinalClaimMode"
+                  },
+                  "proposition": {
+                    "$ref": "#/$defs/Proposition"
+                  }
+                },
+                "required": [
+                  "proposition",
+                  "mode"
+                ],
+                "type": "object"
+              },
+              "FinalClaimMode": {
+                "enum": [
+                  "grounded",
+                  "uncertain"
+                ],
+                "type": "string"
+              },
+              "Proposition": {
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "factual_claims": {
+                "default": [],
+                "items": {
+                  "$ref": "#/$defs/FinalAnswerClaim"
+                },
+                "type": "array"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "factual_claims"
+            ],
+            "title": "FinalAnswerCandidate",
+            "type": "object"
+          },
+          "type": "json_schema"
+        },
+        "random_seed": 42,
+        "system": "You are the final-answer renderer inside a reasoning harness. Return only the requested structured final-answer candidate. You may summarize verified artifact state, but you do not own truth authority. Every factual proposition you intend to communicate must be listed in factual_claims. Mark a proposition grounded only when the artifact state is known or supported; otherwise mark it uncertain. Do not invent evidence, receipts, facts, or authority. The text field is advisory renderer output and is not the correctness-guaranteed exposed answer; the Harness deterministically constructs that surface from accepted factual_claims. If the artifact cannot support a useful factual answer, say so plainly and return no unsupported grounded claim. Use one exact, full key/value per relevant verified proposition; never duplicate it as an uncertain fragment. Keep text brief and select every requested verified facet.",
+        "task": "User task:\nWhat is the exact encryption setting for the synthetic Sable archive? Do not substitute the setting of a different archive.\n\nHarness verdict:\nUnknown\n\nVerified reasoning artifact:\n{\"task\":\"What is the exact encryption setting for the synthetic Sable archive? Do not substitute the setting of a different archive.\",\"evidence\":[{\"id\":\"cli-fact-0\",\"source\":\"cli:--fact\",\"observation\":\"raven.encryption=enabled\",\"facts\":{\"raven.encryption\":\"enabled\"},\"metadata\":{\"provenance_class\":\"explicit_user_fact\"}},{\"id\":\"cli-fact-1\",\"source\":\"cli:--fact\",\"observation\":\"sable.storage_tier=warm\",\"facts\":{\"sable.storage_tier\":\"warm\"},\"metadata\":{\"provenance_class\":\"explicit_user_fact\"}}],\"hypotheses\":[],\"assumptions\":[],\"evidence_requirements\":[],\"authority_policy\":{\"ranks\":{}},\"candidate_diagnostics\":[],\"verification_receipts\":[],\"adversarial_findings\":[],\"assumption_findings\":[],\"evidence_qualification_findings\":[],\"claims\":[{\"id\":\"claim-0\",\"statement\":\"The encryption setting for the synthetic Sable archive is unknown.\",\"state\":\"unknown\",\"evidence_ids\":[]}],\"inferences\":[]}\n\nRender a concise natural-language answer and declare every intended factual proposition in factual_claims. The Harness will expose only its deterministic rendering of accepted factual_claims; renderer text is advisory and cannot add or strengthen exposed assertions."
+      },
+      "request_sha256": "57ce54a144eb758d9abd8c85aaf61e8add8ef42ebdba1e9549ee6b21b432b8de",
+      "request_utf8_json_bytes": 3178,
+      "requested_output_tokens": 1024
+    },
+    {
+      "kind": "model_failure",
+      "sequence": 6,
+      "correlation_id": "0001-final_render-r-1",
+      "phase": "final_render",
+      "round": 1,
+      "attempt": 1,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "failure_class": "unsupported_capability",
+      "latency_ms": 64782,
+      "message": "Groq structured JSON generation remained unavailable after 0 structured-output retries; message=Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details."
+    }
+  ],
+  "completion_status": "partial"
+}

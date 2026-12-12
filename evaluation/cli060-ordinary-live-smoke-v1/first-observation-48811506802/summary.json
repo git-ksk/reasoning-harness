@@ -1,0 +1,23 @@
+{
+  "scope": "ordinary CLI owner development smoke; not paired, not independent",
+  "candidate": "fc4e50c545a7f8f05bf0cd3e0739572ddbf6bb04",
+  "model": "gemini-3.5-flash-lite",
+  "quality_go": false,
+  "cases": [
+    {
+      "id": "known",
+      "dispatched": true,
+      "complete": false,
+      "exit": 1,
+      "wall_seconds": 0.685,
+      "finalization": null,
+      "usage": null,
+      "failure": {
+        "failure_class": "usage_budget_unmeasurable",
+        "message": "provider did not report output-token usage required by the configured cumulative output-token ceiling"
+      },
+      "verdict": null,
+      "attempts": 1
+    }
+  ]
+}

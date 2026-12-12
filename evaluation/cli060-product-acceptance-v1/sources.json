@@ -1,0 +1,26 @@
+{
+  "fd": {
+    "repo": "sharkdp/fd",
+    "commit": "5c8c8050820e7d52294023dacbf1b93b8be119ca",
+    "path": "README.md",
+    "sha256": "b83690a8913a00eda8515bf33cb10b478a1eaa57e5fceafb3e4a6267e90f7067",
+    "bytes": 28900,
+    "url": "https://github.com/sharkdp/fd/blob/5c8c8050820e7d52294023dacbf1b93b8be119ca/README.md"
+  },
+  "uv": {
+    "repo": "astral-sh/uv",
+    "commit": "02f0d85f2358964a18114c08cb2260cc06684c43",
+    "path": "docs/concepts/cache.md",
+    "sha256": "4048052dbf39b3208d757919a3c2a830268104fc99378e712659193609a2f35b",
+    "bytes": 11562,
+    "url": "https://github.com/astral-sh/uv/blob/02f0d85f2358964a18114c08cb2260cc06684c43/docs/concepts/cache.md"
+  },
+  "requests": {
+    "repo": "psf/requests",
+    "commit": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "path": "docs/user/advanced.rst",
+    "sha256": "f2b6c6cd31ad7e1ed1dce2f6266d29c8fab246103d4c0e929a23c351d2cfe79c",
+    "bytes": 41903,
+    "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/user/advanced.rst"
+  }
+}

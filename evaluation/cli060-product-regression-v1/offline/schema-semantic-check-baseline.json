@@ -1,0 +1,1080 @@
+{
+  "schema_version": "reason-cli-output-v1",
+  "command": "schema",
+  "cli_version": "0.5.5",
+  "contracts": {
+    "artifact": "reasoning-artifact-v1",
+    "candidate": "reasoning-candidate-v1",
+    "config": "reason-config-v1"
+  },
+  "result": {
+    "contract_id": "semantic-check-input-v1",
+    "schema": {
+      "$defs": {
+        "AdversarialFinding": {
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "detector": {
+              "type": "string"
+            },
+            "evidence_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/AdversarialFindingKind"
+            },
+            "message": {
+              "type": "string"
+            },
+            "proposition": {
+              "$ref": "#/$defs/Proposition"
+            },
+            "strength": {
+              "$ref": "#/$defs/FindingStrength"
+            }
+          },
+          "required": [
+            "id",
+            "detector",
+            "kind",
+            "strength",
+            "claim_id",
+            "proposition",
+            "message"
+          ],
+          "type": "object"
+        },
+        "AdversarialFindingKind": {
+          "enum": [
+            "contradiction",
+            "counterexample"
+          ],
+          "type": "string"
+        },
+        "AssumptionFinding": {
+          "properties": {
+            "claim_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "detector": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "inference_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "$ref": "#/$defs/AssumptionFindingKind"
+            },
+            "message": {
+              "type": "string"
+            },
+            "proposition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Proposition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "strength": {
+              "$ref": "#/$defs/FindingStrength"
+            }
+          },
+          "required": [
+            "id",
+            "detector",
+            "kind",
+            "strength",
+            "message"
+          ],
+          "type": "object"
+        },
+        "AssumptionFindingKind": {
+          "enum": [
+            "unsupported_premise",
+            "unbound_premise"
+          ],
+          "type": "string"
+        },
+        "CandidateDiagnostic": {
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "type": "object"
+        },
+        "CausalRelation": {
+          "properties": {
+            "causes": {
+              "items": {
+                "$ref": "#/$defs/Proposition"
+              },
+              "type": "array"
+            },
+            "effect": {
+              "$ref": "#/$defs/Proposition"
+            }
+          },
+          "required": [
+            "causes",
+            "effect"
+          ],
+          "type": "object"
+        },
+        "Claim": {
+          "properties": {
+            "evidence_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "proposition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Proposition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "$ref": "#/$defs/EpistemicState"
+            },
+            "statement": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "statement",
+            "state"
+          ],
+          "type": "object"
+        },
+        "EpistemicState": {
+          "enum": [
+            "known",
+            "supported",
+            "inferred",
+            "assumed",
+            "contradicted",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "Evidence": {
+          "properties": {
+            "facts": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "default": {},
+              "type": "object"
+            },
+            "id": {
+              "type": "string"
+            },
+            "metadata": {
+              "$ref": "#/$defs/EvidenceMetadata",
+              "default": {},
+              "description": "Harness-owned qualification metadata. Candidates cannot create or modify evidence."
+            },
+            "observation": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "source",
+            "observation"
+          ],
+          "type": "object"
+        },
+        "EvidenceAuthorityPolicy": {
+          "properties": {
+            "ranks": {
+              "additionalProperties": {
+                "format": "uint16",
+                "maximum": 65535,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "default": {},
+              "description": "Domain-neutral authority ordering supplied by the harness. Higher ranks are stronger.",
+              "type": "object"
+            }
+          },
+          "type": "object"
+        },
+        "EvidenceMetadata": {
+          "properties": {
+            "provenance_class": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "scope": {
+              "additionalProperties": {
+                "$ref": "#/$defs/ScopeCoverage"
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "temporal": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TemporalValidity"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "EvidenceQualificationFinding": {
+          "properties": {
+            "detector": {
+              "type": "string"
+            },
+            "evidence_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/EvidenceQualificationFindingKind"
+            },
+            "message": {
+              "type": "string"
+            },
+            "proposition": {
+              "$ref": "#/$defs/Proposition"
+            },
+            "reason": {
+              "$ref": "#/$defs/EvidenceQualificationFindingReason"
+            },
+            "strength": {
+              "$ref": "#/$defs/FindingStrength"
+            }
+          },
+          "required": [
+            "id",
+            "detector",
+            "kind",
+            "reason",
+            "strength",
+            "proposition",
+            "message"
+          ],
+          "type": "object"
+        },
+        "EvidenceQualificationFindingKind": {
+          "enum": [
+            "temporal_mismatch",
+            "scope_mismatch",
+            "authority_mismatch",
+            "conflict",
+            "missing_metadata"
+          ],
+          "type": "string"
+        },
+        "EvidenceQualificationFindingReason": {
+          "enum": [
+            "stale",
+            "not_yet_valid",
+            "scope_mismatch",
+            "scope_expansion",
+            "insufficient_authority",
+            "missing_temporal_metadata",
+            "missing_scope_metadata",
+            "missing_provenance_metadata",
+            "unknown_provenance_class",
+            "conflicting_qualified_evidence"
+          ],
+          "type": "string"
+        },
+        "EvidenceRequirement": {
+          "properties": {
+            "as_of_unix_seconds": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "minimum_authority_class": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "proposition": {
+              "$ref": "#/$defs/Proposition"
+            },
+            "scope": {
+              "additionalProperties": {
+                "$ref": "#/$defs/ScopeCoverage"
+              },
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "proposition"
+          ],
+          "type": "object"
+        },
+        "FindingStrength": {
+          "enum": [
+            "hard",
+            "soft"
+          ],
+          "type": "string"
+        },
+        "Inference": {
+          "properties": {
+            "conclusion_claim_id": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "premise_claim_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "conclusion_claim_id",
+            "method"
+          ],
+          "type": "object"
+        },
+        "Proposition": {
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value"
+          ],
+          "type": "object"
+        },
+        "ReasoningArtifact": {
+          "properties": {
+            "adversarial_findings": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/AdversarialFinding"
+              },
+              "type": "array"
+            },
+            "assumption_findings": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/AssumptionFinding"
+              },
+              "type": "array"
+            },
+            "assumptions": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/Proposition"
+              },
+              "type": "array"
+            },
+            "authority_policy": {
+              "$ref": "#/$defs/EvidenceAuthorityPolicy",
+              "default": {
+                "ranks": {}
+              }
+            },
+            "candidate_diagnostics": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/CandidateDiagnostic"
+              },
+              "type": "array"
+            },
+            "claims": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/Claim"
+              },
+              "type": "array"
+            },
+            "evidence": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/Evidence"
+              },
+              "type": "array"
+            },
+            "evidence_qualification_findings": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/EvidenceQualificationFinding"
+              },
+              "type": "array"
+            },
+            "evidence_requirements": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/EvidenceRequirement"
+              },
+              "type": "array"
+            },
+            "hypotheses": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/Proposition"
+              },
+              "type": "array"
+            },
+            "inferences": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/Inference"
+              },
+              "type": "array"
+            },
+            "source_attribution": {
+              "$ref": "#/$defs/SourceAttributionState"
+            },
+            "task": {
+              "type": "string"
+            },
+            "verification_receipts": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/VerificationReceipt"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "task"
+          ],
+          "type": "object"
+        },
+        "ScopeCoverage": {
+          "oneOf": [
+            {
+              "properties": {
+                "kind": {
+                  "const": "any",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "kind": {
+                  "const": "values",
+                  "type": "string"
+                },
+                "values": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "kind",
+                "values"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "SemanticDiagnosticKind": {
+          "enum": [
+            "contradiction",
+            "counterexample",
+            "unsupported_premise",
+            "causal_gap"
+          ],
+          "type": "string"
+        },
+        "SemanticDiagnosticTarget": {
+          "oneOf": [
+            {
+              "properties": {
+                "proposition": {
+                  "$ref": "#/$defs/Proposition"
+                },
+                "type": {
+                  "const": "proposition",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "proposition"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "relation": {
+                  "$ref": "#/$defs/CausalRelation"
+                },
+                "type": {
+                  "const": "causal_relation",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "relation"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "claim_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "const": "claim",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "claim_id"
+              ],
+              "type": "object"
+            },
+            {
+              "properties": {
+                "inference_id": {
+                  "type": "string"
+                },
+                "type": {
+                  "const": "inference",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "inference_id"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "SoftJudgeRequest": {
+          "properties": {
+            "context": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/SemanticDiagnosticKind"
+            },
+            "target": {
+              "$ref": "#/$defs/SemanticDiagnosticTarget"
+            },
+            "task": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "task",
+            "kind",
+            "target"
+          ],
+          "type": "object"
+        },
+        "SourceAttributedClaim": {
+          "properties": {
+            "authority_ceiling": {
+              "$ref": "#/$defs/SourceAttributionAuthorityCeiling"
+            },
+            "binding_ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "conflict_state": {
+              "$ref": "#/$defs/SourceAttributionConflictState",
+              "default": "none"
+            },
+            "id": {
+              "type": "string"
+            },
+            "materialization_policy_id": {
+              "type": "string"
+            },
+            "statement": {
+              "type": "string"
+            },
+            "target_id": {
+              "type": "string"
+            },
+            "transform": {
+              "$ref": "#/$defs/SourceAttributionTransformRecord"
+            }
+          },
+          "required": [
+            "id",
+            "target_id",
+            "statement",
+            "binding_ids",
+            "materialization_policy_id",
+            "transform",
+            "authority_ceiling"
+          ],
+          "type": "object"
+        },
+        "SourceAttributionAttributionDisposition": {
+          "enum": [
+            "attributable",
+            "not_attributable",
+            "ambiguous"
+          ],
+          "type": "string"
+        },
+        "SourceAttributionAuthorityCeiling": {
+          "enum": [
+            "source_local",
+            "context_local"
+          ],
+          "type": "string"
+        },
+        "SourceAttributionBinding": {
+          "properties": {
+            "evidence_id": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "locator": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SourceAttributionLocator"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "retrieved_at_unix_seconds": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "source_id": {
+              "type": "string"
+            },
+            "source_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "span": {
+              "$ref": "#/$defs/SourceTextSpan"
+            },
+            "target_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "target_id",
+            "evidence_id",
+            "source_id",
+            "span"
+          ],
+          "type": "object"
+        },
+        "SourceAttributionConflictState": {
+          "enum": [
+            "none",
+            "conflict"
+          ],
+          "type": "string"
+        },
+        "SourceAttributionLocator": {
+          "properties": {
+            "heading": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "section": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "SourceAttributionState": {
+          "properties": {
+            "bindings": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/SourceAttributionBinding"
+              },
+              "type": "array"
+            },
+            "claims": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/SourceAttributedClaim"
+              },
+              "type": "array"
+            },
+            "targets": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/SourceAttributionTargetPolicy"
+              },
+              "type": "array"
+            },
+            "transform_assessments": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/SourceAttributionTransformAssessment"
+              },
+              "type": "array"
+            }
+          },
+          "type": "object"
+        },
+        "SourceAttributionSupportDisposition": {
+          "enum": [
+            "fully_supported",
+            "unsupported",
+            "ambiguous"
+          ],
+          "type": "string"
+        },
+        "SourceAttributionTargetPolicy": {
+          "properties": {
+            "authority_ceiling": {
+              "$ref": "#/$defs/SourceAttributionAuthorityCeiling"
+            },
+            "hard_verification_required": {
+              "default": false,
+              "type": "boolean"
+            },
+            "policy_id": {
+              "type": "string"
+            },
+            "target_id": {
+              "type": "string"
+            },
+            "target_question": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "policy_id",
+            "target_id",
+            "target_question",
+            "authority_ceiling"
+          ],
+          "type": "object"
+        },
+        "SourceAttributionTransformAssessment": {
+          "properties": {
+            "binding_attributions": {
+              "items": {
+                "$ref": "#/$defs/SourceAttributionAttributionDisposition"
+              },
+              "type": "array"
+            },
+            "binding_ids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "contract_id": {
+              "type": "string"
+            },
+            "disposition": {
+              "$ref": "#/$defs/SourceAttributionTransformDisposition"
+            },
+            "id": {
+              "type": "string"
+            },
+            "statement": {
+              "type": "string"
+            },
+            "support": {
+              "$ref": "#/$defs/SourceAttributionSupportDisposition"
+            },
+            "target_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "contract_id",
+            "target_id",
+            "binding_ids",
+            "statement",
+            "binding_attributions",
+            "support",
+            "disposition"
+          ],
+          "type": "object"
+        },
+        "SourceAttributionTransformDisposition": {
+          "enum": [
+            "preserved",
+            "strengthened_or_unsupported",
+            "ambiguous"
+          ],
+          "type": "string"
+        },
+        "SourceAttributionTransformKind": {
+          "enum": [
+            "exact_quote",
+            "paraphrase",
+            "summary",
+            "translation"
+          ],
+          "type": "string"
+        },
+        "SourceAttributionTransformRecord": {
+          "properties": {
+            "assessment_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "$ref": "#/$defs/SourceAttributionTransformKind"
+            },
+            "output_language": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_language": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        "SourceTextSpan": {
+          "properties": {
+            "end_byte": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start_byte": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start_byte",
+            "end_byte"
+          ],
+          "type": "object"
+        },
+        "TemporalValidity": {
+          "properties": {
+            "effective_from_unix_seconds": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "effective_until_unix_seconds": {
+              "format": "int64",
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "VerificationConclusion": {
+          "enum": [
+            "supported",
+            "contradicted"
+          ],
+          "type": "string"
+        },
+        "VerificationReceipt": {
+          "properties": {
+            "claim_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "claim_statement": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "conclusion": {
+              "$ref": "#/$defs/VerificationConclusion"
+            },
+            "evidence_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "proposition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Proposition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "verifier": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "verifier",
+            "conclusion"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "#/$defs/ReasoningArtifact"
+        },
+        "request": {
+          "$ref": "#/$defs/SoftJudgeRequest"
+        }
+      },
+      "required": [
+        "request",
+        "artifact"
+      ],
+      "title": "SemanticCheckInput",
+      "type": "object"
+    }
+  }
+}

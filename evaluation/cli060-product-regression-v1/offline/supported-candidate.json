@@ -1,0 +1,91 @@
+{
+  "schema_version": "reason-cli-output-v1",
+  "command": "run",
+  "cli_version": "0.5.4",
+  "contracts": {
+    "artifact": "reasoning-artifact-v1",
+    "candidate": "reasoning-candidate-v1",
+    "config": "reason-config-v1"
+  },
+  "result": {
+    "configuration": {
+      "mode": "recorded_candidate",
+      "output_format": "json",
+      "config_sources": []
+    },
+    "candidate": {
+      "claims": [
+        {
+          "id": "c1",
+          "statement": "The observed fact is known from the source.",
+          "proposed_state": "known",
+          "proposition": {
+            "key": "fixture.observed_fact",
+            "value": "present"
+          },
+          "evidence_ids": [
+            "e1"
+          ]
+        }
+      ],
+      "inferences": []
+    },
+    "outcome": {
+      "verdict": "accept",
+      "artifact": {
+        "task": "Determine what can be concluded from the supplied evidence.",
+        "evidence": [
+          {
+            "id": "e1",
+            "source": "fixture",
+            "observation": "The source explicitly states the observed fact.",
+            "facts": {
+              "fixture.observed_fact": "present"
+            },
+            "metadata": {}
+          }
+        ],
+        "hypotheses": [],
+        "assumptions": [],
+        "evidence_requirements": [],
+        "authority_policy": {
+          "ranks": {}
+        },
+        "candidate_diagnostics": [],
+        "verification_receipts": [
+          {
+            "id": "structured_fact_equality:c1",
+            "verifier": "structured_fact_equality",
+            "proposition": {
+              "key": "fixture.observed_fact",
+              "value": "present"
+            },
+            "claim_id": "c1",
+            "conclusion": "supported",
+            "evidence_ids": [
+              "e1"
+            ]
+          }
+        ],
+        "adversarial_findings": [],
+        "assumption_findings": [],
+        "evidence_qualification_findings": [],
+        "claims": [
+          {
+            "id": "c1",
+            "statement": "fixture.observed_fact = present",
+            "state": "supported",
+            "proposition": {
+              "key": "fixture.observed_fact",
+              "value": "present"
+            },
+            "evidence_ids": [
+              "e1"
+            ]
+          }
+        ],
+        "inferences": []
+      }
+    }
+  }
+}

@@ -2,6 +2,8 @@
 
 [日本語](reason-cli-0.6-roadmap.ja.md)
 
+**2026-12-12 owner decision:** [Product acceptance versus independent research certification (Japanese)](reason-cli-0.6-product-acceptance.ja.md) supersedes only the dependency of product publication on #620 independent certification in the historical plan below. Keep every independent research gate in its separate HOLD track, the #531 product quality/safety/efficiency/free-only requirements, and #637 packaging/publication requirements. Product adoption remains HOLD.
+
 ## Goal and fixed coordinates
 
 Deliver a useful, verified ordinary CLI, not a new evaluation platform.

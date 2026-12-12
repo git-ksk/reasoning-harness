@@ -1,0 +1,77 @@
+{
+  "scope": "owner-confirmed Free plan ordinary CLI smoke; not independent or paired",
+  "model": "openai/gpt-oss-120b",
+  "candidate": "fc4e50c545a7f8f05bf0cd3e0739572ddbf6bb04",
+  "quality_go": false,
+  "cases": [
+    {
+      "id": "known",
+      "dispatched": true,
+      "complete": true,
+      "exit": 0,
+      "wall_seconds": 65.571,
+      "finalization": {
+        "status": "grounded_answer",
+        "text": "fixture.region = eu-west-1",
+        "factual_claims": 1,
+        "covered_claims": 1,
+        "factual_claim_coverage": 1.0,
+        "uncovered_propositions": []
+      },
+      "usage": {
+        "run": {
+          "tracked_from_session_start": true,
+          "model_calls": 2,
+          "provider_attempts": 2,
+          "input_tokens": 1699,
+          "output_tokens": 536,
+          "total_tokens": 2235,
+          "resolution_calls": 0,
+          "resolution_added_tokens": 0,
+          "resolution_elapsed_ms": 0,
+          "resolution_cost_usd": 0.0
+        },
+        "budget": {
+          "max_model_calls": 2,
+          "max_output_tokens": 2048,
+          "max_total_tokens": 10000
+        }
+      },
+      "failure": null,
+      "verdict": "accept",
+      "rate_observations": [
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "999",
+          "x-ratelimit-reset-requests": "1m26.4s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6691",
+          "x-ratelimit-reset-tokens": "9.817s"
+        },
+        {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-remaining-requests": "998",
+          "x-ratelimit-reset-requests": "2m52.8s",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-tokens": "6870",
+          "x-ratelimit-reset-tokens": "8.475s"
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "dispatched": true,
+      "complete": false,
+      "exit": 1,
+      "wall_seconds": 65.813,
+      "finalization": null,
+      "usage": null,
+      "failure": {
+        "failure_class": "usage_budget_unmeasurable",
+        "message": "provider did not report output-token usage required by the configured cumulative output-token ceiling"
+      },
+      "verdict": null
+    }
+  ],
+  "binary_sha256": "e4445280667e7ff4bfc9dfbab924c332c447f834f4cb2449f07259e6d1062d4e"
+}

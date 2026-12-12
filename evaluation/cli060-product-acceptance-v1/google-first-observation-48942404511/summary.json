@@ -1,0 +1,30 @@
+{
+  "scope": "first two frozen product cases only; not full F1 or independent evaluation",
+  "model": "gemini-3.5-flash-lite",
+  "provider": "google",
+  "binaries": {
+    "baseline": "f01ee78948ee2d8d810bf939e3c43489e1d21571e0002bdb87f0dc5c2abc7b66",
+    "candidate": "4638901be2a40cc3a364650c2fc4d34af29b046be3b1ac7db59d15775bfd8959"
+  },
+  "max_slots": 4,
+  "reserved_request_starts": 16,
+  "pacing_ms": 60000,
+  "process_deadline_seconds": 180,
+  "product_quality_go": false,
+  "slots": [
+    {
+      "case": "P01",
+      "arm": "baseline",
+      "complete": false,
+      "dispatched": true,
+      "exit": 1,
+      "wall_seconds": 60.875,
+      "stop": null,
+      "attempts": 2,
+      "http_statuses": [
+        200,
+        200
+      ]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schema_version": "reason-cli-output-v1",
+  "command": "schema",
+  "cli_version": "0.5.4",
+  "contracts": {
+    "artifact": "reasoning-artifact-v1",
+    "candidate": "reasoning-candidate-v1",
+    "config": "reason-config-v1"
+  },
+  "result": {
+    "contract_id": "reasoning-candidate-v1",
+    "schema": {
+      "$defs": {
+        "CandidateClaim": {
+          "properties": {
+            "evidence_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "proposed_state": {
+              "$ref": "#/$defs/EpistemicState"
+            },
+            "proposition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Proposition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "statement": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "statement",
+            "proposed_state"
+          ],
+          "type": "object"
+        },
+        "EpistemicState": {
+          "enum": [
+            "known",
+            "supported",
+            "inferred",
+            "assumed",
+            "contradicted",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "Inference": {
+          "properties": {
+            "conclusion_claim_id": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "premise_claim_ids": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "conclusion_claim_id",
+            "method"
+          ],
+          "type": "object"
+        },
+        "Proposition": {
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "claims": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CandidateClaim"
+          },
+          "type": "array"
+        },
+        "inferences": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Inference"
+          },
+          "type": "array"
+        }
+      },
+      "title": "ReasoningCandidate",
+      "type": "object"
+    }
+  }
+}

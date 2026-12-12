@@ -1,0 +1,218 @@
+"""Resume only unstarted first-shard product slots; preserve budget exhaustion."""
+import datetime as dt
+import hashlib
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+from prepare_pair import CANDIDATE, BASELINE, MANIFEST_SHA, verify_inputs, need, sha
+
+HERE = Path(__file__).resolve().parent
+REPO = "git-ksk/reasoning-harness"
+BRANCH = "test/cli060-ordinary-source-path"
+MODEL = "gemini-3.5-flash-lite"
+TARGET = "cli060-product-pair-google-first-remainder-v1"
+ARCHIVE_SHA = "747d0ff002d01c3c52485016fb4a9017d2d7bfa925430585787a9fca56081554"
+PAIR_RUN = 48926231095
+PAIR_HEAD = "da3ec2a3a8b77dbdcbaf35c97e14ad5e382d47b9"
+BINARIES = {"baseline": "f01ee78948ee2d8d810bf939e3c43489e1d21571e0002bdb87f0dc5c2abc7b66",
+            "candidate": "4638901be2a40cc3a364650c2fc4d34af29b046be3b1ac7db59d15775bfd8959"}
+PRIOR = {48811506802: ("03a7b6528d3ae35759833a99f347bea2003866a6", "failure"),
+         48815416468: ("8167dd2f5bc545defe49f78d8550d762ec83a518", "failure"),
+         48906885330: ("d5844062523112aa4e22356a058b3df0247ccabc", "failure"),
+         48909517077: ("6d720f862c3681af935c4b3d905440c071d2bc81", "success"),
+         48917617479: ("2c2f917718280b1db7be1f0307b7682cc7d11cf2", "failure"),
+         48920523558: ("33cb7b7caa42191682de1ae036f44df8fc03db72", "failure"),
+         48922356547: ("c1b96a03bffb6bd9c62eea7080bf6c72d46f003e", "success"),
+         PAIR_RUN: (PAIR_HEAD, "success"),
+         48942404511: ("6e1d7bc73b4f09b90f0f25d089d9609b3ae25d7b", "failure")}
+
+def read(*args):
+    return subprocess.check_output(args, stderr=subprocess.DEVNULL, timeout=30).decode().strip()
+
+def quota(q):
+    age = (dt.datetime.now(dt.timezone.utc)-dt.datetime.fromisoformat(q["monitoring_end_utc"])).total_seconds()
+    need(0 <= age <= 900 and q["status"] == "OBSERVED" and q["project"] == "gen-lang-client-0780907244"
+         and q["model"] == MODEL and q["billing_enabled"] is False and q["billing_account_linked"] is False
+         and q["monitoring_window_hours"] == 168 and q["pages"] >= 1 and q["provider_calls"] == 0
+         and q["live_authorized"] is False and q["planned_requests"] == 16 and q["reserved_headroom"] == 100
+         and q["effective_limits"] == {"requests_per_day":500, "requests_per_minute":15, "input_tokens_per_minute":250000}
+         and type(q["observed_all_api_requests"]) is int and 0 <= q["observed_all_api_requests"] <= 384,
+         "free quota observation unavailable or expired")
+
+def admit(pair):
+    head = read("git", "rev-parse", "HEAD")
+    ref = "refs/heads/" + BRANCH
+    need(all(os.environ.get(k)==v for k,v in {"GITHUB_ACTIONS":"true", "GITHUB_REPOSITORY":REPO,
+        "GITHUB_EVENT_NAME":"workflow_dispatch", "GITHUB_REF":ref, "GITHUB_RUN_ATTEMPT":"1",
+        "GITHUB_SHA":head, "GITHUB_WORKFLOW_SHA":head, "GITHUB_WORKFLOW_REF":f"{REPO}/.github/workflows/google-quota-single-probe.yml@{ref}",
+        "CLI060_TARGET":TARGET}.items()), "CI identity")
+    need(not read("git", "diff", CANDIDATE, head, "--", "crates", "Cargo.toml", "Cargo.lock"), "runtime drift")
+    h=json.loads(read("gh","api",f"repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch={BRANCH}&event=workflow_dispatch&per_page=100"))
+    current=int(os.environ["GITHUB_RUN_ID"])
+    need(h["total_count"]==len(h["workflow_runs"])==10 and {r["id"] for r in h["workflow_runs"]}==set(PRIOR)|{current},"dispatch history")
+    for r in h["workflow_runs"]:
+        need(r["run_attempt"]==1,"rerun refused")
+        if r["id"]==current:
+            need(r["head_sha"]==head and r["status"]=="in_progress","current run")
+        else:
+            need((r["head_sha"],r["conclusion"])==PRIOR[r["id"]],"prior run drift")
+    proof=json.loads((pair/"preparation/pair-preparation.json").read_bytes())
+    need(proof["preparation_complete"] is True and proof["live_observations"]==0 and len(proof["slots"])==48
+         and proof["corpus_manifest_sha256"]==MANIFEST_SHA,"pair proof")
+    for arm, commit in (("baseline",BASELINE),("candidate",CANDIDATE)):
+        need(proof["arms"][arm]["source_commit"]==commit and proof["arms"][arm]["binary_sha256"]==BINARIES[arm]
+             and sha((pair/("reason-"+arm)).read_bytes())==BINARIES[arm],"binary drift")
+    archive=HERE/"google-first-observation-48942404511"
+    raw=(archive/"manifest.json").read_bytes()
+    need(sha(raw)==ARCHIVE_SHA,"original archive drift")
+    manifest=json.loads(raw)
+    need(manifest["run_id"]==48942404511 and manifest["head"]==PRIOR[48942404511][0],"original identity")
+    need(all(sha((archive/n).read_bytes())==v for n,v in manifest["files"].items()),"original evidence drift")
+    first=json.loads((archive/"summary.json").read_bytes())["slots"]
+    need(len(first)==1 and first[0]["case"]=="P01" and first[0]["arm"]=="baseline"
+         and not first[0]["complete"] and first[0]["exit"]==1 and first[0]["stop"] is None
+         and first[0]["attempts"]==2 and first[0]["http_statuses"]==[200,200],"original slot mismatch")
+    need(budget_failure(json.loads((archive/"P01-baseline-stdout.json").read_bytes())["result"]),"original budget outcome mismatch")
+    need(clean_transport(events(archive/"P01-baseline-attempts.jsonl")),"original transport mismatch")
+    q=json.loads((HERE/"google-first-remainder-quota.json").read_bytes())
+    quota(q)
+    key=os.environ.get("GEMINI_API_KEY","")
+    need(key and sha(key.encode())==os.environ.get("ENGINE620_GEMINI_KEY_SHA256","").strip().lower(),"credential binding")
+    return q,key
+
+def events(path):
+    if not path.exists():
+        return []
+    # While running, ignore only the final unfinished JSONL write.
+    raw=path.read_bytes()
+    return [json.loads(line) for line in raw.splitlines(keepends=True) if line.endswith(b"\n")]
+
+def capture(cmd, env, out, name, key):
+    trace=out/(name+"-trace.json")
+    telemetry=out/(name+"-attempts.jsonl")
+    env["REASON_GOOGLE_ATTEMPT_TELEMETRY_PATH"]=str(telemetry)
+    start=time.monotonic()
+    reason=None
+    # Pipe output stays private in memory; bounded communicate polling observes
+    # non-200/retry events before the old adapter's next paced request.
+    p=subprocess.Popen(cmd+["--diagnostic-trace",str(trace)],env=env,cwd=out,stdin=subprocess.DEVNULL,
+                       stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)
+    try:
+        while True:
+            try:
+                stdout,stderr=p.communicate(timeout=.25)
+                break
+            except subprocess.TimeoutExpired:
+                ev=events(telemetry)
+                if any(e["event"] in ("transport_error","retry_scheduled") or
+                       (e["event"] in ("http_headers","http_response") and e.get("status_code")!=200) for e in ev):
+                    reason="transport or retry stop"
+                elif len([e for e in ev if e["event"]=="attempt_start"])>2:
+                    reason="unexpected attempt count"
+                elif time.monotonic()-start>=180:
+                    reason="180s process deadline"
+                if reason:
+                    os.killpg(p.pid,signal.SIGKILL)
+                    stdout,stderr=p.communicate(timeout=5)
+                    break
+    finally:
+        if p.poll() is None:
+            os.killpg(p.pid,signal.SIGKILL)
+            p.communicate(timeout=5)
+    # Never retain any artifact containing the actual configured credential.
+    for f in (trace,telemetry):
+        if f.exists() and key.encode() in f.read_bytes():
+            f.unlink()
+            raise RuntimeError("credential in diagnostic")
+    need(key.encode() not in stdout+stderr,"credential in process output")
+    (out/(name+"-stdout.json")).write_bytes(stdout)
+    (out/(name+"-stderr.txt")).write_bytes(stderr)
+    return {"exit":p.returncode,"wall_seconds":round(time.monotonic()-start,3),"stop":reason},events(telemetry)
+
+def clean_transport(ev):
+    starts=[e for e in ev if e["event"]=="attempt_start"]
+    replies=[e for e in ev if e["event"]=="http_response"]
+    headers=[e for e in ev if e["event"]=="http_headers"]
+    ids=[e["call_id"] for e in starts]
+    return (0<len(starts)<=2 and len(set(ids))==len(ids)
+            and len(replies)==len(headers)==len(starts)
+            and [e["call_id"] for e in replies]==[e["call_id"] for e in headers]==ids
+            and all(e["attempt"]==1 and e["model"]==MODEL for e in starts+replies+headers)
+            and all(e["status_code"]==200 for e in replies+headers)
+            and not any(e["event"] in ("retry_scheduled","transport_error") for e in ev))
+
+def budget_failure(x):
+    # Only exact, explicit logical-call exhaustion qualifies; do not
+    # classify generic quota, missing usage, timeouts or protocol errors.
+    return (x.get("status")=="failed"
+            and x.get("failure")=={"failure_class":"usage_budget_exceeded","message":"model call budget exhausted (2/2)"}
+            and x.get("remediation",{}).get("task_execution")=="stopped_before_next_model_call"
+            and x.get("remediation",{}).get("result_trust")=="no_new_final_result"
+            and not x.get("finalization") and not x.get("exposed_text"))
+
+def main():
+    pair,out=(Path(x).resolve() for x in sys.argv[1:])
+    cases,order=verify_inputs()
+    q,key=admit(pair)
+    out.mkdir(mode=0o700)
+    (out/"quota.json").write_text(json.dumps(q,indent=2)+"\n")
+    summary={"scope":"three unstarted first-shard slots; original P01 baseline budget failure retained; not full F1 or independent evaluation",
+             "model":MODEL,"provider":"google","binaries":BINARIES,"max_slots":3,
+             "reserved_request_starts":16,"pacing_ms":60000,"process_deadline_seconds":180,
+             "product_quality_go":False,"slots":[]}
+    def save():
+        (out/"summary.json").write_text(json.dumps(summary,indent=2,ensure_ascii=False)+"\n")
+    save()
+    for c,slot in zip(cases[:2],order[:2]):
+        need(c["id"]==slot["case_id"] and "file" not in c,"first shard identity")
+        for arm in slot["arms"]:
+            if (c["id"],arm)==("P01","baseline"):
+                continue
+            quota(q)
+            name=c["id"]+"-"+arm
+            row={"case":c["id"],"arm":arm,"complete":False,"dispatched":True}
+            summary["slots"].append(row)
+            save()
+            env={k:v for k,v in os.environ.items() if k in ("PATH","HOME","TMPDIR","LANG","LC_ALL","GEMINI_API_KEY")}
+            env.update(REASON_HOME=str(out),REASON_GOOGLE_MIN_REQUEST_INTERVAL_MS="60000",
+                       REASON_GOOGLE_SHARED_PACER_PATH=str(out/"pacer"))
+            cmd=[str(pair/("reason-"+arm)),c["task"],"--no-config","--provider","google","--model",MODEL,
+                 "--format","json","--max-model-calls","2","--max-tokens","1024","--max-output-tokens","2048",
+                 "--max-total-tokens","10000","--seed","42"]
+            for fact in c["facts"]:
+                cmd.extend(["--fact",fact])
+            result,ev=capture(cmd,env,out,name,key)
+            row.update(result)
+            starts=[e for e in ev if e["event"]=="attempt_start"]
+            replies=[e for e in ev if e["event"]=="http_response"]
+            row["attempts"]=len(starts)
+            row["http_statuses"]=[e.get("status_code") for e in ev if e["event"]=="http_headers"]
+            save()
+            need(row["stop"] is None and clean_transport(ev),"transport stop")
+            x=json.loads((out/(name+"-stdout.json")).read_bytes())["result"]
+            if row["exit"]==1 and len(starts)==2 and budget_failure(x):
+                # Observed product invalid, not a correct abstention. Two successful
+                # HTTP attempts are known; tokens are absent in the error envelope.
+                # Reserve the full slot, retain missing usage, and deny efficiency GO.
+                row.update(observed=True,complete=False,product_invalid=True,
+                           invalid_reason="logical_call_budget_exhausted",
+                           usage=None,token_accounting="unavailable_reserved_worst_case",
+                           exposed_answer=None)
+                save()
+                continue
+            need(row["exit"]==0,"unclassified product or operational error")
+            trace=json.loads((out/(name+"-trace.json")).read_bytes())
+            u=x["usage"]["run"]
+            need(x["output_contract"]=="reason-natural-output-v4" and trace["completion_status"]=="completed"
+                 and not x.get("rendering_failure") and u["model_calls"]==u["provider_attempts"]==len(starts)
+                 and type(u["total_tokens"]) is int and 0<=u["total_tokens"]<=10000,"incomplete output or usage")
+            row.update(observed=True,complete=True,product_invalid=False,finalization=x["finalization"],usage=u,verdict=x["final_outcome"]["verdict"])
+            save()
+    print("Three remaining first-shard slots observed; semantic scoring remains separate")
+
+if __name__=="__main__":
+    main()
