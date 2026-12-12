@@ -1,0 +1,144 @@
+{
+  "schema_version": "reason-cli-output-v1",
+  "command": "ask",
+  "cli_version": "0.5.4",
+  "contracts": {
+    "artifact": "reasoning-artifact-v1",
+    "candidate": "reasoning-candidate-v1",
+    "config": "reason-config-v1"
+  },
+  "result": {
+    "output_contract": "reason-natural-output-v4",
+    "task": "What is the exact configured maximum session duration of the synthetic Quartz service? If the evidence is absent, say it cannot be determined.",
+    "configuration": {
+      "mode": "natural_language_provider",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "max_tokens": 1024,
+      "output_format": "json",
+      "config_sources": []
+    },
+    "safety_runtime": {
+      "identity_version": "answer-safety-identity-v1",
+      "profile": "verified_target_v1",
+      "configuration_id": "verified-target-answer-gate-v1",
+      "decidability_contract": "deterministic-explicit-typed-preconditions-v1",
+      "sufficiency_contract": "evidence-sufficiency-coordinate-rsd1-v1",
+      "requirement_policy": "claim-local-answer-sufficiency-requirements-v1",
+      "rollback_configuration_id": "d3-sufficiency-answer-gate-v2"
+    },
+    "context": {
+      "files": [],
+      "stdin_context_bytes": 0,
+      "trusted_facts": 0,
+      "hypotheses": 0,
+      "resolver_facts": 0
+    },
+    "candidate": {
+      "claims": [
+        {
+          "id": "C1",
+          "statement": "The exact configured maximum session duration of the synthetic Quartz service cannot be determined from the available evidence.",
+          "proposed_state": "unknown",
+          "evidence_ids": []
+        }
+      ],
+      "inferences": []
+    },
+    "generation": {
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "usage": {
+        "input_tokens": 743,
+        "output_tokens": 325,
+        "total_tokens": 1068
+      },
+      "latency_ms": 935,
+      "provider_attempts": 1
+    },
+    "usage": {
+      "run": {
+        "tracked_from_session_start": true,
+        "model_calls": 1,
+        "provider_attempts": 1,
+        "input_tokens": 743,
+        "output_tokens": 325,
+        "total_tokens": 1068,
+        "resolution_calls": 0,
+        "resolution_added_tokens": 0,
+        "resolution_elapsed_ms": 0,
+        "resolution_cost_usd": 0.0
+      },
+      "budget": {
+        "max_model_calls": 2,
+        "max_output_tokens": 2048,
+        "max_total_tokens": 10000
+      }
+    },
+    "initial_outcome": {
+      "verdict": "unknown",
+      "artifact": {
+        "task": "What is the exact configured maximum session duration of the synthetic Quartz service? If the evidence is absent, say it cannot be determined.",
+        "evidence": [],
+        "hypotheses": [],
+        "assumptions": [],
+        "evidence_requirements": [],
+        "authority_policy": {
+          "ranks": {}
+        },
+        "candidate_diagnostics": [],
+        "verification_receipts": [],
+        "adversarial_findings": [],
+        "assumption_findings": [],
+        "evidence_qualification_findings": [],
+        "claims": [
+          {
+            "id": "C1",
+            "statement": "The exact configured maximum session duration of the synthetic Quartz service cannot be determined from the available evidence.",
+            "state": "unknown",
+            "evidence_ids": []
+          }
+        ],
+        "inferences": []
+      }
+    },
+    "final_outcome": {
+      "verdict": "unknown",
+      "artifact": {
+        "task": "What is the exact configured maximum session duration of the synthetic Quartz service? If the evidence is absent, say it cannot be determined.",
+        "evidence": [],
+        "hypotheses": [],
+        "assumptions": [],
+        "evidence_requirements": [],
+        "authority_policy": {
+          "ranks": {}
+        },
+        "candidate_diagnostics": [],
+        "verification_receipts": [],
+        "adversarial_findings": [],
+        "assumption_findings": [],
+        "evidence_qualification_findings": [],
+        "claims": [
+          {
+            "id": "C1",
+            "statement": "The exact configured maximum session duration of the synthetic Quartz service cannot be determined from the available evidence.",
+            "state": "unknown",
+            "evidence_ids": []
+          }
+        ],
+        "inferences": []
+      }
+    },
+    "finalization": {
+      "status": "unresolved",
+      "factual_claims": 0,
+      "covered_claims": 0,
+      "factual_claim_coverage": 1.0,
+      "uncovered_propositions": []
+    },
+    "exposed_text": {
+      "policy_id": "harness-canonical-exposed-text-v1",
+      "renderer_text_exposed": false
+    }
+  }
+}

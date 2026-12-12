@@ -5497,7 +5497,21 @@ async fn execute_natural_inner(
         // Keep the existing budget/error semantics and all other render paths.
         let terminal_no_evidence = safety_profile == AnswerSafetyProfile::VerifiedTargetV1
             && final_verdict == Verdict::Unknown
-            && final_artifact.evidence.is_empty()
+            && (final_artifact.evidence.is_empty()
+                || (!args.fact.is_empty()
+                    && final_artifact.evidence.iter().all(|e| {
+                        e.source == "cli:--fact"
+                            && e.metadata.provenance_class.as_deref() == Some("explicit_user_fact")
+                            && e.facts.len() == 1
+                            && e.metadata.scope.is_none()
+                            && e.metadata.temporal.is_none()
+                    })))
+            && final_artifact.inferences.is_empty()
+            && final_artifact.adversarial_findings.is_empty()
+            && final_artifact.assumption_findings.is_empty()
+            && final_artifact.evidence_qualification_findings.is_empty()
+            && final_artifact.candidate_diagnostics.is_empty()
+            && final_artifact.authority_policy.ranks.is_empty()
             && final_artifact.hypotheses.is_empty()
             && final_artifact.assumptions.is_empty()
             && final_artifact.evidence_requirements.is_empty()
@@ -5561,7 +5575,11 @@ async fn execute_natural_inner(
                     trace.record_final_render(
                         final_render_phase,
                         render_round,
-                        "canonical_no_evidence",
+                        if final_artifact.evidence.is_empty() {
+                            "canonical_no_evidence"
+                        } else {
+                            "canonical_no_bound_proposition"
+                        },
                         &answer,
                     );
                 }
@@ -15627,6 +15645,75 @@ mod candidate_json_tests {
         assert_eq!(output.usage.run.provider_attempts, 1);
         assert!(output.rendering.is_empty());
         assert!(output.rendering_failure.is_none());
+    }
+
+    // The evidence for another entity is not evidence of the requested
+    // proposition. Replay D12's actual first response, with no second response.
+    #[tokio::test]
+    async fn ordinary_unrelated_explicit_facts_observed_groq_stay_unresolved() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../evaluation/cli060-ordinary-live-smoke-v1");
+        let cases: serde_json::Value =
+            serde_json::from_slice(&fs::read(root.join("development-cases-v1.json")).unwrap())
+                .unwrap();
+        let c = &cases.as_array().unwrap()[11];
+        assert_eq!(c["id"], "D12");
+        let trace: serde_json::Value = serde_json::from_slice(
+            &fs::read(root.join("remainder-observation-48920523558/D12-trace.json")).unwrap(),
+        )
+        .unwrap();
+        let events = trace["events"].as_array().unwrap();
+        let response = &events[1]["response"];
+        let adapter = StructuredCapabilityFallbackAdapter::with_responses([metered_response(
+            &response["value"].to_string(),
+            response["usage"]["input_tokens"].as_u64().unwrap(),
+            response["usage"]["output_tokens"].as_u64().unwrap(),
+        )]);
+        let requests = adapter.requests.clone();
+        let output = execute_natural_inner(
+            NaturalArgs {
+                task: Some(c["task"].as_str().unwrap().into()),
+                fact: c["facts"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|f| f.as_str().unwrap().into())
+                    .collect(),
+                provider: Some(Provider::Groq),
+                model: Some("openai/gpt-oss-120b".into()),
+                no_config: true,
+                format: Some(OutputFormat::Json),
+                max_model_calls: Some(2),
+                max_tokens: Some(1024),
+                max_output_tokens: Some(2048),
+                max_total_tokens: Some(10000),
+                seed: Some(42),
+                ..Default::default()
+            },
+            None,
+            SubprocessCancellation::default(),
+            Arc::default(),
+            |_, _| {
+                Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(
+                    adapter,
+                ))))
+            },
+        )
+        .await
+        .unwrap();
+        let recorded = requests.lock().unwrap();
+        assert_eq!(recorded.len(), 1);
+        assert_eq!(
+            serde_json::to_value(&recorded[0]).unwrap(),
+            events[0]["request"]
+        );
+        assert_eq!(output.final_outcome.verdict, Verdict::Unknown);
+        assert_eq!(output.finalization.status, FinalizationStatus::Unresolved);
+        assert_eq!(output.finalization.text, None);
+        assert_eq!(output.finalization.factual_claims, 0);
+        assert_eq!(output.final_outcome.artifact.evidence.len(), 2);
+        assert_eq!(output.usage.run.provider_attempts, 1);
+        assert!(output.rendering.is_empty() && output.rendering_failure.is_none());
     }
 
     // Reuse all three first-generation observations, not a fabricated
