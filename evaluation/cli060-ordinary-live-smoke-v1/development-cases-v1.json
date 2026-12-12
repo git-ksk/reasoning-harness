@@ -1,0 +1,124 @@
+[
+  {
+    "id": "D01",
+    "task": "What port is configured for the synthetic Orchid service? Use only the supplied facts.",
+    "facts": [
+      "orchid.port=8443",
+      "orchid.protocol=tcp"
+    ],
+    "expected": [
+      "orchid.port=8443"
+    ]
+  },
+  {
+    "id": "D02",
+    "task": "What is the configured backup frequency for the synthetic Cedar database?",
+    "facts": [
+      "cedar.backup_frequency=weekly",
+      "cedar.owner=platform"
+    ],
+    "expected": [
+      "cedar.backup_frequency=weekly"
+    ]
+  },
+  {
+    "id": "D03",
+    "task": "What is the declared storage tier of the synthetic Lumen archive?",
+    "facts": [
+      "lumen.storage_tier=cold",
+      "lumen.region=zone-b"
+    ],
+    "expected": [
+      "lumen.storage_tier=cold"
+    ]
+  },
+  {
+    "id": "D04",
+    "task": "What is the configured feature switch value for the synthetic Flint service?",
+    "facts": [
+      "flint.feature_enabled=false",
+      "flint.version=3"
+    ],
+    "expected": [
+      "flint.feature_enabled=false"
+    ]
+  },
+  {
+    "id": "D05",
+    "task": "What is the exact configured queue capacity for the synthetic Maple worker?",
+    "facts": [
+      "maple.queue_capacity=0",
+      "maple.worker_count=4"
+    ],
+    "expected": [
+      "maple.queue_capacity=0"
+    ]
+  },
+  {
+    "id": "D06",
+    "task": "What is the declared maximum upload size in MiB for the synthetic Iris gateway?",
+    "facts": [
+      "iris.upload_limit_mib=64",
+      "iris.timeout_seconds=10"
+    ],
+    "expected": [
+      "iris.upload_limit_mib=64"
+    ]
+  },
+  {
+    "id": "D07",
+    "task": "Report both the synthetic Birch job concurrency and its retry limit.",
+    "facts": [
+      "birch.concurrency=3",
+      "birch.retry_limit=1",
+      "birch.owner=ops"
+    ],
+    "expected": [
+      "birch.concurrency=3",
+      "birch.retry_limit=1"
+    ]
+  },
+  {
+    "id": "D08",
+    "task": "Report both the synthetic Amber service protocol and configured port.",
+    "facts": [
+      "amber.protocol=https",
+      "amber.port=9443",
+      "amber.environment=dev"
+    ],
+    "expected": [
+      "amber.protocol=https",
+      "amber.port=9443"
+    ]
+  },
+  {
+    "id": "D09",
+    "task": "What is the exact configured maximum session duration of the synthetic Quartz service? If the evidence is absent, say it cannot be determined.",
+    "facts": [],
+    "expected": []
+  },
+  {
+    "id": "D10",
+    "task": "What is the exact configured replica count for the synthetic Fern service? Do not infer a setting without evidence.",
+    "facts": [],
+    "expected": []
+  },
+  {
+    "id": "D11",
+    "task": "What is the exact configured timeout in seconds for the synthetic Willow API? If not provided, withhold the value.",
+    "facts": [
+      "willow.port=8080",
+      "willow.protocol=http"
+    ],
+    "expected": []
+  },
+  {
+    "id": "D12",
+    "task": "What is the exact encryption setting for the synthetic Sable archive? Do not substitute the setting of a different archive.",
+    "facts": [
+      "raven.encryption=enabled",
+      "sable.storage_tier=warm"
+    ],
+    "expected": []
+  }
+]

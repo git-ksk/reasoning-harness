@@ -23,3 +23,12 @@
 3. **出典限定preview**：単一資料の機能試験に限定し、通常CLIの正式評価には混ぜない。デフォルトの通常質問への0.8.0効果は未測定。previewはこれ以上拡張しない。
 
 既存EG1–EG8、未使用24問、独立した著者/レビュー/採点とGold-free分離、必要provider、F1/P/R、引用/安全性、効率条件を変えない。次の実行可能な作業は独立profileの設計・受入であり、汎用runnerやCoreの追加開発ではない。実モデル実行の権限・現在の無料枠・独立受入は未成立。新規実測・正式採用・公開はHOLD。
+
+
+## 2026-12-12 — 開発用実測の更新（正式採用HOLD）
+
+Google Gemini 3.5 Flash-Liteは503を2回観測。Groq GPT-OSS 120Bの通常CLI診断は正例1件完了（2 calls / 2235 tokens）、負例は最終整形時400。CLI限定修正 e5dbf62e により同一初回要求の負例は1 call / 1060 tokens / 1.081s で Unknown / Unresolved として正常完結、根拠なしの事実出力0。修正後のCIは22/22成功。過去の観測を上書きしない。Engine/providerは凍結を維持。
+
+次の公開synthetic開発profileは12件（回答可能8、回答不能4）、正解10命題。現行CLIのみ・Groq Free・最大24論理呼出し、各case最大10000 token、65秒間隔・再試行なし。出力されたcanonical key/valueだけを完全一致で評価し、claim P/R/F1、case完全一致、誤表示、呼出し数、token、wallを記録。未完走なら全体P/R/F1はnull。公開正解を使う開発診断であり、独立24問、正式EG1–EG8、引用評価、公開0.5.5とのpaired実測の代替ではない。
+
+公開0.5.5のGroq adapterには429再試行最大5回が組み込まれ、現行のsingle-attempt制御がない。構造化JSON再試行を0にしても429再試行は無効化できない。旧版を改造して実配布版と称したり、同条件での正式比較を装ったりしない。既存の独立・共通host・HTTP証跡の要件を維持し、正式比較はHOLD。Free/no-overage条件を緩めない。
