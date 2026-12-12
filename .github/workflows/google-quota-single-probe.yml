@@ -49,6 +49,7 @@ on:
           - cli060-ordinary-live-groq-free-confirmed
           - cli060-ordinary-live-groq-negative-recovery
           - cli060-ordinary-live-groq-development-v1
+          - cli060-ordinary-live-groq-development-remainder-v1
 
 permissions:
   contents: read
@@ -1828,6 +1829,45 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: cli060-ordinary-live-groq-development-v1-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-ordinary-live-groq-development-remainder-v1:
+    if: inputs.target == 'cli060-ordinary-live-groq-development-remainder-v1' && github.ref == 'refs/heads/test/cli060-ordinary-source-path' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: reasoning-harness-groq-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.88.0
+      - name: Build frozen ordinary CLI
+        run: |
+          set -euo pipefail
+          git diff --exit-code 24f3b8aea2ba9bce15deb98d2c049ca8dede1c41 HEAD -- crates Cargo.toml Cargo.lock
+          cargo build --locked -p reasoning-harness-cli --bin reason
+      - name: Corrected CLI remainder development evaluation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 evaluation/cli060-ordinary-live-smoke-v1/development_remainder.py target/debug/reason "$RUNNER_TEMP/cli060-live"
+      - name: Preserve diagnostic observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-ordinary-live-groq-development-remainder-v1-${{ github.run_id }}
           path: ${{ runner.temp }}/cli060-live/
           if-no-files-found: warn
           retention-days: 30

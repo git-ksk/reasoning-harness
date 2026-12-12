@@ -841,7 +841,11 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == 'be211021fef736d6b97ccb684a48ca5335fc35f86ae14183e5177baee31b7ab1'
+    if Digest::SHA256.hexdigest(successor) == '3c324d64297a28dc0e8cd5fad08614717845c028cab771a90d87447d257a92ba'
+      predecessor, appended = successor.split("\n\n  cli060-ordinary-live-groq-development-remainder-v1:\n", 2)
+      need(!appended.nil?, 'CLI development remainder job missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-groq-development-remainder-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'be211021fef736d6b97ccb684a48ca5335fc35f86ae14183e5177baee31b7ab1'
       predecessor, appended = successor.split("\n\n  cli060-ordinary-live-groq-development-v1:\n", 2)
       need(!appended.nil?, 'CLI development job missing')
       verify_google_manual_route(original, predecessor.sub("          - cli060-ordinary-live-groq-development-v1\n", ''))
