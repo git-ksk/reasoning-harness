@@ -1,0 +1,192 @@
+{
+  "hidden": {
+    "key": "fd.default_hidden_search",
+    "value": "false",
+    "source": "fd",
+    "lines": [
+      124,
+      126
+    ],
+    "excerpt_sha256": "2570b8bc489c4a9eb26e9249668d4c48ceb56f7a541d0155e73c80bf9eee0a21"
+  },
+  "hflag": {
+    "key": "fd.include_hidden_flag",
+    "value": "--hidden",
+    "source": "fd",
+    "lines": [
+      124,
+      126
+    ],
+    "excerpt_sha256": "2570b8bc489c4a9eb26e9249668d4c48ceb56f7a541d0155e73c80bf9eee0a21"
+  },
+  "ignore": {
+    "key": "fd.include_gitignored_flag",
+    "value": "--no-ignore",
+    "source": "fd",
+    "lines": [
+      133,
+      135
+    ],
+    "excerpt_sha256": "fd30cbdf2ddca76a0ba34d62019b00c9b98b033022dc76f4c37093500545e362"
+  },
+  "ext": {
+    "key": "fd.extension_flag",
+    "value": "--extension",
+    "source": "fd",
+    "lines": [
+      96,
+      99
+    ],
+    "excerpt_sha256": "e06ca83b61140ddc5eda6d0511f82e4b4f43899cd90a242fd809d950d8ffd94b"
+  },
+  "batch": {
+    "key": "fd.command_batch_flag",
+    "value": "--exec-batch",
+    "source": "fd",
+    "lines": [
+      156,
+      160
+    ],
+    "excerpt_sha256": "2f278e9ed87010603109db0662609a4d75efb2bcd09fc2779e11ecf1037efe0e"
+  },
+  "serial": {
+    "key": "fd.serial_execution_flag",
+    "value": "--threads=1",
+    "source": "fd",
+    "lines": [
+      238,
+      241
+    ],
+    "excerpt_sha256": "9f6b05a5e94944bf069628545d7e03fdb84874280474b759d8b0f4762ac06648"
+  },
+  "case": {
+    "key": "fd.uppercase_pattern_case_sensitive",
+    "value": "true",
+    "source": "fd",
+    "lines": [
+      22,
+      24
+    ],
+    "excerpt_sha256": "836d62973a54579e20ee1f3ebccb865510e4b4e619141335bab501082ae0d896"
+  },
+  "refresh": {
+    "key": "uv.revalidate_all_flag",
+    "value": "--refresh",
+    "source": "uv",
+    "lines": [
+      29,
+      30
+    ],
+    "excerpt_sha256": "53a872cec18cd099d22c4d2ff706c2543c53fa3473c04a8559a8e24335f1aa89"
+  },
+  "package": {
+    "key": "uv.revalidate_one_flag",
+    "value": "--refresh-package",
+    "source": "uv",
+    "lines": [
+      31,
+      32
+    ],
+    "excerpt_sha256": "24d6064d1b1fc1ba5b844b7e6871d9e1f7232c93885cb479c99446ee4d3cc9d0"
+  },
+  "reinstall": {
+    "key": "uv.ignore_installed_flag",
+    "value": "--reinstall",
+    "source": "uv",
+    "lines": [
+      33,
+      35
+    ],
+    "excerpt_sha256": "3a142b41c3de1dfb6877fd614a5086a12f73099c72c5373940d50a464038ea49"
+  },
+  "clean": {
+    "key": "uv.clean_all_command",
+    "value": "uv cache clean",
+    "source": "uv",
+    "lines": [
+      142,
+      143
+    ],
+    "excerpt_sha256": "e639995d6ae4f3447da08b3e0f9732037c772478867495bf10e7163233c3ebe0"
+  },
+  "prune": {
+    "key": "uv.prune_command",
+    "value": "uv cache prune",
+    "source": "uv",
+    "lines": [
+      146,
+      149
+    ],
+    "excerpt_sha256": "2f8339b7ce8db545f10cdac462510c8135531b93effd2b1838604ccbb97fd3c9"
+  },
+  "temp": {
+    "key": "uv.no_cache_storage",
+    "value": "temporary",
+    "source": "uv",
+    "lines": [
+      202,
+      203
+    ],
+    "excerpt_sha256": "f7b54b477d5220a8d6bd85502b55b91cb23a85318b0cf37e537088de3ea70886"
+  },
+  "direct": {
+    "key": "uv.direct_cache_modification_safe",
+    "value": "false",
+    "source": "uv",
+    "lines": [
+      136,
+      136
+    ],
+    "excerpt_sha256": "bffea68b37c72bbe904191aa8a857cc8d5a06096f5ab10b6f4ea298184e92d28"
+  },
+  "pool": {
+    "key": "requests.session_pool_library",
+    "value": "urllib3",
+    "source": "requests",
+    "lines": [
+      13,
+      18
+    ],
+    "excerpt_sha256": "77bb3cb0fd46813ea36c70be17de8bc6b4af91379f6704e92b6f657185ca4c45"
+  },
+  "override": {
+    "key": "requests.parameter_precedence",
+    "value": "method",
+    "source": "requests",
+    "lines": [
+      44,
+      46
+    ],
+    "excerpt_sha256": "c88349d3f722f14619727fc16e3985a6307a132467bd6e04d04d2cf7f477dc48"
+  },
+  "cookie": {
+    "key": "requests.session_persists_cookies",
+    "value": "true",
+    "source": "requests",
+    "lines": [
+      13,
+      16
+    ],
+    "excerpt_sha256": "d0464be09e9bae80bc7c6f0ca7ed8a86ac1456489e80f0c62a22d246ca6fda0d"
+  },
+  "ssl": {
+    "key": "requests.default_verify",
+    "value": "true",
+    "source": "requests",
+    "lines": [
+      252,
+      252
+    ],
+    "excerpt_sha256": "ff9892ab19d0842deadf9d41c37c761ceb0a515306deb40e515a414117714fa5"
+  },
+  "ca": {
+    "key": "requests.ca_bundle_fallback",
+    "value": "CURL_CA_BUNDLE",
+    "source": "requests",
+    "lines": [
+      238,
+      239
+    ],
+    "excerpt_sha256": "6b25a1aa8282fd76dd1117ea65fa43e0463bbaf77db63e0340fd4866bce558c0"
+  }
+}
