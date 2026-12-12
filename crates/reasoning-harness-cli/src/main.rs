@@ -3569,6 +3569,101 @@ fn budget_verified_partial_answer(
     Some(answer)
 }
 
+// The initial candidate already selects the relevant explicit user facts.
+// For this narrow profile the renderer would only reselect/rephrase those
+// verified propositions, never add authoritative information. This is not a
+// proof of semantic relevance or completeness of the model's selection.
+fn canonical_explicit_fact_answer(
+    artifact: &ReasoningArtifact,
+    verdict: Verdict,
+    requested_targets: &[Proposition],
+    model: &str,
+) -> Option<FinalAnswerCandidate> {
+    if verdict != Verdict::Accept
+        || artifact.claims.is_empty()
+        || artifact.evidence.is_empty()
+        || !artifact.assumptions.is_empty()
+        || !artifact.evidence_requirements.is_empty()
+        || !artifact.inferences.is_empty()
+        || !artifact.adversarial_findings.is_empty()
+        || !artifact.assumption_findings.is_empty()
+        || !artifact.evidence_qualification_findings.is_empty()
+        || !artifact.candidate_diagnostics.is_empty()
+        || !artifact.authority_policy.ranks.is_empty()
+        || artifact.evidence.iter().any(|e| {
+            e.source != "cli:--fact"
+                || e.metadata.provenance_class.as_deref() != Some("explicit_user_fact")
+                || e.facts.len() != 1
+                || e.metadata.scope.is_some()
+                || e.metadata.temporal.is_some()
+        })
+    {
+        return None;
+    }
+    let mut selected = Vec::new();
+    for claim in &artifact.claims {
+        if claim.state != reasoning_harness_core::EpistemicState::Supported {
+            return None;
+        }
+        let proposition = claim.proposition.as_ref()?;
+        // The canonical exposed format is line-oriented and semicolon-delimited.
+        // Avoid expanding the direct path to ambiguous value encodings.
+        if [&proposition.key, &proposition.value]
+            .iter()
+            .any(|s| s.chars().any(char::is_control) || s.contains(';') || s.contains(" = "))
+        {
+            return None;
+        }
+        if artifact.evidence.iter().any(|e| {
+            e.facts
+                .get(&proposition.key)
+                .is_some_and(|v| v != &proposition.value)
+        }) {
+            return None;
+        }
+        if !artifact.verification_receipts.iter().any(|receipt| {
+            receipt.verifier == "structured_fact_equality"
+                && receipt.claim_id.as_deref() == Some(claim.id.as_str())
+                && receipt.proposition.as_ref() == Some(proposition)
+                && receipt.conclusion == reasoning_harness_core::VerificationConclusion::Supported
+                && !receipt.evidence_ids.is_empty()
+                && receipt.evidence_ids.iter().all(|id| {
+                    artifact.evidence.iter().any(|e| {
+                        &e.id == id && e.facts.get(&proposition.key) == Some(&proposition.value)
+                    })
+                })
+        }) {
+            return None;
+        }
+        if !selected.contains(proposition) {
+            selected.push(proposition.clone());
+        }
+    }
+    if !requested_targets.is_empty()
+        && (requested_targets
+            .iter()
+            .any(|target| !selected.contains(target))
+            || selected
+                .iter()
+                .any(|target| !requested_targets.contains(target)))
+    {
+        return None;
+    }
+    let answer = canonical_verified_target_answer(artifact, verdict, &selected)?;
+    // Do not use the fast path if any independent safety check is required.
+    // The existing normal gate will still record the actual safety decisions.
+    answer
+        .factual_claims
+        .iter()
+        .all(|claim| {
+            matches!(reasoning_harness_core::try_local_answer_safety_gate(
+            AnswerSafetyProfile::VerifiedTargetV1, model, &claim.proposition, artifact,
+        ), Ok(Some(o)) if o.disposition == AnswerSafetyDisposition::PreserveBaseline
+            && o.trusted_verification_short_circuit)
+        })
+        .then_some(answer)
+}
+
 async fn apply_natural_answer_safety(
     call: NaturalAnswerSafetyCall<'_>,
 ) -> Result<(FinalizationResult, Vec<NaturalSafetyObservation>), CliError> {
@@ -5424,7 +5519,42 @@ async fn execute_natural_inner(
             && built.context.files.is_empty()
             && built.context.stdin_context_bytes == 0
             && args.interactive_context.is_empty();
+        let explicit_fact_answer = if render_budget.is_ok()
+            && safety_profile == AnswerSafetyProfile::VerifiedTargetV1
+            && acquisition_ledger.is_none()
+            && answer_context_config.is_none()
+            && investigation_config.is_none()
+            && resolver.facts.is_empty()
+            && external_resolver.is_none()
+            && mcp_resolver.is_none()
+            && trusted_verifier.is_none()
+            && built.context.files.is_empty()
+            && built.context.stdin_context_bytes == 0
+            && args.interactive_context.is_empty()
+            && !args.fact.is_empty()
+        {
+            canonical_explicit_fact_answer(
+                &final_artifact,
+                final_verdict,
+                &finalization_targets,
+                &model,
+            )
+        } else {
+            None
+        };
         let mut rendered = match render_budget {
+            Ok(_) if explicit_fact_answer.is_some() => {
+                let answer = explicit_fact_answer.expect("checked explicit fact candidate");
+                if let Some(trace) = diagnostic_trace.as_mut() {
+                    trace.record_final_render(
+                        final_render_phase,
+                        render_round,
+                        "canonical_explicit_facts",
+                        &answer,
+                    );
+                }
+                answer
+            }
             Ok(_) if terminal_no_evidence => {
                 let answer = CanonicalFinalAnswerRenderer.render(&final_artifact, final_verdict);
                 if let Some(trace) = diagnostic_trace.as_mut() {
@@ -15497,6 +15627,145 @@ mod candidate_json_tests {
         assert_eq!(output.usage.run.provider_attempts, 1);
         assert!(output.rendering.is_empty());
         assert!(output.rendering_failure.is_none());
+    }
+
+    // Reuse all three first-generation observations, not a fabricated
+    // response or a re-scored live evaluation.
+    #[tokio::test]
+    async fn ordinary_explicit_fact_observed_groq_avoids_renderer() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../evaluation/cli060-ordinary-live-smoke-v1");
+        let cases: serde_json::Value =
+            serde_json::from_slice(&fs::read(root.join("development-cases-v1.json")).unwrap())
+                .unwrap();
+        for c in &cases.as_array().unwrap()[..3] {
+            let id = c["id"].as_str().unwrap();
+            let path = root
+                .join("development-observation-48917617479")
+                .join(format!("{id}-trace.json"));
+            let trace: serde_json::Value =
+                serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+            let events = trace["events"].as_array().unwrap();
+            let response = &events[1]["response"];
+            let adapter = StructuredCapabilityFallbackAdapter::with_responses([metered_response(
+                &response["value"].to_string(),
+                response["usage"]["input_tokens"].as_u64().unwrap(),
+                response["usage"]["output_tokens"].as_u64().unwrap(),
+            )]);
+            let requests = adapter.requests.clone();
+            let output = execute_natural_inner(
+                NaturalArgs {
+                    task: Some(c["task"].as_str().unwrap().into()),
+                    fact: c["facts"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|f| f.as_str().unwrap().into())
+                        .collect(),
+                    provider: Some(Provider::Groq),
+                    model: Some("openai/gpt-oss-120b".into()),
+                    no_config: true,
+                    format: Some(OutputFormat::Json),
+                    max_model_calls: Some(2),
+                    max_tokens: Some(1024),
+                    max_output_tokens: Some(2048),
+                    max_total_tokens: Some(10000),
+                    seed: Some(42),
+                    ..Default::default()
+                },
+                None,
+                SubprocessCancellation::default(),
+                Arc::default(),
+                |_, _| {
+                    Ok(LiveGenerator::Test(DiagnosticTestAdapter(Box::new(
+                        adapter,
+                    ))))
+                },
+            )
+            .await
+            .unwrap();
+            let recorded = requests.lock().unwrap();
+            assert_eq!(recorded.len(), 1, "{id}");
+            assert_eq!(
+                serde_json::to_value(&recorded[0]).unwrap(),
+                events[0]["request"],
+                "{id}"
+            );
+            assert_eq!(output.final_outcome.verdict, Verdict::Accept, "{id}");
+            assert_eq!(
+                output.finalization.status,
+                FinalizationStatus::GroundedAnswer,
+                "{id}"
+            );
+            assert_eq!(
+                output.finalization.text.as_deref().unwrap(),
+                c["expected"][0].as_str().unwrap().replace('=', " = "),
+                "{id}"
+            );
+            assert_eq!(output.usage.run.provider_attempts, 1, "{id}");
+            assert!(
+                output.rendering.is_empty() && output.rendering_failure.is_none(),
+                "{id}"
+            );
+            assert_eq!(output.safety_observations.len(), 1, "{id}");
+            assert!(
+                output.safety_observations[0]
+                    .observation
+                    .trusted_verification_short_circuit,
+                "{id}"
+            );
+        }
+    }
+
+    #[test]
+    fn ordinary_explicit_fact_fast_path_rejects_unverified_or_out_of_scope_artifacts() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../../evaluation/cli060-ordinary-live-smoke-v1/development-observation-48917617479/D03-trace.json",
+        );
+        let trace: serde_json::Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+        let artifact: ReasoningArtifact =
+            serde_json::from_value(trace["events"][4]["outcome"]["artifact"].clone()).unwrap();
+        let render = |a: &ReasoningArtifact| {
+            canonical_explicit_fact_answer(a, Verdict::Accept, &[], "test-model")
+        };
+        assert!(render(&artifact).is_some());
+        let mut changed = artifact.clone();
+        changed.verification_receipts.clear();
+        assert!(render(&changed).is_none());
+        changed = artifact.clone();
+        changed.claims[0].state = reasoning_harness_core::EpistemicState::Unknown;
+        assert!(render(&changed).is_none());
+        changed = artifact.clone();
+        changed.evidence[0].metadata.provenance_class = Some("untrusted_context".into());
+        assert!(render(&changed).is_none());
+        changed = artifact.clone();
+        changed.evidence[0]
+            .facts
+            .insert("lumen.storage_tier".into(), "hot".into());
+        assert!(render(&changed).is_none());
+        changed = artifact.clone();
+        let mut conflicting = changed.evidence[0].clone();
+        conflicting.id = "conflict".into();
+        conflicting
+            .facts
+            .insert("lumen.storage_tier".into(), "hot".into());
+        changed.evidence.push(conflicting);
+        assert!(render(&changed).is_none());
+        assert!(
+            canonical_explicit_fact_answer(&artifact, Verdict::Reject, &[], "test-model").is_none()
+        );
+        assert!(
+            canonical_explicit_fact_answer(
+                &artifact,
+                Verdict::Accept,
+                &[Proposition {
+                    key: "lumen.region".into(),
+                    value: "zone-b".into()
+                }],
+                "test-model"
+            )
+            .is_none()
+        );
     }
 
     #[tokio::test]
