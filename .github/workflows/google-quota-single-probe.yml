@@ -57,6 +57,7 @@ on:
           - cli060-product-pair-google-next-v1
           - cli060-product-pair-google-next-remainder-v1
           - cli060-product-pair-google-p04-p06-v1
+          - cli060-gemini-schema-development-v1
 
 permissions:
   contents: read
@@ -2147,6 +2148,43 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: cli060-product-pair-google-p04-p06-v1-${{ github.run_id }}
+          path: ${{ runner.temp }}/cli060-live/
+          if-no-files-found: warn
+          retention-days: 30
+
+
+  cli060-gemini-schema-development-v1:
+    if: inputs.target == 'cli060-gemini-schema-development-v1' && github.ref == 'refs/heads/fix/675-gemini-candidate-schema' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Retrieve exact prepared Linux binaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 48926231095 --repo git-ksk/reasoning-harness -n cli060-product-pair-offline-v1-48926231095 -D "$RUNNER_TEMP/cli060-pair"
+          chmod 755 "$RUNNER_TEMP/cli060-pair"/reason-{baseline,candidate}
+          gh run download 49046475211 --repo git-ksk/reasoning-harness -n phase5-linux-x86_64 -D "$RUNNER_TEMP/cli060-after"
+      - name: Six consumed development comparison slots
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENGINE620_GEMINI_KEY_SHA256: ${{ secrets.ENGINE620_GEMINI_KEY_SHA256 }}
+          CLI060_TARGET: ${{ inputs.target }}
+        run: python3 -B evaluation/cli060-gemini-schema-development/run.py "$RUNNER_TEMP/cli060-pair" "$RUNNER_TEMP/cli060-after/reason-v0.5.4-linux-x86_64.tar.gz" "$RUNNER_TEMP/cli060-live"
+      - name: Preserve first observations
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli060-gemini-schema-development-v1-${{ github.run_id }}
           path: ${{ runner.temp }}/cli060-live/
           if-no-files-found: warn
           retention-days: 30

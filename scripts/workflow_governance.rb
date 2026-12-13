@@ -841,7 +841,11 @@ module WorkflowGovernance
     verify_operation_076_captured_budget_v2_route(original, predecessor.sub("          - operation-076-captured-degeneration-diagnostic\n", ''))
   end
   def self.verify_google_manual_route(original, successor)
-    if Digest::SHA256.hexdigest(successor) == 'fd8828fdcd50caa6573d68f7d747b61babcadf06fe632b809dd0eb76a9b508de'
+    if Digest::SHA256.hexdigest(successor) == '1832820121aa192c25fccfebf23ba893dba476d7b636f92925e615026a52f86d'
+      predecessor, appended = successor.split("\n\n  cli060-gemini-schema-development-v1:\n", 2)
+      need(!appended.nil?, 'CLI Gemini schema development route missing')
+      verify_google_manual_route(original, predecessor.sub("          - cli060-gemini-schema-development-v1\n", ''))
+    elsif Digest::SHA256.hexdigest(successor) == 'fd8828fdcd50caa6573d68f7d747b61babcadf06fe632b809dd0eb76a9b508de'
       predecessor, appended = successor.split("\n\n  cli060-product-pair-google-p04-p06-v1:\n", 2)
       need(!appended.nil?, 'CLI P04-P06 Google shard missing')
       verify_google_manual_route(original, predecessor.sub("          - cli060-product-pair-google-p04-p06-v1\n", ''))

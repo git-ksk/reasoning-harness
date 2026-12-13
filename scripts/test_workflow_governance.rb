@@ -254,6 +254,7 @@ test('signed numeric reuses exact mutually exclusive manual route') do
   original = W.git(W::ROOT, 'show', "#{W::BASE}:.github/workflows/google-quota-single-probe.yml")
   current = File.binread(File.join(W::ROOT, '.github/workflows/google-quota-single-probe.yml'))
   successor = current.split("\n  operation-076:\n", 2).first
+                     .sub("          - cli060-gemini-schema-development-v1\n", '')
                      .sub("          - cli060-product-pair-google-p04-p06-v1\n", '')
                      .sub("          - cli060-product-pair-google-next-remainder-v1\n", '')
                      .sub("          - cli060-product-pair-google-next-v1\n", '')
@@ -343,7 +344,10 @@ test('operation 076 accepts exact successor and rejects credential or route drif
   assert(W.verify_google_manual_route(original, continuation))
   assert(W.verify_google_manual_route(original, remainder))
   assert(W.verify_google_manual_route(original, active))
-  google_p04_p06_predecessor = active.split("\n\n  cli060-product-pair-google-p04-p06-v1:\n", 2).first.sub("          - cli060-product-pair-google-p04-p06-v1\n", '')
+  schema_dev_predecessor = active.split("\n\n  cli060-gemini-schema-development-v1:\n", 2).first.sub("          - cli060-gemini-schema-development-v1\n", '')
+  assert(W.verify_google_manual_route(original, schema_dev_predecessor))
+  rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-gemini-schema-development-v1' &&", "true &&")) }
+  google_p04_p06_predecessor = schema_dev_predecessor.split("\n\n  cli060-product-pair-google-p04-p06-v1:\n", 2).first.sub("          - cli060-product-pair-google-p04-p06-v1\n", '')
   assert(W.verify_google_manual_route(original, google_p04_p06_predecessor))
   rejects { W.verify_google_manual_route(original, active.sub("inputs.target == 'cli060-product-pair-google-p04-p06-v1' &&", "true &&")) }
   google_next_remainder_predecessor = google_p04_p06_predecessor.split("\n\n  cli060-product-pair-google-next-remainder-v1:\n", 2).first.sub("          - cli060-product-pair-google-next-remainder-v1\n", '')

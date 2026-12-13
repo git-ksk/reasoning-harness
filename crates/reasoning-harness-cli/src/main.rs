@@ -1632,6 +1632,7 @@ async fn generate_with_adapter_budgeted(
 
 fn candidate_generation_request(
     input: &HarnessInput,
+    gemini_schema: bool,
     max_tokens: u32,
     seed: Option<u64>,
     json_fallback: bool,
@@ -1640,7 +1641,25 @@ fn candidate_generation_request(
     let ModelOutputFormat::JsonSchema { schema, .. } = &mut request.output_format else {
         unreachable!("candidate builder must supply its model-facing schema");
     };
-    *schema = serde_json::to_value(schema_for!(ModelCandidate))?;
+    *schema = if gemini_schema {
+        // Keep the model-facing DTO as the single source of truth. Inline
+        // nonrecursive references and omit dialect metadata on this wire
+        // path only; never weaken the local candidate decoder.
+        let generated = schemars::generate::SchemaSettings::draft2020_12()
+            .with(|settings| {
+                settings.inline_subschemas = true;
+                settings.meta_schema = None;
+            })
+            .into_generator()
+            .into_root_schema_for::<ModelCandidate>();
+        let mut value = serde_json::to_value(generated)?;
+        if let Some(root) = value.as_object_mut() {
+            root.remove("title");
+        }
+        value
+    } else {
+        serde_json::to_value(schema_for!(ModelCandidate))?
+    };
     let schema_text = serde_json::to_string_pretty(schema)?;
     const SHAPE: &str = "Return a candidate instance, not a JSON Schema or an example wrapper. The top-level object must include a claims array. If you cannot propose any claims, explicitly return claims: [].";
     request.system = Some(format!(
@@ -1648,7 +1667,12 @@ fn candidate_generation_request(
         request.system.as_deref().unwrap_or_default()
     ));
     request.task.push_str(&format!("\n\n{SHAPE}"));
-    if json_fallback {
+    if gemini_schema && json_fallback {
+        // A generic object schema permits {}. Keep the actual candidate
+        // constraints on the bounded retry, without embedding a second
+        // copy of the schema in the task. No semantic repair of invalid JSON.
+        request.task.push_str("\n\nThe previous response was invalid. Return one concise candidate object with the required claims array and no prose.");
+    } else if json_fallback {
         request.output_format = ModelOutputFormat::JsonObject;
         request.task = format!(
             "JSON Schema:\n{schema_text}\n\n{}\n\nReturn exactly one JSON object conforming to the schema and no prose.",
@@ -1667,8 +1691,9 @@ async fn generate_with_adapter_inner(
     seed: Option<u64>,
 ) -> Result<(ReasoningCandidate, GenerationObservation), GenerationFailure> {
     let started = Instant::now();
-    let request =
-        candidate_generation_request(input, max_tokens, seed, false).map_err(|error| {
+    let gemini_schema = provider == "google" && requested_model.starts_with("gemini-");
+    let request = candidate_generation_request(input, gemini_schema, max_tokens, seed, false)
+        .map_err(|error| {
             generation_failure(
                 provider,
                 requested_model,
@@ -1692,14 +1717,15 @@ async fn generate_with_adapter_inner(
         }
         Err(first_error) => {
             let fallback =
-                candidate_generation_request(input, max_tokens, seed, true).map_err(|error| {
-                    generation_failure(
-                        provider,
-                        requested_model,
-                        started,
-                        ModelError::new(ModelErrorKind::Protocol, error.to_string()),
-                    )
-                })?;
+                candidate_generation_request(input, gemini_schema, max_tokens, seed, true)
+                    .map_err(|error| {
+                        generation_failure(
+                            provider,
+                            requested_model,
+                            started,
+                            ModelError::new(ModelErrorKind::Protocol, error.to_string()),
+                        )
+                    })?;
             let second = adapter.generate(fallback).await.map_err(|error| {
                 let kind = error.kind;
                 generation_failure(
@@ -15135,6 +15161,203 @@ mod candidate_json_tests {
             .await
             .unwrap();
         assert_eq!(adapter.requests.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn gemini_candidate_schema_is_inline_and_preserves_typed_constraints() {
+        let input = HarnessInput::default();
+        let primary = candidate_generation_request(&input, true, 1024, Some(42), false).unwrap();
+        let retry = candidate_generation_request(&input, true, 1024, Some(42), true).unwrap();
+        let ModelOutputFormat::JsonSchema { schema, .. } = &primary.output_format else {
+            panic!("expected candidate schema");
+        };
+        assert_eq!(schema["required"], serde_json::json!(["claims"]));
+        assert_eq!(schema["additionalProperties"], false);
+        assert!(schema.get("$schema").is_none());
+        assert!(schema.get("$defs").is_none());
+        assert!(!schema.to_string().contains("\"$ref\""));
+        let claim = &schema["properties"]["claims"]["items"];
+        assert_eq!(claim["additionalProperties"], false);
+        assert_eq!(
+            claim["required"],
+            serde_json::json!(["id", "statement", "proposed_state"])
+        );
+        assert_eq!(
+            claim["properties"]["proposed_state"]["enum"],
+            serde_json::json!([
+                "known",
+                "supported",
+                "inferred",
+                "assumed",
+                "contradicted",
+                "unknown"
+            ])
+        );
+        assert_eq!(
+            claim["properties"]["evidence_ids"]["items"]["type"],
+            "string"
+        );
+        // Inlining changes Option<T> from anyOf(ref, null) to a
+        // nullable type union. The object constraints still apply to
+        // every non-null proposition.
+        let proposition = &claim["properties"]["proposition"];
+        assert_eq!(proposition["type"], serde_json::json!(["object", "null"]));
+        assert_eq!(proposition["required"], serde_json::json!(["key", "value"]));
+        assert_eq!(
+            proposition["properties"],
+            serde_json::json!({
+                "key": {"type": "string"}, "value": {"type": "string"}
+            })
+        );
+        assert_eq!(proposition["additionalProperties"], false);
+        assert!(proposition.get("anyOf").is_none());
+        let inference = &schema["properties"]["inferences"]["items"];
+        assert_eq!(inference["additionalProperties"], false);
+        assert_eq!(
+            inference["required"],
+            serde_json::json!(["id", "conclusion_claim_id", "method"])
+        );
+        // Independently construct the equivalent inline form from the
+        // unchanged, reference-based DTO schema. Compare the entire
+        // schema rather than just a few selected fields.
+        let legacy = serde_json::to_value(schema_for!(ModelCandidate)).unwrap();
+        let defs = &legacy["$defs"];
+        let mut expected = legacy.clone();
+        for key in ["$schema", "$defs", "title"] {
+            expected.as_object_mut().unwrap().remove(key);
+        }
+        let mut expected_claim = defs["ModelCandidateClaim"].clone();
+        assert_eq!(
+            expected_claim["properties"]["proposition"]["anyOf"],
+            serde_json::json!([{"$ref":"#/$defs/ModelCandidateProposition"}, {"type":"null"}])
+        );
+        expected_claim["properties"]["proposed_state"] = defs["EpistemicState"].clone();
+        let mut expected_proposition = defs["ModelCandidateProposition"].clone();
+        expected_proposition["type"] = serde_json::json!(["object", "null"]);
+        expected_claim["properties"]["proposition"] = expected_proposition;
+        expected["properties"]["claims"]["items"] = expected_claim;
+        expected["properties"]["inferences"]["items"] = defs["ModelCandidateInference"].clone();
+        assert_eq!(
+            schema, &expected,
+            "inlining must preserve all original DTO constraints"
+        );
+        assert_eq!(primary.output_format, retry.output_format);
+        assert_eq!(retry.max_tokens, Some(1024));
+        assert_eq!(retry.random_seed, Some(42));
+        assert!(retry.task.contains("previous response was invalid"));
+        assert!(!retry.task.contains("JSON Schema:"));
+    }
+
+    #[test]
+    fn gemini_candidate_nullable_proposition_preserves_local_decoder_contract() {
+        let claim = serde_json::json!({
+            "id":"c", "statement":"fixture", "proposed_state":"supported",
+            "evidence_ids":["e"]
+        });
+        for proposition in [
+            None,
+            Some(serde_json::Value::Null),
+            Some(serde_json::json!({"key":"fixture.value","value":"x"})),
+        ] {
+            let mut c = claim.clone();
+            if let Some(p) = proposition {
+                c["proposition"] = p;
+            }
+            let wire = serde_json::json!({"claims":[c]});
+            assert!(parse_candidate_json(&wire.to_string()).is_ok(), "{wire}");
+        }
+        for proposition in [
+            serde_json::json!({}),
+            serde_json::json!({"key":"fixture.value"}),
+            serde_json::json!({"value":"x"}),
+            serde_json::json!({"key":3,"value":"x"}),
+            serde_json::json!({"key":"fixture.value","value":"x","verified":true}),
+            serde_json::json!(["fixture.value", "x"]),
+            serde_json::json!("fixture.value"),
+        ] {
+            let mut c = claim.clone();
+            c["proposition"] = proposition;
+            let wire = serde_json::json!({"claims":[c]});
+            assert!(parse_candidate_json(&wire.to_string()).is_err(), "{wire}");
+        }
+    }
+
+    #[tokio::test]
+    async fn gemini_candidate_retry_retains_schema_and_rejects_invalid_objects() {
+        let input = HarnessInput::default();
+        for invalid in [
+            "{}",
+            r#"{"claims":[{"id":"c","statement":"x","proposed_state":"bogus"}]}"#,
+            r#"{"claims":[],"verdict":"accept"}"#,
+        ] {
+            let adapter = StructuredCapabilityFallbackAdapter::with_responses([
+                StructuredCapabilityFallbackAdapter::response_with_finish(
+                    r#"{"claims":["#,
+                    1,
+                    "incomplete",
+                ),
+                StructuredCapabilityFallbackAdapter::response(invalid, 1),
+            ]);
+            let failure = generate_with_adapter(
+                &adapter,
+                "google",
+                "gemini-3.5-flash-lite",
+                &input,
+                1024,
+                Some(42),
+            )
+            .await
+            .unwrap_err();
+            assert_eq!(failure.failure_class, "protocol");
+            let requests = adapter.requests.lock().unwrap();
+            assert_eq!(requests.len(), 2);
+            assert_eq!(requests[0].output_format, requests[1].output_format);
+            assert!(matches!(
+                requests[1].output_format,
+                ModelOutputFormat::JsonSchema { .. }
+            ));
+        }
+        let adapter = StructuredCapabilityFallbackAdapter::with_responses([
+            StructuredCapabilityFallbackAdapter::response("{}", 1),
+            StructuredCapabilityFallbackAdapter::response(r#"{"claims":[]}"#, 1),
+        ]);
+        let (candidate, observation) = generate_with_adapter(
+            &adapter,
+            "google",
+            "gemini-3.5-flash-lite",
+            &input,
+            1024,
+            Some(42),
+        )
+        .await
+        .unwrap();
+        assert_eq!(candidate, ReasoningCandidate::default());
+        assert_eq!(observation.provider_attempts, 2);
+        assert_eq!(adapter.requests.lock().unwrap().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn gemma_candidate_retains_existing_generic_fallback() {
+        let adapter = StructuredCapabilityFallbackAdapter::with_responses([
+            StructuredCapabilityFallbackAdapter::response("{}", 1),
+            StructuredCapabilityFallbackAdapter::response(r#"{"claims":[]}"#, 1),
+        ]);
+        generate_with_adapter(
+            &adapter,
+            "google",
+            "gemma-4-31b-it",
+            &HarnessInput::default(),
+            1024,
+            Some(42),
+        )
+        .await
+        .unwrap();
+        let requests = adapter.requests.lock().unwrap();
+        assert!(matches!(
+            requests[0].output_format,
+            ModelOutputFormat::JsonSchema { .. }
+        ));
+        assert_eq!(requests[1].output_format, ModelOutputFormat::JsonObject);
     }
 
     #[tokio::test]

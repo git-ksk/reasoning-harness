@@ -1,0 +1,27 @@
+{
+  "scope": "consumed development replay; no product or independent acceptance",
+  "model": "gemini-3.5-flash-lite",
+  "before_source": "4b11547edefea4f52d0aecb85bd3729a42c9fce8",
+  "after_source": "879d9c8eed26863cc4771d34065588703bc8c74d",
+  "after_build_merge": "2b48906dbeae11173e006ac4d89fbd910db9d176",
+  "binaries": {
+    "before": "4638901be2a40cc3a364650c2fc4d34af29b046be3b1ac7db59d15775bfd8959",
+    "after": "71c7e691fef4707b28049ba09f4a69d031a514194a01f3374e2965650f102656"
+  },
+  "reserved_request_starts": 24,
+  "product_quality_go": false,
+  "slots": [
+    {
+      "case": "P03",
+      "arm": "before",
+      "observed": false,
+      "exit": 1,
+      "wall_seconds": 1.775,
+      "stop": null,
+      "attempts": 1,
+      "http_statuses": [
+        503
+      ]
+    }
+  ]
+}
