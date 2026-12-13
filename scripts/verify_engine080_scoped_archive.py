@@ -41,6 +41,8 @@ def verify(root=ROOT):
     frozen = (archive / 'frozen-workflow.txt').read_bytes()
     require(sha(frozen) == '1692b189db13fd64041f11411f30cacba2cb6424c1f9c9ba8aea2b28a9e3aa57', 'frozen workflow changed')
     active = (root / '.github/workflows/google-quota-single-probe.yml').read_bytes()
+    if sha(active) == '1832820121aa192c25fccfebf23ba893dba476d7b636f92925e615026a52f86d':
+        active = active.split(b'\n\n  cli060-gemini-schema-development-v1:\n', 1)[0].replace(b'          - cli060-gemini-schema-development-v1\n', b'', 1)
     if sha(active) == 'fd8828fdcd50caa6573d68f7d747b61babcadf06fe632b809dd0eb76a9b508de':
         active = active.split(b'\n\n  cli060-product-pair-google-p04-p06-v1:\n', 1)[0].replace(b'          - cli060-product-pair-google-p04-p06-v1\n', b'', 1)
     if sha(active) == '0bfbf6cd31ae6eea6e90c48ecae25dcfadb4d126c120a8fdcf243e7f240b3d61':
