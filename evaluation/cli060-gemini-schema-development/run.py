@@ -25,6 +25,27 @@ GOLD = {"P03":"fd.extension_flag = --extension",
         "P04":"fd.command_batch_flag = --exec-batch; fd.serial_execution_flag = --threads=1",
         "P06":"uv.revalidate_all_flag = --refresh"}
 
+def verify_first_transport_stop():
+    archive=HERE/"first-transport-stop-49048928178"
+    raw=(archive/"manifest.json").read_bytes()
+    need(sha(raw)=="fe36f1a98d4cba6cca9e9d30f6abc5727c9741c822e95adcf44115f36fdad193","first transport manifest drift")
+    m=json.loads(raw)
+    need(m["run_id"]==49048928178 and m["head"]=="9d123d612505b12d7b8617f967acfe698fac2997"
+         and all(sha((archive/n).read_bytes())==v for n,v in m["files"].items()),"first transport archive drift")
+    rows=json.loads((archive/"summary.json").read_bytes())["slots"]
+    need(len(rows)==1 and rows[0]["case"]=="P03" and rows[0]["arm"]=="before"
+         and rows[0]["observed"] is False and rows[0]["attempts"]==1
+         and rows[0]["exit"]==1 and rows[0]["http_statuses"]==[503],"first stop slot identity")
+    ev=base.events(archive/"P03-before-attempts.jsonl")
+    need([e["event"] for e in ev]==["attempt_start","http_headers","http_response"]
+         and len({e["call_id"] for e in ev})==1 and all(e["model"]==base.MODEL and e["attempt"]==1 for e in ev)
+         and ev[1]["status_code"]==ev[2]["status_code"]==503
+         and ev[2]["error_class"]=="provider_unavailable","not an isolated HTTP 503")
+    x=json.loads((archive/"P03-before-stdout.json").read_bytes())["result"]
+    need(x["failure"]["failure_class"]=="usage_budget_unmeasurable"
+         and x["remediation"]["result_trust"]=="no_new_final_result"
+         and not x.get("finalization") and not x.get("exposed_text"),"first stop result trust")
+
 def admit(pair, package, out):
     head = base.read("git","rev-parse","HEAD")
     ref = "refs/heads/" + BRANCH
@@ -35,9 +56,17 @@ def admit(pair, package, out):
         "CLI060_TARGET":TARGET}.items()),"CI identity")
     need(not base.read("git","diff",SOURCE,head,"--","crates","Cargo.toml","Cargo.lock"),"runtime drift")
     history=json.loads(base.read("gh","api",f"repos/{REPO}/actions/workflows/google-quota-single-probe.yml/runs?branch={BRANCH}&event=workflow_dispatch&per_page=100"))
-    need(history["total_count"]==len(history["workflow_runs"])==1,"only first dispatch permitted")
-    r=history["workflow_runs"][0]
-    need(r["id"]==int(os.environ["GITHUB_RUN_ID"]) and r["head_sha"]==head and r["run_attempt"]==1 and r["status"]=="in_progress","run identity")
+    current=int(os.environ["GITHUB_RUN_ID"])
+    need(history["total_count"]==len(history["workflow_runs"])==2
+         and {r["id"] for r in history["workflow_runs"]}=={49048928178,current},"one fresh recovery only")
+    for r in history["workflow_runs"]:
+        need(r["run_attempt"]==1,"reruns refused")
+        if r["id"]==current:
+            need(r["head_sha"]==head and r["status"]=="in_progress","run identity")
+        else:
+            need(r["head_sha"]=="9d123d612505b12d7b8617f967acfe698fac2997"
+                 and r["conclusion"]=="failure" and r["status"]=="completed","first run identity")
+    verify_first_transport_stop()
     for run,source,event in [(base.PAIR_RUN,base.PAIR_HEAD,"workflow_dispatch"),(BUILD_RUN,SOURCE,"pull_request")]:
         r=json.loads(base.read("gh","api",f"repos/{REPO}/actions/runs/{run}"))
         need(r["head_sha"]==source and r["event"]==event and r["conclusion"]=="success" and r["run_attempt"]==1,"build identity")
@@ -52,7 +81,7 @@ def admit(pair, package, out):
     need(sha(data)==BINARIES["after"],"after binary hash")
     after=package.parent/"reason-after"
     after.write_bytes(data);after.chmod(0o755)
-    q=json.loads((HERE/"quota.json").read_bytes());base.quota(q)
+    q=json.loads((HERE/"recovery-quota.json").read_bytes());base.quota(q)
     key=os.environ.get("GEMINI_API_KEY","")
     need(key and sha(key.encode())==os.environ.get("ENGINE620_GEMINI_KEY_SHA256","").strip().lower(),"credential binding")
     return q,key,{"before":pair/"reason-candidate","after":after}
@@ -87,7 +116,7 @@ def main():
     summary={"scope":"consumed development replay; no product or independent acceptance",
              "model":base.MODEL,"before_source":base.CANDIDATE,"after_source":SOURCE,
              "after_build_merge":MERGE,"binaries":BINARIES,"reserved_request_starts":24,
-             "product_quality_go":False,"slots":[]}
+             "product_quality_go":False,"prior_transport_stop":49048928178,"slots":[]}
     def save():
         (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
     save()
