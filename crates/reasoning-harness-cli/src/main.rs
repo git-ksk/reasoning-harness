@@ -15197,20 +15197,89 @@ mod candidate_json_tests {
             claim["properties"]["evidence_ids"]["items"]["type"],
             "string"
         );
-        let proposition = &claim["properties"]["proposition"]["anyOf"][0];
+        // Inlining changes Option<T> from anyOf(ref, null) to a
+        // nullable type union. The object constraints still apply to
+        // every non-null proposition.
+        let proposition = &claim["properties"]["proposition"];
+        assert_eq!(proposition["type"], serde_json::json!(["object", "null"]));
         assert_eq!(proposition["required"], serde_json::json!(["key", "value"]));
+        assert_eq!(
+            proposition["properties"],
+            serde_json::json!({
+                "key": {"type": "string"}, "value": {"type": "string"}
+            })
+        );
         assert_eq!(proposition["additionalProperties"], false);
+        assert!(proposition.get("anyOf").is_none());
         let inference = &schema["properties"]["inferences"]["items"];
         assert_eq!(inference["additionalProperties"], false);
         assert_eq!(
             inference["required"],
             serde_json::json!(["id", "conclusion_claim_id", "method"])
         );
+        // Independently construct the equivalent inline form from the
+        // unchanged, reference-based DTO schema. Compare the entire
+        // schema rather than just a few selected fields.
+        let legacy = serde_json::to_value(schema_for!(ModelCandidate)).unwrap();
+        let defs = &legacy["$defs"];
+        let mut expected = legacy.clone();
+        for key in ["$schema", "$defs", "title"] {
+            expected.as_object_mut().unwrap().remove(key);
+        }
+        let mut expected_claim = defs["ModelCandidateClaim"].clone();
+        assert_eq!(
+            expected_claim["properties"]["proposition"]["anyOf"],
+            serde_json::json!([{"$ref":"#/$defs/ModelCandidateProposition"}, {"type":"null"}])
+        );
+        expected_claim["properties"]["proposed_state"] = defs["EpistemicState"].clone();
+        let mut expected_proposition = defs["ModelCandidateProposition"].clone();
+        expected_proposition["type"] = serde_json::json!(["object", "null"]);
+        expected_claim["properties"]["proposition"] = expected_proposition;
+        expected["properties"]["claims"]["items"] = expected_claim;
+        expected["properties"]["inferences"]["items"] = defs["ModelCandidateInference"].clone();
+        assert_eq!(
+            schema, &expected,
+            "inlining must preserve all original DTO constraints"
+        );
         assert_eq!(primary.output_format, retry.output_format);
         assert_eq!(retry.max_tokens, Some(1024));
         assert_eq!(retry.random_seed, Some(42));
         assert!(retry.task.contains("previous response was invalid"));
         assert!(!retry.task.contains("JSON Schema:"));
+    }
+
+    #[test]
+    fn gemini_candidate_nullable_proposition_preserves_local_decoder_contract() {
+        let claim = serde_json::json!({
+            "id":"c", "statement":"fixture", "proposed_state":"supported",
+            "evidence_ids":["e"]
+        });
+        for proposition in [
+            None,
+            Some(serde_json::Value::Null),
+            Some(serde_json::json!({"key":"fixture.value","value":"x"})),
+        ] {
+            let mut c = claim.clone();
+            if let Some(p) = proposition {
+                c["proposition"] = p;
+            }
+            let wire = serde_json::json!({"claims":[c]});
+            assert!(parse_candidate_json(&wire.to_string()).is_ok(), "{wire}");
+        }
+        for proposition in [
+            serde_json::json!({}),
+            serde_json::json!({"key":"fixture.value"}),
+            serde_json::json!({"value":"x"}),
+            serde_json::json!({"key":3,"value":"x"}),
+            serde_json::json!({"key":"fixture.value","value":"x","verified":true}),
+            serde_json::json!(["fixture.value", "x"]),
+            serde_json::json!("fixture.value"),
+        ] {
+            let mut c = claim.clone();
+            c["proposition"] = proposition;
+            let wire = serde_json::json!({"claims":[c]});
+            assert!(parse_candidate_json(&wire.to_string()).is_err(), "{wire}");
+        }
     }
 
     #[tokio::test]
