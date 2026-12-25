@@ -613,5 +613,85 @@
       "public_copy_bytes": 5377,
       "path_replacements": 1
     }
+  ],
+  "retired_route_reference_bindings": [
+    {
+      "path": "engine07-cli-path-preparation-v1/baseline-guarded-config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/candidate-guarded-config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/first-guarded-pair.py",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "200ee048387f2ec1327e3549ea872a30d4ee9adf8c828b09b8543af8798844a1",
+      "public_reference_sha256": "c9257261a989bcc54dfe2af0e8791fd7b07a2e34787de8a78473fc7ae6dbfd73"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/guarded-pair-first/plan.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+      "public_reference_sha256": "a834794ea04cc580cf7971cc19bc03fe3776e94298e2d605f5b14b2339e8e1b5"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/guarded-plan.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+      "public_reference_sha256": "a834794ea04cc580cf7971cc19bc03fe3776e94298e2d605f5b14b2339e8e1b5"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/run-baseline/config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/run-candidate/config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/baseline-guarded-config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/candidate-guarded-config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/first-guarded-pair.py",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "f9f1366506dbe0096b9d66053414f23b95ac2567ba0e2a9b9e4d1e4f0992b59b",
+      "public_reference_sha256": "b659ac0c46576b2f8686e89887df100b41f1955a1de94f23476ba0c6ff66a35a"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/guarded-pair-first/plan.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+      "public_reference_sha256": "a834794ea04cc580cf7971cc19bc03fe3776e94298e2d605f5b14b2339e8e1b5"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/guarded-plan.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+      "public_reference_sha256": "a834794ea04cc580cf7971cc19bc03fe3776e94298e2d605f5b14b2339e8e1b5"
+    },
+    {
+      "path": "engine073-safe-runner-independent-review-v2/saved-cli-evidence-verification.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "21d21a96ec59c0bf7d65b238afba7e9ab21f0580818f1413e6821affa27a383e",
+      "public_reference_sha256": "e6ca03e46d856e19ff55c255999e4cce4f9a9e932a8a3ce2331e5788db92f038"
+    }
   ]
 }

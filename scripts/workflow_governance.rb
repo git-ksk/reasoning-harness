@@ -14,6 +14,9 @@ module WorkflowGovernance
   RETIREMENTS = 'docs/ci-workflow-retirements.json'
   EXPLICIT_RETIREMENTS = 'docs/ci-historical-explicit-route-retirements.json'
   EXPLICIT_RETIREMENTS_SHA256 = '118bf702109ec92c8c464788aed1036f8abfaeb8b3d6c08571fc687253ec3de3'
+  # Exact public-copy equivalents for a finite set of reviewed archived references.
+  PUBLIC_REDACTION_MANIFEST = 'evaluation/public-evidence-redaction.json'
+  PUBLIC_REDACTION_MANIFEST_SHA256 = '5e640c89aaa3422603b9809d0c51f23b1fc48895ebe99d85d4264dd04a6d3dda'
   # Reviewed retirement slices only. Expanding this set requires
   # a dependency review and a separately reviewed policy change.
   GROUP_AUDIT = "docs/ci-workflow-retirement-dependencies.json"
@@ -600,6 +603,35 @@ module WorkflowGovernance
     end
     {term => reviewed}
   end
+  # Keep the historical reference pin as the default. Accept a different
+  # representation only when both the reference and the entire public file
+  # match the independently pinned redaction manifest.
+  def self.reviewed_reference_matches?(root, path, term, bytes, historical_digest)
+    lines = bytes.lines.map(&:chomp).select { |line| line.include?(term) }
+    actual = Digest::SHA256.hexdigest(lines.join("\n") + "\n")
+    return true if actual == historical_digest
+    return false unless historical_digest && path.start_with?('evaluation/')
+
+    raw = File.binread(File.join(root, PUBLIC_REDACTION_MANIFEST))
+    return false unless Digest::SHA256.hexdigest(raw) == PUBLIC_REDACTION_MANIFEST_SHA256
+
+    manifest = JSON.parse(raw)
+    relative = path.delete_prefix('evaluation/')
+    term_digest = Digest::SHA256.hexdigest(term)
+    return false unless manifest.fetch('retired_route_reference_bindings').any? do |binding|
+      binding['path'] == relative && binding['term_sha256'] == term_digest &&
+        binding['original_reference_sha256'] == historical_digest &&
+        binding['public_reference_sha256'] == actual
+    end
+
+    file_digest = Digest::SHA256.hexdigest(bytes)
+    manifest.fetch('files').any? do |file|
+      file['path'] == relative && file['public_copy_sha256'] == file_digest &&
+        file['public_copy_bytes'] == bytes.bytesize
+    end
+  rescue Errno::ENOENT
+    false
+  end
   def self.verify_explicit_dependencies(root, expected)
     names = explicit_retired_files(root, expected)
 
@@ -683,8 +715,7 @@ module WorkflowGovernance
       need((references - reviewed.keys).empty?, "retained explicit-route consumer: #{term}: #{references.join(', ')}")
       references.each do |path|
         bytes = File.binread(File.join(root, path))
-        lines = bytes.lines.map { |line| line.chomp }.select { |line| line.include?(term) }
-        need(Digest::SHA256.hexdigest(lines.join("\n") + "\n") == reviewed[path],
+        need(reviewed_reference_matches?(root, path, term, bytes, reviewed[path]),
              "reviewed non-route name reference changed: #{path}")
       end
     end

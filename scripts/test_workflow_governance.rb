@@ -189,6 +189,34 @@ test('historical explicit routes pinned and have no retained consumers') do
     rejects { W.explicit_retired_files(dir, manifest) }
   end
 end
+test('archived public redactions require an exact reference and whole-file pin') do
+  raw = File.binread(File.join(W::ROOT, W::PUBLIC_REDACTION_MANIFEST))
+  bindings = JSON.parse(raw).fetch('retired_route_reference_bindings')
+  assert(bindings.size == 13)
+  terms = W.snapshot(W::ROOT).fetch('workflows').flat_map { |row| [row['name'], row['file']] }.uniq
+  bindings.each do |binding|
+    path = "evaluation/#{binding.fetch('path')}"
+    term = terms.find { |name| Digest::SHA256.hexdigest(name) == binding.fetch('term_sha256') }
+    assert(term)
+    original = binding.fetch('original_reference_sha256')
+    bytes = File.binread(File.join(W::ROOT, path))
+    assert(W.reviewed_reference_matches?(W::ROOT, path, term, bytes, original))
+    assert(!W.reviewed_reference_matches?(W::ROOT, path, term, bytes + "\n", original))
+    assert(!W.reviewed_reference_matches?(W::ROOT, path + '.other', term, bytes, original))
+    assert(!W.reviewed_reference_matches?(W::ROOT, path, term + '-other', bytes, original))
+    assert(!W.reviewed_reference_matches?(W::ROOT, path, term, bytes, '0' * 64))
+  end
+  Dir.mktmpdir do |dir|
+    manifest = File.join(dir, W::PUBLIC_REDACTION_MANIFEST)
+    FileUtils.mkdir_p(File.dirname(manifest))
+    File.binwrite(manifest, raw + "\n")
+    binding = bindings.first
+    path = "evaluation/#{binding.fetch('path')}"
+    term = terms.find { |name| Digest::SHA256.hexdigest(name) == binding.fetch('term_sha256') }
+    bytes = File.binread(File.join(W::ROOT, path))
+    assert(!W.reviewed_reference_matches?(dir, path, term, bytes, binding.fetch('original_reference_sha256')))
+  end
+end
 test('engine080 reviewed archives permit exact bytes only') do
   review = W.engine080_cost_non_route_references(W::ROOT)
   assert(review.values.map(&:size).sort == [2, 7])

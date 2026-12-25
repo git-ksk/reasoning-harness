@@ -15,6 +15,10 @@ identifies the corresponding pre-redaction bytes. Do not treat a public copy
 as the original input to a byte-for-byte or signature verification. This
 redaction is not a new evaluation run.
 
+The workflow governance check also pins the exact public copies of the
+archived non-route references that contained these paths. The original
+reference digests and the retired workflow policies remain unchanged.
+
 For future evidence, use repository-relative paths or a home-directory
 placeholder in the public output; keep necessary machine-local originals
 outside the public copy.
