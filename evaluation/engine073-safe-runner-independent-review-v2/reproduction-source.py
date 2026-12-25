@@ -3,7 +3,7 @@ import hashlib,json,os,signal,subprocess,sys,time
 from datetime import datetime,timezone
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
-REPO=Path('/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness')
+REPO=Path('~/.codex/worktrees/engine073-safe-runner/reasoning-harness').expanduser()
 sys.path.insert(0,str(REPO/'evaluation/engine07-realworld-runner-v1'))
 from runner import OperationalRunner,digest
 

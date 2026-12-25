@@ -3,7 +3,7 @@ import json,hashlib,importlib.util,sys
 previous=Path('/private/tmp/engine073-cli-path-preparation-v1');w=Path('/private/tmp/engine073-cli-path-preparation-v2');w.mkdir(exist_ok=False)
 import shutil
 shutil.copyfile(previous/'controlled-transcript.json',w/'controlled-transcript.json')
-r=Path('/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness');v3=r/'evaluation/engine07-realworld-v3'
+r=Path('~/.codex/worktrees/engine073-safe-runner/reasoning-harness').expanduser();v3=r/'evaluation/engine07-realworld-v3'
 def module(name,path):
  spec=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(spec);sys.modules[name]=m;spec.loader.exec_module(m);return m
 resolver=module('old_read_only_resolver',v3/'resolver.py');runner=module('new_operational_runner',r/'evaluation/engine07-realworld-runner-v1/runner.py')

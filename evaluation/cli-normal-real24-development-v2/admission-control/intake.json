@@ -1,6 +1,6 @@
 {
   "reviewer": "/root/real24_operational_review",
-  "frozen_root": "/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/ordinary-v2-genuine-admission-20261030/frozen",
+  "frozen_root": "~/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/ordinary-v2-genuine-admission-20261030/frozen",
   "files": {
     "corpus/corpus.json": "a8441dd8da20a0f7d860e3ef83742cf6a3375cd5706497452b690b280b0bf59f",
     "corpus/gold.json": "5932d3cb12255e4df3730fa92a1fe3eac28bb578acf5c4c177cec69ba3bbb7c5",

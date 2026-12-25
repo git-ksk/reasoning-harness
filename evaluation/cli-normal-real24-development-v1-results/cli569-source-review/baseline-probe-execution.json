@@ -9,7 +9,7 @@
     "--manifest-path",
     "/private/tmp/cli569-independent-v28qdw8i/probe-baseline/Cargo.toml",
     "--",
-    "/Users/sawadakousuke/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-real24-40873570944-raw/artifact/lane/rw-01-baseline/trace.json"
+    "~/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-real24-40873570944-raw/artifact/lane/rw-01-baseline/trace.json"
   ],
   "returncode": 0,
   "duration_seconds": 27.50406503677368,

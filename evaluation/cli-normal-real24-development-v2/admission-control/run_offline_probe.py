@@ -1,7 +1,7 @@
 import pathlib,subprocess,json,time
 out=pathlib.Path(__file__).resolve().parent
 frozen=pathlib.Path('target/ordinary-v2-genuine-admission-20261030/frozen').resolve()
-raw=pathlib.Path('/Users/sawadakousuke/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-raw/artifact/paired-artifact')
+raw=pathlib.Path('~/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-raw/artifact/paired-artifact').expanduser()
 image='sha256:d10c338c9d3df4a276456f31cbfa6a3b71540efb2bac2910c4b6a627401932b5'
 old=pathlib.Path('evaluation/cli-normal-real24-development-v1/receipt.json').resolve()
 info=json.loads(subprocess.check_output(['docker','image','inspect',image]))[0]

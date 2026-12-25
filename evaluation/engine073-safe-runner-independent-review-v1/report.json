@@ -1,5 +1,5 @@
 {
-  "repository": "/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness",
+  "repository": "~/.codex/worktrees/engine073-safe-runner/reasoning-harness",
   "head": "ed2c8dea78d27c8d9f3f9e8eff72fcf6e1147362",
   "network_calls": 0,
   "provider_calls": 0,

@@ -69,7 +69,7 @@
   },
   "external_evidence_roots": [
     {
-      "path": "/Users/sawadakousuke/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-raw",
+      "path": "~/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-raw",
       "purpose": "Original authenticated API JSON, official ZIP and safely extracted immutable actual runtime artifact",
       "files": {
         "artifact/paired-artifact/identity.json": "37b306614a57fc7fecaeaa57225f0086f5454339dcf6e144ee6659b6386cec34",
@@ -85,7 +85,7 @@
       }
     },
     {
-      "path": "/Users/sawadakousuke/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-review-work/independent-prepared/repo",
+      "path": "~/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-review-work/independent-prepared/repo",
       "purpose": "Previous-turn independent exact-source preparation104files; actual image inventory and proof equal each byte",
       "files": {
         ".github/workflows/cli-normal-real24-development-v2.yml": "bf6e8cd66bee15dd31a33086bc353093d1a6e46f4b2dc908039e302cf29655b1",
@@ -195,7 +195,7 @@
       }
     },
     {
-      "path": "/Users/sawadakousuke/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-review-work/native-controls",
+      "path": "~/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-review-work/native-controls",
       "purpose": "391 native GitHub AMD64 control files, each hash checked in preload and summary bytes compared to independent execution",
       "files": {
         "cli/baseline-google-acquisition/actual-cli.invocation.json": "3990359f26ee503814c4f1446694e29bc04d37f0b1b9666a7773e7d99cedcc7a",
@@ -592,7 +592,7 @@
       }
     },
     {
-      "path": "/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-review-work",
+      "path": "~/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-review-work",
       "purpose": "Independent scripts, actual stopped-container source/binary extraction, provider/patch reproduction, own offline controls and private exact-body hostgate staging; heavy files kept outside flat Git review packet",
       "files": {
         "__pycache__/inspect_actual.cpython-314.pyc": "cb2e07dec659c268d699f752c26a5dceb31f5f6ff8e2343141fc85bfc1c17a91",

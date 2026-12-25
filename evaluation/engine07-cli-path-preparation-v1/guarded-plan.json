@@ -9,9 +9,9 @@
     "/private/tmp/engine073-cli-path-preparation-v1/bin/reason-candidate": "fff18c9b072f9008dea215c042f469e288d6c16478f915689831e10ec7d5a49c",
     "/private/tmp/engine073-cli-path-preparation-v1/candidate-guarded-config.json": "4dbd693c817b86393afda932d93130fe6f6a9d2c44b2685f7ea371a9ace0e140",
     "/private/tmp/engine073-cli-path-preparation-v1/controlled-transcript.json": "f3ecd526e23949db5f530091361ef2dd0ba57d0995d3c1dc3b741b2a1405fe24",
-    "/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/corpus.json": "59bd5996ff9dde9d40bc3755cc2c4c4829ebe80ff378e210e52b8dd4e323cb3c",
-    "/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/resolver.py": "20f979473c1e75b8088449c84b6dfa189d1f2d7ec273d2169345b44365261523",
-    "/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-runner-v1/runner.py": "69d3bd9301a9c8a84e39f5d03d87f22039324eadcf850af24a87de3bbdd9a434"
+    "~/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/corpus.json": "59bd5996ff9dde9d40bc3755cc2c4c4829ebe80ff378e210e52b8dd4e323cb3c",
+    "~/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/resolver.py": "20f979473c1e75b8088449c84b6dfa189d1f2d7ec273d2169345b44365261523",
+    "~/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-runner-v1/runner.py": "69d3bd9301a9c8a84e39f5d03d87f22039324eadcf850af24a87de3bbdd9a434"
   },
   "jobs": [
     {

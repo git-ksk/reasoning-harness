@@ -156,7 +156,7 @@
     "pre_request_refusal_surface_attempt_count": "Default CLI error may include an attempt without a wire request; journal is required for actual HTTP count. This fail-closed surface limitation is preserved from old RCA.",
     "history_and_score_reservations": "Visible GitHub history and local persistent score mount do not prove absence of administrative deletion or another host."
   },
-  "evidence_location": "/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-independent",
-  "raw_artifact_location": "/Users/sawadakousuke/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-raw",
-  "heavy_source_binary_control_location": "/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-review-work"
+  "evidence_location": "~/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-independent",
+  "raw_artifact_location": "~/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-raw",
+  "heavy_source_binary_control_location": "~/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/private-evaluation-pending/cli-normal-v2-runtime-40928520250-review-work"
 }

@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,hashlib,collections
-ROOT=Path('/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness')
+ROOT=Path('~/.codex/worktrees/engine073-retraction-safety/reasoning-harness').expanduser()
 OBS=ROOT/'target/ordinary-run40873570944-analysis/observations'
 CORPUS=ROOT/'target/cli-normal-real24-admission-input-20261029/corpus'
 OUT=Path('/private/tmp/ordinary-run40873570944-independent-v1')

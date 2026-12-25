@@ -19,7 +19,7 @@
     Checking yoke v0.8.3
     Checking cfg-if v1.0.4
     Checking zerovec v0.11.8
-    Checking reasoning-harness-core v0.7.1 (/Users/sawadakousuke/x-code/reasoning-harness/crates/reasoning-harness-core)
+    Checking reasoning-harness-core v0.7.1 (~/x-code/reasoning-harness/crates/reasoning-harness-core)
     Checking futures-core v0.3.34
     Checking tinystr v0.8.4
     Checking smallvec v1.15.2
@@ -114,7 +114,7 @@
     Checking nix v0.31.3
     Checking clap v4.6.6
     Checking dispatch2 v0.3.1
-    Checking reasoning-harness-providers v0.4.2 (/Users/sawadakousuke/x-code/reasoning-harness/crates/reasoning-harness-providers)
+    Checking reasoning-harness-providers v0.4.2 (~/x-code/reasoning-harness/crates/reasoning-harness-providers)
     Checking rtoolbox v0.0.6
     Checking rpassword v7.5.4
     Checking ctrlc v3.5.2
@@ -122,5 +122,5 @@
     Checking keyring v4.2.0
     Checking semver v1.0.28
     Checking fs2 v0.4.3
-    Checking reasoning-harness-cli v0.5.4 (/Users/sawadakousuke/x-code/reasoning-harness/crates/reasoning-harness-cli)
+    Checking reasoning-harness-cli v0.5.4 (~/x-code/reasoning-harness/crates/reasoning-harness-cli)
     Finished `dev` profile [unoptimized] target(s) in 57.80s

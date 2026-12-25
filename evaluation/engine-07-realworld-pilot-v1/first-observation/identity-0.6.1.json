@@ -22,7 +22,7 @@
   "rustc_args": [
     "rustc",
     "--edition=2024",
-    "/Users/sawadakousuke/.codex/worktrees/engine07-realworld-eval/reasoning-harness/evaluation/engine-07-realworld-pilot-v1/probe.rs",
+    "~/.codex/worktrees/engine07-realworld-eval/reasoning-harness/evaluation/engine-07-realworld-pilot-v1/probe.rs",
     "--extern",
     "reasoning_harness_core=/private/tmp/engine-07-pilot-v1-first-build/target-0.6.1/debug/libreasoning_harness_core.rlib",
     "--extern",

@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,subprocess,os,hashlib
-w=Path('/private/tmp/engine073-cli-path-preparation-v1');repo=Path('/Users/sawadakousuke/x-code/reasoning-harness');sr=Path('/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness')
+w=Path('/private/tmp/engine073-cli-path-preparation-v1');repo=Path('~/x-code/reasoning-harness').expanduser();sr=Path('~/.codex/worktrees/engine073-retraction-safety/reasoning-harness').expanduser()
 c=json.loads((sr/'evaluation/engine073-launch-independent-v13/cases.json').read_text())['cases'][0];ip=w/'positive-control-input.json';ip.write_text(json.dumps([dict(c['input'],id='offline-instrumentation-positive-control')],indent=2)+'\n')
 proof=json.loads((w/'build-proof.json').read_text())
 for arm in ['baseline','candidate']:

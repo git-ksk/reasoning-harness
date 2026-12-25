@@ -3,7 +3,7 @@
   "result": "PASS",
   "metadata_run_id": 40793686209,
   "metadata_artifact_id": 12863325103,
-  "raw_zip_path": "/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/ordinary-metadata-40793686209/artifact.zip",
+  "raw_zip_path": "~/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/ordinary-metadata-40793686209/artifact.zip",
   "raw_zip_sha256": "cd42adeed45e9589ed1d14de3dafdc13321e819ac415ee603b96ef007161b9f5",
   "report_sha256": "7b0df2134b2e2ce5d16c5a048b4ebd0b1d7dba150ec8f13b936783e19a2ab411",
   "files": [

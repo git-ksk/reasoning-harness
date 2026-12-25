@@ -11,7 +11,7 @@
     "review.json": "082edc6db2ed1eb6e71336e52e756e7d14da6a18e47cdf2bf0d81f6bdae6f960",
     "source-evidence.json": "6514b4af71e873eec82156c9fa7171d78019cf645be5bd912b297bf6ae429f82"
   },
-  "external_immutable_raw_root": "/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/ordinary-v2-live-41061954114-raw",
+  "external_immutable_raw_root": "~/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/ordinary-v2-live-41061954114-raw",
   "external_immutable_raw_files": {
     "artifact/development-receipt.json": "03b86be2bd888280e8b626ade6b638f801c4525faec164752bab71b0ac361741",
     "artifact/execution-identity.json": "7c8796db37d7677e7c330bc4c3d57decf6c0b7b1e142854fa097622308fe0746",

@@ -24,7 +24,7 @@
   },
   "all_reviewed_code_logs_CI_hashes_unchanged": true,
   "original_review": {
-    "/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine073-safe-runner-independent-review-v1": {
+    "~/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine073-safe-runner-independent-review-v1": {
       "files_verified": 50,
       "anchor": "73c516640221334787ee19ee3cbdbb1653183c7c1863320e37038fea5afe36b9",
       "unchanged": true
