@@ -1,6 +1,6 @@
 from pathlib import Path
 import subprocess,json,hashlib,tarfile,io,os,sys,importlib.util,shutil,re
-REPO=Path('/Users/sawadakousuke/x-code/reasoning-harness'); PREP=Path('/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness')
+REPO=Path('~/x-code/reasoning-harness').expanduser(); PREP=Path('~/.codex/worktrees/engine073-safe-runner/reasoning-harness').expanduser()
 HOST='ec6e55ff95b8364f9a5d09b8bbfe0ecc0c9d19d7';ARMS={'baseline':'4abee90f0501f0d8fc09b453a0b45c942fbed69e','candidate':'5edd26f25cfb55f9acee49c6f2b78308a1ed48b7'}
 WORK=Path('/private/tmp/engine073-cli-path-preparation-v1');WORK.mkdir(exist_ok=False);(WORK/'bin').mkdir()
 def git(*args):return subprocess.check_output(['git',*args],cwd=REPO)

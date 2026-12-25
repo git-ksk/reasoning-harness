@@ -264,6 +264,8 @@ Mistral、Google Gemini/AI Studio、NVIDIA Hosted NIM、Groq向けのprovider ad
 
 Reasoning Harnessの価値は、「安全そうに見える回答」を増やすことではなく、**答えるべきケースの有用性を保ちながら、根拠不足の断言をruntime側で止められるか**で評価しています。
 
+[評価証跡の公開用コピー](evaluation/PUBLIC-EVIDENCE-REDACTIONS.md)では、パスを伏せたファイルと、検証に使った原本を区別しています。
+
 ### 総合比較：同じ入力をHarnessなし / ありで比べる
 
 `product-external-info-v4`は、この比較のために固定した同条件比較です。21ケースのうち18件を意味上の採点、3件を型付きの運用失敗確認に使います。主比較では、Harnessなし / ありの両方へ**同じタスク、同じtarget hypothesis、同じ根拠要件、同じauthority policy、同じ取得済みexternal snapshot**を渡します。

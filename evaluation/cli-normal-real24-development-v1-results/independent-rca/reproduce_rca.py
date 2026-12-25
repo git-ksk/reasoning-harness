@@ -6,11 +6,11 @@ from pathlib import Path, PurePosixPath
 from collections import Counter
 import zipfile
 
-ROOT = Path('/Users/sawadakousuke/x-code/reasoning-harness')
+ROOT = Path('~/x-code/reasoning-harness').expanduser()
 RAW = ROOT / 'target/private-evaluation-pending/cli-normal-real24-40873570944-raw'
 OUT = ROOT / 'target/private-evaluation-pending/cli-normal-real24-40873570944-rca-independent'
 ART = RAW / 'artifact'
-MANAGED = Path('/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness')
+MANAGED = Path('~/.codex/worktrees/engine073-retraction-safety/reasoning-harness').expanduser()
 
 def require(value, message):
     if not value:

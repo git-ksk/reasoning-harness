@@ -73,7 +73,7 @@
     "registry.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "review.json": "a0e5c9128083ba3bc1d5532369b4c7485b94f0ad5419799acf73d36181508ce4"
   },
-  "external_raw_root": "/Users/sawadakousuke/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-runtime-40789024710-raw",
+  "external_raw_root": "~/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-runtime-40789024710-raw",
   "external_raw_files": {
     "actual-image-files/bin/adviser-baseline": "3b9542116991fa727a4e4ee0e7fbe271aa58a88fa8a29fdca23916d518c0f67d",
     "actual-image-files/bin/adviser-candidate": "2d7e37d052593430b2a65b681c8e92c546e72349c469c01689f476c1a94e890f",

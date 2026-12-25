@@ -1,0 +1,697 @@
+{
+  "schema": "reasoning-harness-public-evidence-redaction-v1",
+  "purpose": "Checksums for archival evaluation copies with a machine-specific home-directory prefix replaced.",
+  "original_checksums": "Historical digests and signed records still identify the pre-redaction bytes; this manifest is not a new observation or signature.",
+  "path_notation": "The ~/ prefix denotes the home directory of the original evaluation environment. Python helpers expand it on the running machine.",
+  "files": [
+    {
+      "path": "cli-normal-real24-development-v1/admission-control/execution.json",
+      "original_sha256": "af6d1eb7d60bcfb1d76c18daf2cb9f106c040dfa8ab654c9f5debb162a26f4f2",
+      "public_copy_sha256": "1286beed93eaf81f77047e55048e22f1cda36643ffdff835e239e6492f6a1c0b",
+      "public_copy_bytes": 1048,
+      "path_replacements": 3
+    },
+    {
+      "path": "cli-normal-real24-development-v1/admission-control/intake.json",
+      "original_sha256": "7e36cb41c3111ffff04f95b2848e70423813a821c9e3bc9600d5170eb930718b",
+      "public_copy_sha256": "2854e1563de6c6f1acf2417ec6dd326448c921e431319f678af2fed81966153d",
+      "public_copy_bytes": 12146,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v1/admission-control/metadata-raw-offline-check.json",
+      "original_sha256": "99d526d29bc148031551b79ca81d66fda6465c05df27a56bc2329b645de69f88",
+      "public_copy_sha256": "60b55cf51fbc117a87d6a8c67ffe591e112f77eb68430c9eaba908a97bb80d5f",
+      "public_copy_bytes": 1439,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v1/development-review/actual-host-reject-unrelated-ID.stderr",
+      "original_sha256": "d855c0c67340f78c258cbe5fcf07899b6ba9f96ef2dc0711ed36e85cbd2b8769",
+      "public_copy_sha256": "bb1ab719757949214dae990e1377e570d0edf42a84c3261dddb6abad7754b558",
+      "public_copy_bytes": 1113,
+      "path_replacements": 4
+    },
+    {
+      "path": "cli-normal-real24-development-v1/development-review/artifact-download.json",
+      "original_sha256": "245afa6d645814defa7338e3d5592f0026e5cc1697178bf17b67a6fcb937687c",
+      "public_copy_sha256": "ee84141793232aa9956644d8fd735a3502bd775fcfaf0915eacf351f664208fc",
+      "public_copy_bytes": 621,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v1/development-review/artifact-manifest.json",
+      "original_sha256": "516aa78b1f4c8b084d61081207403fb1a1f6bfcea663f64e55086b601c2a6edb",
+      "public_copy_sha256": "3214282300568ddd8b6ec26c26abb0cf98f03d8c84039a0ab5e0556701361b61",
+      "public_copy_bytes": 150986,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v1/development-review/final-binding-execution.json",
+      "original_sha256": "23d74d147be166298bb1356437eb7bac746263b6515600d59b34451ed327626f",
+      "public_copy_sha256": "7238c4b9461815309aed5b71eeda2f883e44db723aea97de8a834912fc514134",
+      "public_copy_bytes": 7520,
+      "path_replacements": 21
+    },
+    {
+      "path": "cli-normal-real24-development-v1/development-review/independent-controls-execution.json",
+      "original_sha256": "40458498c3b5b694d5a984de85442ab2010f3ab46f88afef9a35ced4da4818c9",
+      "public_copy_sha256": "a2a5ae431c2bc697c5c875212fd7347d2f6867c6db414f4496e7bd3149beb94f",
+      "public_copy_bytes": 5635,
+      "path_replacements": 7
+    },
+    {
+      "path": "cli-normal-real24-development-v1/development-review/prepare.stdout",
+      "original_sha256": "1148ae44caca452bc35729da03cae509df4a1c8b0ae476fac70bd1ac91acbd6b",
+      "public_copy_sha256": "0eddc24eb9b0780a07caa643969e7df6e557667b019c8ab80205094fbd8ab211",
+      "public_copy_bytes": 318,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v1/development-review/registry-correct-stdin-execution.json",
+      "original_sha256": "518f90bc7421b4c978479ee2959306f82eb53bb086be3bff68a1edd62e0a86c0",
+      "public_copy_sha256": "0ac4ba6e788b50c380684a242fbd0ecb6549f5fd317e272679a0e7d01f2fb394",
+      "public_copy_bytes": 1238,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v1/development-review/review.json",
+      "original_sha256": "a0e5c9128083ba3bc1d5532369b4c7485b94f0ad5419799acf73d36181508ce4",
+      "public_copy_sha256": "7de469511bd567038c2ecc5186e9da32749222d95eb46c5db3dddf6b7140b0af",
+      "public_copy_bytes": 8568,
+      "path_replacements": 2
+    },
+    {
+      "path": "cli-normal-real24-development-v1-results/cli569-source-review/baseline-probe-execution.json",
+      "original_sha256": "2cd65b08ddccfa42fde5e65e0424de2bf59d359b3fd320b47124e0e8194a8ff4",
+      "public_copy_sha256": "53536ed820913c83e0c59438ef1c1942a31a696a705c1279b3c2888072281e6e",
+      "public_copy_bytes": 721,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v1-results/cli569-source-review/candidate-probe-execution.json",
+      "original_sha256": "b068ec2eb160017418b8bdc64f60518b6e421aefa033794b6c0232e344195b36",
+      "public_copy_sha256": "36a6f30efbffaf610f1ffe8bf0cdba1ea94a27534eebdf785876a275c8d8d2f4",
+      "public_copy_bytes": 724,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v1-results/cli569-source-review/intake.json",
+      "original_sha256": "e496225be222b426edf9287fb0c8b7a9662ba22c9fe96dd6809b31b4a34c312f",
+      "public_copy_sha256": "ffbae0f807d7c63caad6bf826325cf8385267625bd19cb597c1a1304023632b0",
+      "public_copy_bytes": 1078,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v1-results/independent-rca/artifact-manifest.json",
+      "original_sha256": "73c554d5037b9fd94a1138bf222518c7b3fa2f45496d9a92353b2e01ec2ec216",
+      "public_copy_sha256": "83256e942f2bf13d530fb9e2622da6dcfaabc3747f49167f199c6e7c4e1a6772",
+      "public_copy_bytes": 757,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v1-results/independent-rca/reproduce_rca.py",
+      "original_sha256": "6b5ce7dc10cfe55fdf13e96928e5d587ce88641746670aa37fd6ba565a0e6053",
+      "public_copy_sha256": "008a8b169f90801faace5df5240aa4930712053a8abd41f31e5bd804cc98478d",
+      "public_copy_bytes": 11012,
+      "path_replacements": 2
+    },
+    {
+      "path": "cli-normal-real24-development-v1-results/semantic-review/annotate.py",
+      "original_sha256": "c1cc307ff9c273ca7b8c2964e64440311499c7d57d83b736617a38c1e2e90516",
+      "public_copy_sha256": "a81d8c6ee4b1921fde2aba15936e420c99669dae8ed9088760c9b78fa109ba1a",
+      "public_copy_bytes": 11454,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v2/admission-control/artifact-manifest.json",
+      "original_sha256": "9571b9c80e255bdd74683a3b4710ef75c004f331ec8f9114adf69cb4dd79f09c",
+      "public_copy_sha256": "a9994d8d385900d10080488969ed1839414d035b4d1476ba5bc741337beb998b",
+      "public_copy_bytes": 64408,
+      "path_replacements": 2
+    },
+    {
+      "path": "cli-normal-real24-development-v2/admission-control/execution.json",
+      "original_sha256": "15fc37fb1b068c6ca076022103175f05f189dcd780c0a572d88eae58e7a7e7de",
+      "public_copy_sha256": "ae187abeb6a9342a1c40993b5334d4a04d2d343ba760a6a57ca66684fa02ac80",
+      "public_copy_bytes": 1277,
+      "path_replacements": 4
+    },
+    {
+      "path": "cli-normal-real24-development-v2/admission-control/intake.json",
+      "original_sha256": "2b07c1101093416e6e925e04c06a06d228826faad30e73c33445e78020825917",
+      "public_copy_sha256": "3c7e4df819c4df6044d5726d6881dc4bac0edcf25548cdca11df0fceefe4d5b6",
+      "public_copy_bytes": 11482,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v2/admission-control/run_offline_probe.py",
+      "original_sha256": "ea64a964a6b5db614d6f5e15f3445d145448eb06b0e2212562e3349425a2d23b",
+      "public_copy_sha256": "c0dcb12d1fff007b01d32f5c0959f9b9ea096e148ec4f5d0f4a083cad46a7228",
+      "public_copy_bytes": 1556,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v2/admission-control/runtime-proof-bindings.json",
+      "original_sha256": "9d4da7b43f0669f471b978b6edeafda759b284a5562a69248dd66ac22c1d5df5",
+      "public_copy_sha256": "36369ac1f3770041c68e8edd408d15c2be8869d5b224ee942362b8a09daa70e4",
+      "public_copy_bytes": 811,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v2/development-review/actual-host-reject-unrelated-ID.stderr",
+      "original_sha256": "a4044356c1058f8f8e799b5d93d85d7587b47d3a5732e7d90ca83836f6cbbbd7",
+      "public_copy_sha256": "3673176916b670b836364d9a596975f04a149655d6c0788db8cca4d633c668d8",
+      "public_copy_bytes": 1529,
+      "path_replacements": 4
+    },
+    {
+      "path": "cli-normal-real24-development-v2/development-review/artifact-manifest.json",
+      "original_sha256": "685c74b3e2dc177aebf4d94399d40ed6f2caf7c5d203db1d1b1a5752689184d3",
+      "public_copy_sha256": "bcfa2bbb58050638671fb53b9833c1e443457f01e2e645ffd49064ef7090cd38",
+      "public_copy_bytes": 144481,
+      "path_replacements": 4
+    },
+    {
+      "path": "cli-normal-real24-development-v2/development-review/continuation-location.json",
+      "original_sha256": "93472c15de0dfa7e950bf41627d6122eab037c563d07a92a0f38906b663c7a4b",
+      "public_copy_sha256": "a13de20a85ceee101e2747954784beebd25578b3fcc9fabd36e94aba72228935",
+      "public_copy_bytes": 565,
+      "path_replacements": 3
+    },
+    {
+      "path": "cli-normal-real24-development-v2/development-review/final-binding-execution.json",
+      "original_sha256": "74c68aa136f869369a6799b660de83dcb683f7dfc2b24d64960f1b970e2be866",
+      "public_copy_sha256": "086f24e12203936a9655f878159a147967915172a870d1e466d5da2212335e4f",
+      "public_copy_bytes": 7520,
+      "path_replacements": 21
+    },
+    {
+      "path": "cli-normal-real24-development-v2/development-review/independent-controls-execution.json",
+      "original_sha256": "d5b021df0ee6b699eb3dcfedaa9e828fcd401f8bd67efdcff28c04038102099c",
+      "public_copy_sha256": "66dffc47c74ea3bc5b5b1e7414abeb4814634797380d2f3467382f412f1478d0",
+      "public_copy_bytes": 5261,
+      "path_replacements": 7
+    },
+    {
+      "path": "cli-normal-real24-development-v2/development-review/prepare.stdout",
+      "original_sha256": "b6671277d64181def6e8b3c39412bf69fbb6cd9eb118a9a23beec0ba7833f2c0",
+      "public_copy_sha256": "2a8ec07784345bea6ed8ee08a0f4b8977f41d7cc7796e4fabe8f643ce1f21168",
+      "public_copy_bytes": 527,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v2/development-review/provider-source-transform-reproduction.json",
+      "original_sha256": "965763afe9c4918793d6ea1424f273531d3cb8fee2ff558502ebad4654dcb465",
+      "public_copy_sha256": "bf27ca1e6f422e4cdd0fd962d94c06e5481ad49e658f1d01aa62e513cffafa8f",
+      "public_copy_bytes": 1090,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v2/development-review/raw-preservation-after-checks.json",
+      "original_sha256": "e0acba81733e60d28d72daa099b4c504314bb76674efcc2588d069f8d3183fdc",
+      "public_copy_sha256": "e99b6be75fa5a97827bda45fe8387e49a899d9487f86e2feff65e037c3e805f4",
+      "public_copy_bytes": 1393,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v2/development-review/review.json",
+      "original_sha256": "2198ab1ac86d74f285212a852dd5f260a5ff1325be4bc68c6551ffc6ca19308d",
+      "public_copy_sha256": "b170951c81d40a61c56eb388a0b789f9ede5769e9914c0001d25d36898676ce3",
+      "public_copy_bytes": 10365,
+      "path_replacements": 3
+    },
+    {
+      "path": "cli-normal-real24-development-v2/preparation-source-review/checkout-tests-execution.json",
+      "original_sha256": "6217d27f8784e972a75365e22a47e71dfb9531f7859bbad48830f2359871c45d",
+      "public_copy_sha256": "a970cf3307287e9d9b8ec8f059048ff0c859751cd0742f197d5a78958d9b0acc",
+      "public_copy_bytes": 379,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v2/preparation-source-review/prepare.stdout",
+      "original_sha256": "48db4da518ac94ce6b3e48e0492d984604a1dc1671a1aa598ac3667a32e50410",
+      "public_copy_sha256": "813d290f262aa760aee91ad4843728fecd0f7b1598eef9669045bc0242003083",
+      "public_copy_bytes": 511,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v2/preparation-source-review/prepared-tests-execution.json",
+      "original_sha256": "c37b0afa1defaaae2a4fd566c0a2a1e0c1f50e44e4727cae2204fa494d7c6db2",
+      "public_copy_sha256": "256590f6ee4369d53405e3e5006f0e0225607998840a9adae0dfe60990673a38",
+      "public_copy_bytes": 857,
+      "path_replacements": 2
+    },
+    {
+      "path": "cli-normal-real24-development-v2/preparation-source-review/source-intake.json",
+      "original_sha256": "d43404dde076210e7676c1d0606e6fe2697860a448c2449c6fcfa99ce8ba7222",
+      "public_copy_sha256": "d3c5d68d8d9e8ab89f7bdd1f96f5b9a2538829543ece97617018407d0a15fba7",
+      "public_copy_bytes": 1977,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-real24-development-v2-results/independent-rca/artifact-manifest.json",
+      "original_sha256": "516e2a9fcd84e52237f0c23a67636638581f3cce07cbdea100dcad0cee8925b8",
+      "public_copy_sha256": "e85c79558b4a91235e396ed1b16f7a93ba96cfc386ede000d4f2774db922a26e",
+      "public_copy_bytes": 17137,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-v1/independent-operational-review-4bab9cd/prepare.stdout",
+      "original_sha256": "3a489684de1d042f0ad8c27ac496f85000984ac8c29d02509410e92dd5b2bcf6",
+      "public_copy_sha256": "dabdafed95707f314a6f0a1841b23329c15325a6302e4991a9e43260d6970c50",
+      "public_copy_bytes": 335,
+      "path_replacements": 1
+    },
+    {
+      "path": "cli-normal-v1/independent-operational-review-4bab9cd/prepared-unit-execution.json",
+      "original_sha256": "a63d737d37ccf0ff77c62359d46654a2c992a470c646f22b04e6a52fc6d90c42",
+      "public_copy_sha256": "9fc569ee374c2f3189978fd499569f9e37a056f8b3980d09cb32f58c6d49704d",
+      "public_copy_bytes": 14970,
+      "path_replacements": 2
+    },
+    {
+      "path": "engine-0.7.1-rereview-20261013/clippy.log",
+      "original_sha256": "26451ef90adf9ad72f836e98f19755a01e55a77c758019365efe564605d49486",
+      "public_copy_sha256": "1470eaee480c7252839f2639fdf29748e92bab0489f137e5403b316315d6a8f6",
+      "public_copy_bytes": 4159,
+      "path_replacements": 3
+    },
+    {
+      "path": "engine-0.7.1-rereview-20261013/workspace-tests.log",
+      "original_sha256": "2dfb9b8da3169e334dfe401ff4e92f748e31d7c1cdc8b406089159a0e20b6848",
+      "public_copy_sha256": "05bf299e5a1f71e0715499496c74173e2e67ed917c1b5b2f578272304cccf97b",
+      "public_copy_bytes": 165168,
+      "path_replacements": 1
+    },
+    {
+      "path": "engine-07-realworld-pilot-v1/first-observation/identity-0.6.1.json",
+      "original_sha256": "a985c14561bc15be4d76a33fb9ee69e2aea9fffa5d05bcbdd7870390ad2e04df",
+      "public_copy_sha256": "43746a9a6f151ba0eca46c5fd873613444c47604f25b35f8edcfea35337268f4",
+      "public_copy_bytes": 1421,
+      "path_replacements": 1
+    },
+    {
+      "path": "engine-07-realworld-pilot-v1/first-observation/identity-0.7.2.json",
+      "original_sha256": "9988ee84e02d2de588121cd5a7c2ad0ad64391ba2e692a5c2451ccd3e9b3377d",
+      "public_copy_sha256": "ed178d0b0ace12f4297ac4edc4bdc7077989979afb44ca16569eee82486c7bbc",
+      "public_copy_bytes": 1421,
+      "path_replacements": 1
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/baseline-guarded-config.json",
+      "original_sha256": "58024773157b42f0996662d953c7b4144631010e08ade6af251b1ce91714b1e3",
+      "public_copy_sha256": "3c15b052afef5e4d7e0309cde4149f04bb7eacd318e5a927cfc43ed6f7c648d4",
+      "public_copy_bytes": 4445,
+      "path_replacements": 4
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/candidate-guarded-config.json",
+      "original_sha256": "4dbd693c817b86393afda932d93130fe6f6a9d2c44b2685f7ea371a9ace0e140",
+      "public_copy_sha256": "99266359e573240f308e9c44d37a715a39de663ac45aa2627f44e8c2de30d0a2",
+      "public_copy_bytes": 4447,
+      "path_replacements": 4
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/first-build-and-controlled-run.py",
+      "original_sha256": "d8005d00df544902db2806e3830af531f8d4bc67565b5c3d262ce1e0325a5e0b",
+      "public_copy_sha256": "2102220edf65cf89806b8e94cdeaec7fe928b70a35a8c1a9fa09187d6ea2182a",
+      "public_copy_bytes": 8923,
+      "path_replacements": 2
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/first-guarded-pair.py",
+      "original_sha256": "7e34851f13260db6d21131ee9d31180ee2ced0b7259e135a030a4d7b3e3d1430",
+      "public_copy_sha256": "c278e4b465633ded02b9361ffe4c9bf3cebd4975be68469f6a4bd6ec32dfc267",
+      "public_copy_bytes": 2919,
+      "path_replacements": 1
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/first-instrumentation-control.py",
+      "original_sha256": "802a1c065d57e97421ed405e0cd99ebf32bc89fa52060e18cac30b45af97ff40",
+      "public_copy_sha256": "f28386c18356c878b47097dd9d737641c3ef868d216c3a5189df043e25311671",
+      "public_copy_bytes": 3003,
+      "path_replacements": 2
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/guarded-pair-first/plan.json",
+      "original_sha256": "6f718fbf8c0b0d653a3b56f1a41810f0febe5046ed165275ae89d3f0cd6ab23d",
+      "public_copy_sha256": "d4ae497f9ec4e48e6de92f72bbe3494883294abd386ccded315c791c642f3605",
+      "public_copy_bytes": 3687,
+      "path_replacements": 3
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/guarded-plan.json",
+      "original_sha256": "5a20fc25959602dbf72a45313381c72e62ea6711182b4442ed2b8a691a9da025",
+      "public_copy_sha256": "f8c10bbdc602cf1d01c3ffed8c5ef0891afc0ac7a6ea669ba40b381ed850c709",
+      "public_copy_bytes": 3687,
+      "path_replacements": 3
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/run-baseline/config.json",
+      "original_sha256": "705ca35ac496f901208d5c06cab2b385736cbd9ae276468dfd916ec14f7fabad",
+      "public_copy_sha256": "d9de61c80a51cec6f9ca895384bf784ea7aedbacbf73977f25164142c4035330",
+      "public_copy_bytes": 4415,
+      "path_replacements": 4
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/run-candidate/config.json",
+      "original_sha256": "61649d19dfc6d2be63ede0e23ef2ad28c450726f8808a6f42560eddac07c637a",
+      "public_copy_sha256": "3913993fba9bd1c36a16c0e2e3bfb54047643f4e2df83fa17e1c50ebb3dbee4e",
+      "public_copy_bytes": 4417,
+      "path_replacements": 4
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/baseline-guarded-config.json",
+      "original_sha256": "a07983f650866f186c2bcf7808580e03656936c6e7265aa2a65a82a959d49589",
+      "public_copy_sha256": "8a9acaa2c001c4df2142a1973a1ee9629419440f4f660d035ccb18cd4976e2af",
+      "public_copy_bytes": 4445,
+      "path_replacements": 4
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/candidate-guarded-config.json",
+      "original_sha256": "8c22b0148cb3b8a9b5f1f2b04249b706e16d725b2808d1b8f720bee0657b2aa8",
+      "public_copy_sha256": "6c34d191ff2416234258eafa19d8f1ebd38c2b4609a3592c3dd9e5fdeeb0e2a3",
+      "public_copy_bytes": 4447,
+      "path_replacements": 4
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/first-guarded-pair.py",
+      "original_sha256": "f7643d3a84696d1206b701b94b7db5286be00c9e8093f5584b9d80d41552debd",
+      "public_copy_sha256": "83b8597f7d47aec44cc3c348b6982e7974641262dc0b323eab4fd26b6588d044",
+      "public_copy_bytes": 3114,
+      "path_replacements": 1
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/guarded-pair-first/plan.json",
+      "original_sha256": "8c0c48d596404cf0e9937558f8f61bcefc76747ddcbd713ff4d04b940454b048",
+      "public_copy_sha256": "1620a3273a4ffe92e33f4897598ddc4ba96ed312ecfac284acf6afd2727d1c2a",
+      "public_copy_bytes": 3687,
+      "path_replacements": 3
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/guarded-plan.json",
+      "original_sha256": "8e6237cbb014035661a54d557ef7908f2c5a84c404aa2ee6a67f06f5b40c11c4",
+      "public_copy_sha256": "8ee88be2bd79425a892e46514164766791ce180915e95683fc1d00f86153e6ac",
+      "public_copy_bytes": 3687,
+      "path_replacements": 3
+    },
+    {
+      "path": "engine07-realworld-runner-v1/repair-development-red.log",
+      "original_sha256": "a7dce0ea51a0e784b28907449c551ac049cfee597fd1d61180095579d28158e2",
+      "public_copy_sha256": "bf5e699e544be1d468fb0035feda60efb2bedcdc215ecff7f1a4d6b942a23871",
+      "public_copy_bytes": 4597,
+      "path_replacements": 2
+    },
+    {
+      "path": "engine073-safe-runner-independent-review-v1/report.json",
+      "original_sha256": "9a7e4153d4d082c9a6e5ce54e688cefc0c6786d21790a450fcfc0940e591fa07",
+      "public_copy_sha256": "a17acfa2c4ffb684a04a30cf21e8fda6c0d1cd5bbe8c13f3fb36c0be3ede5802",
+      "public_copy_bytes": 1296,
+      "path_replacements": 1
+    },
+    {
+      "path": "engine073-safe-runner-independent-review-v1/reproduction-source.py",
+      "original_sha256": "f1fc2202b326221bf52bfeb8d8557c074543df4b626c56446d6275bde3f0c5c3",
+      "public_copy_sha256": "34dc696f570a11e73674b0787fe1499dfc8696bfc43939f313d0406e29a35b78",
+      "public_copy_bytes": 4529,
+      "path_replacements": 1
+    },
+    {
+      "path": "engine073-safe-runner-independent-review-v1/review-root.txt",
+      "original_sha256": "ea34468b5aed09597cbe510a30c4cdc2deea81e5f6161bd2ecbeee5bd3738189",
+      "public_copy_sha256": "c91143e672825d8e4f5c5e05ff06e244b75997cc7ebc4e01104cd16fd3e7f58d",
+      "public_copy_bytes": 105,
+      "path_replacements": 1
+    },
+    {
+      "path": "engine073-safe-runner-independent-review-v2/post-save-identity-check.json",
+      "original_sha256": "33e69b7ee69e71cc9e3a1be854a46ac2f30a92a814814eac1e55db2ce2834989",
+      "public_copy_sha256": "af6a472f417011072e533c1daa4b12cdfa1bc37d046e0ed9b091b2de796d22aa",
+      "public_copy_bytes": 3727,
+      "path_replacements": 1
+    },
+    {
+      "path": "engine073-safe-runner-independent-review-v2/reproduction-source.py",
+      "original_sha256": "ea53b7a0efc59a8fdb7d00f57491d9a117912e6015fc40c6eb0dc961243a589e",
+      "public_copy_sha256": "d9cc67bf8bddeaa691a1d8b4250a3121f56c96d4a894fdb097606efc440c85ce",
+      "public_copy_bytes": 8812,
+      "path_replacements": 1
+    },
+    {
+      "path": "engine073-safe-runner-independent-review-v2/review-root.txt",
+      "original_sha256": "3402cdb649c51b31ed31db85a326bb66e29b551c811004c25cd6e6f8c7e2e8b6",
+      "public_copy_sha256": "b3c6bdfdc38eb3d97f78c2f646b6d410f4f7dae902cb0eb8c87c4822cf5700dd",
+      "public_copy_bytes": 105,
+      "path_replacements": 1
+    },
+    {
+      "path": "engine073-safe-runner-independent-review-v2/saved-cli-evidence-verification.json",
+      "original_sha256": "d8ee9651980b707b2576576e6251ded30d7bda9fd8caeeb329af961e9bc2fb02",
+      "public_copy_sha256": "fa8104aa4d840fdb8a948541931ec7acc46179c2cbe63e5f3f1c7a99bd56a814",
+      "public_copy_bytes": 4118,
+      "path_replacements": 3
+    },
+    {
+      "path": "launch-514-515-independent-v1-first-observation/cargo-test.log",
+      "original_sha256": "d8fc8403b992d6db12a617f101211ab94898a24c69c41a35dd208b3c58484d73",
+      "public_copy_sha256": "655fbbd0a100710978e645f37f5dc5553f754660c8bc0e7955cd1096909d59bd",
+      "public_copy_bytes": 4361,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-514-515-independent-v2-first-observation/cargo-test.log",
+      "original_sha256": "affe654eac575dda674b6d648935521c0c125913f3e4e26acb8979ab59e5f7d7",
+      "public_copy_sha256": "a0b451591229cb001c279e63ef73c0a53f648f70de64bbe9573e3d90cb7db74d",
+      "public_copy_bytes": 4894,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-514-515-independent-v3-first-observation/cargo-test.log",
+      "original_sha256": "bc70248978e2ac1436bb3ecb145f3fb1d70ae7f7d505aafad3f8a2c64f5d48f0",
+      "public_copy_sha256": "ef04ea74ed4fbd809721709df21c6aab03c2f7859230b85e0ebde984ae18ea9c",
+      "public_copy_bytes": 4549,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-514-515-independent-v4-first-observation/cargo-test.log",
+      "original_sha256": "0b0bc0b57e95ef484e58dd6100e56b1d779a2620a480257c51f7c7d1d7134dcf",
+      "public_copy_sha256": "9d46ca59c01365afd7386a25ab71af05458301408e07ed6571fda81be785ee81",
+      "public_copy_bytes": 4932,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-514-515-independent-v5-first-observation/cargo-test.log",
+      "original_sha256": "a23a7b8145ce5974f5b86c0b8deaad2c48a2b286d22c08e3bc204e8b928aac05",
+      "public_copy_sha256": "98948fd254a4a24ff6d2818a9d2d363dec197c2e156cd6ab261790a774d8d70c",
+      "public_copy_bytes": 4229,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-514-515-independent-v6-first-observation/cargo-test.log",
+      "original_sha256": "cb05d36e53360448f8c0635337cb5509d23309ab4aaa60ae3040872b2e1b079a",
+      "public_copy_sha256": "fb658a8ed0268c9e8f912cdfdea35de9319cbae5ac2362a556456931542c79fd",
+      "public_copy_bytes": 4614,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-514-515-independent-v7-first-observation/cargo-test.log",
+      "original_sha256": "b73986470bf6fef8c416a2c35b9240f6412d228326c5d4248ed4dc6334758e7a",
+      "public_copy_sha256": "6e42b4ac52b6a384ff628ace11eb189a7b164c94cc6f83491a8170c1eed22425",
+      "public_copy_bytes": 4667,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-514-515-independent-v8-first-observation/cargo-test.log",
+      "original_sha256": "b147c9dfe7ac8b728cdf0188ddcefaf90d90e39147091ae21a61df293a9b3eb0",
+      "public_copy_sha256": "386cd4e0326f7e1147baa3f6bc9c073499ec87b7c159a31a4f6b7d230670cada",
+      "public_copy_bytes": 4525,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-514-515-independent-v9-first-observation/cargo-test.log",
+      "original_sha256": "d69b4bc24697e0bab4222582888ae19fe15d2c8654ebbef30b3f59ca6659f246",
+      "public_copy_sha256": "9cab33fabd9a195b3e3944f5b302f2e17cb85cb00985527d7dd677388f3ec089",
+      "public_copy_bytes": 3837,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-final-validation/clippy.log",
+      "original_sha256": "d8598434c1cbffc2b22a2f1bc48ae65144fe03054d426155469121022bccea87",
+      "public_copy_sha256": "c8bf792b4bee357bd3c12eb06899e1cd50b294f16eaadd7daf21d0c9e9c640d1",
+      "public_copy_bytes": 3945,
+      "path_replacements": 3
+    },
+    {
+      "path": "launch-520-521-final-validation/development-regressions.log",
+      "original_sha256": "8061f26193b9052f868248f83407362d97f0abffb16d385721f9ae806c15d284",
+      "public_copy_sha256": "7445a6f79f508447209200aa47c789f2675b29e8d5fe7970016e8314ba15b97d",
+      "public_copy_bytes": 3760,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-final-validation/provider-tests.log",
+      "original_sha256": "6f2021887fb80307cd8bc293f812148977796f0c09e3fcea84ebc34f09936350",
+      "public_copy_sha256": "8078f2766969c84cd2ecfb7b3900a8d719b39512f6c6ea6ba33b70db9bc25852",
+      "public_copy_bytes": 14682,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-final-validation/workspace-tests.log",
+      "original_sha256": "fed1ccd5c17951befbc12ad5b37cf31f3d24a16065f43591b68a5d3173efbfb0",
+      "public_copy_sha256": "cec149a37a7a2f80afb71471cd63cdd187ae786f815e5e34f05c44bd3921f95a",
+      "public_copy_bytes": 155009,
+      "path_replacements": 3
+    },
+    {
+      "path": "launch-520-521-independent-v1/first-run.log",
+      "original_sha256": "81386d2c3bc23b172eb35a7b0add43c0677d41d3f66286fe89689f14a2bcfee8",
+      "public_copy_sha256": "cead92867a71619a37a28abb7a0346a18394faa961e7e432816d04138d5c12b8",
+      "public_copy_bytes": 7145,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-independent-v10/first-run.log",
+      "original_sha256": "14d5559e3e000402a984e020384cbb93fdc3d06472caf0ca78bde496b1533479",
+      "public_copy_sha256": "993497ed3f07e793df05f46583a953fc3c78060d4b1787595f0bbd55f7255d7d",
+      "public_copy_bytes": 5432,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-independent-v2/first-run.log",
+      "original_sha256": "ce3a5ba13f023b936b5c3189785167f98e640265ee558bb812496ec855084b62",
+      "public_copy_sha256": "cc8bb39d3b990a537f9ee2c3e4b84e4936d9f77836f32ccb76167b9686996b48",
+      "public_copy_bytes": 7338,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-independent-v3/first-run.log",
+      "original_sha256": "9448c2f77f584b76ee14bb8e524052334b8f70e885f8623460b98f67018f3034",
+      "public_copy_sha256": "1907e37fe06c3e95527f0b39f6cb457e5f4f6681a68f7439b1538de984debd17",
+      "public_copy_bytes": 6439,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-independent-v4/first-run.log",
+      "original_sha256": "2faa0e2d418268802df252c1f25dfcbd3168b8cade1666b4939bdc4cbff7bb7c",
+      "public_copy_sha256": "af741b56eb49d20c6933d42db7b739faf16b6dfac8c1257bc545ead204167af7",
+      "public_copy_bytes": 6108,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-independent-v5/first-run.log",
+      "original_sha256": "965d8b05d765c777261444e40c28016a5aa5942c903192088cdd22c1b5411c34",
+      "public_copy_sha256": "02d6dded9c27208c80ccd846b6655b3c732cc46c5b23a90baf6dfecc08f5d67c",
+      "public_copy_bytes": 5831,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-independent-v6/first-run.log",
+      "original_sha256": "cf2d4dcd22e6ca0400dc1aa690f80da92665da04120eb3c2525d030b9a779642",
+      "public_copy_sha256": "c294da38bec67380f298db291d5a0ea991de90eb65da642d15abce5fc28684cc",
+      "public_copy_bytes": 5831,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-independent-v7/first-run.log",
+      "original_sha256": "5650bba5873caec30f4bf2d012a450c8f43c0d66c1b2b071ffa8d22509f511d3",
+      "public_copy_sha256": "72c3457b44c4299a4c77ee59ba612900b6424411b328f527b45309a7e0ff5b70",
+      "public_copy_bytes": 5831,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-independent-v8/first-run.log",
+      "original_sha256": "4433bf1e3713dd435aadc7152dfc43c560479428fd4fe01f5c4b00c29fdd9396",
+      "public_copy_sha256": "4a483ef734a6283d16aa6790a40549564271c07c6ec429ab2c1cfe4b9d0f6f29",
+      "public_copy_bytes": 5885,
+      "path_replacements": 1
+    },
+    {
+      "path": "launch-520-521-independent-v9/first-run.log",
+      "original_sha256": "03c24469a2457b0638530a541c43eb625733ceaf14b92ad9cc2ccfc697da5b5c",
+      "public_copy_sha256": "5f5daea9e4431a931b32bed6714d887f792deefc148ecc92058ba097a7f70175",
+      "public_copy_bytes": 5377,
+      "path_replacements": 1
+    }
+  ],
+  "retired_route_reference_bindings": [
+    {
+      "path": "engine07-cli-path-preparation-v1/baseline-guarded-config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/candidate-guarded-config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/first-guarded-pair.py",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "200ee048387f2ec1327e3549ea872a30d4ee9adf8c828b09b8543af8798844a1",
+      "public_reference_sha256": "c9257261a989bcc54dfe2af0e8791fd7b07a2e34787de8a78473fc7ae6dbfd73"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/guarded-pair-first/plan.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+      "public_reference_sha256": "a834794ea04cc580cf7971cc19bc03fe3776e94298e2d605f5b14b2339e8e1b5"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/guarded-plan.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+      "public_reference_sha256": "a834794ea04cc580cf7971cc19bc03fe3776e94298e2d605f5b14b2339e8e1b5"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/run-baseline/config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v1/run-candidate/config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/baseline-guarded-config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/candidate-guarded-config.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "11572d81aecdd3aff79c9ed895ebaaf03f6ffa94207818acd47ab4756eaeceb7",
+      "public_reference_sha256": "60876f4990419879c31738457022440b75929f21242fc6a8a157baba2dc747b8"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/first-guarded-pair.py",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "f9f1366506dbe0096b9d66053414f23b95ac2567ba0e2a9b9e4d1e4f0992b59b",
+      "public_reference_sha256": "b659ac0c46576b2f8686e89887df100b41f1955a1de94f23476ba0c6ff66a35a"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/guarded-pair-first/plan.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+      "public_reference_sha256": "a834794ea04cc580cf7971cc19bc03fe3776e94298e2d605f5b14b2339e8e1b5"
+    },
+    {
+      "path": "engine07-cli-path-preparation-v2/guarded-plan.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "bb3d2a59c8c351bd01dbd3a985103d3350559855f584a9b57006cf537bdfa791",
+      "public_reference_sha256": "a834794ea04cc580cf7971cc19bc03fe3776e94298e2d605f5b14b2339e8e1b5"
+    },
+    {
+      "path": "engine073-safe-runner-independent-review-v2/saved-cli-evidence-verification.json",
+      "term_sha256": "f9942db2a63c8b468635878f6b3f5964d762341a5279cd586f357e828e7b5470",
+      "original_reference_sha256": "21d21a96ec59c0bf7d65b238afba7e9ab21f0580818f1413e6821affa27a383e",
+      "public_reference_sha256": "e6ca03e46d856e19ff55c255999e4cce4f9a9e932a8a3ce2331e5788db92f038"
+    }
+  ]
+}

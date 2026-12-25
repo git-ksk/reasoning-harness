@@ -1,4 +1,4 @@
-   Compiling reasoning-harness-core v0.7.0 (/Users/sawadakousuke/x-code/reasoning-harness/crates/reasoning-harness-core)
+   Compiling reasoning-harness-core v0.7.0 (~/x-code/reasoning-harness/crates/reasoning-harness-core)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 12.23s
      Running tests/launch_independent_514_515_v2.rs (/private/tmp/cloud-review-cargo-target/debug/deps/launch_independent_514_515_v2-945d9449c3353ff0)
 

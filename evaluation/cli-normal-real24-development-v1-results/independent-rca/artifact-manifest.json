@@ -2,7 +2,7 @@
   "identity": "independent-cli-normal-saved-raw-rca-artifact-manifest-v1",
   "reviewer": "/root/real24_operational_review",
   "scope": "RCA evidence only, not a runtime verdict or score",
-  "raw_root": "/Users/sawadakousuke/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-real24-40873570944-raw",
+  "raw_root": "~/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-real24-40873570944-raw",
   "raw_inventory_file": "raw-inventory-before.json",
   "files": {
     "independent-calculation.json": "271c4eef21102817de990c67e95b660425889913e20bb23aff7b992408cc3f05",

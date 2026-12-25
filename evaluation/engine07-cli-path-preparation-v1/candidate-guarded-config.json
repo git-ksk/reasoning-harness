@@ -8,9 +8,9 @@
           "kind": "external_command",
           "program": "/opt/homebrew/opt/python@3.14/bin/python3.14",
           "args": [
-            "/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/resolver.py",
+            "~/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/resolver.py",
             "--corpus",
-            "/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/corpus.json",
+            "~/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/corpus.json",
             "--case",
             "rw03-node-positive",
             "--slot",
@@ -73,9 +73,9 @@
           "kind": "external_command",
           "program": "/opt/homebrew/opt/python@3.14/bin/python3.14",
           "args": [
-            "/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/resolver.py",
+            "~/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/resolver.py",
             "--corpus",
-            "/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/corpus.json",
+            "~/.codex/worktrees/engine073-safe-runner/reasoning-harness/evaluation/engine07-realworld-v3/corpus.json",
             "--case",
             "rw03-node-positive",
             "--slot",

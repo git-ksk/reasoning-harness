@@ -1,4 +1,4 @@
-   Compiling reasoning-harness-providers v0.4.2 (/Users/sawadakousuke/x-code/reasoning-harness/crates/reasoning-harness-providers)
+   Compiling reasoning-harness-providers v0.4.2 (~/x-code/reasoning-harness/crates/reasoning-harness-providers)
     Finished `test` profile [unoptimized] target(s) in 4.59s
      Running unittests src/lib.rs (target/engine-072-independent-v1/debug/deps/reasoning_harness_providers-ef5a1b7f925b7156)
 

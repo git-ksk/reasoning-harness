@@ -1,6 +1,6 @@
 from pathlib import Path
 import tempfile,sys,json,hashlib,os,signal,time,subprocess
-repo=Path('/Users/sawadakousuke/.codex/worktrees/engine073-safe-runner/reasoning-harness');rundir=repo/'evaluation/engine07-realworld-runner-v1';sys.path.insert(0,str(rundir));from runner import OperationalRunner,digest
+repo=Path('~/.codex/worktrees/engine073-safe-runner/reasoning-harness').expanduser();rundir=repo/'evaluation/engine07-realworld-runner-v1';sys.path.insert(0,str(rundir));from runner import OperationalRunner,digest
 root=Path(tempfile.mkdtemp(prefix='engine073-safe-runner-independent-',dir='/private/tmp'));root.chmod(0o700)
 (root/'review-root.txt').write_text(str(repo)+'\nHEAD=ed2c8dea78d27c8d9f3f9e8eff72fcf6e1147362\n')
 fixture=root/'pinned_fixture.py';fixture.write_bytes((rundir/'fixture_child.py').read_bytes())

@@ -19,7 +19,7 @@
    Compiling schemars v1.2.2
    Compiling tokio-macros v2.7.2
    Compiling pin-project-lite v0.2.17
-   Compiling reasoning-harness-core v0.7.1 (/Users/sawadakousuke/x-code/reasoning-harness/crates/reasoning-harness-core)
+   Compiling reasoning-harness-core v0.7.1 (~/x-code/reasoning-harness/crates/reasoning-harness-core)
    Compiling tokio v1.53.2
     Finished `test` profile [unoptimized] target(s) in 17.62s
      Running tests/launch_context_markers_independent_v3.rs (target/engine-072-independent-v3/debug/deps/launch_context_markers_independent_v3-c9c04fcb19162870)

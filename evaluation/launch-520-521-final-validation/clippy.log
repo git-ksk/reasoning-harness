@@ -6,7 +6,7 @@
     Checking mio v1.2.2
     Checking socket2 v0.6.5
     Checking thiserror v2.0.21
-    Checking reasoning-harness-core v0.7.1 (/Users/sawadakousuke/x-code/reasoning-harness/crates/reasoning-harness-core)
+    Checking reasoning-harness-core v0.7.1 (~/x-code/reasoning-harness/crates/reasoning-harness-core)
     Checking tokio v1.53.2
     Checking zerofrom v0.1.8
     Checking stable_deref_trait v1.2.1
@@ -107,7 +107,7 @@
     Checking nix v0.31.3
     Checking clap v4.6.6
     Checking dispatch2 v0.3.1
-    Checking reasoning-harness-providers v0.4.2 (/Users/sawadakousuke/x-code/reasoning-harness/crates/reasoning-harness-providers)
+    Checking reasoning-harness-providers v0.4.2 (~/x-code/reasoning-harness/crates/reasoning-harness-providers)
     Checking rtoolbox v0.0.6
     Checking rpassword v7.5.4
     Checking ctrlc v3.5.2
@@ -115,5 +115,5 @@
     Checking keyring v4.2.0
     Checking fs2 v0.4.3
     Checking semver v1.0.28
-    Checking reasoning-harness-cli v0.5.4 (/Users/sawadakousuke/x-code/reasoning-harness/crates/reasoning-harness-cli)
+    Checking reasoning-harness-cli v0.5.4 (~/x-code/reasoning-harness/crates/reasoning-harness-cli)
     Finished `dev` profile [unoptimized] target(s) in 55.93s

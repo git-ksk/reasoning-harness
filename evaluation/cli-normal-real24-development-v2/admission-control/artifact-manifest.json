@@ -382,7 +382,7 @@
     "runtime-proof-bindings.json": "9d4da7b43f0669f471b978b6edeafda759b284a5562a69248dd66ac22c1d5df5",
     "seal_admission.py": "d7e27abb08b1514b66552a85656e366c8a4a1c0407c81d7aa445e4ede561c631"
   },
-  "external_genuine_inputs_root": "/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/ordinary-v2-genuine-admission-20261030/frozen",
+  "external_genuine_inputs_root": "~/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/ordinary-v2-genuine-admission-20261030/frozen",
   "external_genuine_input_files": {
     "corpus/corpus.json": "a8441dd8da20a0f7d860e3ef83742cf6a3375cd5706497452b690b280b0bf59f",
     "corpus/gold.json": "5932d3cb12255e4df3730fa92a1fe3eac28bb578acf5c4c177cec69ba3bbb7c5",
@@ -470,7 +470,7 @@
     "development.json": "03b86be2bd888280e8b626ade6b638f801c4525faec164752bab71b0ac361741",
     "provider-readiness/mistral.json": "3a8f0d115e47dd45095c8b177f03c01717dc5f9c93455f32ae7335a096c78e2d"
   },
-  "metadata_zip_path": "/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/ordinary-v2-metadata-41059434254/artifact.zip",
+  "metadata_zip_path": "~/.codex/worktrees/engine073-retraction-safety/reasoning-harness/target/ordinary-v2-metadata-41059434254/artifact.zip",
   "metadata_zip_sha256": "5c64646805e0fd3c42eacc8185bd263822705fde20ddcc957846e100cae18a0f",
   "self_inclusion": "Only artifact-manifest.json itself excluded; original85 inputs external and all current packet files included."
 }

@@ -1,7 +1,7 @@
 {
   "reviewer": "/root/real24_operational_review",
   "scope": "preliminary v2 source-only; commit pending",
-  "repo": "/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness",
+  "repo": "~/.codex/worktrees/engine073-retraction-safety/reasoning-harness",
   "source_inventory": {
     ".github/workflows/cli-normal-real24-development-v2.yml": "bf6e8cd66bee15dd31a33086bc353093d1a6e46f4b2dc908039e302cf29655b1",
     ".github/workflows/cli-normal-runtime-v2.yml": "e3b388531d751a149296ed37bacb0fdba77120154860faa9f2822ce0802d1e5e",

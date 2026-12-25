@@ -264,6 +264,8 @@ Mistral, Google Gemini/AI Studio, NVIDIA Hosted NIM, and Groq provider adapters 
 
 Reasoning Harness is evaluated on whether it can **preserve useful grounded answers while preventing unsupported certainty at runtime**, not on whether answers merely sound safer.
 
+[Public copies of archival evidence](evaluation/PUBLIC-EVIDENCE-REDACTIONS.md) distinguish redacted files from the original verification inputs.
+
 ### Matched-context raw model vs Harness
 
 `product-external-info-v4` is a frozen matched-context evaluation built for this comparison. Of 21 cases, 18 are semantically scored and 3 exercise typed operational failures. In the primary comparison, the raw model and Harness arms receive the **same task, exact target hypothesis, evidence requirement, authority policy, and acquired external snapshot**.

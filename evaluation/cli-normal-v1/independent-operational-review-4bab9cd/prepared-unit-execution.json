@@ -119,7 +119,7 @@
         "unittest",
         "discover",
         "-s",
-        "/Users/sawadakousuke/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-evaluation-v1/independent-operational-review-4bab9cd/prepared/repo/evaluation/cli-repair-paired-v1/normal_v1",
+        "~/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-evaluation-v1/independent-operational-review-4bab9cd/prepared/repo/evaluation/cli-repair-paired-v1/normal_v1",
         "-p",
         "test_*.py",
         "-v"
@@ -137,7 +137,7 @@
         "unittest",
         "discover",
         "-s",
-        "/Users/sawadakousuke/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-evaluation-v1/independent-operational-review-4bab9cd/prepared/repo/evaluation/cli-repair-paired-v1",
+        "~/x-code/reasoning-harness/target/private-evaluation-pending/cli-normal-evaluation-v1/independent-operational-review-4bab9cd/prepared/repo/evaluation/cli-repair-paired-v1",
         "-p",
         "test_*.py",
         "-v"

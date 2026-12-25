@@ -6,7 +6,7 @@
     "unittest",
     "discover",
     "-s",
-    "/Users/sawadakousuke/.codex/worktrees/engine073-retraction-safety/reasoning-harness/evaluation/cli-normal-v2",
+    "~/.codex/worktrees/engine073-retraction-safety/reasoning-harness/evaluation/cli-normal-v2",
     "-p",
     "test_*.py",
     "-v"

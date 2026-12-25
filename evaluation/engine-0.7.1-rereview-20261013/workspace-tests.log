@@ -1,4 +1,4 @@
-   Compiling reasoning-harness-cli v0.5.4 (/Users/sawadakousuke/x-code/reasoning-harness/crates/reasoning-harness-cli)
+   Compiling reasoning-harness-cli v0.5.4 (~/x-code/reasoning-harness/crates/reasoning-harness-cli)
     Finished `test` profile [unoptimized] target(s) in 1.72s
      Running unittests src/main.rs (target/engine-071-release-validation/debug/deps/reason-c862dede5012f7e2)
 
